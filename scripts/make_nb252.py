@@ -63,7 +63,8 @@ non-human family members added) and all cut at $E \le 1000$:
   every region has a `region_evalue`, and regions are extended even where the index has
   no Karlin-Altschul fit
 * phmmer (HMMER 3.4), `--max`
-* MMseqs2 18.8cc5c, sensitivity `-s 7.5`, `--exhaustive-search 1`
+* MMseqs2 18.8cc5c with no prefilter (`--prefilter-mode 2`): every family protein is
+  aligned to every database protein. `-s 7.5` is set but only affects the prefilter
 * Foldseek 10.941cd33 on AlphaFold DB v6 models, `--exhaustive-search 1`
 
 Pipeline: `nextflow-runs/deep-twilight-controls` (run on Sherlock). Labels:

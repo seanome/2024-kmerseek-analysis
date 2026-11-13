@@ -19,7 +19,10 @@
  *             random position scores +0.20 on average and no lambda exists (notebooks
  *             241 and 245). Their search would have fallen back to exact k-mers.
  *   phmmer    --max, E-values from the database size
- *   MMseqs2   -s 7.5 --exhaustive-search 1
+ *   MMseqs2   --prefilter-mode 2: every family protein aligned to every database protein.
+ *             --exhaustive-search 1, used before 2026-12-20, does not do this for a
+ *             sequence search in MMseqs2 18.8cc5c: it swaps query and target and still
+ *             runs the k-mer prefilter (its log says "Prefilter mode 0").
  *   Foldseek  AlphaFold DB models, --exhaustive-search 1
  *   needle    global identity of each pair, the x-axis of the figure
  */
@@ -165,7 +168,7 @@ process mmseqsSearch {
     set -euo pipefail
     mmseqs createdb ${database} tdb > /dev/null
     mmseqs createdb ${family} qdb > /dev/null
-    mmseqs search qdb tdb aln tmp -a -s 7.5 --exhaustive-search 1 -e ${params.max_evalue} \\
+    mmseqs search qdb tdb aln tmp -a -s 7.5 --prefilter-mode 2 -e ${params.max_evalue} \\
         --max-seqs 100000 --threads ${task.cpus} > mmseqs.log 2>&1
     mmseqs convertalis qdb tdb aln mmseqs.m8 \\
         --format-output query,target,fident,qstart,qend,tstart,tend,evalue,bits,qaln,taln \\
