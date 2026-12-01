@@ -371,6 +371,12 @@ params.min_region_score = 1.3
 // --ka-queries 0, so a search
 // against an index whose fit was refused fails loudly instead of refitting.
 params.kmerseek_extend = false
+// kmerseek 0.5.0 fits a Karlin-Altschul line at penalty 2 whenever it builds an index, and a
+// search with no penalty flag then extends at that penalty. So under 0.5.0 a run with
+// kmerseek_extend off is not exact unless the index is told --ka-queries 0 and the search
+// --extend-mismatch-penalty 0. Builds before 0.4 do not know either flag, so this is off
+// unless a run target for a 0.5 image turns it on. It adds nothing to a command when off.
+params.kmerseek_exact_flags = false
 params.kmerseek_extend_xdrop_per_penalty = 4
 params.kmerseek_ka_queries = 500
 // More fit queries for a large keyspace: 500 up to 30 bits per seed, doubling every 3 bits
@@ -1871,7 +1877,8 @@ process kmerseekIndex {
     // histogram goes into the index too, so a refused fit can be looked at afterwards.
     def ka_flags  = ka ? "--extend-mismatch-penalty ${ka} --extend-xdrop ${extendXdrop(ka)} " +
                          "--ka-queries ${kaQueries(label, ksize)} " +
-                         "--ka-survival-out ${index_dir}/ka_survival.C${ka}.csv" : ""
+                         "--ka-survival-out ${index_dir}/ka_survival.C${ka}.csv"
+                       : (params.kmerseek_exact_flags ? "--ka-queries 0" : "")
     """
     set -euo pipefail
     ${KMERSEEK_TIMER_SH}
@@ -1982,6 +1989,8 @@ process kmerseekSearch {
     // search rather than refit when that fit is missing. See params.kmerseek_extend.
     def ext_flags = ka ? "--extend-mismatch-penalty ${ka} --extend-xdrop ${extendXdrop(ka)} " +
                          "--ka-queries 0" : ""
+    // Its own variable: the script below reads a non-empty ext_flags as "extension is on".
+    def exact_flag = (!ka && params.kmerseek_exact_flags) ? "--extend-mismatch-penalty 0" : ""
     def search_settings = FitCache.json(FitCache.searchSettings(index_dir.name,
         params.threshold, params.min_shared_kmers, params.max_query_pvalue, params.min_region_score))
     """
@@ -2027,7 +2036,7 @@ process kmerseekSearch {
         --min-shared-kmers  ${params.min_shared_kmers} \\
         --max-query-pvalue  ${params.max_query_pvalue} \\
         --min-region-score  ${params.min_region_score} \\
-        ${ext_flags} \\
+        ${ext_flags} ${exact_flag} \\
         2>> ${log_file} \\
         | zstd -T2 -o ${out_zst}
     rc=(\${PIPESTATUS[@]})
