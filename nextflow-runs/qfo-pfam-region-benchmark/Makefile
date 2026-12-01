@@ -2487,7 +2487,15 @@ run-midi-plus-hp-k35-k40: prefetch-images
 # are store hits. Every other tool is skipped: run-midi-plus already searched them.
 #
 # Scores are ranked by region_enrichment, the scorer's default and what the August scores
-# used, so the two builds are compared like for like. The scorer has no E-value ranking.
+# used. The scorer has no E-value ranking.
+#
+# The two builds are NOT scored under one domain placement rule by default. This target
+# passes no --transfer_mode, so 0.5.0 is scored `projected` (the default since 2026-11-10;
+# see params.transfer_mode in main.nf). Every August score made before 2026-11-10, the ones
+# in data/midi-plus/results, is `span`. Compare under one rule: either against the August
+# `projected` scores that rescore-midi-plus-projected writes to
+# data/midi-plus/results/transfer-projected, or score this run with span as well:
+#   make run-midi-plus-0.5 NF_ARGS="--transfer_mode span --scoring_subdir transfer-span"
 #
 # Known from run-midi-plus-hp-k35-k40: aggregateMetrics refuses to build the combined
 # table because ciona has 23 Swiss-Prot annotated proteins. Read the per-search files in
