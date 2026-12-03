@@ -9,6 +9,7 @@ Run from the repository root:
 Writes figures/benchmark_tests_<name>.{svg,png} and figures/benchmark_tests_all.{svg,png}.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -36,6 +37,11 @@ INK = "#333333"
 BOX_H = 7
 PANEL_MM = (89, 64)
 DOTTED = (0, (1.5, 1.5))
+# Swiss-Prot proteins per taxonomic level around human and mouse, counted from the flat file.
+CLADE_COUNTS = (
+    Path(__file__).resolve().parents[1]
+    / "data/swissprot_clade_counts/human_mouse_clade_counts.json"
+)
 
 # SCOPe relations, closest first: one hue, lighter as the relation gets more distant.
 SAME_FAMILY, SAME_SUPERFAMILY, SAME_FOLD = "#08519C", "#6BAED6", "#C6DBEF"
@@ -234,50 +240,75 @@ def pfam_across_species(ax):
 
 
 def wavy(ax, x0, x1, y, color, lw=1.2):
+    """A stretch of chain with no fixed shape."""
     t = np.linspace(x0, x1, 80)
     ax.plot(t, y + 2.2 * np.sin((t - x0) * 1.5), color=color, lw=lw, zorder=2)
 
 
-def short_and_disordered(ax):
-    handles = [
-        Patch(facecolor=KNOWN, edgecolor=KNOWN, label="label known in the database"),
-        Patch(facecolor="white", edgecolor=SEARCH, linewidth=1.2, label="label the search placed"),
-        Patch(facecolor=TRUE, edgecolor=TRUE, label="true label, hidden from the search"),
-        Line2D([], [], color=BACKBONE, lw=1, label="protein"),
+def label_keys(noun):
+    return [
+        Patch(facecolor=KNOWN, edgecolor=KNOWN, label=f"{noun} known in the database"),
+        Patch(
+            facecolor="white", edgecolor=SEARCH, linewidth=1.2, label=f"{noun} the search placed"
+        ),
+        Patch(facecolor=TRUE, edgecolor=TRUE, label=f"true {noun}, hidden from the search"),
     ]
+
+
+def short_motifs(ax):
     blank(
         ax,
-        "Short motifs and disordered regions",
-        "Does it still work when the label is a few residues long,\n"
-        "or the region has no fixed shape?",
-        handles,
+        "Short linear motifs (ELM)",
+        "Can a motif only a few residues long be moved to\n"
+        "the matching protein of another species?",
+        label_keys("motif"),
     )
-    # Top: a motif a few residues wide, shown small on a long protein.
-    ax.text(0, 58, "Motif of 3 to 10 residues (ELM)", va="bottom", fontstyle="italic")
-    protein(ax, 2, 42, 50)
-    label_box(ax, 24, 26.5, 50, "known")
-    arrow(ax, (45, 50), (55, 50))
-    protein(ax, 58, 98, 50)
-    label_box(ax, 73, 76.5, 50, "placed")
-    protein(ax, 58, 98, 41)
-    label_box(ax, 73.5, 76, 41, "true", h=5)
-    ax.text(56, 41, "the answer", ha="right", va="center")
-    # Bottom: a region with no fixed shape, drawn as a wavy stretch of the chain.
-    ax.text(0, 29, "Disordered region (DisProt): the wavy stretch", va="bottom", fontstyle="italic")
-    protein(ax, 2, 14, 21)
-    wavy(ax, 14, 30, 21, KNOWN, lw=1.8)
-    protein(ax, 30, 42, 21)
-    arrow(ax, (45, 21), (55, 21))
-    protein(ax, 58, 68, 21)
-    wavy(ax, 68, 86, 21, BACKBONE)
-    protein(ax, 86, 98, 21)
-    ax.add_patch(Rectangle((67, 16.5), 20, 9, facecolor="none", edgecolor=SEARCH, lw=1.2, zorder=3))
-    protein(ax, 58, 69, 7)
-    wavy(ax, 69, 85, 7, TRUE, lw=1.8)
-    protein(ax, 85, 98, 7)
-    ax.text(56, 7, "the answer", ha="right", va="center")
-    ax.text(22, 45, "protein with the label", ha="center", va="top")
-    ax.text(98, 55, "related protein", ha="right", va="bottom")
+    icon(ax, "human", 0, 36, 7, 18)
+    ax.text(8, 53, "human protein", va="bottom")
+    protein(ax, 8, 46, 45)
+    label_box(ax, 26, 28.5, 45, "known")
+    # The motif again, enlarged, so its size in residues can be read.
+    ax.add_patch(Rectangle((14, 18), 26, 12, facecolor="white", edgecolor=KNOWN, lw=0.9))
+    for x_small, x_big in [(26, 14), (28.5, 40)]:
+        ax.plot([x_small, x_big], [41.5, 30], color=BACKBONE, lw=0.4)
+    ax.text(27, 24, "K E N", ha="center", va="center", family="monospace")
+    ax.text(27, 16, "3 to 10 residues,\ne.g. the KEN box", ha="center", va="top")
+    arrow(ax, (47, 45), (53, 45))
+    icon(ax, "mouse", 54, 38, 8, 14)
+    ax.text(63, 53, "mouse protein", va="bottom")
+    protein(ax, 63, 99, 45)
+    label_box(ax, 80, 83.5, 45, "placed")
+    protein(ax, 63, 99, 24)
+    label_box(ax, 80.5, 83, 24, "true", h=5)
+    ax.text(63, 29, "the answer", va="bottom")
+    ax.text(99, 12, "right if the two overlap", ha="right", va="top")
+
+
+def disordered_regions(ax):
+    blank(
+        ax,
+        "Disordered regions (DisProt)",
+        "Can a function label be moved onto a region with no\n"
+        "fixed shape, where there is no structure to match?",
+        label_keys("label"),
+    )
+    ax.text(2, 53, "protein in DisProt", va="bottom")
+    protein(ax, 2, 14, 45)
+    wavy(ax, 14, 32, 45, KNOWN, lw=1.8)
+    protein(ax, 32, 44, 45)
+    arrow(ax, (47, 45), (53, 45))
+    ax.text(57, 53, "related protein", va="bottom")
+    protein(ax, 57, 68, 45)
+    wavy(ax, 68, 86, 45, BACKBONE)
+    protein(ax, 86, 99, 45)
+    ax.add_patch(Rectangle((67, 40), 20, 10, facecolor="none", edgecolor=SEARCH, lw=1.2, zorder=3))
+    ax.text(57, 29, "the answer", va="bottom")
+    protein(ax, 57, 69, 22)
+    wavy(ax, 69, 85, 22, TRUE, lw=1.8)
+    protein(ax, 85, 99, 22)
+    wavy(ax, 2, 12, 22, BACKBONE)
+    ax.text(14, 22, "wavy line: a stretch with\nno fixed shape", va="center")
+    ax.text(99, 10, "right if the two overlap", ha="right", va="top")
 
 
 def scope_ranking(ax):
@@ -360,54 +391,57 @@ def dark_proteins(ax):
         "does kmerseek still match a protein with a known domain?",
         handles,
     )
-    icon(ax, "human", 0, 31, 7, 18)
-    ax.text(8, 46, "human protein", va="bottom")
-    protein(ax, 8, 32, 40)
+    icon(ax, "mouse", 0, 34, 8, 12)
+    ax.text(9, 46, "mouse protein", va="bottom")
+    protein(ax, 9, 32, 40)
     ax.text(0, 56, "phmmer, jackhmmer,\nMMseqs2: no hit", va="bottom")
     ax.text(0, 33, "kmerseek: a hit with\na known domain?", va="top")
-    # Swiss-Prot sorted by how closely each protein's organism is related to the query's.
-    # One row per taxonomic rank, each rank's group drawn around the ranks inside it. The
-    # run drawn here takes out the query's order; the other four runs stop at another rank.
-    ranks = [
-        ("species", "human"),
-        ("genus", "Homo"),
-        ("family", "great apes"),
-        ("order", "primates"),
-        ("class", "mammals"),
+    # Swiss-Prot sorted by how closely each protein's organism is related to the mouse, one
+    # row per taxonomic rank, with the number of proteins each rank adds. The search drawn
+    # here takes out the order; the other four stop at another rank.
+    counts = json.loads(CLADE_COUNTS.read_text())
+    c, total = counts["counts"]["mouse"], counts["entries"]
+    ranks = ["species", "genus", "family", "order", "class"]
+    names = ["Mus musculus", "Mus", "Muridae", "Rodentia", "Mammalia"]
+    added = [c["species"]] + [c[b] - c[a] for a, b in zip(ranks, ranks[1:])]
+    rows = [
+        (f"{r}: {n}", f"{'' if i == 0 else '+'}{k:,}")
+        for i, (r, n, k) in enumerate(zip(ranks, names, added))
     ]
-    row_h, top, removed_through = 8.5, 64, 4
-    n_rows = len(ranks) + 2
+    rows.append(("all other organisms", f"{total - c['class']:,}"))
+    row_h, top, removed_through = 9.5, 64, 4
     ax.add_patch(
         Rectangle(
-            (45, top - n_rows * row_h),
-            54.5,
-            n_rows * row_h,
+            (41, top - len(rows) * row_h),
+            58.5,
+            len(rows) * row_h,
             facecolor="none",
             edgecolor=BACKBONE,
             lw=0.7,
         )
     )
-    rows = [f"{rank}: {group}" for rank, group in ranks] + ["other vertebrates", "all other life"]
-    icons = {4: "mouse", 5: "zebrafish", 6: "fly"}
-    for i, text in enumerate(rows):
+    icons = {4: "human", 5: "fly"}
+    for i, (text, n) in enumerate(rows):
         y = top - (i + 0.5) * row_h
         if i:
-            ax.plot([45, 99.5], [y + row_h / 2] * 2, color=BACKBONE, lw=0.3)
-        ax.text(47, y, text, va="center")
+            ax.plot([41, 99.5], [y + row_h / 2] * 2, color=BACKBONE, lw=0.3)
+        ax.text(42.5, y, text, va="center")
+        ax.text(83, y, n, va="center", ha="right")
         taken_out = i < removed_through
         if taken_out:
-            ax.plot([77, 92], [y, y], color=KNOWN, lw=0.9, ls=DOTTED)
+            ax.plot([85, 93], [y, y], color=KNOWN, lw=0.9, ls=DOTTED)
         else:
-            protein(ax, 77, 92, y)
-        label_box(ax, 81, 88, y, "removed" if taken_out else "known", h=5)
+            protein(ax, 85, 93, y)
+        label_box(ax, 87, 91, y, "removed" if taken_out else "known", h=5)
         if i in icons:
-            icon(ax, icons[i], 93, y - 3, 5.5, 6)
-    arrow(ax, (34, 38), (44.5, top - 5.5 * row_h), rad=0.15)
-    ax.text(45, 66, "Swiss-Prot, closest relatives first", va="bottom")
+            icon(ax, icons[i], 94, y - 3.5, 5, 7)
+    arrow(ax, (34, 38), (40.5, top - 4.5 * row_h), rad=0.15)
+    ax.text(41, 66, "Swiss-Prot proteins, closest relatives first", va="bottom")
     ax.text(
         0,
         0,
-        "Five runs: take out the\nquery's species, then its\ngenus, family, order\n(drawn here) or class",
+        "Five searches: take out the\nmouse's species, then its\ngenus, family, order\n"
+        "(drawn here) or class",
         va="bottom",
     )
 
@@ -416,31 +450,36 @@ def pfam_added_later(ax):
     blank(
         ax,
         "Domains Pfam added later",
-        "Would a search with what Pfam knew in 2020 have placed\n"
-        "a domain that Pfam only described by 2026?",
+        "Would a search run in 2020 have found the domain\n" "that Pfam gave this protein by 2026?",
         [key("known"), key("placed"), key("true")],
     )
-    # Time runs left to right along the bottom.
-    arrow(ax, (2, 12), (99, 12), color="black", lw=0.8)
-    for x, year, release in [(24, "2020", "Pfam 33.1"), (78, "2026", "Pfam 38.2")]:
-        ax.plot([x, x], [10, 14], color="black", lw=0.8)
-        ax.text(x, 8, f"{year}\n{release}", ha="center", va="top")
-    ax.text(99, 14, "time", ha="right", va="bottom")
-    ax.plot([51, 51], [16, 62], color=BACKBONE, lw=0.5, ls=(0, (2, 2)))
-    # 2020: what is known, and the search.
-    ax.text(4, 60, "a protein Pfam had annotated", va="bottom")
-    protein(ax, 4, 44, 54)
-    label_box(ax, 14, 30, 54, "known")
-    arrow(ax, (24, 49), (24, 40))
-    ax.text(26, 44.5, "search", va="center")
-    protein(ax, 4, 44, 34)
-    label_box(ax, 16, 32, 34, "placed")
-    ax.text(4, 28, "query: no domain known there", va="top")
-    # 2026: the same query, now with a domain.
-    protein(ax, 58, 98, 34)
-    label_box(ax, 71, 86, 34, "true")
-    ax.text(58, 28, "same query: Pfam has since\ndescribed a domain there", va="top")
-    ax.text(78, 52, "right if the two\nboxes overlap", ha="center", va="center")
+    # Time runs left to right along the top; everything under a tick is that year's state.
+    arrow(ax, (1, 58), (99.5, 58), color="black", lw=0.8)
+    for x, label in [(24, "t0 = 2020 (Pfam 33.1)"), (77, "t1 = 2026 (Pfam 38.2)")]:
+        ax.plot([x, x], [56, 60], color="black", lw=0.8)
+        ax.text(x, 61, label, ha="center", va="bottom", fontweight="bold")
+    ax.plot([51, 51], [2, 55], color=BACKBONE, lw=0.5, ls=(0, (2, 2)))
+    # t0: a database protein has the domain; the query has none; the search is run.
+    ax.text(2, 50, "database protein, domain known", va="bottom")
+    protein(ax, 2, 46, 45)
+    label_box(ax, 14, 30, 45, "known")
+    arrow(ax, (23, 40), (23, 26))
+    ax.text(25, 33, "search, at t0", va="center")
+    protein(ax, 2, 46, 20)
+    label_box(ax, 16, 32, 20, "placed")
+    ax.text(2, 14, "query: Pfam has no domain\nfor it yet", va="top")
+    # t1: the same query, which Pfam has now given a domain.
+    arrow(ax, (47, 20), (55, 20), color=BACKBONE, lw=0.6)
+    protein(ax, 56, 99, 20)
+    label_box(ax, 69, 85, 20, "true")
+    ax.text(56, 14, "the same query: Pfam has\nsince given it a domain", va="top")
+    ax.text(
+        77,
+        40,
+        "right if the box placed at t0\nand the domain known at t1\nare the same family and overlap",
+        ha="center",
+        va="center",
+    )
 
 
 def speed(ax):
@@ -462,8 +501,9 @@ def speed(ax):
 
 DRAWINGS = {
     "pfam_domains_across_species": pfam_across_species,
-    "short_motifs_and_disordered_regions": short_and_disordered,
     "scope40_ranking": scope_ranking,
+    "short_linear_motifs_elm": short_motifs,
+    "disordered_regions_disprot": disordered_regions,
     "proteins_other_tools_find_nothing_for": dark_proteins,
     "domains_pfam_added_later": pfam_added_later,
     "speed_swissprot": speed,
@@ -480,10 +520,12 @@ def main():
         draw(fig.add_axes([0.03, 0.03, 0.94, 0.94]))
         pf.save(fig, f"figures/benchmark_tests_{name}")
         plt.close(fig)
-    fig = plt.figure(figsize=((2 * w + 5) * pf.MM, 3 * h * pf.MM))
+    n_rows = (len(DRAWINGS) + 1) // 2
+    fig = plt.figure(figsize=((2 * w + 5) * pf.MM, n_rows * h * pf.MM))
     for i, draw in enumerate(DRAWINGS.values()):
         row, col = divmod(i, 2)
-        draw(fig.add_axes([0.015 + col * 0.50, 0.675 - row * 0.333, 0.47, 0.31]))
+        bottom = 1 - (row + 1) / n_rows + 0.008
+        draw(fig.add_axes([0.015 + col * 0.50, bottom, 0.47, 1 / n_rows - 0.02]))
     pf.save(fig, "figures/benchmark_tests_all")
     plt.close(fig)
 

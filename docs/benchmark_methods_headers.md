@@ -7,7 +7,7 @@ stands. Numbers come from the pull requests and notebooks named in each entry an
 
 ![What each benchmark tests](../figures/benchmark_tests_all.png)
 
-**Figure.** What each benchmark tests, six drawings shown together. Each is also saved on
+**Figure.** What each benchmark tests, seven drawings shown together. Each is also saved on
 its own as `figures/benchmark_tests_<name>.svg` and `.png`, to become panel a of that
 benchmark's figure. A protein is a line and a domain or motif is a box. Blue is a label
 known in the database, orange is what the search matched and placed, green is the true
@@ -154,6 +154,20 @@ jackhmmer and MMseqs2 all leave without one once the query's close relatives are
   at all, which is a very hard test. Repeat it five times, taking out the query's species,
   then its genus, family, order and class, and report how the matches fall off from one
   level to the next.
+- Proteins in Swiss-Prot at each level (laptop copy of the flat file dated 2025-07-03,
+  572,970 entries; `data/swissprot_clade_counts/human_mouse_clade_counts.json`):
+
+  | Level | Mouse | Proteins | Human | Proteins |
+  |---|---|---|---|---|
+  | species | *Mus musculus* | 17,228 | *Homo sapiens* | 20,417 |
+  | genus | *Mus* | 17,273 | *Homo* | 20,418 |
+  | family | Muridae | 25,631 | Hominidae | 23,975 |
+  | order | Rodentia | 27,199 | Primates | 27,189 |
+  | class | Mammalia | 67,893 | Mammalia | 67,893 |
+
+  The genus level adds almost nothing: 45 proteins for mouse (7 of them from *Mus musculus*
+  subspecies, 38 from ten other *Mus* species) and 1 for human (a Neanderthal entry). So
+  removing the genus is nearly the same search as removing the species.
 
 ## 11. Domains Pfam added later
 
