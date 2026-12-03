@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="239.76pt" height="139.8132pt" viewBox="0 0 239.76 139.8132" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="239.76pt" height="166.2624pt" viewBox="0 0 239.76 166.2624" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-03T12:02:17.270613</dc:date>
+    <dc:date>2026-12-03T14:19:16.227813</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -21,8 +21,8 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 139.8132 
-L 239.76 139.8132 
+   <path d="M 0 166.2624 
+L 239.76 166.2624 
 L 239.76 0 
 L 0 0 
 z
@@ -30,123 +30,153 @@ z
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 181.4688 97.977906 
-L 212.2632 97.977906 
-L 212.2632 52.78995 
-L 181.4688 52.78995 
+    <path d="M 176.7312 80.680464 
+L 209.8944 80.680464 
+L 209.8944 69.243696 
+L 176.7312 69.243696 
 z
-" clip-path="url(#p58a1010000)" style="fill: #e4e4e4"/>
-   </g>
-   <g id="line2d_1">
-    <path d="M 53.5536 47.997288 
-L 110.4048 47.997288 
-" clip-path="url(#p58a1010000)" style="fill: none; stroke: #555555"/>
-   </g>
-   <g id="line2d_2">
-    <path d="M 138.8304 47.997288 
-L 235.9512 47.997288 
-" clip-path="url(#p58a1010000)" style="fill: none; stroke: #555555"/>
-   </g>
-   <g id="line2d_3">
-    <path d="M 138.8304 102.770568 
-L 235.9512 102.770568 
-" clip-path="url(#p58a1010000)" style="fill: none; stroke: #555555"/>
-   </g>
-   <g id="line2d_4">
-    <path d="M 4.9932 47.997288 
-L 12.0996 47.997288 
-" clip-path="url(#p58a1010000)" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_5">
-    <path d="M 4.9932 102.770568 
-L 12.0996 102.770568 
-" clip-path="url(#p58a1010000)" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pcd48758e49)" style="fill: #dcdcdc"/>
    </g>
    <g id="patch_3">
-    <path d="M 67.7664 52.78995 
-L 96.192 52.78995 
-L 96.192 43.204626 
-L 67.7664 43.204626 
+    <path d="M 6.1776 29.581282 
+Q 6.1776 78.231292 6.1776 125.986875 
+" clip-path="url(#pcd48758e49)" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 7.3776 123.586875 
+L 6.1776 125.986875 
+L 4.9776 123.586875 
 z
-" clip-path="url(#p58a1010000)" style="fill: #0072b2; stroke: #0072b2; stroke-width: 0.5; stroke-linejoin: miter"/>
+" clip-path="url(#pcd48758e49)" style="stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 15.6528 63.525312 
+L 81.9792 63.525312 
+" clip-path="url(#pcd48758e49)" style="fill: none; stroke: #555555"/>
    </g>
    <g id="patch_4">
-    <path d="M 176.7312 52.78995 
-L 212.2632 52.78995 
-L 212.2632 43.204626 
-L 176.7312 43.204626 
+    <path d="M 121.0644 107.63856 
+L 234.7668 107.63856 
+Q 238.32 107.63856 238.32 105.187824 
+L 238.32 34.933392 
+Q 238.32 32.482656 234.7668 32.482656 
+L 121.0644 32.482656 
+Q 117.5112 32.482656 117.5112 34.933392 
+L 117.5112 105.187824 
+Q 117.5112 107.63856 121.0644 107.63856 
+L 121.0644 107.63856 
 z
-" clip-path="url(#p58a1010000)" style="fill: #ffffff; stroke: #d55e00; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#pcd48758e49)" style="fill: none; stroke: #888888; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 124.6176 63.525312 
+L 233.5824 63.525312 
+" clip-path="url(#pcd48758e49)" style="fill: none; stroke: #555555"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 124.6176 86.398848 
+L 233.5824 86.398848 
+" clip-path="url(#pcd48758e49)" style="fill: none; stroke: #555555"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 2.6244 63.525312 
+L 9.7308 63.525312 
+" clip-path="url(#pcd48758e49)" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 2.6244 86.398848 
+L 9.7308 86.398848 
+" clip-path="url(#pcd48758e49)" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: square"/>
    </g>
    <g id="patch_5">
-    <path d="M 181.4688 107.56323 
-L 217.0008 107.56323 
-L 217.0008 97.977906 
-L 181.4688 97.977906 
+    <path d="M 29.8656 69.243696 
+L 63.0288 69.243696 
+L 63.0288 57.806928 
+L 29.8656 57.806928 
 z
-" clip-path="url(#p58a1010000)" style="fill: #009e73; stroke: #009e73; stroke-width: 0.5; stroke-linejoin: miter"/>
-   </g>
-   <g id="line2d_6">
-    <path d="M 105.288192 132.895872 
-L 108.367632 137.003868 
-L 113.815872 127.418544 
-" clip-path="url(#p58a1010000)" style="fill: none; stroke: #009e73; stroke-width: 1.6; stroke-linecap: round"/>
-   </g>
-   <g id="text_1">
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="1.44" y="6.450469" transform="rotate(-0 1.44 6.450469)">Domains Pfam added later</text>
-   </g>
-   <g id="text_2">
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(15.6528 46.114835)">2020</text>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(15.6528 53.508804)">Pfam 33.1</text>
-   </g>
-   <g id="text_3">
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(15.6528 100.888115)">2026</text>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(15.6528 108.282084)">Pfam 38.2</text>
-   </g>
-   <g id="text_4">
-    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="81.9792" y="38.390046" transform="rotate(-0 81.9792 38.390046)">known domain</text>
-   </g>
-   <g id="text_5">
-    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="194.4972" y="38.390046" transform="rotate(-0 194.4972 38.390046)">predicted domain</text>
-   </g>
-   <g id="text_6">
-    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(138.8304 61.908415)">no domain</text>
-    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(138.8304 69.312227)">known yet</text>
-   </g>
-   <g id="text_7">
-    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="199.2348" y="115.397675" transform="rotate(-0 199.2348 115.397675)">domain added by Pfam</text>
-   </g>
-   <g id="text_8">
-    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="134.0928" y="104.580177" transform="rotate(-0 134.0928 104.580177)">same protein</text>
-   </g>
-   <g id="text_9">
-    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="235.9512" y="134.707122" transform="rotate(-0 235.9512 134.707122)">correct if same family and overlapping</text>
+" clip-path="url(#pcd48758e49)" style="fill: #0072b2; stroke: #0072b2; stroke-width: 0.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
-    <path d="M 8.5464 22.607981 
-Q 8.5464 78.122687 8.5464 132.742966 
-" clip-path="url(#p58a1010000)" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
-    <path d="M 9.7464 130.342966 
-L 8.5464 132.742966 
-L 7.3464 130.342966 
+    <path d="M 171.9936 69.243696 
+L 209.8944 69.243696 
+L 209.8944 57.806928 
+L 171.9936 57.806928 
 z
-" clip-path="url(#p58a1010000)" style="stroke: #000000; stroke-width: 0.8; stroke-linecap: round"/>
+" clip-path="url(#pcd48758e49)" style="fill: #ffffff; stroke: #d55e00; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
-    <path d="M 117.14628 47.997288 
-Q 123.436837 47.997288 128.609359 47.997288 
-" clip-path="url(#p58a1010000)" style="fill: none; stroke: #d55e00; stroke-linecap: round"/>
-    <path d="M 126.209359 46.797288 
-L 128.609359 47.997288 
-L 126.209359 49.197288 
+    <path d="M 176.7312 92.117232 
+L 214.632 92.117232 
+L 214.632 80.680464 
+L 176.7312 80.680464 
 z
-" clip-path="url(#p58a1010000)" style="fill: #d55e00; stroke: #d55e00; stroke-linecap: round"/>
+" clip-path="url(#pcd48758e49)" style="fill: #009e73; stroke: #009e73; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="1.44" y="6.450469" transform="rotate(-0 1.44 6.450469)">Would a 2020 search find a domain Pfam added later?</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #555555" x="1.44" y="16.427669" transform="rotate(-0 1.44 16.427669)">Domains Pfam added later. Made-up example.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(13.284 34.246258)">2020: predict</text>
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(13.284 41.742602)">using Pfam 33.1</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="46.4472" y="65.567959" transform="rotate(-0 46.4472 65.567959)">family A</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #333333" x="46.4472" y="54.980604" transform="rotate(-0 46.4472 54.980604)">database protein</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #333333" x="121.0644" y="39.228079" transform="rotate(-0 121.0644 39.228079)">the same query protein</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #333333" x="190.944" y="65.567959" transform="rotate(-0 190.944 65.567959)">family A</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="190.944" y="53.964942" transform="rotate(-0 190.944 53.964942)">predicted domain</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="195.6816" y="88.441495" transform="rotate(-0 195.6816 88.441495)">family A</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="179.1" y="99.663749" transform="rotate(-0 179.1 99.663749)">domain Pfam added by 2026</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(13.284 86.507845)">2026: evaluate</text>
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(13.284 94.004188)">using Pfam 38.2</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(125.461669 130.706405)">Counts when the family is the same</text>
+    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(156.181825 138.192249)">and the positions overlap.</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #555555" x="235.9512" y="154.485797" transform="rotate(-0 235.9512 154.485797)">In 2020 the query had no Pfam domain at all.</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 88.717499 63.525312 
+Q 99.745659 63.525312 109.879392 63.525312 
+" clip-path="url(#pcd48758e49)" style="fill: none; stroke: #888888; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 107.879392 62.525312 
+L 109.879392 63.525312 
+L 107.879392 64.525312 
+z
+" clip-path="url(#pcd48758e49)" style="fill: #888888; stroke: #888888; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 88.717499 86.398848 
+Q 99.745659 86.398848 109.879392 86.398848 
+" clip-path="url(#pcd48758e49)" style="fill: none; stroke: #888888; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 107.879392 85.398848 
+L 109.879392 86.398848 
+L 107.879392 87.398848 
+z
+" clip-path="url(#pcd48758e49)" style="fill: #888888; stroke: #888888; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="p58a1010000">
-   <rect x="1.44" y="1.44" width="236.88" height="136.9332"/>
+  <clipPath id="pcd48758e49">
+   <rect x="1.44" y="1.44" width="236.88" height="163.3824"/>
   </clipPath>
  </defs>
 </svg>

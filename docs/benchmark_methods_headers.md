@@ -9,12 +9,14 @@ stands. Numbers come from the pull requests and notebooks named in each entry an
 
 **Figure.** What each benchmark tests, seven drawings shown together. Each is also saved on
 its own as `figures/benchmark_tests_<name>.svg` and `.png`, to become panel a of that
-benchmark's figure. A protein is a line and a domain or motif is a box. Blue is a label
-known in the database, orange is what the search matched or predicted, green is the true
-label, which the search never sees. Every mark is labelled where it sits, and the
-prediction is drawn directly above the truth on the same protein, with a grey band where
-the two coincide. The organism drawings are simple shapes made in the script, not published
-silhouettes. Drawn by `scripts/make_benchmark_test_drawings.py`.
+benchmark's figure. Each title is the question the test asks, with the data set named under
+it. A protein is a line and a domain or motif is a box. Blue is a label the search can see
+in the database, orange is what the search matched or predicted, green is the known answer,
+hidden during the search. The prediction and the known answer are two lines of the same
+protein, and a grey band marks the residues they share. Grey arrows only show the order of
+steps. Six drawings are made-up examples, not results; only the speed drawing shows
+measurements. The five searches with relatives removed are planned, not run. Drawn by
+`scripts/make_benchmark_test_drawings.py`.
 
 Two terms used below. Fmax is the best F1 score (the balance of precision and recall) over
 all score cut-offs; higher is better. A setting is one alphabet with one k-mer length, for
@@ -30,7 +32,7 @@ example dayhoff6 at k = 9.
 | 4. Shuffled queries | How many calls does a query with no relatives get? | Done |
 | 5. Combining settings | Do several settings together beat the best one? | Draft |
 | 6. Short linear motifs (ELM) | Does it work on labels of 3 to 10 residues? | Done, negative |
-| 7. Disordered regions (DisProt) | Does it work where there is no fixed structure? | Run stopped part-way |
+| 7. Disordered regions (DisProt) | Does it still rank related proteins first when the query is disordered? | Run stopped part-way |
 | 8. Globins, lysozymes and cystatins | Does it reach very distant relatives in well-known families? | Done |
 | 9. SCOPe40 | Do proteins of the same family or fold rank first? | Done for k from k_min up; shorter k unfinished |
 | 10. Proteins other tools find nothing for | Does kmerseek find anything where phmmer, jackhmmer and MMseqs2 do not? | Done, negative |
@@ -121,10 +123,18 @@ species' protein to its relative in another, where alignment tools have little t
 
 ## 7. Disordered regions (DisProt)
 
-**Key sentence.** We asked whether kmerseek can move a function label onto a disordered
-region, which has no fixed structure for a structure-based tool to match.
+**Key sentence.** We asked whether kmerseek still ranks related proteins first when the
+query protein is disordered, where a structure-based tool has no fixed structure to match.
 
-- DisProt regions and their function labels. Notebook 251; PRs 53, 115.
+- Queries: human proteins in DisProt, put in three groups by their mean disorder score:
+  ordered (under 0.2), partly disordered (0.2 to 0.5) and disordered (over 0.5).
+- Whole proteins are searched. A hit is right when it shares a Pfam family with the query.
+  Each group gets its own precision-recall score.
+- The scoring does not read where on the protein a match fell, so it cannot say whether the
+  disordered segment itself was matched (`nextflow-runs/disprot-benchmark/bin/evaluate_disprot_benchmark.py`).
+  An earlier version of this section and its drawing described a function label moved onto
+  a disordered region; that is not what the pipeline does.
+- Notebook 251; PRs 53, 115.
 - Stands at: the full run stopped at 716 of 1,353 tasks and the answer tables were never
   built, so there is no number.
 - Pipeline: `nextflow-runs/disprot-benchmark`.
