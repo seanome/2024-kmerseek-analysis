@@ -5,15 +5,14 @@ in the Methods, one key sentence saying what it tested, the data and tools, and 
 stands. Numbers come from the pull requests and notebooks named in each entry and from
 `data/paper_map.json`; none was re-computed for this file.
 
-![What each benchmark tests](../figures/benchmark_overview_what_each_benchmark_tests.png)
+![What each benchmark tests](../figures/benchmark_tests_all.png)
 
-**Figure.** What each benchmark tests. In every drawing a protein is a line and a labelled
-region (a domain or motif) is a box. Blue is a label already known in the database, orange
-is the stretch the search matched and the label it placed on the query, green is the true
-label, which the search never sees. **a**, Pfam domains across species. **b**, short motifs
-and disordered regions. **c**, SCOPe40. **d**, proteins other tools find nothing for.
-**e**, domains Pfam added between 2020 and 2026. **f**, search time for 1,000 queries
-against Swiss-Prot. Drawn by `scripts/make_benchmark_overview_figure.py`.
+**Figure.** What each benchmark tests, six drawings shown together. Each is also saved on
+its own as `figures/benchmark_tests_<name>.svg` and `.png`, to become panel a of that
+benchmark's figure. A protein is a line and a domain or motif is a box. Blue is a label
+known in the database, orange is what the search matched and placed, green is the true
+label, which the search never sees. The organism drawings are simple shapes made in the
+script, not published silhouettes. Drawn by `scripts/make_benchmark_test_drawings.py`.
 
 Two terms used below. Fmax is the best F1 score (the balance of precision and recall) over
 all score cut-offs; higher is better. A setting is one alphabet with one k-mer length, for
@@ -43,7 +42,9 @@ example dayhoff6 at k = 9.
 **Key sentence.** We asked whether a kmerseek match between a human protein and a protein of
 another species puts a Pfam domain on the right residues of the human protein.
 
-- Queries: 998 human proteins (chromosome 6, plus partners of the MHC on other chromosomes).
+- Queries so far: 998 human proteins (chromosome 6, plus partners of the MHC on other
+  chromosomes). This was a test set, to check the pipeline and learn how long things take.
+  The run for the paper is every human protein against the same nine species.
 - Targets: nine Quest for Orthologs proteomes: mouse, chicken, zebrafish, *Ciona*, fly,
   worm, yeast, *Arabidopsis*, *E. coli*.
 - Each Pfam domain on a matched target protein is copied to the matched residues of the
@@ -149,6 +150,10 @@ jackhmmer and MMseqs2 all leave without one once the query's close relatives are
   best hits that could be judged, 726 were wrong. The dark proteins it does reach are rich
   in low-complexity sequence.
 - Notebook 279; PRs 30, 47, 57, 120.
+- Planned, not run (Olga, 2026-12-03): taking out the whole class leaves no close relative
+  at all, which is a very hard test. Repeat it five times, taking out the query's species,
+  then its genus, family, order and class, and report how the matches fall off from one
+  level to the next.
 
 ## 11. Domains Pfam added later
 
@@ -196,8 +201,9 @@ Checked on Sherlock on 2026-12-03.
 
 | Run | Stops it |
 |---|---|
-| kmerseek 0.5.0 on section 1, pilot then full (PR 226) | Sherlock's scratch clean-up deleted the 998-protein human file, the human Pfam table, the covariate files, the Swiss-Prot flat file and parts of the main clone's git history. Rebuild the inputs first. |
-| Rescoring the other tools with the corrected rule, the unfinished part | Same missing inputs. |
+| kmerseek 0.5.0 on section 1, pilot then full (PR 226) | Pilot submitted 2026-12-03 (jobs 54574157 exact, 54574160 extended) after the inputs deleted by Sherlock's scratch clean-up were restored from the laptop. The Swiss-Prot flat file and Pfam-N table were not restored, so it scores against Pfam only. The full run waits for the pilot. |
+| Rescoring the other tools with the corrected rule, the unfinished part | Needs the Swiss-Prot flat file and Pfam-N table restored first. |
 | DisProt full run (section 7) | Stopped at 716 of 1,353 tasks; the cause was never looked up. |
 | Pfam added later, full run (section 11) | Pilot not read yet. |
+| Section 10 at five taxonomic levels (species, genus, family, order, class) | Not planned in detail yet: the earlier run removed the class only. |
 | SCOPe40 below the shortest planned k (section 9) | 47 searches left; kmerseek 0.4, so a rerun on 0.5.0 would replace it. |
