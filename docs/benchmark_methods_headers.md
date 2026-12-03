@@ -240,7 +240,7 @@ Checked on Sherlock on 2026-12-03.
 
 | Run | Stops it |
 |---|---|
-| kmerseek 0.5.0 on section 1, pilot then full (PR 226) | The inputs deleted by Sherlock's scratch clean-up were restored from the laptop on 2026-12-03. The first pilot jobs (54574157 exact, 54574160 extended) stopped at once: `main.nf` defined two functions twice. That is fixed on PR 226, and the exact pilot was submitted again as job 54574502; the extended pilot waits for it. The Swiss-Prot flat file and Pfam-N table were not restored, so it scores against Pfam only. The full run waits for the pilot. |
+| kmerseek 0.5.0 on section 1, pilot then full (PR 226) | The inputs deleted by Sherlock's scratch clean-up were restored from the laptop on 2026-12-03. The first pilot jobs (54574157 exact, 54574160 extended) stopped at once: `main.nf` defined two functions twice. That is fixed on PR 226, but the next try (job 54574502) stopped too: the nine target proteomes and their Pfam tables had also been deleted. The proteomes were copied back and the tables rebuilt on Sherlock from the Pfam 38.2 regions file. The exact pilot is running as job 54588785; the extended pilot waits for it. The Swiss-Prot flat file and Pfam-N table were not restored, so it scores against Pfam only. The full run waits for the pilot. |
 | Rescoring the other tools with the corrected rule, the unfinished part | Needs the Swiss-Prot flat file and Pfam-N table restored first. |
 | DisProt full run (section 7) | Stopped at 716 of 1,353 tasks; the cause was never looked up. |
 | Pfam added later, full run (section 11) | Pilot not read yet. |
