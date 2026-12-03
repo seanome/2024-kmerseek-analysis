@@ -2168,18 +2168,13 @@ process encodeFastaPartition {
     """
 }
 
-// "1.63" stays "1.63", "2.0" becomes "2": the same string names the stored fit, the
-// file name and the command-line value, because kmerseek looks a fit up by exact penalty
-// and X-drop.
-def penaltyString = { double c ->
-    def sf = String.format('%.2f', c)
-    sf.contains('.') ? sf.replaceAll(/0+$/, '').replaceAll(/\.$/, '') : sf
-}
+// Penalties are spelled by penaltyString, defined above with the kmerseek_extend helpers:
+// the same string names the stored fit, the file name and the command-line value.
 def extendPenalties = { ->
     params.extra_encoded_penalties.toString().tokenize(',')*.trim().findAll { it }
         .collect { penaltyString(it as double) }.unique()
 }
-def extendXdrop = { String c ->
+def extraEncodedXdrop = { String c ->
     penaltyString((params.extra_encoded_xdrop_per_penalty as double) * (c as double))
 }
 
@@ -2231,7 +2226,7 @@ process kmerseekExtendIndex {
     def nq   = params.extra_encoded_ka_queries
     def more = pens.drop(1).collect { c ->
         "kmerseek calibrate --target ${idx} --extend-mismatch-penalty ${c} " +
-        "--extend-xdrop ${extendXdrop(c)} --ka-queries ${nq} " +
+        "--extend-xdrop ${extraEncodedXdrop(c)} --ka-queries ${nq} " +
         "--ka-survival-out ${idx}/ka_survival.C${c}.csv 2>&1 | tee -a index.log"
     }.join('\n    ')
     """
@@ -2239,7 +2234,7 @@ process kmerseekExtendIndex {
     kmerseek index \\
         --alphabet ${cli_flag} --ksize ${ksize} \\
         --input  ${species_fasta} --output ${idx} \\
-        --extend-mismatch-penalty ${pens[0]} --extend-xdrop ${extendXdrop(pens[0])} \\
+        --extend-mismatch-penalty ${pens[0]} --extend-xdrop ${extraEncodedXdrop(pens[0])} \\
         --ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${pens[0]}.csv \\
         --kmer-stats-out ${idx}/spectrum.csv.gz 2>&1 | tee index.log
     ${more}
@@ -2281,7 +2276,7 @@ process kmerseekExtendSearch {
     kmerseek search \\
         --alphabet ${cli_flag} --ksize ${ksize} \\
         --query  ${human_fasta} --target ${index_dir} \\
-        --extend-mismatch-penalty ${penalty} --extend-xdrop ${extendXdrop(penalty)} \\
+        --extend-mismatch-penalty ${penalty} --extend-xdrop ${extraEncodedXdrop(penalty)} \\
         --ka-queries 0 \\
         --chain-max-gap ${params.extra_encoded_chain_max_gap} \\
         --chain-max-shift ${params.extra_encoded_chain_max_shift} \\
@@ -5082,7 +5077,7 @@ workflow randomAlphabets {
     |  randomAlphabets
     |  arms    : ${ARMS*.name.join(', ')}
     |  ksizes  : ${ksizes.join(', ')}, low-complexity mask off
-    |  extend  : C = ${PENALTIES.join(', ')}, X-drop ${PENALTIES.collect { extendXdrop(it) }.join(', ')}, chain gap ${params.extra_encoded_chain_max_gap} / shift ${params.extra_encoded_chain_max_shift}
+    |  extend  : C = ${PENALTIES.join(', ')}, X-drop ${PENALTIES.collect { extraEncodedXdrop(it) }.join(', ')}, chain gap ${params.extra_encoded_chain_max_gap} / shift ${params.extra_encoded_chain_max_shift}
     |  image   : ${params.kmerseek_image}
     |  query   : ${human_fasta} (${human_label})
     |  targets : ${targets*.get(0).join(', ')}
