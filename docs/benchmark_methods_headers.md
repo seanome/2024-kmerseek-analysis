@@ -10,9 +10,11 @@ stands. Numbers come from the pull requests and notebooks named in each entry an
 **Figure.** What each benchmark tests, seven drawings shown together. Each is also saved on
 its own as `figures/benchmark_tests_<name>.svg` and `.png`, to become panel a of that
 benchmark's figure. A protein is a line and a domain or motif is a box. Blue is a label
-known in the database, orange is what the search matched and placed, green is the true
-label, which the search never sees. The organism drawings are simple shapes made in the
-script, not published silhouettes. Drawn by `scripts/make_benchmark_test_drawings.py`.
+known in the database, orange is what the search matched or predicted, green is the true
+label, which the search never sees. Every mark is labelled where it sits, and the
+prediction is drawn directly above the truth on the same protein, with a grey band where
+the two coincide. The organism drawings are simple shapes made in the script, not published
+silhouettes. Drawn by `scripts/make_benchmark_test_drawings.py`.
 
 Two terms used below. Fmax is the best F1 score (the balance of precision and recall) over
 all score cut-offs; higher is better. A setting is one alphabet with one k-mer length, for
@@ -100,7 +102,21 @@ setting.
 **Key sentence.** We asked whether kmerseek can move a motif of 3 to 10 residues from one
 species' protein to its relative in another, where alignment tools have little to hold on to.
 
-- ELM motif instances in eight species. Notebooks 250 and 253; PRs 51, 58, 69, 71, 72.
+- ELM is the Eukaryotic Linear Motif resource (elm.eu.org). Downloaded 2026-09-24: 4,277
+  motif instances in 353 classes, 4,047 of them marked "true positive" (supported by
+  experiments).
+- Queries: the 1,303 human proteins that carry one of the 2,160 usable instances. An instance
+  is usable when it lies inside the Quest for Orthologs 2020_04 human sequence and its class
+  pattern still matches there.
+- Targets: the nine Quest for Orthologs proteomes, whole proteins. Nothing was cut out or
+  padded: the motif was never searched on its own.
+- A match is right when its region on the human protein holds 80% or more of the motif's
+  residues. A second check asks whether the match also lands where the motif sits on the
+  human protein's one-to-one ortholog.
+- Separate from the search, the 10 residues on each side of a motif were compared between
+  human and ortholog, to see whether the surroundings are conserved enough to share a k-mer.
+- Notebooks 250 and 253; PRs 51, 58, 69, 71, 72. The code is on the branch
+  `olgabot/elm-cover-all-species`, not on `main`.
 - Result: kmerseek places no motif that all the other tools miss.
 
 ## 7. Disordered regions (DisProt)
@@ -154,20 +170,29 @@ jackhmmer and MMseqs2 all leave without one once the query's close relatives are
   at all, which is a very hard test. Repeat it five times, taking out the query's species,
   then its genus, family, order and class, and report how the matches fall off from one
   level to the next.
-- Proteins in Swiss-Prot at each level (laptop copy of the flat file dated 2025-07-03,
-  572,970 entries; `data/swissprot_clade_counts/human_mouse_clade_counts.json`):
+- Proteins each level takes out of Swiss-Prot, counted on the laptop copy of the flat file
+  dated 2025-07-03 (572,970 entries; `data/swissprot_clade_counts/clade_counts_ten_species.json`).
+  The species column is the species itself, subspecies and strains included. Each later
+  column is what that level removes on top of the one before.
 
-  | Level | Mouse | Proteins | Human | Proteins |
-  |---|---|---|---|---|
-  | species | *Mus musculus* | 17,228 | *Homo sapiens* | 20,417 |
-  | genus | *Mus* | 17,273 | *Homo* | 20,418 |
-  | family | Muridae | 25,631 | Hominidae | 23,975 |
-  | order | Rodentia | 27,199 | Primates | 27,189 |
-  | class | Mammalia | 67,893 | Mammalia | 67,893 |
+  | Query species | species | + genus | + family | + order | + class | Class removed |
+  |---|---|---|---|---|---|---|---|
+  | human | 20,418 | 0 | 3,557 | 3,214 | 40,704 | Mammalia (67,893) |
+  | mouse | 17,237 | 51 | 8,343 | 1,568 | 40,694 | Mammalia (67,893) |
+  | chicken | 2,309 | 2 | 233 | 28 | 610 | Aves (3,182) |
+  | zebrafish | 3,351 | 9 | 17 | 274 | 2,019 | Actinopterygii (5,670) |
+  | ciona | 28 | 2 | 0 | 4 | 86 | Ascidiacea (120) |
+  | fly | 3,822 | 2,315 | 13 | 1,215 | 2,636 | Insecta (10,001) |
+  | worm | 4,489 | 598 | 7 | 304 | 0 | Chromadorea (5,398) |
+  | yeast | 7,924 | 56 | 3,440 | 0 | 81 | Saccharomycetes (11,501) |
+  | arabidopsis | 16,396 | 42 | 1,139 | 94 | 20,501 | Magnoliopsida (38,172) |
+  | ecoli | 23,267 | 703 | 23,548 | 15,859 | 60,132 | Gammaproteobacteria (123,509) |
 
-  The genus level adds almost nothing: 45 proteins for mouse (7 of them from *Mus musculus*
-  subspecies, 38 from ten other *Mus* species) and 1 for human (a Neanderthal entry). So
-  removing the genus is nearly the same search as removing the species.
+  The genus level is kept as a fifth level (Olga, 2026-12-03). It removes almost nothing
+  more than the species for human (0), mouse (51), chicken (2), zebrafish (9), *Ciona* (2),
+  yeast (56) and *Arabidopsis* (42), but a lot for fly (2,315, the other *Drosophila*
+  species), worm (598) and *E. coli* (703). The family level matters most for mouse (8,343,
+  mainly rat), yeast (3,440) and *E. coli* (23,548).
 
 ## 11. Domains Pfam added later
 
@@ -215,7 +240,7 @@ Checked on Sherlock on 2026-12-03.
 
 | Run | Stops it |
 |---|---|
-| kmerseek 0.5.0 on section 1, pilot then full (PR 226) | Pilot submitted 2026-12-03 (jobs 54574157 exact, 54574160 extended) after the inputs deleted by Sherlock's scratch clean-up were restored from the laptop. The Swiss-Prot flat file and Pfam-N table were not restored, so it scores against Pfam only. The full run waits for the pilot. |
+| kmerseek 0.5.0 on section 1, pilot then full (PR 226) | The inputs deleted by Sherlock's scratch clean-up were restored from the laptop on 2026-12-03. The first pilot jobs (54574157 exact, 54574160 extended) stopped at once: `main.nf` defined two functions twice. That is fixed on PR 226, and the exact pilot was submitted again as job 54574502; the extended pilot waits for it. The Swiss-Prot flat file and Pfam-N table were not restored, so it scores against Pfam only. The full run waits for the pilot. |
 | Rescoring the other tools with the corrected rule, the unfinished part | Needs the Swiss-Prot flat file and Pfam-N table restored first. |
 | DisProt full run (section 7) | Stopped at 716 of 1,353 tasks; the cause was never looked up. |
 | Pfam added later, full run (section 11) | Pilot not read yet. |
