@@ -2481,6 +2481,21 @@ run-midi-plus-hp-k35-k40: prefetch-images
 # against mouse and zebrafish: 8 indexes and 8 searches per mode. Run it first. It shows
 # that the pipeline's flags work on 0.5.0 and gives the first 0.5.0 memory and time records.
 #
+# M05_SET=genome searches every human protein in the QfO proteome (20600, from all
+# chromosomes) in place of the 998, against the same nine targets. The query FASTA, Pfam
+# answer key and structures come from $(M05_DATA)/qfo, /annotations and /structures, the
+# folders `make run` reads. Three things differ from the other two sets:
+#   * M05_COMBOS has no default and must be passed. The query load is about 21 times the
+#     998-protein run, so pick the settings from that run's scores first.
+#   * Its own outdir, results-0.5-<mode>-genome beside results/. kmerseekSearch stores
+#     human_vs_<species>...regions.parquet under the outdir with no record of the query
+#     set in the name, so sharing an outdir with a 998-protein run would hand back that
+#     run's searches as if they covered all 20600 proteins.
+#   * No memory or time record exists for 20600 queries on 0.5.0. Before launching, read
+#     the search rows of the 998-protein run's trace and set the asks from them. HEAD_TIME
+#     (12 h) can be raised on the command line.
+# The target indexes in kmerseek_index_0.5 hold one species each and are reused as they are.
+#
 # Its own index store, kmerseek_index_0.5: 0.5.0 cannot read an index built by an earlier
 # version (index format 8), and the names in results/kmerseek_index do not say who built
 # them. --db_cache is run-midi-plus's, so the human query staging and proteome disorder
@@ -2519,13 +2534,16 @@ M05_FULL_COMBOS := $(subst $(hplong_space),$(comma),$(strip \
                    $(foreach a,$(M05_HP),$(foreach k,$(M05_HP_K),$(a):$(k)))))
 M05_PILOT_COMBOS := protein20:5,dayhoff6:9,hp_thomas_dill2:19,hp_thomas_dill2:30
 m05_pilot    = $(filter pilot,$(M05_SET))
-M05_COMBOS  ?= $(if $(m05_pilot),$(M05_PILOT_COMBOS),$(M05_FULL_COMBOS))
+m05_genome   = $(filter genome,$(M05_SET))
+M05_COMBOS  ?= $(if $(m05_pilot),$(M05_PILOT_COMBOS),$(if $(m05_genome),,$(M05_FULL_COMBOS)))
 M05_TARGETS ?= $(if $(m05_pilot),mouse$(comma)zebrafish,$(MIDI_TARGETS))
-M05_NAME     = midi-plus-0.5-$(M05_MODE)$(if $(m05_pilot),-pilot,)
-M05_OUTDIR  ?= $(M05_DATA)/midi-plus/results-0.5-$(M05_MODE)$(if $(m05_pilot),-pilot,)
+M05_NAME     = midi-plus-0.5-$(M05_MODE)$(if $(m05_pilot),-pilot,)$(if $(m05_genome),-genome,)
+# Folder that holds the query's qfo/, annotations/ and structures/.
+M05_QUERY_DATA = $(M05_DATA)$(if $(m05_genome),,/midi-plus)
+M05_OUTDIR  ?= $(if $(m05_genome),$(M05_MAIN)/results-0.5-$(M05_MODE)-genome,$(M05_DATA)/midi-plus/results-0.5-$(M05_MODE)$(if $(m05_pilot),-pilot,))
 M05_MODE_ARG = $(if $(filter extend,$(M05_MODE)),--kmerseek_extend true,--kmerseek_exact_flags true)
 
-run-midi-plus-0.5: QUERY_SET_LABEL := $(MIDI_PLUS_QUERY_SET)
+run-midi-plus-0.5: QUERY_SET_LABEL = $(if $(m05_genome),,$(MIDI_PLUS_QUERY_SET))
 run-midi-plus-0.5: PREFETCH_CONTAINERS := $(M05_IMAGE)
 run-midi-plus-0.5: HEAD_TIME    := 12:00:00
 run-midi-plus-0.5: HEAD_JOBNAME  = nf-$(M05_NAME)
@@ -2533,9 +2551,11 @@ run-midi-plus-0.5: HEAD_SESSION  = m05$(M05_MODE)
 run-midi-plus-0.5: prefetch-images
 	$(call require_cluster)
 	@case "$(M05_MODE)" in exact|extend) ;; *) echo "  M05_MODE must be exact or extend, not '$(M05_MODE)'"; exit 1;; esac
-	@case "$(M05_SET)" in full|pilot) ;; *) echo "  M05_SET must be full or pilot, not '$(M05_SET)'"; exit 1;; esac
-	@test -d "$(M05_DATA)/midi-plus/qfo" || \
-	  { echo "  no $(M05_DATA)/midi-plus/qfo; set M05_MAIN to the clone that ran run-midi-plus"; exit 1; }
+	@case "$(M05_SET)" in full|pilot|genome) ;; *) echo "  M05_SET must be full, pilot or genome, not '$(M05_SET)'"; exit 1;; esac
+	@test -n "$(M05_COMBOS)" || \
+	  { echo "  M05_SET=genome needs M05_COMBOS=<alphabet:k,...>: choose the settings from the 998-protein run"; exit 1; }
+	@test -d "$(M05_QUERY_DATA)/qfo" || \
+	  { echo "  no $(M05_QUERY_DATA)/qfo; set M05_MAIN to the clone that ran run-midi-plus"; exit 1; }
 	mkdir -p run-$(M05_NAME)
 	cd run-$(M05_NAME) && \
 	  ml load biology nextflow && \
@@ -2550,9 +2570,9 @@ run-midi-plus-0.5: prefetch-images
 	    --skip_prostt5    true \
 	    --skip_multiqc    true \
 	    --run_hmmscan     false \
-	    --qfo_dir         $(M05_DATA)/midi-plus/qfo \
-	    --annotations     $(M05_DATA)/midi-plus/annotations \
-	    --structures      $(M05_DATA)/midi-plus/structures \
+	    --qfo_dir         $(M05_QUERY_DATA)/qfo \
+	    --annotations     $(M05_QUERY_DATA)/annotations \
+	    --structures      $(M05_QUERY_DATA)/structures \
 	    --outdir          $(M05_OUTDIR) \
 	    --db_cache        $(M05_MAIN)/results \
 	    --kmerseek_index_cache $(M05_INDEX) \
