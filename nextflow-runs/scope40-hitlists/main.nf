@@ -47,15 +47,20 @@ params.max_seqs  = 2000
 params.jackhmmer_iterations = 3
 params.mmseqs_iterations    = 3
 params.prostt5_weights = null   // a directory of ProstT5 weights; null = fetch once
-params.tools = 'foldseek,prostt5,mmseqs2_seqseq,mmseqs2_iterative,hmmer3_phmmer,hmmer3_jackhmmer,hhblits,tea_sensitive,tea_exact'
+params.tools = 'foldseek,prostt5,mmseqs2_seqseq,mmseqs2_iterative,hmmer3_phmmer,hmmer3_jackhmmer,hhblits,tea_sensitive,tea_exact,foldseek_tm,3di_sensitive,3di_exact'
 // TEA (Pantolini et al. 2026, bioRxiv 10.1101/2025.11.27.690975): tea_convert rewrites each
 // sequence in the 20-letter TEA alphabet with ESM-2 (needs a GPU), then MMseqs2 searches the
 // rewritten sequences with TEA's own substitution matrix (matcha.out, shipped in the tea
-// package). No container holds tea, so it runs from a virtual environment: `make tea-env`.
+// package). TEA has no published container and cannot be installed on a bare Sherlock node
+// (see the Makefile), so `make tea-env` installs it inside the PyTorch image below, into a
+// virtual environment on scratch, and teaConvert runs in that image.
 // The search command and the MMseqs2 version are the paper's (Methods 6.5).
 params.tea_env = "${params.scratch}/venvs/tea"
 params.tea_hf_cache = "${params.db_cache}/huggingface"
+params.tea_image = 'docker.io/pytorch/pytorch:2.8.0-cuda12.6-cudnn9-runtime'
 params.tea_mmseqs_image = 'quay.io/biocontainers/mmseqs2:18.8cc5c--hd6d6fdc_0'
+// Foldseek's 3Di substitution matrix, from the source of the release in foldseek_image.
+params.mat3di_url = 'https://raw.githubusercontent.com/steineggerlab/foldseek/10-941cd33/data/mat3di.out'
 
 // Containers: the pinned digests of qfo-pfam-region-benchmark.
 params.foldseek_image = 'quay.io/biocontainers/foldseek@sha256:1156a052f31b2afb85257c02e83a962f559c9752273fe1064ab735f90ac29d1a'
@@ -151,8 +156,10 @@ process foldseekSearch {
     tuple val('foldseek'), val('default'), val('real'), path('foldseek.default.real.hits.tsv.gz')
 
     script:
-    // Rows are named by structure file; strip the .ent (and a chain suffix Foldseek adds
-    // for multi-chain files) so they key on the SCOPe domain id.
+    // Rows are named by structure file, with a chain suffix for the 48 domains that span
+    // more than one chain ("d1w2w.1_A"; Foldseek 10.941cd33 writes no ".ent"). A SCOPe
+    // domain id is always 7 characters, so the first 7 are the id. The scorer keeps the
+    // best row of a pair that then appears twice.
     """
     set -euo pipefail
     mkdir -p tmp
@@ -160,8 +167,71 @@ process foldseekSearch {
         -s 9.5 -e ${params.evalue} --max-seqs ${params.max_seqs}
     foldseek convertalis ${db}/db ${db}/db result out.tsv --threads ${task.cpus} \\
         --format-output "query,target,bits,evalue"
-    awk -F'\\t' 'BEGIN{OFS="\\t"} {for (i = 1; i <= 2; i++) sub(/\\.ent(_[A-Za-z0-9]+)?\$/, "", \$i); print}' out.tsv \\
+    awk -F'\\t' 'BEGIN{OFS="\\t"} {\$1 = substr(\$1, 1, 7); \$2 = substr(\$2, 1, 7); print}' out.tsv \\
         | gzip -c > foldseek.default.real.hits.tsv.gz
+    """
+}
+
+// Foldseek's prefilter, then TM-align on what passes (--alignment-type 1), the paper's
+// "Foldseek-TM". Foldseek sorts these hits by the TM-score normalised by query length, so
+// that score (qtmscore) is the ranking column here; the fourth column is the mean of the
+// query- and target-normalised TM-scores, which Foldseek reports in its E-value field.
+// -a keeps the alignment, which the TM-score columns need.
+process foldseekTmSearch {
+    tag 'real'
+    container params.foldseek_image
+    publishDir "${params.outdir}/hits", mode: 'copy'
+    cpus 32
+    memory '32 GB'
+    time '12h'
+
+    input:
+    path db
+
+    output:
+    tuple val('foldseek_tm'), val('default'), val('real'), path('foldseek_tm.default.real.hits.tsv.gz')
+
+    script:
+    """
+    set -euo pipefail
+    mkdir -p tmp
+    foldseek search ${db}/db ${db}/db result tmp --threads ${task.cpus} \\
+        -s 9.5 -e ${params.evalue} --max-seqs ${params.max_seqs} --alignment-type 1 -a
+    foldseek convertalis ${db}/db ${db}/db result out.tsv --threads ${task.cpus} \\
+        --format-output "query,target,qtmscore,evalue"
+    awk -F'\\t' 'BEGIN{OFS="\\t"} {\$1 = substr(\$1, 1, 7); \$2 = substr(\$2, 1, 7); print}' out.tsv \\
+        | gzip -c > foldseek_tm.default.real.hits.tsv.gz
+    """
+}
+
+// The 3Di text of every structure, for the TEA paper's "3Di" searches: MMseqs2 on 3Di
+// strings with Foldseek's 3Di matrix. A domain on two chains has its chains joined in order.
+process threeDiFasta {
+    container params.foldseek_image
+    storeDir "${params.db_cache}/3di_fasta"
+    cpus 2
+    memory '4 GB'
+    time '30m'
+
+    input:
+    path db
+
+    output:
+    tuple val('real'), path('real.3di.fa'), path('mat3di.out')
+
+    script:
+    """
+    set -euo pipefail
+    cp -L ${db}/db* .
+    foldseek lndb db_h db_ss_h
+    foldseek convert2fasta db_ss db_ss.fasta
+    awk '/^>/{id = substr(\$1, 2, 7); if (!(id in seq)) order[++n] = id; next} {seq[id] = seq[id] \$0}
+         END {for (i = 1; i <= n; i++) print ">" order[i] "\\n" seq[order[i]]}' db_ss.fasta > real.3di.fa
+    n=\$(grep -c '>' real.3di.fa)
+    test "\$n" -eq 15177 || { echo "\$n 3Di sequences, expected 15177" >&2; exit 1; }
+    wget -q -O mat3di.out ${params.mat3di_url}
+    grep -q '3Di' mat3di.out || { echo "mat3di.out is not the 3Di matrix" >&2; exit 1; }
+    rm -f db db.* db_* db_ss.fasta
     """
 }
 
@@ -289,6 +359,7 @@ process mmseqsSearch {
 process teaConvert {
     tag "${qset}"
     storeDir "${params.db_cache}/tea_fasta"
+    container params.tea_image
     cpus 4
     memory '32 GB'
     time '2h'
@@ -320,7 +391,9 @@ process teaConvert {
     """
 }
 
-process teaSearch {
+// MMseqs2 on text in another 20-letter alphabet with that alphabet's own matrix: TEA text
+// with matcha.out, 3Di text with mat3di.out.
+process matrixSearch {
     tag "${variant} ${qset}"
     container params.tea_mmseqs_image
     publishDir "${params.outdir}/hits", mode: 'copy'
@@ -335,12 +408,14 @@ process teaSearch {
     tuple val(variant), val('default'), val(qset), path("${variant}.default.${qset}.hits.tsv.gz")
 
     script:
-    def exact = variant == 'tea_exact' ? '--exact-kmer-matching 1' : ''
+    def exact = variant.endsWith('_exact') ? '--exact-kmer-matching 1' : ''
+    // The paper's gap costs: 18 and 3 for TEA text, 12 and 1 for 3Di text (Methods 6.5).
+    def gaps = variant.startsWith('3di') ? '--gap-open 12 --gap-extend 1' : '--gap-open 18 --gap-extend 3'
     """
     set -euo pipefail
     mkdir -p tmp
     mmseqs easy-search ${query_fa} ${target_fa} out.tsv tmp --threads ${task.cpus} \\
-        --comp-bias-corr 0 --mask 0 --gap-open 18 --gap-extend 3 \\
+        --comp-bias-corr 0 --mask 0 ${gaps} \\
         --sub-mat ${matrix} --seed-sub-mat ${matrix} ${exact} \\
         --max-seqs ${params.max_seqs} -e ${params.evalue} --format-output "query,target,bits,evalue"
     gzip -c out.tsv > ${variant}.default.${qset}.hits.tsv.gz
@@ -467,6 +542,7 @@ process scoreHits {
 }
 
 workflow {
+
     def TOOLS = params.tools.tokenize(',') as Set
     prep = prepareScope(file(params.fasta, checkIfExists: true))
     real = prep.fasta.map { f -> tuple('real', f) }
@@ -477,10 +553,17 @@ workflow {
     }
     target_fa = prep.fasta.first()
     hits = channel.empty()
+    matrix_in = channel.empty()
 
-    if ('foldseek' in TOOLS) {
+    def threeDi = ['3di_sensitive', '3di_exact'].findAll { t -> t in TOOLS }
+    if ('foldseek' in TOOLS || 'foldseek_tm' in TOOLS || threeDi) {
         fsdb = foldseekStructureDb(file(params.pdbstyle, checkIfExists: true))
-        hits = hits.mix(foldseekSearch(fsdb))
+        if ('foldseek' in TOOLS) hits = hits.mix(foldseekSearch(fsdb))
+        if ('foldseek_tm' in TOOLS) hits = hits.mix(foldseekTmSearch(fsdb))
+        if (threeDi) {
+            d3 = threeDiFasta(fsdb)
+            matrix_in = matrix_in.mix(channel.fromList(threeDi).combine(d3).combine(d3.map { _q, f, _m -> f }))
+        }
     }
     if ('prostt5' in TOOLS) {
         w = params.prostt5_weights ? channel.value(file(params.prostt5_weights)) : prostt5Weights().first()
@@ -497,9 +580,10 @@ workflow {
     def teaVariants = ['tea_sensitive', 'tea_exact'].findAll { t -> t in TOOLS }
     if (teaVariants) {
         tfa = teaConvert(qsets)
-        ttarget = tfa.filter { q, f, m -> q == 'real' }.map { q, f, m -> f }.first()
-        hits = hits.mix(teaSearch(channel.fromList(teaVariants).combine(tfa).combine(ttarget)))
+        ttarget = tfa.filter { q, _f, _m -> q == 'real' }.map { _q, f, _m -> f }.first()
+        matrix_in = matrix_in.mix(channel.fromList(teaVariants).combine(tfa).combine(ttarget))
     }
+    hits = hits.mix(matrixSearch(matrix_in))
     hm = ['hmmer3_phmmer', 'hmmer3_jackhmmer'].findAll { t -> t in TOOLS }
     if (hm) {
         hs = channel.fromList(hm).map { t -> tuple(t, t == 'hmmer3_jackhmmer' ? "n${params.jackhmmer_iterations}" : 'default') }

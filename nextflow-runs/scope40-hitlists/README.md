@@ -18,7 +18,7 @@ What runs where:
 | | ProstT5 + Foldseek, MMseqs2 (one round and three), phmmer, jackhmmer (3 rounds), HH-suite (hhsearch, single-sequence profiles) | the domain sequences, and the same queries shuffled with their dipeptide counts kept (k = 2, seed 1) |
 | | TEA, sensitive and exact (Pantolini et al. 2026, Methods 6.5): `tea_convert` rewrites each sequence in TEA's 20 letters with ESM-2 on a GPU, then MMseqs2 18.8cc5c searches with TEA's matrix, `--comp-bias-corr 0 --mask 0 --gap-open 18 --gap-extend 3` | the same two sequence sets |
 
-TEA is not in a container: `make tea-env` once (a virtual environment under `$SCRATCH/venvs/tea`).
+TEA has no published container, and Sherlock's glibc (2.17) is too old for one of its requirements, so `make tea-env` once installs it inside the official PyTorch image, into a virtual environment under `$SCRATCH/venvs/tea` that works only inside that image.
 The search command was run on a laptop with MMseqs2 18.8cc5c and is accepted; the conversion
 has not been run on a GPU yet. After the first run, compare `scored/tea_sensitive.default.real`
 with the paper's own file, `data/tea_scope40_rocx_files/tea_all.rocx` (family mean 0.80).
@@ -32,7 +32,7 @@ yet).
 ```bash
 cd $SCRATCH/2024-kmerseek-scope40-hitlists/nextflow-runs/scope40-hitlists
 make pdbstyle          # once, on the login node: 15,177 structures into $SCRATCH/scope/pdbstyle-2.08
-make tea-env           # once: tea_convert in a virtual environment
+make tea-env           # once: tea_convert, installed inside the PyTorch image
 make score-kmerseek    # 32 short array tasks, no search
 make run-sbatch        # the searches; make watch to see the task table
 ```
@@ -64,7 +64,7 @@ prediction column is that range; the ask adds room above the top of it.
 | hhDb (x2) | hhblitsBuildDB, 7 builds: 30.9 core-hours at 8 cores, about 33 min each, peak 1.8 GB | about 10 min | 8 cores, 8 GB, 2 h |
 | hhSearch (x2) | 1 h 49 min on 16 cores, peak 23.4 GB | 1.8 to 5.6 h | 16 cores, 48 GB, 12 h |
 | teaConvert (x2: real, shuffled) | not measured (new); ESM-2 650M over 2.8 M residues, about the size of prostt5Db's job | under 0.5 GPU-hours each | 4 cores, 1 GPU, 32 GB, 2 h |
-| teaSearch (x4) | the sensitive command on 8 laptop cores: 8 min 34 s for 30.3 M hits (on a failed conversion, so real text may differ) | 5 to 20 min | 16 cores, 16 GB, 4 h |
+| matrixSearch, TEA (x4) | the sensitive command on 8 laptop cores: 8 min 34 s for 30.3 M hits (on a failed conversion, so real text may differ) | 5 to 20 min | 16 cores, 16 GB, 4 h |
 | scoreHits (x17) | not measured (new); largest hit list about 15,177 x 2,000 = 30 M rows | under 10 min | 2 cores, 16 GB, 1 h |
 | score_existing_kmerseek (x32) | not measured (new); largest table 8.6 GB of parquet (dayhoff6 k6) | under 30 min | 4 cores, 128 GB, 2 h |
 
