@@ -2,6 +2,9 @@ group	tool	label	alphabet	ksize	setting	n_searches	queries	level	n_queries	n_que
 other tools	Foldseek	Foldseek (structure)					real	family	5713		0.817007	data/tea_scope40_rocx_files/foldseek.rocx sha256 b47e64c15d3a
 other tools	Foldseek	Foldseek (structure)					real	superfamily	5713		0.574433	data/tea_scope40_rocx_files/foldseek.rocx sha256 b47e64c15d3a
 other tools	Foldseek	Foldseek (structure)					real	fold	5713		0.101739	data/tea_scope40_rocx_files/foldseek.rocx sha256 b47e64c15d3a
+other tools	TEA	TEA (sequence, language model)					real	family	5713		0.805494	data/tea_scope40_rocx_files/tea_all.rocx sha256 00610e7fe21c
+other tools	TEA	TEA (sequence, language model)					real	superfamily	5713		0.582565	data/tea_scope40_rocx_files/tea_all.rocx sha256 00610e7fe21c
+other tools	TEA	TEA (sequence, language model)					real	fold	5713		0.087197	data/tea_scope40_rocx_files/tea_all.rocx sha256 00610e7fe21c
 other tools	MMseqs2	MMseqs2 (sequence)					real	family	5713		0.403292	data/tea_scope40_rocx_files/mmseqs.rocx sha256 50e454721a72
 other tools	MMseqs2	MMseqs2 (sequence)					real	superfamily	5713		0.172187	data/tea_scope40_rocx_files/mmseqs.rocx sha256 50e454721a72
 other tools	MMseqs2	MMseqs2 (sequence)					real	fold	5713		0.000837	data/tea_scope40_rocx_files/mmseqs.rocx sha256 50e454721a72

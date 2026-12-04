@@ -8,7 +8,7 @@ Two steps, so the figure can be rebuilt from the repo alone:
 
 --collect reads the result tables of the kmerseek 0.4 SCOPe40 runs (PR 107, pipeline
 nextflow-runs/scope40-alphabet-ksize-v040 on branch olgabot/scope40-alphabet-ksize-v040) and
-the TEA paper's per-query files for Foldseek and MMseqs2 (data/tea_scope40_rocx_files), checks
+the TEA paper's per-query files for Foldseek, TEA and MMseqs2 (data/tea_scope40_rocx_files), checks
 each file's sha256, and writes
 
   tables/scope40_results_section_auc.tsv             one row per tool or search and SCOP level
@@ -105,12 +105,26 @@ def read_source(key):
 
 def collect():
     rows = []
+    queries = None
     for tool, stem, kind in [
         ("Foldseek", "foldseek", "structure"),
+        ("TEA", "tea_all", "sequence, language model"),
         ("MMseqs2", "mmseqs", "sequence"),
     ]:
         path = REPO / f"data/tea_scope40_rocx_files/{stem}.rocx"
-        rocx = pl.read_csv(path, separator="\t")
+        # foldseek.rocx and mmseqs.rocx are tab-separated, tea_all.rocx comma-separated.
+        with path.open() as handle:
+            separator = "\t" if "\t" in handle.readline() else ","
+        rocx = pl.read_csv(path, separator=separator)
+        # tea_all.rocx has 24 queries more than the other two files; every tool is averaged
+        # over the 5,713 queries of foldseek.rocx.
+        if queries is None:
+            queries = rocx["NAME"]
+        rocx = rocx.filter(pl.col("NAME").is_in(queries.implode()))
+        assert rocx.height == 5713 and rocx["NAME"].n_unique() == 5713, (
+            stem,
+            rocx.height,
+        )
         for level in LEVELS:
             rows.append(
                 dict(
@@ -233,10 +247,11 @@ def draw():
     import pubfig as pf
 
     pf.use_style()
-    blue, red, green = (
+    blue, red, green, purple = (
         pf.OKABE_ITO["blue"],
         pf.OKABE_ITO["vermillion"],
         pf.OKABE_ITO["bluish_green"],
+        pf.OKABE_ITO["reddish_purple"],
     )
     auc = pl.read_csv(AUC_TSV, separator="\t").filter(pl.col("queries") == "real")
     bands = pl.read_csv(BANDS_TSV, separator="\t")
@@ -244,7 +259,14 @@ def draw():
     # Row positions, top to bottom, with a gap between groups.
     order, y, ypos, group_mid = [], 0.0, {}, []
     group_rows = [
-        ("", ["Foldseek (structure)", "MMseqs2 (sequence)"]),
+        (
+            "",
+            [
+                "Foldseek (structure)",
+                "TEA (sequence, language model)",
+                "MMseqs2 (sequence)",
+            ],
+        ),
         ("", ["kmerseek, smallest E-value\nof 8 searches"]),
     ]
     fam = auc.filter(pl.col("level") == "family")
@@ -276,6 +298,8 @@ def draw():
     def style(row):
         if row["tool"] == "Foldseek":
             return dict(marker="s", color=red)
+        if row["tool"] == "TEA":
+            return dict(marker="s", color=purple)
         if row["tool"] == "MMseqs2":
             return dict(marker="s", color=green)
         if row["group"] == "kmerseek, 8 searches":
@@ -306,7 +330,7 @@ def draw():
         ax.set_xlabel(
             f"{xlabel}:\nshare ranked above the first\ndifferent-fold hit (mean of 5,713 queries)"
         )
-        ax.set_xlim(0, 0.95 if level == "family" else 0.68)
+        ax.set_xlim(0, 0.95 if level == "family" else 0.72)
         ax.margins(y=0.02)
     ax_f.set_yticks([ypos[label] for label in order], order)
     ax_f.invert_yaxis()
@@ -384,6 +408,15 @@ def draw():
             color=red,
             markersize=3.5,
             label="Foldseek (structures)",
+        ),
+        Line2D(
+            [],
+            [],
+            linestyle="none",
+            marker="s",
+            color=purple,
+            markersize=3.5,
+            label="TEA (sequences, letters from a protein language model)",
         ),
         Line2D(
             [],

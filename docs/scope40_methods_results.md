@@ -17,7 +17,9 @@ sequence and one that reads structure. We searched all 15,177 SCOPe 2.08 domains
 each query we counted the share of its relatives ranked above the first hit from a different
 fold, out of all its relatives in the database (higher is better; 1 means every relative ranks
 first). The best single search, a 17-letter alphabet at k = 4 (hsdm17), reached a mean of 0.149
-for same-family pairs, against 0.403 for MMseqs2 and 0.817 for Foldseek (Fig. Xa). The full
+for same-family pairs, against 0.403 for MMseqs2, 0.805 for TEA and 0.817 for Foldseek (Fig. Xa).
+TEA reads sequence only: it rewrites each sequence in letters learned from a protein language
+model and then aligns those. The full
 20-letter alphabet reached 0.127 (k = 4). The best two-letter hydrophobic/polar alphabet
 (hp_thomas_dill2, k = 16) reached 0.048, an eighth of MMseqs2. On this test the alphabets
 of 12 to 20 letters lead, and no hydrophobic/polar alphabet comes near an aligner.
@@ -27,7 +29,7 @@ smallest E-value over the eight best searches (one each from seven alphabets of 
 and one hydrophobic/polar alphabet). This combined list reached 0.193 for same-family pairs and
 0.086 for pairs in the same superfamily but different families, against 0.149 and 0.062 for the
 best single search (Fig. Xa,b). That is 48% and 50% of MMseqs2 (0.403 and 0.172), and 24% and
-15% of Foldseek (0.817 and 0.574). The gain is not chance: with each query shuffled, keeping
+15% of Foldseek (0.817 and 0.574) and of TEA (0.805 and 0.583). The gain is not chance: with each query shuffled, keeping
 its dipeptide counts, the same combined list scored 0.00006. Combining eight searches moves
 kmerseek from about a third of MMseqs2 to half.
 
@@ -39,7 +41,7 @@ of 7,904) and 2% below 20% (260 of 12,600). Pairs in the same superfamily but di
 families followed the same curve (76%, 25% and 0.7%). No pair in the same fold but a
 different superfamily ranked above the first different-fold hit (0 of 5,776). Shuffled queries
 placed 3 of 25,070 same-family pairs there. At the fold level kmerseek scored 0.0001,
-close to its shuffled queries (0.00004) and below MMseqs2 (0.0008) and Foldseek (0.102). kmerseek
+close to its shuffled queries (0.00004) and below MMseqs2 (0.0008), TEA (0.087) and Foldseek (0.102). kmerseek
 therefore finds SCOPe relatives down to about 30% identity and almost none below 20%.
 
 ### Figure X
@@ -51,7 +53,8 @@ MMseqs2, and finds them only above 20% identity.** Query set and target database
 15,177 SCOPe 2.08 domains at 40% identity, searched all against all. **a**, Same-family
 pairs: for each of 5,713 queries, the share of its family members in the database ranked above
 its first hit from a different fold, averaged over queries (0 to 1, higher is better). Orange
-square, Foldseek on the domain structures; green square, MMseqs2 on the sequences; both from
+square, Foldseek on the domain structures; purple square, TEA on the sequences, rewritten in
+letters from a protein language model; green square, MMseqs2 on the sequences; all three from
 the per-query files of the TEA benchmark. Blue circles, one kmerseek 0.4.0 search per
 alphabet, at the k-mer length and mismatch penalty C with the highest value in **a**, grouped
 by alphabet size. Blue diamond, the smallest E-value per pair over eight kmerseek searches
@@ -107,9 +110,11 @@ value is the mean sensitivity over the 5,713 queries in the Foldseek and MMseqs2
 has at least one other domain in its family, in another family of its superfamily and in
 another superfamily of its fold; 24 more domains of our file meet that rule and are not scored. A query with no kmerseek hit counts as 0.
 
-**Foldseek and MMseqs2.** We did not rerun these tools. Their values are the means of the
-per-query sensitivities in the TEA benchmark's result files (`foldseek.rocx`, `mmseqs.rocx`;
-`data/tea_scope40_rocx_files`), whose 5,713 query names are all in our SCOPe 2.08 file.
+**Foldseek, TEA and MMseqs2.** We did not rerun these tools. Their values are the means of the
+per-query sensitivities in the TEA benchmark's result files (`foldseek.rocx`, `tea_all.rocx`,
+`mmseqs.rocx`; `data/tea_scope40_rocx_files`). The 5,713 query names of the Foldseek and MMseqs2
+files are all in our SCOPe 2.08 file. The TEA file lists 5,737 queries, those 5,713 and 24
+more; we averaged TEA over the 5,713 (over all 5,737 its values are 0.802, 0.580 and 0.087).
 
 **Combining searches.** For the eight searches named in Fig. X we kept each query's hits down
 to its first hit from a different class, plus every same-family hit. A query-target pair
@@ -135,6 +140,7 @@ Mean sensitivity up to the first false positive over 5,713 queries (higher is be
 | Tool or search | Family | Superfamily | Fold |
 |---|---|---|---|
 | Foldseek (structures) | 0.817 | 0.574 | 0.102 |
+| TEA (sequences, letters from a protein language model) | 0.805 | 0.583 | 0.087 |
 | MMseqs2 (sequences) | 0.403 | 0.172 | 0.0008 |
 | kmerseek, smallest E-value of 8 searches | 0.193 | 0.086 | 0.0001 |
 | the same, shuffled queries | 0.00006 | 0.00008 | 0.00004 |
@@ -147,7 +153,8 @@ Mean sensitivity up to the first false positive over 5,713 queries (higher is be
   `auc_ref_db`.
 - Combined rows: `results-scope40-alphabet-ksize-v040-combine-lowk` and
   `...-combine-lowk-shuffled-k2-seed1` (head jobs 47944803 and 47944861, 2026-10-15).
-- Foldseek and MMseqs2: column means of `data/tea_scope40_rocx_files/{foldseek,mmseqs}.rocx`.
+- Foldseek, TEA and MMseqs2: column means of
+  `data/tea_scope40_rocx_files/{foldseek,tea_all,mmseqs}.rocx` over the 5,713 queries of `foldseek.rocx`.
 - Recomputed for this draft on 2026-12-04 from those files; each value matches notebook 277
   (sections 6, 7 and 9) and `tables/277_scope40_combined_lowk_auc.tsv` on the PR 107 branch.
 
@@ -165,7 +172,7 @@ Mean sensitivity up to the first false positive over 5,713 queries (higher is be
    `score_hitlist.py` scores both ways and would remove the difference.
 3. **The other tools searched a slightly smaller database.** Family sizes in the TEA files
    differ from the 15,177-domain file for 38 of the 5,713 queries, superfamily sizes for 252
-   and fold sizes for 1,131, by at most 5 domains. Rerunning Foldseek and MMseqs2 on our file
+   and fold sizes for 1,131, by at most 5 domains. Rerunning Foldseek, TEA and MMseqs2 on our file
    (`nextflow-runs/scope40-hitlists`, PR 166) would close this.
 4. **Best k, penalty and ranking column were picked on the benchmark itself.** There is no
    held-out set, which favours kmerseek. Either say so in the text or fix one setting per
