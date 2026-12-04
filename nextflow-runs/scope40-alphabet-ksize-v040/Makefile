@@ -205,6 +205,26 @@ V050_COMB_SHUF_VARS = OUTDIR=$(V050_COMB_OUTDIR)-shuffled-k$(SHUFFLE_K)-seed$(SH
             LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v050-combine-lowk-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
             HEAD_JOBNAME=nfdrv-scope40-v050-combshuf HEAD_SESSION=scope40v050combshuf
 
+# Every search of the settings table (23 alphabets), with identity bands: the 0.5.0 counterpart
+# of run-identity-sbatch. k below k_min for the same 16 alphabets as the 0.4.0 run, plus the
+# four alphabets 0.5.0 added, whose best k is not known yet.
+V050_NEW_ALPHABETS := massspec18,aro_hyd_arg_chg_pol5,aro_hyd_chg_pol4,hp_pbotc_1st_ed_hpc3
+V050_ALL_ARGS = --kmerseek_image $(V050_IMAGE) --kmerseek_exact_flags true --results_tag v050 \
+            --k_below 2 --k_below_alphabets $(BELOW_KMIN_ALPHABETS),$(V050_NEW_ALPHABETS) --min_seed_bits 15 \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
+V050_ALL_VARS = OUTDIR=$(SCOPE_DIR)/results-scope40-alphabet-ksize-v050 \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v050-all HEAD_JOBNAME=nfdrv-scope40-v050 HEAD_SESSION=scope40v050 \
+            HEAD_TIME=4-00:00:00
+
+run-v050-all-sbatch:
+	$(MAKE) run-sbatch $(V050_ALL_VARS) NF_ARGS="$(V050_ALL_ARGS)"
+
+watch-v050-all:
+	$(MAKE) watch $(V050_ALL_VARS)
+
+stop-v050-all:
+	$(MAKE) stop $(V050_ALL_VARS)
+
 run-v050-stage1-sbatch:
 	$(MAKE) run-sbatch $(V050_STAGE1_VARS) NF_ARGS="$(V050_ARGS) --searches $(V050_STAGE1_SEARCHES)"
 

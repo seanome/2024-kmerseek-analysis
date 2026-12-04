@@ -104,6 +104,11 @@ params.kmerseek_exact_flags = false
 // Goes into the names of the collected tables (scope40_<tag>_auc.tsv), so a table says
 // which kmerseek version made it.
 params.results_tag = 'v040'
+// Alphabets with no measured run of their own borrow the first asks of a measured alphabet
+// with the same number of letter classes ("new:measured,new:measured"). Without this an
+// unmeasured alphabet asks for the largest value measured for any alphabet (dayhoff6 k6,
+// over 100 GB), which waits for a large-memory node.
+params.resources_like = 'massspec18:uniprot18,aro_hyd_arg_chg_pol5:wwmj5,aro_hyd_chg_pol4:polarity4,hp_pbotc_1st_ed_hpc3:hp_lehninger_hpc3'
 
 // kmerseek search's own defaults, written out so the command line says what ran.
 params.threshold        = 0.0
@@ -220,7 +225,8 @@ def measured() {
 // own measurement was a kill falls back to the largest completed value.
 def askFor(String process, String alphabet, int ksize, String what, double floor, int attempt) {
     def all = measured().collectEntries { key, rows -> [key, rows.findAll { it.evidence == 'completed' }] }
-    def rows = all[process + '|' + alphabet] ?: []
+    def like = csvList(params.resources_like).collectEntries { it.tokenize(':') }
+    def rows = all[process + '|' + alphabet] ?: (all[process + '|' + like[alphabet]] ?: [])
     def below = rows.findAll { (it.ksize as int) <= ksize }
     def lowest = rows.sort(false) { it.ksize as int }.take(2)
     double ref
