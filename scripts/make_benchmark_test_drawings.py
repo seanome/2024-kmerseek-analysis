@@ -327,7 +327,7 @@ def disordered_regions(ax):
             ax.plot([x], [list_y], "o", ms=5, color=TRUE)
         else:
             ax.plot([x], [list_y], "x", ms=5, color="black")
-    ax.text(56, 39, "Compare the score across\ndisorder groups.", va="top")
+    ax.text(56, 39, "Compare performance across\ndisorder groups.", va="top")
     note(ax, 56, 24, "Where on the protein it matched\nis not checked.", va="top")
 
 
