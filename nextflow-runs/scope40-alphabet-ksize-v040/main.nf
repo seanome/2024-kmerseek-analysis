@@ -42,8 +42,9 @@ params.ref_rocx = "${projectDir}/../../data/tea_scope40_rocx_files/foldseek.rocx
 // The shared scoring module the notebooks use, staged into the task so the pipeline and
 // notebooks 066/075 compute the AUC with the same code.
 params.scope_utils = "${projectDir}/../../notebooks/scope_kmerseek_utils.py"
-// Also publish each search's one-row-per-pair table (parquet, tens to hundreds of MB at
-// the low k-sizes). Off by default: the AUC table is the result.
+// Also publish each search's full hit list: one row per query-target pair kmerseek reported,
+// with every score column (parquet; the largest 0.4.0 search had 143 million pairs). Off by
+// default; the Makefile's v050 targets turn it on.
 params.publish_pairs = false
 
 // Subsets, for a test run: comma lists, empty = everything in the settings table.

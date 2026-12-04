@@ -190,7 +190,13 @@ stop-below-kmin:
 #   stage 1  three of the eight combined searches, the three with the smallest 0.4.0 asks
 #   stage 2  all eight, combined, with real and with shuffled queries
 V050_IMAGE := docker.io/olgabot/kmerseek:0.5.0
-V050_ARGS   = --kmerseek_image $(V050_IMAGE) --kmerseek_exact_flags true --results_tag v050 \
+# Every 0.5.0 search keeps its full hit list: <outdir>/pairs/<alphabet>.k<k>.<setting>.pairs.parquet,
+# one row per query-target pair kmerseek reported, with every score column. The 0.4.0 runs kept
+# only the scores, so a precision-recall curve or a class-level curve could not be drawn later.
+# Size, from the 0.4.0 pair counts (9.0 billion pairs over 1,048 searches, 217 of them holding
+# 89%): about 1 TB for the all-alphabets run. Not measured; check the first large search.
+V050_KEEP_HITS := --publish_pairs true
+V050_ARGS   = --kmerseek_image $(V050_IMAGE) --kmerseek_exact_flags true --results_tag v050 $(V050_KEEP_HITS) \
               --k_below 2 --k_below_alphabets $(BELOW_KMIN_ALPHABETS) --min_seed_bits 15 \
               --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
 V050_STAGE1_SEARCHES := protein20:4:c_max,mmseqs12:5:c_max,hp_thomas_dill2:16:c2
@@ -209,7 +215,7 @@ V050_COMB_SHUF_VARS = OUTDIR=$(V050_COMB_OUTDIR)-shuffled-k$(SHUFFLE_K)-seed$(SH
 # of run-identity-sbatch. k below k_min for the same 16 alphabets as the 0.4.0 run, plus the
 # four alphabets 0.5.0 added, whose best k is not known yet.
 V050_NEW_ALPHABETS := massspec18,aro_hyd_arg_chg_pol5,aro_hyd_chg_pol4,hp_pbotc_1st_ed_hpc3
-V050_ALL_ARGS = --kmerseek_image $(V050_IMAGE) --kmerseek_exact_flags true --results_tag v050 \
+V050_ALL_ARGS = --kmerseek_image $(V050_IMAGE) --kmerseek_exact_flags true --results_tag v050 $(V050_KEEP_HITS) \
             --k_below 2 --k_below_alphabets $(BELOW_KMIN_ALPHABETS),$(V050_NEW_ALPHABETS) --min_seed_bits 15 \
             --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
 V050_ALL_VARS = OUTDIR=$(SCOPE_DIR)/results-scope40-alphabet-ksize-v050 \
