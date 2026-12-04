@@ -186,7 +186,7 @@ jackhmmer and MMseqs2 all leave without one once the query's close relatives are
   column is what that level removes on top of the one before.
 
   | Query species | species | + genus | + family | + order | + class | Class removed |
-  |---|---|---|---|---|---|---|---|
+  |---|---|---|---|---|---|---|
   | human | 20,418 | 0 | 3,557 | 3,214 | 40,704 | Mammalia (67,893) |
   | mouse | 17,237 | 51 | 8,343 | 1,568 | 40,694 | Mammalia (67,893) |
   | chicken | 2,309 | 2 | 233 | 28 | 610 | Aves (3,182) |
