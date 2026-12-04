@@ -327,6 +327,9 @@ process kmerseekIndex {
         "kmerseek calibrate --target ${idx} --extend-mismatch-penalty ${c} --extend-xdrop ${xdropFor(c)} " +
         "--ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${c}.csv 2>&1 | tee -a ${idx}/index.log"
     }.join('\n    ')
+    // One empty file per penalty a fit was tried for, whether a fit was stored or refused
+    // (a refused fit writes no ka_survival file). searchAndScore checks it.
+    def tried = penalties.collect { c -> "touch ${idx}/calibrated.C${c}" }.join('\n    ')
     """
     set -euo pipefail
     mkdir -p ${idx}.tmp
@@ -334,6 +337,7 @@ process kmerseekIndex {
         --input ${fasta} --output ${idx} ${first} 2>&1 | tee ${idx}.tmp/index.log
     mv ${idx}.tmp/index.log ${idx}/index.log && rmdir ${idx}.tmp
     ${more}
+    ${tried}
     # Read-only files: a search that opened an index read-write would rewrite its
     # CURRENT and MANIFEST and cost every later search on it its cache. The directory
     # stays writable so storeDir can move it (dark-set lesson, 2026-09-19).
@@ -373,11 +377,11 @@ process searchAndScore {
                          "--chain-max-gap ${params.chain_max_gap} --chain-max-shift ${params.chain_max_shift}"
                        : (params.kmerseek_exact_flags ? '--extend-mismatch-penalty 0' : '')
     // 0.5.0 no longer stops when the index has no fit for this penalty: it extends without
-    // one and ranks by another E-value. The index task writes ka_survival.C<penalty>.csv for
-    // every penalty it calibrated (also when the fit was refused), so a missing file means
-    // this index was built for other penalties (a reused storeDir entry), and the search
+    // one and ranks by another E-value. The index task leaves calibrated.C<penalty> for every
+    // penalty it tried a fit for, so a missing file means this index was built for other
+    // penalties (a reused storeDir entry, or one built before 2026-12-04), and the search
     // would differ from the one asked for without saying so.
-    def fitCheck = penalty ? "test -f ${index}/ka_survival.C${penalty}.csv || { echo 'index ${index} was not calibrated at penalty ${penalty}' >&2; exit 1; }" : ''
+    def fitCheck = penalty ? "test -f ${index}/calibrated.C${penalty} || { echo 'index ${index} was not calibrated at penalty ${penalty}' >&2; exit 1; }" : ''
     def keep = (params.publish_pairs || params.combine) ? "--pairs-parquet ${slug}.pairs.parquet" : ''
     def score = "score_scope40_setting.py --domains ${domains} --ref-rocx ${ref_rocx} --utils ${utils} " +
                 "--alphabet ${alphabet} --ksize ${ksize} --setting ${setting} --penalty '${penalty}' " +
