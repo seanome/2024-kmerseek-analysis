@@ -215,13 +215,13 @@ def pfam_across_species(ax):
     ax.text(
         0,
         38,
-        "A prediction counts when it is\nthe same family, and\nshared residues ÷\n"
-        "residues covered by either\nis 0.5 or more.",
+        "A prediction counts\nwhen it is the same\nfamily, and shared\n"
+        "residues ÷ residues\nin either interval\nis 0.5 or more.",
         va="top",
     )
     for x0, pred, true, label, verdict in [
-        (45, (0, 17), (3, 20), "70 ÷ 100 = 0.7", "counts"),
-        (73, (0, 12), (6, 26), "30 ÷ 130 ≈ 0.23", "does not count"),
+        (40, (0, 17), (3, 20), "70 ÷ 100 = 0.7", "counts"),
+        (71, (0, 12), (6, 26), "30 ÷ 130 ≈ 0.23", "does not count"),
     ]:
         both = max(pred[1], true[1])
         n_shared = 5 * (pred[1] - true[0])
@@ -229,7 +229,7 @@ def pfam_across_species(ax):
         label_box(ax, x0 + pred[0], x0 + pred[1], 34, "placed", h=4)
         label_box(ax, x0 + true[0], x0 + true[1], 26, "true", h=4)
         shared(ax, x0 + true[0], x0 + pred[1], 32, 28)
-        bracket(ax, x0, x0 + both, 21, f"either: {5 * both} residues", above=False)
+        bracket(ax, x0, x0 + both, 21, f"either interval: {5 * both} residues", above=False)
         mid = x0 + both / 2
         note(ax, mid, 14, label, ha="center", va="top", color=INK)
         note(ax, mid, 8.5, verdict, ha="center", va="top", color=INK, fontweight="bold")
@@ -346,11 +346,12 @@ def scope_ranking(ax):
         edge = FOLD_EDGE if c == SAME_FOLD else {}
         ax.plot([x + 1.5], [y], marker=marker, ms=4.5, color=c, ls="none", **edge)
         note(ax, x + 4, y, name, va="center", color=INK)
-    # Small inset: SCOPe's groups, one inside the next.
+    # Small inset: SCOPe's four levels, one inside the next.
     for (x0, y0, w, h), name in [
-        ((0, 17, 28, 54), "fold"),
-        ((2, 20, 21.5, 41), "superfamily"),
-        ((4, 23, 14, 27), "family"),
+        ((0, 15, 34, 58), "class"),
+        ((2, 18, 24, 48), "fold"),
+        ((3.5, 21, 18.5, 37), "superfamily"),
+        ((5, 24, 12.5, 24), "family"),
     ]:
         ax.add_patch(
             FancyBboxPatch(
@@ -364,11 +365,12 @@ def scope_ranking(ax):
             )
         )
         note(ax, x0 + 1.2, y0 + h - 1.5, name, va="top", color=INK)
-    ax.plot([7.5], [37], marker="*", ms=6.5, color="black", ls="none")
-    ax.plot([13.5, 8, 14, 11], [39, 28, 29, 33.5], color=SAME_FAMILY, **dot)
-    ax.plot([20.5, 21], [41, 27], color=SAME_SUPERFAMILY, **dot)
-    ax.plot([25.7, 26], [51, 29], color=SAME_FOLD, **dot, **FOLD_EDGE)
-    ax.plot([31.5], [44], marker="x", ms=4.5, color="black", ls="none")
+    ax.plot([8.5], [36], marker="*", ms=6.5, color="black", ls="none")
+    ax.plot([14, 9, 15, 12], [38, 28, 29, 33], color=SAME_FAMILY, **dot)
+    ax.plot([19.7, 20], [41, 27], color=SAME_SUPERFAMILY, **dot)
+    ax.plot([24, 24], [50, 28], color=SAME_FOLD, **dot, **FOLD_EDGE)
+    # Another fold of the same class: still a wrong hit.
+    ax.plot([30], [42], marker="x", ms=4.5, color="black", ls="none")
     # Main event: the ranked hit list, counted up to the first hit from another fold.
     ax.text(37, 69, "hits for the query, best first", va="bottom")
     xs = np.arange(40, 92, 8.5)
