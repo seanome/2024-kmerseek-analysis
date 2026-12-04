@@ -286,7 +286,7 @@ process prostt5Search {
     time '2h'
 
     input:
-    tuple val(qset), path(query_db), path(target_db)
+    tuple val(qset), path(query_db), path(target_db, stageAs: 'target/*')
 
     output:
     tuple val('prostt5'), val('3di_from_seq'), val(qset), path("prostt5.3di_from_seq.${qset}.hits.tsv.gz")
@@ -336,7 +336,7 @@ process mmseqsSearch {
     time '2h'
 
     input:
-    tuple val(variant), val(qset), path(query_db), path(target_db)
+    tuple val(variant), val(qset), path(query_db), path(target_db, stageAs: 'target/*')
 
     output:
     tuple val(variant), val('s7.5'), val(qset), path("${variant}.s7.5.${qset}.hits.tsv.gz")
@@ -402,7 +402,7 @@ process matrixSearch {
     time '4h'
 
     input:
-    tuple val(variant), val(qset), path(query_fa), path(matrix), path(target_fa)
+    tuple val(variant), val(qset), path(query_fa), path(matrix), path(target_fa, stageAs: 'target/*')
 
     output:
     tuple val(variant), val('default'), val(qset), path("${variant}.default.${qset}.hits.tsv.gz")
@@ -433,7 +433,7 @@ process hmmerSearch {
     time { tool == 'hmmer3_jackhmmer' ? '6h' : '2h' }
 
     input:
-    tuple val(tool), val(setting), val(qset), path(queries), path(targets)
+    tuple val(tool), val(setting), val(qset), path(queries), path(targets, stageAs: 'target/*')
 
     output:
     tuple val(tool), val(setting), val(qset), path("${tool}.${setting}.${qset}.hits.tsv.gz")
@@ -495,7 +495,7 @@ process hhSearch {
     time '12h'
 
     input:
-    tuple val(qset), path(query_db), path(target_db)
+    tuple val(qset), path(query_db), path(target_db, stageAs: 'target/*')
 
     output:
     tuple val('hhblits'), val('single_seq'), val(qset), path("hhblits.single_seq.${qset}.hits.tsv.gz")
