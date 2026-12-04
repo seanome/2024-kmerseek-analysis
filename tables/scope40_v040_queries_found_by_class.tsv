@@ -1,0 +1,85 @@
+search	level	scope_class	n_queries	n_found	pct_of_all_queries	pct_of_found	pct_of_class_found	n_found_missed_by_foldseek_and_tea
+Foldseek	family	a	1015	953	17.77	17.27	93.89	0
+Foldseek	family	b	1736	1692	30.39	30.66	97.47	0
+Foldseek	family	c	1632	1609	28.57	29.16	98.59	0
+Foldseek	family	d	1103	1077	19.31	19.52	97.64	0
+Foldseek	family	f	69	61	1.21	1.11	88.41	0
+Foldseek	family	g	158	126	2.77	2.28	79.75	0
+Foldseek	superfamily	a	1015	952	17.77	17.56	93.79	0
+Foldseek	superfamily	b	1736	1631	30.39	30.09	93.95	0
+Foldseek	superfamily	c	1632	1609	28.57	29.68	98.59	0
+Foldseek	superfamily	d	1103	1053	19.31	19.42	95.47	0
+Foldseek	superfamily	f	69	62	1.21	1.14	89.86	0
+Foldseek	superfamily	g	158	114	2.77	2.1	72.15	0
+TEA	family	a	1015	937	17.77	17.64	92.32	0
+TEA	family	b	1736	1602	30.39	30.16	92.28	0
+TEA	family	c	1632	1574	28.57	29.63	96.45	0
+TEA	family	d	1103	1011	19.31	19.03	91.66	0
+TEA	family	f	69	59	1.21	1.11	85.51	0
+TEA	family	g	158	129	2.77	2.43	81.65	0
+TEA	superfamily	a	1015	942	17.77	18.08	92.81	0
+TEA	superfamily	b	1736	1533	30.39	29.42	88.31	0
+TEA	superfamily	c	1632	1564	28.57	30.02	95.83	0
+TEA	superfamily	d	1103	990	19.31	19.0	89.76	0
+TEA	superfamily	f	69	56	1.21	1.07	81.16	0
+TEA	superfamily	g	158	125	2.77	2.4	79.11	0
+MMseqs2	family	a	1015	793	17.77	17.05	78.13	2
+MMseqs2	family	b	1736	1367	30.39	29.4	78.74	3
+MMseqs2	family	c	1632	1449	28.57	31.16	88.79	0
+MMseqs2	family	d	1103	868	19.31	18.67	78.69	0
+MMseqs2	family	f	69	52	1.21	1.12	75.36	2
+MMseqs2	family	g	158	121	2.77	2.6	76.58	3
+MMseqs2	superfamily	a	1015	707	17.77	17.14	69.66	0
+MMseqs2	superfamily	b	1736	1196	30.39	28.99	68.89	0
+MMseqs2	superfamily	c	1632	1314	28.57	31.85	80.51	0
+MMseqs2	superfamily	d	1103	774	19.31	18.76	70.17	0
+MMseqs2	superfamily	f	69	49	1.21	1.19	71.01	2
+MMseqs2	superfamily	g	158	85	2.77	2.06	53.8	3
+kmerseek hp_thomas_dill2 k16	family	a	1015	232	17.77	17.42	22.86	1
+kmerseek hp_thomas_dill2 k16	family	b	1736	248	30.39	18.62	14.29	0
+kmerseek hp_thomas_dill2 k16	family	c	1632	616	28.57	46.25	37.75	0
+kmerseek hp_thomas_dill2 k16	family	d	1103	221	19.31	16.59	20.04	0
+kmerseek hp_thomas_dill2 k16	family	f	69	13	1.21	0.98	18.84	0
+kmerseek hp_thomas_dill2 k16	family	g	158	2	2.77	0.15	1.27	0
+kmerseek hp_thomas_dill2 k16	superfamily	a	1015	216	17.77	19.15	21.28	0
+kmerseek hp_thomas_dill2 k16	superfamily	b	1736	200	30.39	17.73	11.52	0
+kmerseek hp_thomas_dill2 k16	superfamily	c	1632	506	28.57	44.86	31.0	0
+kmerseek hp_thomas_dill2 k16	superfamily	d	1103	193	19.31	17.11	17.5	0
+kmerseek hp_thomas_dill2 k16	superfamily	f	69	13	1.21	1.15	18.84	0
+kmerseek hp_thomas_dill2 k16	superfamily	g	158	0	2.77	0.0	0.0	0
+kmerseek hp_thomas_dill2 k18	family	a	1015	206	17.77	18.38	20.3	1
+kmerseek hp_thomas_dill2 k18	family	b	1736	203	30.39	18.11	11.69	0
+kmerseek hp_thomas_dill2 k18	family	c	1632	519	28.57	46.3	31.8	0
+kmerseek hp_thomas_dill2 k18	family	d	1103	180	19.31	16.06	16.32	0
+kmerseek hp_thomas_dill2 k18	family	f	69	11	1.21	0.98	15.94	0
+kmerseek hp_thomas_dill2 k18	family	g	158	2	2.77	0.18	1.27	0
+kmerseek hp_thomas_dill2 k18	superfamily	a	1015	186	17.77	19.94	18.33	0
+kmerseek hp_thomas_dill2 k18	superfamily	b	1736	149	30.39	15.97	8.58	0
+kmerseek hp_thomas_dill2 k18	superfamily	c	1632	429	28.57	45.98	26.29	0
+kmerseek hp_thomas_dill2 k18	superfamily	d	1103	159	19.31	17.04	14.42	0
+kmerseek hp_thomas_dill2 k18	superfamily	f	69	10	1.21	1.07	14.49	0
+kmerseek hp_thomas_dill2 k18	superfamily	g	158	0	2.77	0.0	0.0	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	family	a	1015	1	17.77	14.29	0.1	1
+kmerseek hp_thomas_dill2 k16, shuffled queries	family	b	1736	1	30.39	14.29	0.06	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	family	c	1632	5	28.57	71.43	0.31	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	family	d	1103	0	19.31	0.0	0.0	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	family	f	69	0	1.21	0.0	0.0	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	family	g	158	0	2.77	0.0	0.0	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	superfamily	a	1015	3	17.77	21.43	0.3	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	superfamily	b	1736	2	30.39	14.29	0.12	1
+kmerseek hp_thomas_dill2 k16, shuffled queries	superfamily	c	1632	8	28.57	57.14	0.49	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	superfamily	d	1103	0	19.31	0.0	0.0	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	superfamily	f	69	1	1.21	7.14	1.45	0
+kmerseek hp_thomas_dill2 k16, shuffled queries	superfamily	g	158	0	2.77	0.0	0.0	0
+kmerseek hsdm17 k4	family	a	1015	401	17.77	13.78	39.51	3
+kmerseek hsdm17 k4	family	b	1736	790	30.39	27.14	45.51	0
+kmerseek hsdm17 k4	family	c	1632	1130	28.57	38.82	69.24	0
+kmerseek hsdm17 k4	family	d	1103	542	19.31	18.62	49.14	0
+kmerseek hsdm17 k4	family	f	69	24	1.21	0.82	34.78	0
+kmerseek hsdm17 k4	family	g	158	24	2.77	0.82	15.19	2
+kmerseek hsdm17 k4	superfamily	a	1015	329	17.77	13.24	32.41	0
+kmerseek hsdm17 k4	superfamily	b	1736	670	30.39	26.97	38.59	1
+kmerseek hsdm17 k4	superfamily	c	1632	988	28.57	39.77	60.54	0
+kmerseek hsdm17 k4	superfamily	d	1103	456	19.31	18.36	41.34	0
+kmerseek hsdm17 k4	superfamily	f	69	26	1.21	1.05	37.68	0
+kmerseek hsdm17 k4	superfamily	g	158	15	2.77	0.6	9.49	0

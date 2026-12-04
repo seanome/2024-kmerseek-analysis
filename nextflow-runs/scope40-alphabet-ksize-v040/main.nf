@@ -95,6 +95,15 @@ params.shuffle_script  = "${projectDir}/../scope40-lowcomplexity-null/bin/shuffl
 
 // The build of kmerseek's v0.4.0 tag (0aed5ca), the image the dark-set 0.4 runs use.
 params.kmerseek_image = 'docker.io/olgabot/kmerseek:0.4.0-rc5'
+// kmerseek 0.5.0 extends by default: a search with no penalty flag uses the penalty of the
+// index's fit (2 unless told otherwise). With this on, the `exact` setting passes
+// --extend-mismatch-penalty 0, which 0.5.0 documents as "keeps them exact". 0.4.0 needs no
+// flag for exact matching, so it stays off for the 0.4.0 image. The Makefile's v050 targets
+// turn it on together with the 0.5.0 image.
+params.kmerseek_exact_flags = false
+// Goes into the names of the collected tables (scope40_<tag>_auc.tsv), so a table says
+// which kmerseek version made it.
+params.results_tag = 'v040'
 
 // kmerseek search's own defaults, written out so the command line says what ran.
 params.threshold        = 0.0
@@ -335,7 +344,7 @@ process kmerseekIndex {
 process searchAndScore {
     tag "${alphabet}.k${ksize}.${setting}"
     container params.kmerseek_image
-    publishDir "${params.outdir}/scores", mode: 'copy', pattern: '*.{auc.tsv,bands.tsv,log}'
+    publishDir "${params.outdir}/scores", mode: 'copy', pattern: '*.{auc.tsv,bands.tsv,log,fit.txt}'
     publishDir "${params.outdir}/pairs",  mode: 'copy', pattern: '*.pairs.parquet', enabled: params.publish_pairs
     memory { askFor('searchAndScore', alphabet, ksize as int, 'peak_gb', 4, task.attempt) + ' GB' }
     time   { timeFor('searchAndScore', alphabet, ksize as int, task.attempt) }
@@ -348,13 +357,20 @@ process searchAndScore {
     path "${alphabet}.k${ksize}.${setting}.auc.tsv", emit: auc
     path "${alphabet}.k${ksize}.${setting}.bands.tsv", optional: true, emit: bands
     path "${alphabet}.k${ksize}.${setting}.log",     emit: log
+    path "${alphabet}.k${ksize}.${setting}.fit.txt", optional: true, emit: fit
     path "${alphabet}.k${ksize}.${setting}.pairs.parquet", optional: true, emit: pairs
 
     script:
     def slug = "${alphabet}.k${ksize}.${setting}"
     def ext  = penalty ? "--extend-mismatch-penalty ${penalty} --extend-xdrop ${xdropFor(penalty)} --ka-queries 0 " +
                          "--chain-max-gap ${params.chain_max_gap} --chain-max-shift ${params.chain_max_shift}"
-                       : ''
+                       : (params.kmerseek_exact_flags ? '--extend-mismatch-penalty 0' : '')
+    // 0.5.0 no longer stops when the index has no fit for this penalty: it extends without
+    // one and ranks by another E-value. The index task writes ka_survival.C<penalty>.csv for
+    // every penalty it calibrated (also when the fit was refused), so a missing file means
+    // this index was built for other penalties (a reused storeDir entry), and the search
+    // would differ from the one asked for without saying so.
+    def fitCheck = penalty ? "test -f ${index}/ka_survival.C${penalty}.csv || { echo 'index ${index} was not calibrated at penalty ${penalty}' >&2; exit 1; }" : ''
     def keep = (params.publish_pairs || params.combine) ? "--pairs-parquet ${slug}.pairs.parquet" : ''
     def score = "score_scope40_setting.py --domains ${domains} --ref-rocx ${ref_rocx} --utils ${utils} " +
                 "--alphabet ${alphabet} --ksize ${ksize} --setting ${setting} --penalty '${penalty}' " +
@@ -365,6 +381,7 @@ process searchAndScore {
     set -euo pipefail
     # Which columns are scores and which way each ranks: one list, in the scoring script.
     score_scope40_setting.py --print-directions > directions.csv
+    ${fitCheck}
     set +e
     kmerseek search --alphabet ${alphabet} --ksize ${ksize} \\
         --query ${fasta} --target ${index} ${ext} \\
@@ -383,6 +400,9 @@ process searchAndScore {
     [ "\${status[0]}" -eq 0 ] && [ "\${status[1]}" -eq 0 ] || exit 1
     ${score} --pairs pairs.csv --raw-rows "\$(cat raw_rows.txt)" ${keep}
     rm -f pairs.csv
+    # Where the E-values came from, as kmerseek 0.5.0 reports it: a fit stored in the index,
+    # or no fit (0.4.0 stops instead, handled above). One line, published with the log.
+    { grep -m1 -i -E 'no fit \\(|stored in the index|fitted now' ${slug}.log || echo 'not reported'; } > ${slug}.fit.txt
     """
 
     stub:
@@ -408,21 +428,21 @@ process combineAlphabets {
     path identity
 
     output:
-    path 'scope40_v040_combined_auc.tsv'
-    path 'scope40_v040_combined_bands.tsv'
+    path "scope40_${params.results_tag}_combined_auc.tsv"
+    path "scope40_${params.results_tag}_combined_bands.tsv"
 
     script:
     def label = (params.shuffle_queries ? "--query-set shuffled_k${params.shuffle_k}_seed${params.shuffle_seed}" : '') +
                 (params.combine_truncate ? ' --truncate' : '')
     """
     combine_alphabets.py --domains ${domains} --ref-rocx ${ref_rocx} --utils ${utils} \
-        --pair-identity ${identity} --out-auc scope40_v040_combined_auc.tsv \
-        --out-bands scope40_v040_combined_bands.tsv ${label} ${pair_tables}
+        --pair-identity ${identity} --out-auc scope40_${params.results_tag}_combined_auc.tsv \
+        --out-bands scope40_${params.results_tag}_combined_bands.tsv ${label} ${pair_tables}
     """
 
     stub:
     """
-    touch scope40_v040_combined_auc.tsv scope40_v040_combined_bands.tsv
+    touch scope40_${params.results_tag}_combined_auc.tsv scope40_${params.results_tag}_combined_bands.tsv
     """
 }
 
@@ -436,13 +456,13 @@ process collectScores {
     path band_tables, stageAs: 'bands/*'
 
     output:
-    path 'scope40_v040_auc.tsv'
-    path 'scope40_v040_identity_bands.tsv', optional: true
+    path "scope40_${params.results_tag}_auc.tsv"
+    path "scope40_${params.results_tag}_identity_bands.tsv", optional: true
 
     script:
-    def bands = params.pair_identity ? "collect_scores.py ${expected} scope40_v040_identity_bands.tsv bands/*" : ''
+    def bands = params.pair_identity ? "collect_scores.py ${expected} scope40_${params.results_tag}_identity_bands.tsv bands/*" : ''
     """
-    collect_scores.py ${expected} scope40_v040_auc.tsv ${tables}
+    collect_scores.py ${expected} scope40_${params.results_tag}_auc.tsv ${tables}
     ${bands}
     """
 }
@@ -453,7 +473,7 @@ workflow {
     def produced = pairs.collectMany { a, k, settings -> settings.collect { st, c -> "${a}:${k}:${st}".toString() } }
     def missingSearches = csvList(params.searches) - produced
     if (missingSearches) error "--searches not in the settings table or k range: ${missingSearches.join(', ')}"
-    log.info "SCOPe40 kmerseek 0.4: ${pairs.size()} alphabet-ksize pairs, " +
+    log.info "SCOPe40, image ${params.kmerseek_image}: ${pairs.size()} alphabet-ksize pairs, " +
              "${pairs.sum { it[2].size() }} searches" +
              (params.shuffle_queries ? ", queries shuffled (k ${params.shuffle_k}, seed ${params.shuffle_seed})" : '')
 
