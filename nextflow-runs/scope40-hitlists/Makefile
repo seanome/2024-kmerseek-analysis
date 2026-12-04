@@ -90,7 +90,9 @@ score-kmerseek:
 run-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
 	@test -d $(PDBSTYLE) || { echo "no $(PDBSTYLE): make pdbstyle first"; exit 1; }
-	@test -e $(TEA_ENV)/bin/tea_convert || { echo "no $(TEA_ENV)/bin/tea_convert: make tea-env first, or pass NF_ARGS='--tools ...' without the tea tools"; exit 1; }
+	@case '$(NF_ARGS)' in *--tools*tea_*) need_tea=1 ;; *--tools*) need_tea=0 ;; *) need_tea=1 ;; esac; \
+	 if [ $$need_tea = 1 ] && [ ! -e $(TEA_ENV)/bin/tea_convert ]; then \
+	   echo "no $(TEA_ENV)/bin/tea_convert: make tea-env first, or pass NF_ARGS='--tools ...' without the tea tools"; exit 1; fi
 	@if squeue -u $$USER -h -o '%j' 2>/dev/null | grep -qx '$(HEAD_JOBNAME)'; then \
 	   echo "$(HEAD_JOBNAME) is already queued or running; make watch, or make stop"; exit 1; fi
 	mkdir -p $(LAUNCH_DIR)
