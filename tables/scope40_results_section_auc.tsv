@@ -1,0 +1,97 @@
+group	tool	label	alphabet	ksize	setting	n_searches	queries	level	n_queries	n_queries_with_hits	auc	source
+other tools	Foldseek	Foldseek (structure)					real	family	5713		0.817007	data/tea_scope40_rocx_files/foldseek.rocx sha256 b47e64c15d3a
+other tools	Foldseek	Foldseek (structure)					real	superfamily	5713		0.574433	data/tea_scope40_rocx_files/foldseek.rocx sha256 b47e64c15d3a
+other tools	Foldseek	Foldseek (structure)					real	fold	5713		0.101739	data/tea_scope40_rocx_files/foldseek.rocx sha256 b47e64c15d3a
+other tools	MMseqs2	MMseqs2 (sequence)					real	family	5713		0.403292	data/tea_scope40_rocx_files/mmseqs.rocx sha256 50e454721a72
+other tools	MMseqs2	MMseqs2 (sequence)					real	superfamily	5713		0.172187	data/tea_scope40_rocx_files/mmseqs.rocx sha256 50e454721a72
+other tools	MMseqs2	MMseqs2 (sequence)					real	fold	5713		0.000837	data/tea_scope40_rocx_files/mmseqs.rocx sha256 50e454721a72
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek, smallest E-value
+of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max	8	real	family	5713	5572	0.193121	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_auc.tsv sha256 fe92cd7993e5
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek, smallest E-value
+of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max	8	real	superfamily	5713	5572	0.086469	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_auc.tsv sha256 fe92cd7993e5
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek, smallest E-value
+of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max	8	real	fold	5713	5572	0.000108	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_auc.tsv sha256 fe92cd7993e5
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek, smallest E-value
+of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max	8	shuffled, dipeptide counts kept	family	5713	5436	0.000058	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_auc.tsv sha256 ac7e12f34add
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek, smallest E-value
+of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max	8	shuffled, dipeptide counts kept	superfamily	5713	5436	0.000081	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_auc.tsv sha256 ac7e12f34add
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek, smallest E-value
+of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max	8	shuffled, dipeptide counts kept	fold	5713	5436	0.000039	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_auc.tsv sha256 ac7e12f34add
+20 letters	kmerseek 0.4.0	protein20, k = 4, C = c_max	protein20	4	c_max	1	real	family	5713	4244	0.127150	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+20 letters	kmerseek 0.4.0	protein20, k = 4, C = c_max	protein20	4	c_max	1	real	superfamily	5713	4244	0.050678	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+20 letters	kmerseek 0.4.0	protein20, k = 4, C = c_max	protein20	4	c_max	1	real	fold	5713	4244	0.000062	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	uniprot18, k = 4, C = c_max	uniprot18	4	c_max	1	real	family	5713	4600	0.117147	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	uniprot18, k = 4, C = c_max	uniprot18	4	c_max	1	real	superfamily	5713	4600	0.048358	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	uniprot18, k = 4, C = c_max	uniprot18	4	c_max	1	real	fold	5713	4600	0.000113	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	hsdm17, k = 4, C = c_max	hsdm17	4	c_max	1	real	family	5713	5236	0.149451	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	hsdm17, k = 4, C = c_max	hsdm17	4	c_max	1	real	superfamily	5713	5236	0.062224	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	hsdm17, k = 4, C = c_max	hsdm17	4	c_max	1	real	fold	5713	5236	0.000103	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	wass14, k = 4, C = c_max	wass14	4	c_max	1	real	family	5713	5120	0.105313	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	wass14, k = 4, C = c_max	wass14	4	c_max	1	real	superfamily	5713	5120	0.042805	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	wass14, k = 4, C = c_max	wass14	4	c_max	1	real	fold	5713	5120	0.000076	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	sdm12, k = 5, C = c_max	sdm12	5	c_max	1	real	family	5713	5118	0.147597	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	sdm12, k = 5, C = c_max	sdm12	5	c_max	1	real	superfamily	5713	5118	0.060475	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	sdm12, k = 5, C = c_max	sdm12	5	c_max	1	real	fold	5713	5118	0.000160	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	mmseqs12, k = 5, C = c_max	mmseqs12	5	c_max	1	real	family	5713	4643	0.145109	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	mmseqs12, k = 5, C = c_max	mmseqs12	5	c_max	1	real	superfamily	5713	4643	0.058548	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+12 to 18 letters	kmerseek 0.4.0	mmseqs12, k = 5, C = c_max	mmseqs12	5	c_max	1	real	fold	5713	4643	0.000123	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	funcgroups8, k = 7, C = 2	funcgroups8	7	c2	1	real	family	5713	3700	0.035473	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	funcgroups8, k = 7, C = 2	funcgroups8	7	c2	1	real	superfamily	5713	3700	0.010834	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	funcgroups8, k = 7, C = 2	funcgroups8	7	c2	1	real	fold	5713	3700	0.000030	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	gbmr7, k = 11, C = 2	gbmr7	11	c2	1	real	family	5713	3857	0.024842	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	gbmr7, k = 11, C = 2	gbmr7	11	c2	1	real	superfamily	5713	3857	0.008354	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	gbmr7, k = 11, C = 2	gbmr7	11	c2	1	real	fold	5713	3857	0.000018	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	dayhoff6, k = 6, C = c_max	dayhoff6	6	c_max	1	real	family	5713	5246	0.125430	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	dayhoff6, k = 6, C = c_max	dayhoff6	6	c_max	1	real	superfamily	5713	5246	0.049841	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	dayhoff6, k = 6, C = c_max	dayhoff6	6	c_max	1	real	fold	5713	5246	0.000071	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	wwmj5, k = 7, C = c_max	wwmj5	7	c_max	1	real	family	5713	4868	0.105047	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	wwmj5, k = 7, C = c_max	wwmj5	7	c_max	1	real	superfamily	5713	4868	0.040455	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	wwmj5, k = 7, C = c_max	wwmj5	7	c_max	1	real	fold	5713	4868	0.000142	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	polarity4, k = 9, C = c_max	polarity4	9	c_max	1	real	family	5713	4381	0.037143	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	polarity4, k = 9, C = c_max	polarity4	9	c_max	1	real	superfamily	5713	4381	0.013145	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	polarity4, k = 9, C = c_max	polarity4	9	c_max	1	real	fold	5713	4381	0.000029	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	gbmr4, k = 13, C = c_max	gbmr4	13	c_max	1	real	family	5713	3754	0.065015	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	gbmr4, k = 13, C = c_max	gbmr4	13	c_max	1	real	superfamily	5713	3754	0.024074	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+4 to 8 letters	kmerseek 0.4.0	gbmr4, k = 13, C = c_max	gbmr4	13	c_max	1	real	fold	5713	3754	0.000072	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_lehninger_hpc3, k = 15, C = 2	hp_lehninger_hpc3	15	c2	1	real	family	5713	3996	0.032458	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_lehninger_hpc3, k = 15, C = 2	hp_lehninger_hpc3	15	c2	1	real	superfamily	5713	3996	0.010914	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_lehninger_hpc3, k = 15, C = 2	hp_lehninger_hpc3	15	c2	1	real	fold	5713	3996	0.000031	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_thomas_dill2, k = 16, C = 2	hp_thomas_dill2	16	c2	1	real	family	5713	4197	0.047815	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_thomas_dill2, k = 16, C = 2	hp_thomas_dill2	16	c2	1	real	superfamily	5713	4197	0.019427	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_thomas_dill2, k = 16, C = 2	hp_thomas_dill2	16	c2	1	real	fold	5713	4197	0.000076	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_thomas_dill_no_c2, k = 16, C = 2	hp_thomas_dill_no_c2	16	c2	1	real	family	5713	4257	0.042193	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_thomas_dill_no_c2, k = 16, C = 2	hp_thomas_dill_no_c2	16	c2	1	real	superfamily	5713	4257	0.017537	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_thomas_dill_no_c2, k = 16, C = 2	hp_thomas_dill_no_c2	16	c2	1	real	fold	5713	4257	0.000081	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_lehninger_c_nonpolar2, k = 15, C = 2	hp_lehninger_c_nonpolar2	15	c2	1	real	family	5713	4317	0.035479	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_lehninger_c_nonpolar2, k = 15, C = 2	hp_lehninger_c_nonpolar2	15	c2	1	real	superfamily	5713	4317	0.012937	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_lehninger_c_nonpolar2, k = 15, C = 2	hp_lehninger_c_nonpolar2	15	c2	1	real	fold	5713	4317	0.000044	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_pbotc_1st_ed2, k = 17, C = c_max	hp_pbotc_1st_ed2	17	c_max	1	real	family	5713	3344	0.034018	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_pbotc_1st_ed2, k = 17, C = c_max	hp_pbotc_1st_ed2	17	c_max	1	real	superfamily	5713	3344	0.012447	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_pbotc_1st_ed2, k = 17, C = c_max	hp_pbotc_1st_ed2	17	c_max	1	real	fold	5713	3344	0.000044	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_lehninger2, k = 15, C = 2	hp_lehninger2	15	c2	1	real	family	5713	4275	0.030715	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_lehninger2, k = 15, C = 2	hp_lehninger2	15	c2	1	real	superfamily	5713	4275	0.011250	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_lehninger2, k = 15, C = 2	hp_lehninger2	15	c2	1	real	fold	5713	4275	0.000031	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_kyte_doolittle2, k = 17, C = 2	hp_kyte_doolittle2	17	c2	1	real	family	5713	3839	0.029696	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_kyte_doolittle2, k = 17, C = 2	hp_kyte_doolittle2	17	c2	1	real	superfamily	5713	3839	0.011812	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.4.0	hp_kyte_doolittle2, k = 17, C = 2	hp_kyte_doolittle2	17	c2	1	real	fold	5713	3839	0.000063	results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv sha256 076d0cc81b55
