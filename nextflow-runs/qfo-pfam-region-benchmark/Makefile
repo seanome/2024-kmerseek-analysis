@@ -344,7 +344,7 @@ PREFETCH_CONTAINERS ?= $(ALL_CONTAINERS)
         midi-plus-testset-sherlock run-midi-plus pull-report-midi-plus \
         rescore-midi-plus-projected \
         stage-iupred run-no-search-baselines no-search-baselines-usage \
-        run-midi-plus-all-qfo run-midi-plus-hp-k35-k40 run-midi-plus-0.5 queue-empty reduce-delimitation reduce-delimitation-list \
+        run-midi-plus-all-qfo run-midi-plus-hp-k35-k40 run-midi-plus-0.5 watch-midi-plus-0.5 attach-midi-plus-0.5 stop-midi-plus-0.5 queue-empty reduce-delimitation reduce-delimitation-list \
         watch attach stop \
         fetch-structures-mac \
         run-mini run-mini-local pull-mini \
@@ -2563,6 +2563,16 @@ run-midi-plus-0.5: prefetch-images
 	    --pfamn_dir       $(M05_DATA)/pfamn \
 	    $(QUERY_SET_NF_ARG) \
 	    $(NF_ARGS)
+
+## Watch, attach to or stop a run-midi-plus-0.5 run. Plain `make watch` looks for a head job
+## named nf-head in tmux session qfo, and these runs use neither name. Pass the same
+## M05_MODE and M05_SET as the run:
+##   make watch-midi-plus-0.5 M05_MODE=extend M05_SET=pilot
+watch-midi-plus-0.5 attach-midi-plus-0.5 stop-midi-plus-0.5: HEAD_JOBNAME = nf-$(M05_NAME)
+watch-midi-plus-0.5 attach-midi-plus-0.5 stop-midi-plus-0.5: HEAD_SESSION = m05$(M05_MODE)
+watch-midi-plus-0.5:  watch
+attach-midi-plus-0.5: attach
+stop-midi-plus-0.5:   stop
 
 # Same code path as the real run, scoped down. Do this before `make run`.
 # The smoke test takes the same route to the compute node as the real runs -- that is
