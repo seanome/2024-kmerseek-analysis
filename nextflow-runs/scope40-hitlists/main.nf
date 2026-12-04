@@ -127,17 +127,29 @@ process foldseekStructureDb {
     path structures
 
     output:
-    path 'scope40_fsdb'
+    path 'scope40_fsdb_model1'
 
     script:
+    // Some domains are NMR structures with many models (d2affa_ has 100), and createdb makes one entry
+    // per model (39,611 entries for 15,177 files). Then one domain fills many of a query's
+    // 2,000 hit places and its best model is the one scored. Only the first model is kept,
+    // which is also what TM-align reads. One file, d6a1ia1, has no coordinates at all, so the
+    // database has 15,176 domains. The folder name is new so that storeDir does not hand
+    // back the all-models database built before this fix.
     """
     set -euo pipefail
-    mkdir -p scope40_fsdb
-    foldseek createdb ${structures}/ scope40_fsdb/db --threads ${task.cpus}
-    # createdb reads the directory recursively; a count short of the set means it did not.
-    n=\$(wc -l < scope40_fsdb/db.lookup)
-    echo "\$n structures in the database"
-    [ "\$n" -ge 15000 ] || { echo "only \$n structures read from ${structures}" >&2; exit 1; }
+    mkdir -p first_model scope40_fsdb_model1
+    find -L ${structures}/ -name '*.ent' | while read -r f; do
+        awk '/^ENDMDL/{exit} {print}' "\$f" > first_model/\$(basename "\$f")
+    done
+    with_atoms=\$(grep -l -m1 '^ATOM' first_model/*.ent | wc -l)
+    foldseek createdb first_model/ scope40_fsdb_model1/db --threads ${task.cpus}
+    n=\$(cut -f2 scope40_fsdb_model1/db.lookup | cut -c1-7 | sort -u | wc -l)
+    entries=\$(wc -l < scope40_fsdb_model1/db.lookup)
+    echo "\$n domains, \$entries entries (chains), \$with_atoms files with coordinates"
+    [ "\$n" -eq "\$with_atoms" ] && [ "\$n" -ge 15000 ] || { echo "domains in the database and files with coordinates differ" >&2; exit 1; }
+    [ "\$entries" -le \$((n + 200)) ] || { echo "\$entries entries for \$n domains: more than one model was read" >&2; exit 1; }
+    rm -r first_model
     """
 }
 
@@ -228,7 +240,8 @@ process threeDiFasta {
     awk '/^>/{id = substr(\$1, 2, 7); if (!(id in seq)) order[++n] = id; next} {seq[id] = seq[id] \$0}
          END {for (i = 1; i <= n; i++) print ">" order[i] "\\n" seq[order[i]]}' db_ss.fasta > real.3di.fa
     n=\$(grep -c '>' real.3di.fa)
-    test "\$n" -eq 15177 || { echo "\$n 3Di sequences, expected 15177" >&2; exit 1; }
+    expected=\$(cut -f2 db.lookup | cut -c1-7 | sort -u | wc -l)
+    test "\$n" -eq "\$expected" || { echo "\$n 3Di sequences, \$expected domains in the database" >&2; exit 1; }
     wget -q -O mat3di.out ${params.mat3di_url}
     grep -q '3Di' mat3di.out || { echo "mat3di.out is not the 3Di matrix" >&2; exit 1; }
     rm -f db db.* db_* db_ss.fasta
