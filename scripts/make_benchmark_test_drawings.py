@@ -10,8 +10,8 @@ Design rules these drawings follow:
 - One colour, one meaning. Blue: a label the search can see in the database. Orange: what
   the search matched or predicted. Green: the known answer, hidden during the search.
   Grey band: residues the prediction and the answer share. Grey arrows: the order of steps.
-- Every mark is labelled where it sits.
-- Six drawings are made-up examples and say so. Only the speed drawing shows measurements.
+- Every mark is labelled where it sits, or in a key placed above the marks.
+- Five drawings are illustrative examples and say so; one shows a planned test. Only the speed drawing shows measurements.
 
 Run from the repository root:
     python scripts/make_benchmark_test_drawings.py
@@ -48,7 +48,7 @@ SMALL = 6
 BOX_H = 7
 PANEL_MM = (89, 62)
 DOTTED = (0, (1.5, 1.5))
-EXAMPLE = "Made-up example."
+EXAMPLE = "Illustrative example."
 # Swiss-Prot proteins per taxonomic level around each benchmark species, counted from the
 # flat file. The drawing reads only the level names from it.
 CLADE_COUNTS = (
@@ -170,6 +170,21 @@ def shared(ax, x0, x1, y_top, y_bottom):
     )
 
 
+def bracket(ax, x0, x1, y, text, above):
+    """A thin bracket spanning x0 to x1, with its label above or below it."""
+    tick = -1.5 if above else 1.5
+    ax.plot([x0, x0, x1, x1], [y + tick, y, y, y + tick], color=INK, lw=0.5)
+    note(
+        ax,
+        (x0 + x1) / 2,
+        y + (1 if above else -1),
+        text,
+        ha="center",
+        va="bottom" if above else "top",
+        color=INK,
+    )
+
+
 # ---------------------------------------------------------------- one drawing per benchmark
 
 
@@ -181,60 +196,79 @@ def pfam_across_species(ax):
     icon(ax, "mouse", 0, 61, 8, 14)
     ax.text(4, 60, "mouse", ha="center", va="top")
     protein(ax, 10, 38, 68)
-    label_box(ax, 17, 31, 68, "known", text="kinase")
+    label_box(ax, 17, 31, 68, "known", text="family A")
     ax.text(24, 73, "known domain", ha="center", va="bottom")
-    kmers(ax, [18.5, 22.5, 26.5], 62)
     step(ax, (39, 68), (45, 68))
-    note(ax, 41, 60, "shared\nk-mers", ha="center", va="top")
+    note(ax, 41, 65, "shared\nk-mers", ha="center", va="top")
     # Query side: two views of one human protein on the same coordinates.
     icon(ax, "human", 47.5, 53, 6, 18)
     note(ax, 99, 81, "one human protein, drawn twice", ha="right", va="bottom")
     protein(ax, 55, 99, 68)
-    label_box(ax, 70, 88, 68, "placed", text="kinase")
+    label_box(ax, 70, 88, 68, "placed", text="family A")
     ax.text(79, 73, "predicted domain", ha="center", va="bottom")
     protein(ax, 55, 99, 56)
-    label_box(ax, 73, 91, 56, "true", text="kinase")
+    label_box(ax, 73, 91, 56, "true", text="family A")
     shared(ax, 73, 88, 64.5, 59.5)
-    ax.text(77, 51, "known domain, hidden during search", ha="center", va="top")
-    # The rule, with one example that counts and one that does not.
+    ax.text(99, 51, "known domain, hidden during search", ha="right", va="top")
+    # The rule, with one example that counts and one that does not. Both examples use one
+    # scale: 5 residues per panel unit.
     ax.text(
         0,
-        36,
+        38,
         "A prediction counts when it is\nthe same family, and\nshared residues ÷\n"
         "residues covered by either\nis 0.5 or more.",
         va="top",
     )
     for x0, pred, true, label, verdict in [
-        (46, (0, 17), (3, 20), "70 ÷ 100 = 0.7", "counts"),
-        (73, (0, 12), (6, 26), "30 ÷ 130 = 0.2", "does not count"),
+        (45, (0, 17), (3, 20), "70 ÷ 100 = 0.7", "counts"),
+        (73, (0, 12), (6, 26), "30 ÷ 130 ≈ 0.23", "does not count"),
     ]:
-        label_box(ax, x0 + pred[0], x0 + pred[1], 32, "placed", h=4)
-        label_box(ax, x0 + true[0], x0 + true[1], 24, "true", h=4)
-        shared(ax, x0 + true[0], x0 + pred[1], 30, 26)
-        mid = x0 + max(pred[1], true[1]) / 2
-        note(ax, mid, 19, label, ha="center", va="top", color=INK)
-        note(ax, mid, 13, verdict, ha="center", va="top", color=INK, fontweight="bold")
+        both = max(pred[1], true[1])
+        n_shared = 5 * (pred[1] - true[0])
+        bracket(ax, x0 + true[0], x0 + pred[1], 39, f"shared: {n_shared} residues", above=True)
+        label_box(ax, x0 + pred[0], x0 + pred[1], 34, "placed", h=4)
+        label_box(ax, x0 + true[0], x0 + true[1], 26, "true", h=4)
+        shared(ax, x0 + true[0], x0 + pred[1], 32, 28)
+        bracket(ax, x0, x0 + both, 21, f"either: {5 * both} residues", above=False)
+        mid = x0 + both / 2
+        note(ax, mid, 14, label, ha="center", va="top", color=INK)
+        note(ax, mid, 8.5, verdict, ha="center", va="top", color=INK, fontweight="bold")
 
 
 def short_motifs(ax):
     header(ax, "Does the match cover the motif?", f"Short motifs from ELM. {EXAMPLE}")
+    # The enlargement below: one square per residue, 4 units each, match starting at 24.
+    pitch, left = 4, 24
+    frame = (18, 99)
     # Context, small: whole proteins are searched; no motif is labelled in the database.
+    # The match and the motif sit on the same residues here as in the enlargement.
     icon(ax, "mouse", 0, 69, 8, 14)
     protein(ax, 10, 36, 76)
-    note(ax, 23, 79.5, "whole mouse protein", ha="center", va="bottom")
-    kmers(ax, [17, 21.5, 26], 72.5)
+    note(ax, 10, 81.5, "whole mouse protein", va="bottom")
     step(ax, (38, 76), (45, 76))
     icon(ax, "human", 46, 67, 6, 18)
     protein(ax, 55, 99, 76)
-    label_box(ax, 70, 86, 76, "placed", h=6)
-    label_box(ax, 79, 82, 76, "true", h=3)
-    note(ax, 62, 79.5, "whole human protein", ha="center", va="bottom")
-    # The same stretch enlarged, one square per residue of the motif.
-    for x_small, x_big in [(70, 18), (86, 99)]:
-        ax.plot([x_small, x_big], [73, 55], color=FLOW, lw=0.4)
-    ax.add_patch(Rectangle((18, 14), 81, 41, facecolor="none", edgecolor=FLOW, lw=0.5))
+    small = 16 / 14  # panel units per residue in the small view: a 14-residue match, 16 wide
+
+    def to_small(x_big):
+        return 70 + (x_big - left) / pitch * small
+
+    label_box(ax, 70, to_small(left + 14 * pitch), 76, "placed", h=6)
+    label_box(ax, to_small(left + 6 * pitch), to_small(left + 16 * pitch), 76, "true", h=3)
+    note(ax, 55, 81.5, "whole human protein", va="bottom")
+    # The window that is enlarged, and the same stretch drawn large.
+    window = [to_small(x) for x in frame]
+    ax.add_patch(
+        Rectangle(
+            (window[0], 71.5), window[1] - window[0], 9, facecolor="none", edgecolor=FLOW, lw=0.5
+        )
+    )
+    for x_small, x_big in zip(window, frame):
+        ax.plot([x_small, x_big], [71.5, 55], color=FLOW, lw=0.4)
+    ax.add_patch(
+        Rectangle((frame[0], 14), frame[1] - frame[0], 41, facecolor="none", edgecolor=FLOW, lw=0.5)
+    )
     note(ax, 19.5, 53.5, "Enlarged region", va="top")
-    pitch, left = 4, 24
     protein(ax, 21, 97, 41)
     label_box(ax, left, left + 14 * pitch, 41, "placed", h=6)
     ax.text(left + 7 * pitch, 45.5, "matched region", ha="center", va="bottom")
@@ -245,10 +279,10 @@ def short_motifs(ax):
         )
     shared(ax, left + 6 * pitch, left + 14 * pitch, 38, 32)
     ax.text(
-        left + 11 * pitch,
+        97,
         24,
         "known motif, 10 residues, hidden during search",
-        ha="center",
+        ha="right",
         va="top",
     )
     ax.text(99, 9, "8 of 10 motif residues covered = 80%: counts", ha="right", va="center")
@@ -265,42 +299,58 @@ def short_motifs(ax):
 def disordered_regions(ax):
     header(ax, "Does the search still work on disordered proteins?", f"DisProt. {EXAMPLE}")
     note(ax, 0, 81, "human query proteins", va="bottom")
-    note(ax, 44, 81, "search whole\nproteins", ha="center", va="bottom")
-    note(ax, 56, 81, "hits, best first; one score per group", va="bottom")
+    note(ax, 45, 81, "search whole\nproteins", ha="center", va="bottom")
     groups = [
-        (66, "ordered (disorder score under 0.2)", (8, 24), None, "GXGGXX"),
-        (47, "partly disordered (0.2 to 0.5)", (5, 17), (21, 32), "GGXGXX"),
-        (28, "disordered (over 0.5)", (4, 10), (13, 35), "GXGXGX"),
+        (66, "ordered (disorder score under 0.2)", (8, 24), None),
+        (47, "partly disordered (0.2 to 0.5)", (5, 17), (21, 32)),
+        (28, "disordered (over 0.5)", (4, 10), (13, 35)),
     ]
-    for y, name, domain, loose, hits in groups:
+    # Every group is scored the same way, so all three arrows lead into one hit list.
+    list_y = 47
+    for (y, name, domain, loose), y_end in zip(groups, (list_y + 4, list_y, list_y - 4)):
         ax.text(0, y + 5.5, name, va="bottom")
         protein(ax, 2, 36, y)
         label_box(ax, *domain, y, "true", h=6, text="Pfam domain" if not loose else None)
         if loose:
             ax.plot(loose, [y, y], color="white", lw=2, zorder=1.5)
             irregular(ax, *loose, y, BACKBONE)
-        step(ax, (38, y), (50, y))
-        for x, hit in zip(np.arange(58, 99, 7), hits):
-            if hit == "G":
-                ax.plot([x], [y], "o", ms=5, color=TRUE)
-            else:
-                ax.plot([x], [y], "x", ms=5, color="black")
-        note(ax, 24, 23, "disordered segment", ha="center", va="top")
-    ax.plot([2], [10], "o", ms=5, color=TRUE)
-    ax.text(5, 10, "hit shares a Pfam family with the query: right", va="center")
-    ax.plot([2], [3.5], "x", ms=5, color="black")
-    ax.text(5, 3.5, "it does not: wrong", va="center")
-    note(ax, 99, 3.5, "Where on the protein it matched is not checked.", ha="right", va="center")
+        step(ax, (38, y), (53, y_end))
+    note(ax, 24, 23, "disordered segment", ha="center", va="top")
+    # Key first, then the one hit list it explains.
+    ax.plot([58], [73.5], "o", ms=5, color=TRUE)
+    note(ax, 61, 73.5, "right: hit shares a Pfam family\nwith the query", va="center", color=INK)
+    ax.plot([58], [63], "x", ms=5, color="black")
+    note(ax, 61, 63, "wrong: it does not", va="center", color=INK)
+    note(ax, 56, 52.5, "hits for one query, best first", va="bottom")
+    for x, hit in zip(np.arange(58, 99, 7), "GXGGXX"):
+        if hit == "G":
+            ax.plot([x], [list_y], "o", ms=5, color=TRUE)
+        else:
+            ax.plot([x], [list_y], "x", ms=5, color="black")
+    ax.text(56, 39, "Compare the score across\ndisorder groups.", va="top")
+    note(ax, 56, 24, "Where on the protein it matched\nis not checked.", va="top")
 
 
 def scope_ranking(ax):
     header(ax, "How many family members rank above the first wrong fold?", f"SCOPe40. {EXAMPLE}")
     dot = dict(marker="o", ls="none", ms=4.5)
+    # Key first: each hit is in exactly one of these groups.
+    key = [
+        (0, 85, "*", "black", "query"),
+        (14, 85, "o", SAME_FAMILY, "same family"),
+        (38, 85, "o", SAME_SUPERFAMILY, "same superfamily, other family"),
+        (0, 79.5, "o", SAME_FOLD, "same fold, other superfamily"),
+        (38, 79.5, "x", "black", "another fold"),
+    ]
+    for x, y, marker, c, name in key:
+        edge = FOLD_EDGE if c == SAME_FOLD else {}
+        ax.plot([x + 1.5], [y], marker=marker, ms=4.5, color=c, ls="none", **edge)
+        note(ax, x + 4, y, name, va="center", color=INK)
     # Small inset: SCOPe's groups, one inside the next.
     for (x0, y0, w, h), name in [
-        ((0, 28, 28, 54), "fold"),
-        ((2, 31, 21.5, 41), "superfamily"),
-        ((4, 34, 14, 27), "family"),
+        ((0, 17, 28, 54), "fold"),
+        ((2, 20, 21.5, 41), "superfamily"),
+        ((4, 23, 14, 27), "family"),
     ]:
         ax.add_patch(
             FancyBboxPatch(
@@ -314,52 +364,38 @@ def scope_ranking(ax):
             )
         )
         note(ax, x0 + 1.2, y0 + h - 1.5, name, va="top", color=INK)
-    ax.plot([7.5], [48], marker="*", ms=6.5, color="black", ls="none")
-    ax.plot([13.5, 8, 14, 11], [50, 39, 40, 44.5], color=SAME_FAMILY, **dot)
-    ax.plot([20.5, 21], [52, 38], color=SAME_SUPERFAMILY, **dot)
-    ax.plot([25.7, 26], [62, 40], color=SAME_FOLD, **dot, **FOLD_EDGE)
-    ax.plot([31.5], [55], marker="x", ms=4.5, color="black", ls="none")
+    ax.plot([7.5], [37], marker="*", ms=6.5, color="black", ls="none")
+    ax.plot([13.5, 8, 14, 11], [39, 28, 29, 33.5], color=SAME_FAMILY, **dot)
+    ax.plot([20.5, 21], [41, 27], color=SAME_SUPERFAMILY, **dot)
+    ax.plot([25.7, 26], [51, 29], color=SAME_FOLD, **dot, **FOLD_EDGE)
+    ax.plot([31.5], [44], marker="x", ms=4.5, color="black", ls="none")
     # Main event: the ranked hit list, counted up to the first hit from another fold.
-    ax.text(37, 80, "hits for the query, best first", va="bottom")
+    ax.text(37, 69, "hits for the query, best first", va="bottom")
     xs = np.arange(40, 92, 8.5)
     kinds = [SAME_FAMILY, SAME_FAMILY, SAME_SUPERFAMILY, SAME_FAMILY, None, SAME_FOLD, SAME_FAMILY]
     adds = ["+1", "+1", "+0", "+1"]
     stop = xs[4]
     for rank, (x, c) in enumerate(zip(xs, kinds), start=1):
-        after = x > stop
-        note(ax, x, 73, str(rank), ha="center", va="bottom", color=NOTE if after else INK)
-        fade = dict(alpha=0.5) if after else {}
+        note(ax, x, 62, str(rank), ha="center", va="bottom", color=INK)
         if c is None:
-            ax.plot([x], [66], marker="x", ms=6, mew=1.4, color="black", ls="none")
+            ax.plot([x], [55], marker="x", ms=6, mew=1.4, color="black", ls="none")
         else:
             edge = FOLD_EDGE if c == SAME_FOLD else {}
-            ax.plot([x], [66], color=c, marker="o", ls="none", ms=6, **edge, **fade)
+            ax.plot([x], [55], color=c, marker="o", ls="none", ms=6, **edge)
     for x, add in zip(xs, adds):
-        ax.text(x, 57, add, ha="center", va="center", fontweight="bold" if add == "+1" else None)
-    ax.plot([stop, stop], [44, 71.5], color="black", lw=0.7, ls=(0, (2, 2)), zorder=0)
-    ax.text(stop, 42, "stop: first hit from\nanother fold", ha="center", va="top")
-    note(ax, (xs[5] + xs[6]) / 2, 57, "after the stop:\nnot counted", ha="center", va="center")
-    note(ax, 37, 49, "+1: a family member", va="center")
-    ax.text(37, 23, "3 of 4 family members = 75%", va="center", fontweight="bold")
-    note(ax, 37, 17.5, "The query itself is left out.", va="center")
-    # Key: each hit is in exactly one of these groups.
-    key = [
-        (0, 8, "*", "black", "query"),
-        (14, 8, "o", SAME_FAMILY, "same family"),
-        (38, 8, "o", SAME_SUPERFAMILY, "same superfamily, other family"),
-        (0, 2, "o", SAME_FOLD, "same fold, other superfamily"),
-        (38, 2, "x", "black", "another fold"),
-    ]
-    for x, y, marker, c, name in key:
-        edge = FOLD_EDGE if c == SAME_FOLD else {}
-        ax.plot([x + 1.5], [y], marker=marker, ms=4.5, color=c, ls="none", **edge)
-        note(ax, x + 4, y, name, va="center", color=INK)
+        ax.text(x, 46, add, ha="center", va="center", fontweight="bold" if add == "+1" else None)
+    ax.plot([stop, stop], [33, 60.5], color="black", lw=0.7, ls=(0, (2, 2)), zorder=0)
+    ax.text(stop, 31, "stop: first hit from\nanother fold", ha="center", va="top")
+    note(ax, (xs[5] + xs[6]) / 2, 46, "after the stop:\nnot counted", ha="center", va="center")
+    note(ax, 37, 38, "+1: a family member", va="center")
+    ax.text(37, 13, "3 of 4 family members = 75%", va="center", fontweight="bold")
+    note(ax, 37, 7.5, "The query itself is left out.", va="center")
 
 
 def clade_ablation(ax):
     header(
         ax,
-        "How distant can the nearest relative be?",
+        "Can kmerseek find matches after close relatives are removed?",
         "Swiss-Prot with relatives removed. Planned, not yet run.",
     )
     ranks = json.loads(CLADE_COUNTS.read_text())["ranks"]
@@ -412,35 +448,36 @@ def pfam_added_later(ax):
     ax.add_patch(
         FancyArrowPatch((2, 84), (2, 22), arrowstyle="-|>", mutation_scale=6, color="black", lw=0.8)
     )
-    for y in (62, 48):
+    for y in (59, 45):
         ax.plot([0.5, 3.5], [y, y], color="black", lw=0.8)
     ax.text(5, 83, "2020: predict\nusing Pfam 33.1", va="top", fontweight="bold")
-    protein(ax, 6, 34, 62)
-    label_box(ax, 12, 26, 62, "known", text="family A")
-    note(ax, 19, 66.5, "database protein", ha="center", va="bottom", color=INK)
-    step(ax, (36, 62), (47, 62))
+    protein(ax, 6, 34, 59)
+    label_box(ax, 12, 26, 59, "known", text="family A")
+    note(ax, 19, 63.5, "database protein", ha="center", va="bottom", color=INK)
+    step(ax, (36, 59), (47, 59))
     # The query protein, the same in both years.
     ax.add_patch(
         FancyBboxPatch(
-            (49, 35),
+            (49, 32),
             51,
-            46,
+            55,
             boxstyle="round,pad=0,rounding_size=1.5",
             facecolor="none",
             edgecolor=FLOW,
             lw=0.5,
         )
     )
-    note(ax, 50.5, 79.5, "the same query protein", va="top", color=INK)
-    protein(ax, 52, 98, 62)
-    label_box(ax, 72, 88, 62, "placed", text="family A")
-    ax.text(80, 67, "predicted domain", ha="center", va="bottom")
-    protein(ax, 52, 98, 48)
-    label_box(ax, 74, 90, 48, "true", text="family A")
-    shared(ax, 74, 88, 58.5, 51.5)
-    ax.text(75, 43, "domain Pfam added by 2026", ha="center", va="top")
-    ax.text(5, 51, "2026: evaluate\nusing Pfam 38.2", va="top", fontweight="bold")
-    step(ax, (36, 48), (47, 48))
+    note(ax, 50.5, 85.5, "the same query protein", va="top", color=INK)
+    ax.text(50.5, 80.5, "In 2020, no Pfam domain was\nannotated on this query.", va="top")
+    protein(ax, 52, 98, 59)
+    label_box(ax, 72, 88, 59, "placed", text="family A")
+    ax.text(80, 64, "predicted domain", ha="center", va="bottom")
+    protein(ax, 52, 98, 45)
+    label_box(ax, 74, 90, 45, "true", text="family A")
+    shared(ax, 74, 88, 55.5, 48.5)
+    ax.text(75, 40, "domain Pfam added by 2026", ha="center", va="top")
+    ax.text(5, 48, "2026: evaluate\nusing Pfam 38.2", va="top", fontweight="bold")
+    step(ax, (36, 45), (47, 45))
     ax.text(
         99,
         24,
@@ -448,7 +485,6 @@ def pfam_added_later(ax):
         ha="right",
         va="top",
     )
-    note(ax, 99, 9, "In 2020 the query had no Pfam domain at all.", ha="right", va="top")
 
 
 def speed(ax):
@@ -470,7 +506,7 @@ def speed(ax):
                 i,
                 xerr=(hi - lo) / 2,
                 fmt="none",
-                ecolor=pf.GREY,
+                ecolor="#666666",
                 capsize=3,
                 elinewidth=1.4,
                 capthick=1.4,

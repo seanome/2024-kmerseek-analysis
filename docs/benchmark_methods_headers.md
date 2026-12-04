@@ -14,7 +14,7 @@ it. A protein is a line and a domain or motif is a box. Blue is a label the sear
 in the database, orange is what the search matched or predicted, green is the known answer,
 hidden during the search. The prediction and the known answer are two lines of the same
 protein, and a grey band marks the residues they share. Grey arrows only show the order of
-steps. Six drawings are made-up examples, not results; only the speed drawing shows
+steps. Six drawings are illustrative examples, not results; only the speed drawing shows
 measurements. The five searches with relatives removed are planned, not run. Drawn by
 `scripts/make_benchmark_test_drawings.py`.
 
