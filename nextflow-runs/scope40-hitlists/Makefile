@@ -40,7 +40,17 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) $(NF_ARGS)
 
-.PHONY: test lint pdbstyle score-kmerseek run-sbatch watch stop
+.PHONY: test lint pdbstyle tea-env score-kmerseek run-sbatch watch stop
+
+# tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from)
+# in its own virtual environment; main.nf's teaConvert step runs it on a GPU node.
+TEA_ENV    ?= $(SCRATCH)/venvs/tea
+TEA_COMMIT := 8f95293
+tea-env:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	ml python/3.12.1 && python3 -m venv $(TEA_ENV) && \
+	 $(TEA_ENV)/bin/pip install --quiet "git+https://github.com/PickyBinders/tea.git@$(TEA_COMMIT)"
+	$(TEA_ENV)/bin/tea_convert -h | head -3
 
 test:
 	$(PYTHON) $(MAKEFILE_DIR)/tests/test_score_hitlist.py
@@ -65,6 +75,7 @@ score-kmerseek:
 run-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
 	@test -d $(PDBSTYLE) || { echo "no $(PDBSTYLE): make pdbstyle first"; exit 1; }
+	@test -x $(TEA_ENV)/bin/tea_convert || { echo "no $(TEA_ENV)/bin/tea_convert: make tea-env first, or pass NF_ARGS='--tools ...' without the tea tools"; exit 1; }
 	@if squeue -u $$USER -h -o '%j' 2>/dev/null | grep -qx '$(HEAD_JOBNAME)'; then \
 	   echo "$(HEAD_JOBNAME) is already queued or running; make watch, or make stop"; exit 1; fi
 	mkdir -p $(LAUNCH_DIR)

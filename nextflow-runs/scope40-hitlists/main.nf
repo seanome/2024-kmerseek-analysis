@@ -47,7 +47,15 @@ params.max_seqs  = 2000
 params.jackhmmer_iterations = 3
 params.mmseqs_iterations    = 3
 params.prostt5_weights = null   // a directory of ProstT5 weights; null = fetch once
-params.tools = 'foldseek,prostt5,mmseqs2_seqseq,mmseqs2_iterative,hmmer3_phmmer,hmmer3_jackhmmer,hhblits'
+params.tools = 'foldseek,prostt5,mmseqs2_seqseq,mmseqs2_iterative,hmmer3_phmmer,hmmer3_jackhmmer,hhblits,tea_sensitive,tea_exact'
+// TEA (Pantolini et al. 2026, bioRxiv 10.1101/2025.11.27.690975): tea_convert rewrites each
+// sequence in the 20-letter TEA alphabet with ESM-2 (needs a GPU), then MMseqs2 searches the
+// rewritten sequences with TEA's own substitution matrix (matcha.out, shipped in the tea
+// package). No container holds tea, so it runs from a virtual environment: `make tea-env`.
+// The search command and the MMseqs2 version are the paper's (Methods 6.5).
+params.tea_env = "${params.scratch}/venvs/tea"
+params.tea_hf_cache = "${params.db_cache}/huggingface"
+params.tea_mmseqs_image = 'quay.io/biocontainers/mmseqs2:18.8cc5c--hd6d6fdc_0'
 
 // Containers: the pinned digests of qfo-pfam-region-benchmark.
 params.foldseek_image = 'quay.io/biocontainers/foldseek@sha256:1156a052f31b2afb85257c02e83a962f559c9752273fe1064ab735f90ac29d1a'
@@ -276,6 +284,69 @@ process mmseqsSearch {
     """
 }
 
+// ------------------------------------------------------------------ TEA
+
+process teaConvert {
+    tag "${qset}"
+    storeDir "${params.db_cache}/tea_fasta"
+    cpus 4
+    memory '32 GB'
+    time '2h'
+
+    input:
+    tuple val(qset), path(fasta)
+
+    output:
+    tuple val(qset), path("${qset}.tea.fa"), path("${qset}.matcha.out")
+
+    script:
+    """
+    set -euo pipefail
+    export HF_HOME=${params.tea_hf_cache}
+    mkdir -p \$HF_HOME
+    ${params.tea_env}/bin/tea_convert -f ${fasta} -o ${qset}.tea.fa
+    n_in=\$(grep -c '>' ${fasta})
+    n_out=\$(grep -c '>' ${qset}.tea.fa)
+    test "\$n_in" -eq "\$n_out" || { echo "tea_convert wrote \$n_out of \$n_in sequences" >&2; exit 1; }
+    # A failed conversion can write almost one letter throughout: a converted SCOPe40 file
+    # dated 2025-12-27 on the laptop is 66% E and 34% N, and searching it scored 0.002 where
+    # the paper has 0.80. Real TEA text uses all 20 letters, so stop if one letter is over half.
+    grep -v '>' ${qset}.tea.fa | fold -w 1 | sort | uniq -c | sort -rn \\
+        | awk '{n[NR] = \$1; t += \$1} END {printf "%d letters, most common %.1f%%\\n", NR, 100 * n[1] / t; exit !(NR >= 15 && n[1] / t < 0.5)}' \\
+        || { echo "${qset}.tea.fa does not look like TEA text" >&2; exit 1; }
+    # TEA's substitution matrix, from the installed package, so the matrix and the model
+    # that wrote the sequences are the same release.
+    ${params.tea_env}/bin/python -c "import os, shutil, tea; shutil.copy(os.path.join(os.path.dirname(tea.__file__), 'matcha.out'), '${qset}.matcha.out')"
+    """
+}
+
+process teaSearch {
+    tag "${variant} ${qset}"
+    container params.tea_mmseqs_image
+    publishDir "${params.outdir}/hits", mode: 'copy'
+    cpus 16
+    memory '16 GB'
+    time '4h'
+
+    input:
+    tuple val(variant), val(qset), path(query_fa), path(matrix), path(target_fa)
+
+    output:
+    tuple val(variant), val('default'), val(qset), path("${variant}.default.${qset}.hits.tsv.gz")
+
+    script:
+    def exact = variant == 'tea_exact' ? '--exact-kmer-matching 1' : ''
+    """
+    set -euo pipefail
+    mkdir -p tmp
+    mmseqs easy-search ${query_fa} ${target_fa} out.tsv tmp --threads ${task.cpus} \\
+        --comp-bias-corr 0 --mask 0 --gap-open 18 --gap-extend 3 \\
+        --sub-mat ${matrix} --seed-sub-mat ${matrix} ${exact} \\
+        --max-seqs ${params.max_seqs} -e ${params.evalue} --format-output "query,target,bits,evalue"
+    gzip -c out.tsv > ${variant}.default.${qset}.hits.tsv.gz
+    """
+}
+
 // ------------------------------------------------------------------ HMMER
 
 process hmmerSearch {
@@ -422,6 +493,12 @@ workflow {
         mtdb = mdb.filter { q, d -> q == 'real' }.map { q, d -> d }.first()
         variants = channel.fromList(['mmseqs2_seqseq', 'mmseqs2_iterative'].findAll { t -> t in TOOLS })
         hits = hits.mix(mmseqsSearch(variants.combine(mdb).combine(mtdb)))
+    }
+    def teaVariants = ['tea_sensitive', 'tea_exact'].findAll { t -> t in TOOLS }
+    if (teaVariants) {
+        tfa = teaConvert(qsets)
+        ttarget = tfa.filter { q, f, m -> q == 'real' }.map { q, f, m -> f }.first()
+        hits = hits.mix(teaSearch(channel.fromList(teaVariants).combine(tfa).combine(ttarget)))
     }
     hm = ['hmmer3_phmmer', 'hmmer3_jackhmmer'].findAll { t -> t in TOOLS }
     if (hm) {
