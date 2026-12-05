@@ -1,0 +1,7 @@
+tool	n_queries	mean_sensitivity_fold	mean_sensitivity_family	mean_sensitivity_superfamily	n_queries_above_zero_fold	n_queries_above_zero_family	n_queries_above_zero_superfamily
+EBA	5713	0.0797	0.8396	0.6007	3038	5455	5345
+Foldseek	5713	0.1017	0.817	0.5744	3446	5518	5421
+TEA	5713	0.0872	0.8055	0.5826	2638	5312	5210
+MMseqs2	5713	0.0008	0.4033	0.1722	224	4650	4125
+kmerseek hsdm17 k=4	5713	0.0001	0.1495	0.053	116	2911	2484
+kmerseek hydrophobic-polar k=16	5713	0.0001	0.0479	0.0187	70	1332	1128

@@ -1,0 +1,65 @@
+queries	method	category	identity_band	n_pairs	n_above_first_fp	source	share_above_first_fp
+real	single:hsdm17.k4.c_max	diff_fold_same_class	0-20%	15946	2	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000125
+real	single:hsdm17.k4.c_max	diff_fold_same_class	20-30%	50	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	single:hsdm17.k4.c_max	diff_fold_same_class	30-40%	2	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	single:hsdm17.k4.c_max	same_family	0-20%	12600	174	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.013810
+real	single:hsdm17.k4.c_max	same_family	20-30%	7904	1699	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.214954
+real	single:hsdm17.k4.c_max	same_family	30-40%	3972	2592	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.652568
+real	single:hsdm17.k4.c_max	same_family	40-60%	576	433	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.751736
+real	single:hsdm17.k4.c_max	same_family	60-100%	18	17	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.944444
+real	single:hsdm17.k4.c_max	same_fold_diff_superfamily	0-20%	5670	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	single:hsdm17.k4.c_max	same_fold_diff_superfamily	20-30%	104	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	single:hsdm17.k4.c_max	same_fold_diff_superfamily	30-40%	2	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	single:hsdm17.k4.c_max	same_superfamily_diff_family	0-20%	22410	117	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.005221
+real	single:hsdm17.k4.c_max	same_superfamily_diff_family	20-30%	4892	874	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.178659
+real	single:hsdm17.k4.c_max	same_superfamily_diff_family	30-40%	2072	1333	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.643340
+real	single:hsdm17.k4.c_max	same_superfamily_diff_family	40-60%	314	247	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.786624
+real	single:hsdm17.k4.c_max	same_superfamily_diff_family	60-100%	2	2	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	1.000000
+real	best_of_n	diff_fold_same_class	0-20%	15946	4	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000251
+real	best_of_n	diff_fold_same_class	20-30%	50	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	best_of_n	diff_fold_same_class	30-40%	2	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	best_of_n	same_family	0-20%	12600	260	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.020635
+real	best_of_n	same_family	20-30%	7904	2370	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.299848
+real	best_of_n	same_family	30-40%	3972	3055	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.769134
+real	best_of_n	same_family	40-60%	576	476	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.826389
+real	best_of_n	same_family	60-100%	18	16	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.888889
+real	best_of_n	same_fold_diff_superfamily	0-20%	5670	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	best_of_n	same_fold_diff_superfamily	20-30%	104	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	best_of_n	same_fold_diff_superfamily	30-40%	2	0	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.000000
+real	best_of_n	same_superfamily_diff_family	0-20%	22410	162	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.007229
+real	best_of_n	same_superfamily_diff_family	20-30%	4892	1247	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.254906
+real	best_of_n	same_superfamily_diff_family	30-40%	2072	1575	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.760135
+real	best_of_n	same_superfamily_diff_family	40-60%	314	268	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	0.853503
+real	best_of_n	same_superfamily_diff_family	60-100%	2	2	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_bands.tsv sha256 64e9bc99af31	1.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	diff_fold_same_class	0-20%	15946	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	diff_fold_same_class	20-30%	50	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	diff_fold_same_class	30-40%	2	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_family	0-20%	12600	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_family	20-30%	7904	1	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000127
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_family	30-40%	3972	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_family	40-60%	576	3	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.005208
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_family	60-100%	18	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_fold_diff_superfamily	0-20%	5670	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_fold_diff_superfamily	20-30%	104	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_fold_diff_superfamily	30-40%	2	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_superfamily_diff_family	0-20%	22410	2	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000089
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_superfamily_diff_family	20-30%	4892	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_superfamily_diff_family	30-40%	2072	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_superfamily_diff_family	40-60%	314	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	single:hsdm17.k4.c_max	same_superfamily_diff_family	60-100%	2	1	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.500000
+shuffled, dipeptide counts kept	best_of_n	diff_fold_same_class	0-20%	15946	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	diff_fold_same_class	20-30%	50	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	diff_fold_same_class	30-40%	2	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_family	0-20%	12600	1	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000079
+shuffled, dipeptide counts kept	best_of_n	same_family	20-30%	7904	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_family	30-40%	3972	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_family	40-60%	576	2	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.003472
+shuffled, dipeptide counts kept	best_of_n	same_family	60-100%	18	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_fold_diff_superfamily	0-20%	5670	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_fold_diff_superfamily	20-30%	104	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_fold_diff_superfamily	30-40%	2	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_superfamily_diff_family	0-20%	22410	1	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000045
+shuffled, dipeptide counts kept	best_of_n	same_superfamily_diff_family	20-30%	4892	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_superfamily_diff_family	30-40%	2072	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_superfamily_diff_family	40-60%	314	0	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.000000
+shuffled, dipeptide counts kept	best_of_n	same_superfamily_diff_family	60-100%	2	1	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_bands.tsv sha256 3b0da432ede8	0.500000
