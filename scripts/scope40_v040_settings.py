@@ -127,35 +127,34 @@ def main() -> None:
                       "n_ksizes": k_max - k_min + 1, "k_source": "letter shares"})
     print(f"median measured/composition bits over {len(ratios)} alphabets: {ratio:.3f}")
 
-    if True:
-        for r in table:
-            classes = r["letter_classes"].split()
-            shares = [sum(share[aa] for aa in cls) for cls in classes]
-            s2 = sum(q * q for q in shares)
-            c_min = s2 / (1 - s2)
-            k = kappa.get(r["alphabet"])
-            c_opt = None if k is None else c_best(k, 1 / len(classes))
-            c_max = (
-                None
-                if k is None
-                else max(c_best(k, q) for q in shares if q > MIN_SHARE)
-            )
-            out.append(
-                {
-                    "alphabet": r["alphabet"],
-                    "k_min": int(r["k_min"]),
-                    "k_max": int(r["k_max"]),
-                    "n_ksizes": int(r["n_ksizes"]),
-                    "kappa": "" if k is None else k,
-                    "s2": f"{s2:.4f}",
-                    "c_min": fmt(c_min),
-                    "c_min_x1.1": fmt(1.1 * c_min),
-                    "c_opt": fmt(c_opt),
-                    "c_max": fmt(c_max),
-                    "c2": fmt(C_KMERSEEK),
-                    "k_source": r.get("k_source", "notebook 274"),
-                }
-            )
+    for r in table:
+        classes = r["letter_classes"].split()
+        shares = [sum(share[aa] for aa in cls) for cls in classes]
+        s2 = sum(q * q for q in shares)
+        c_min = s2 / (1 - s2)
+        k = kappa.get(r["alphabet"])
+        c_opt = None if k is None else c_best(k, 1 / len(classes))
+        c_max = (
+            None
+            if k is None
+            else max(c_best(k, q) for q in shares if q > MIN_SHARE)
+        )
+        out.append(
+            {
+                "alphabet": r["alphabet"],
+                "k_min": int(r["k_min"]),
+                "k_max": int(r["k_max"]),
+                "n_ksizes": int(r["n_ksizes"]),
+                "kappa": "" if k is None else k,
+                "s2": f"{s2:.4f}",
+                "c_min": fmt(c_min),
+                "c_min_x1.1": fmt(1.1 * c_min),
+                "c_opt": fmt(c_opt),
+                "c_max": fmt(c_max),
+                "c2": fmt(C_KMERSEEK),
+                "k_source": r.get("k_source", "notebook 274"),
+            }
+        )
 
     for row in out:
         if row["alphabet"] in EXPECTED:
