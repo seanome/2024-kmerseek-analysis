@@ -1,0 +1,156 @@
+{
+ "swissprot_file": "uniprot_sprot.dat.gz, laptop copy dated 2025-07-03",
+ "entries": 572970,
+ "ranks": [
+  "species",
+  "genus",
+  "family",
+  "order",
+  "class"
+ ],
+ "species_rule": "OS line starts with the species name, so subspecies and strains count as the species",
+ "names": {
+  "human": [
+   "Homo sapiens",
+   "Homo",
+   "Hominidae",
+   "Primates",
+   "Mammalia"
+  ],
+  "mouse": [
+   "Mus musculus",
+   "Mus",
+   "Muridae",
+   "Rodentia",
+   "Mammalia"
+  ],
+  "chicken": [
+   "Gallus gallus",
+   "Gallus",
+   "Phasianidae",
+   "Galliformes",
+   "Aves"
+  ],
+  "zebrafish": [
+   "Danio rerio",
+   "Danio",
+   "Danionidae",
+   "Cypriniformes",
+   "Actinopterygii"
+  ],
+  "ciona": [
+   "Ciona intestinalis",
+   "Ciona",
+   "Cionidae",
+   "Phlebobranchia",
+   "Ascidiacea"
+  ],
+  "fly": [
+   "Drosophila melanogaster",
+   "Drosophila",
+   "Drosophilidae",
+   "Diptera",
+   "Insecta"
+  ],
+  "worm": [
+   "Caenorhabditis elegans",
+   "Caenorhabditis",
+   "Rhabditidae",
+   "Rhabditida",
+   "Chromadorea"
+  ],
+  "yeast": [
+   "Saccharomyces cerevisiae",
+   "Saccharomyces",
+   "Saccharomycetaceae",
+   "Saccharomycetales",
+   "Saccharomycetes"
+  ],
+  "arabidopsis": [
+   "Arabidopsis thaliana",
+   "Arabidopsis",
+   "Brassicaceae",
+   "Brassicales",
+   "Magnoliopsida"
+  ],
+  "ecoli": [
+   "Escherichia coli",
+   "Escherichia",
+   "Enterobacteriaceae",
+   "Enterobacterales",
+   "Gammaproteobacteria"
+  ]
+ },
+ "counts": {
+  "human": {
+   "species": 20418,
+   "genus": 20418,
+   "family": 23975,
+   "order": 27189,
+   "class": 67893
+  },
+  "mouse": {
+   "species": 17237,
+   "genus": 17288,
+   "family": 25631,
+   "order": 27199,
+   "class": 67893
+  },
+  "chicken": {
+   "species": 2309,
+   "genus": 2311,
+   "family": 2544,
+   "order": 2572,
+   "class": 3182
+  },
+  "zebrafish": {
+   "species": 3351,
+   "genus": 3360,
+   "family": 3377,
+   "order": 3651,
+   "class": 5670
+  },
+  "ciona": {
+   "species": 28,
+   "genus": 30,
+   "family": 30,
+   "order": 34,
+   "class": 120
+  },
+  "fly": {
+   "species": 3822,
+   "genus": 6137,
+   "family": 6150,
+   "order": 7365,
+   "class": 10001
+  },
+  "worm": {
+   "species": 4489,
+   "genus": 5087,
+   "family": 5094,
+   "order": 5398,
+   "class": 5398
+  },
+  "yeast": {
+   "species": 7924,
+   "genus": 7980,
+   "family": 11420,
+   "order": 11420,
+   "class": 11501
+  },
+  "arabidopsis": {
+   "species": 16396,
+   "genus": 16438,
+   "family": 17577,
+   "order": 17671,
+   "class": 38172
+  },
+  "ecoli": {
+   "species": 23267,
+   "genus": 23970,
+   "family": 47518,
+   "order": 63377,
+   "class": 123509
+  }
+ }
+}
