@@ -144,7 +144,7 @@ def collect():
                 )
             )
 
-    for key, queries in [
+    for key, query_set in [
         ("combined_auc", "real"),
         ("shuffled_auc", "shuffled, dipeptide counts kept"),
     ]:
@@ -161,7 +161,7 @@ def collect():
                     ksize=None,
                     setting=r["searches"],
                     n_searches=r["n_searches"],
-                    queries=queries,
+                    queries=query_set,
                     level=level,
                     n_queries=r["n_queries_ref"],
                     n_queries_with_hits=r["n_ref_with_hits"],
@@ -216,7 +216,7 @@ def collect():
     print(f"wrote {AUC_TSV} ({auc.height} rows)")
 
     bands = []
-    for key, queries in [
+    for key, query_set in [
         ("combined_bands", "real"),
         ("shuffled_bands", "shuffled, dipeptide counts kept"),
     ]:
@@ -224,7 +224,7 @@ def collect():
         b = b.filter(pl.col("method").is_in(["best_of_n", "single:hsdm17.k4.c_max"]))
         bands.append(
             b.select(
-                pl.lit(queries).alias("queries"),
+                pl.lit(query_set).alias("queries"),
                 "method",
                 "category",
                 "identity_band",
