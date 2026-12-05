@@ -11,7 +11,9 @@ from pathlib import Path
 
 import polars as pl
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebooks"))
+# The table and the figure go into the repository, whichever folder the script is run from.
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "notebooks"))
 import pubfig as pf  # noqa: E402
 
 OLD, NEW, EXT = pf.GREY, pf.OKABE_ITO["blue"], pf.OKABE_ITO["vermillion"]
@@ -40,8 +42,8 @@ def main(pilot_csv, august_dir, extend_csv):
     )
     ext = overall(pl.read_csv(extend_csv, infer_schema_length=5000), "0.5.0 extended pilot")
     table = pl.concat([old, new, ext]).sort("species", "variant", "build")
-    Path("tables").mkdir(exist_ok=True)
-    table.write_csv("tables/midi_plus_05_exact_pilot_fmax.csv")
+    (REPO / "tables").mkdir(exist_ok=True)
+    table.write_csv(REPO / "tables" / "midi_plus_05_exact_pilot_fmax.csv")
 
     pf.use_style()
     fig, axs = pf.figure(pf.TWO_COLUMN_MM * 0.75, 45, ncols=2, sharex=True, sharey=True)
@@ -78,7 +80,7 @@ def main(pilot_csv, august_dir, extend_csv):
     axs[0].set_ylim(len(SETTINGS) - 0.5, -0.6)
     axs[1].text(0.11, len(SETTINGS) - 0.62, "0.10 cut-off", fontsize=5, va="bottom")
     pf.shared_legend(fig)
-    pf.save(fig, "figures/midi_plus_05_exact_pilot_fmax")
+    pf.save(fig, REPO / "figures" / "midi_plus_05_exact_pilot_fmax")
     print(table)
 
 
