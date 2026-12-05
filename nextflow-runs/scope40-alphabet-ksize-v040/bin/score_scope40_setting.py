@@ -46,6 +46,11 @@ SCORES = {
     "query_poisson_pvalue": True,
     "region_tail_probability": True,
     "region_evalue": True,
+    # kmerseek 0.5.0 only (a column absent from the output is skipped): the two E-values
+    # region_evalue is taken from, the Karlin-Altschul one of an extended region and the
+    # run E-value of an exact one.
+    "region_ka_evalue": True,
+    "region_run_evalue": True,
     "mean_matched_kmer_freq": True,  # lower: the shared k-mers are rarer in the database
     "sum_matched_kmer_freq": True,
     "containment": False,
