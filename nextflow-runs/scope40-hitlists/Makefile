@@ -36,9 +36,10 @@ HEAD_SESSION   ?= scope40hits
 HEAD_JOBNAME   ?= nfdrv-scope40-hits
 export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 
-# -resume, single dash. Never piped through tee.
+# -resume, single dash. Never piped through tee. TEA_ENV (set below) is passed on so that
+# the folder `make tea-env` wrote and run-sbatch checks is the one teaConvert uses.
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
-         --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) $(NF_ARGS)
+         --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
 .PHONY: test lint pdbstyle tea-env score-kmerseek run-sbatch watch stop
 
