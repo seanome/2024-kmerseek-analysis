@@ -38,7 +38,7 @@ B = -log2(sum of squared class shares):
   k_max = the shortest k with at most 1 chance match in Swiss-Prot, with B multiplied by 0.885,
           the median ratio of measured to composition bits over the 19 measured alphabets.
 The k_source column says which rule a row used. cys2 (cysteine against everything else) is
-left out: its k_min by this rule is 161, longer than most SCOPe40 domains (median 149).
+left out: its k_min by this rule is 422, longer than most SCOPe40 domains (median 149).
 
 Run:  python scripts/scope40_v040_settings.py
 """
