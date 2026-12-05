@@ -36,11 +36,37 @@ HEAD_SESSION   ?= scope40hits
 HEAD_JOBNAME   ?= nfdrv-scope40-hits
 export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 
-# -resume, single dash. Never piped through tee.
+# -resume, single dash. Never piped through tee. TEA_ENV (set below) is passed on so that
+# the folder `make tea-env` wrote and run-sbatch checks is the one teaConvert uses.
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
-         --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) $(NF_ARGS)
+         --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
-.PHONY: test lint pdbstyle score-kmerseek run-sbatch watch stop
+.PHONY: test lint pdbstyle tea-env score-kmerseek run-sbatch watch stop
+
+# tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
+# TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
+# bitsandbytes >= 0.48.2, whose only Linux build needs glibc 2.24 or newer, and Sherlock
+# (CentOS 7) has glibc 2.17. So TEA is installed inside the official PyTorch image, into a
+# virtual environment on scratch that only works inside that image. main.nf's teaConvert step
+# runs in the same image on a GPU node. The image file is saved under the name Nextflow looks
+# for, so the run does not pull it again.
+# Writing the 3.7 GB image file needs memory: it crashed in a 16 GB job and worked in a 64 GB
+# one (2026-12-04). If the file is missing, run `make tea-env` inside such a job, not on a login node.
+TEA_ENV       ?= $(SCRATCH)/venvs/tea
+TEA_COMMIT    := 8f95293
+TEA_IMAGE_TAG := 2.8.0-cuda12.6-cudnn9-runtime
+TEA_IMAGE     := $(SCRATCH)/apptainer-cache/docker.io-pytorch-pytorch-$(TEA_IMAGE_TAG).img
+TEA_EXEC      := apptainer exec --bind $(SCRATCH) $(TEA_IMAGE)
+tea-env:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	@mkdir -p $(SCRATCH)/apptainer-cache/layers $(SCRATCH)/apptainer-tmp
+	@test -s $(TEA_IMAGE) || APPTAINER_CACHEDIR=$(SCRATCH)/apptainer-cache/layers \
+	  APPTAINER_TMPDIR=$(SCRATCH)/apptainer-tmp \
+	  apptainer pull --name $(TEA_IMAGE) docker://pytorch/pytorch:$(TEA_IMAGE_TAG)
+	$(TEA_EXEC) python -m venv --clear --system-site-packages $(TEA_ENV)
+	$(TEA_EXEC) $(TEA_ENV)/bin/pip install --quiet \
+	  https://github.com/PickyBinders/tea/archive/$(TEA_COMMIT).zip
+	$(TEA_EXEC) $(TEA_ENV)/bin/tea_convert -h | head -3
 
 test:
 	$(PYTHON) $(MAKEFILE_DIR)/tests/test_score_hitlist.py
@@ -65,6 +91,9 @@ score-kmerseek:
 run-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
 	@test -d $(PDBSTYLE) || { echo "no $(PDBSTYLE): make pdbstyle first"; exit 1; }
+	@case '$(NF_ARGS)' in *--tools*tea_*) need_tea=1 ;; *--tools*) need_tea=0 ;; *) need_tea=1 ;; esac; \
+	 if [ $$need_tea = 1 ] && [ ! -e $(TEA_ENV)/bin/tea_convert ]; then \
+	   echo "no $(TEA_ENV)/bin/tea_convert: make tea-env first, or pass NF_ARGS='--tools ...' without the tea tools"; exit 1; fi
 	@if squeue -u $$USER -h -o '%j' 2>/dev/null | grep -qx '$(HEAD_JOBNAME)'; then \
 	   echo "$(HEAD_JOBNAME) is already queued or running; make watch, or make stop"; exit 1; fi
 	mkdir -p $(LAUNCH_DIR)
