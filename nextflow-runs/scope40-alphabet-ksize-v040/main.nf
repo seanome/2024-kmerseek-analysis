@@ -380,8 +380,10 @@ process searchAndScore {
     // one and ranks by another E-value. The index task leaves calibrated.C<penalty> for every
     // penalty it tried a fit for, so a missing file means this index was built for other
     // penalties (a reused storeDir entry, or one built before 2026-12-04), and the search
-    // would differ from the one asked for without saying so.
-    def fitCheck = penalty ? "test -f ${index}/calibrated.C${penalty} || { echo 'index ${index} was not calibrated at penalty ${penalty}' >&2; exit 1; }" : ''
+    // would differ from the one asked for without saying so. Only for 0.5.0 runs
+    // (kmerseek_exact_flags): 0.4.0 stops by itself when the index has no fit, and the 0.4.0
+    // indexes already stored were built before the index task wrote this file.
+    def fitCheck = (penalty && params.kmerseek_exact_flags) ?"test -f ${index}/calibrated.C${penalty} || { echo 'index ${index} was not calibrated at penalty ${penalty}' >&2; exit 1; }" : ''
     def keep = (params.publish_pairs || params.combine) ? "--pairs-parquet ${slug}.pairs.parquet" : ''
     def score = "score_scope40_setting.py --domains ${domains} --ref-rocx ${ref_rocx} --utils ${utils} " +
                 "--alphabet ${alphabet} --ksize ${ksize} --setting ${setting} --penalty '${penalty}' " +
