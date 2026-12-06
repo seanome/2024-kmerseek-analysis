@@ -1,0 +1,25 @@
+tool	setting	queries	level	n_queries	mean_sensitivity_to_first_fp	note
+foldseek	default	real	family	5737	0.8129	database held every NMR model (39611 entries); rerun with first model only pending
+foldseek	default	real	fold	5737	0.0944	database held every NMR model (39611 entries); rerun with first model only pending
+foldseek	default	real	superfamily	5737	0.565	database held every NMR model (39611 entries); rerun with first model only pending
+foldseek_tm	default	real	family	5737	0.7575	database held every NMR model (39611 entries); rerun with first model only pending
+foldseek_tm	default	real	fold	5737	0.0765	database held every NMR model (39611 entries); rerun with first model only pending
+foldseek_tm	default	real	superfamily	5737	0.5162	database held every NMR model (39611 entries); rerun with first model only pending
+mmseqs2_seqseq	s7.5	real	family	5737	0.3279	""
+mmseqs2_seqseq	s7.5	real	fold	5737	0.0005	""
+mmseqs2_seqseq	s7.5	real	superfamily	5737	0.1294	""
+tea_exact	default	real	family	5737	0.8162	""
+tea_exact	default	real	fold	5737	0.0889	""
+tea_exact	default	real	superfamily	5737	0.588	""
+tea_sensitive	default	real	family	5737	0.819	""
+tea_sensitive	default	real	fold	5737	0.0917	""
+tea_sensitive	default	real	superfamily	5737	0.5905	""
+mmseqs2_seqseq	s7.5	shuffled_k2_seed1	family	5737	0.0004	""
+mmseqs2_seqseq	s7.5	shuffled_k2_seed1	fold	5737	0.0001	""
+mmseqs2_seqseq	s7.5	shuffled_k2_seed1	superfamily	5737	0.0003	""
+tea_exact	default	shuffled_k2_seed1	family	5737	0.0017	""
+tea_exact	default	shuffled_k2_seed1	fold	5737	0.0006	""
+tea_exact	default	shuffled_k2_seed1	superfamily	5737	0.0013	""
+tea_sensitive	default	shuffled_k2_seed1	family	5737	0.0018	""
+tea_sensitive	default	shuffled_k2_seed1	fold	5737	0.0007	""
+tea_sensitive	default	shuffled_k2_seed1	superfamily	5737	0.0015	""
