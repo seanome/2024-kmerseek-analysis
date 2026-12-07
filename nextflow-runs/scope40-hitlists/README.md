@@ -36,6 +36,16 @@ only; the queries have not been compared one by one:
 | superfamily | 0.591 | 0.580 |
 | fold | 0.092 | 0.087 |
 
+MMseqs2 searches with `-e 10000` (`params.mmseqs_evalue`); every other tool uses `-e 10`.
+The benchmark's own script has `-e 10000`
+(steineggerlab/foldseek-analysis, `scopbenchmark/scripts/runMMseqs.sh`). With `-e 10` the
+2026-12-04 run scored MMseqs2 at family 0.328, against 0.403 in the paper's `mmseqs.rocx`.
+Whether `-e 10000` closes that gap has not been run yet.
+
+The Foldseek database is built from the first NMR model of each file. With every model it
+held 39,611 entries for 15,177 files. One file, `d6a1ia1.ent`, has no coordinates, so the
+structure tools search 15,176 domains.
+
 Foldseek's TM mode, the 3Di text export and both 3Di searches were run on Sherlock on 40
 structures (2026-12-04) with the same images. The 2026-12-04 run has full-size rows for
 Foldseek and Foldseek-TM in the same table, but its database held every NMR model (39,611

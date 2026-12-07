@@ -43,6 +43,11 @@ params.shuffle_seed = 1
 // options"): Foldseek -s 9.5 -e 10 --max-seqs 2000; MMseqs2 -s 7.5 --max-seqs 2000. -e 10
 // for every tool here so the hit lists reach well past the first false positive.
 params.evalue    = 10
+// MMseqs2 alone uses -e 10000: that is what the benchmark's own script has
+// (steineggerlab/foldseek-analysis, scopbenchmark/scripts/runMMseqs.sh at 654100b:
+// "mmseqs search ... -a -s 7.5 -e 10000 --max-seqs 2000"). With -e 10 the mean family
+// score was 0.328, against 0.403 in the paper's own mmseqs.rocx (run of 2026-12-04).
+params.mmseqs_evalue = 10000
 params.max_seqs  = 2000
 params.jackhmmer_iterations = 3
 params.mmseqs_iterations    = 3
@@ -360,7 +365,7 @@ process mmseqsSearch {
     set -euo pipefail
     mkdir -p tmp
     mmseqs search ${query_db}/db ${target_db}/db result tmp --threads ${task.cpus} \\
-        -s 7.5 ${iter} --max-seqs ${params.max_seqs} -e ${params.evalue}
+        -s 7.5 ${iter} --max-seqs ${params.max_seqs} -e ${params.mmseqs_evalue}
     mmseqs convertalis ${query_db}/db ${target_db}/db result out.tsv --threads ${task.cpus} \\
         --format-output "query,target,bits,evalue"
     gzip -c out.tsv > ${variant}.s7.5.${qset}.hits.tsv.gz
