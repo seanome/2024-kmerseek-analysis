@@ -21,13 +21,26 @@ What runs where:
 | | 3Di, sensitive and exact (the TEA paper's 3Di rows): Foldseek writes each structure as 3Di text, then MMseqs2 18.8cc5c searches it with Foldseek's `mat3di.out`, `--comp-bias-corr 0 --mask 0 --gap-open 12 --gap-extend 1` | the domain structures |
 
 TEA has no published container, and Sherlock's glibc (2.17) is too old for one of its requirements, so `make tea-env` once installs it inside the official PyTorch image, into a virtual environment under `$SCRATCH/venvs/tea` that works only inside that image.
-The search command was run on a laptop with MMseqs2 18.8cc5c and is accepted; the conversion
-has not been run on a GPU yet. After the first run, compare `scored/tea_sensitive.default.real`
-with the paper's own file, `data/tea_scope40_rocx_files/tea_all.rocx` (family mean 0.80).
+The search command was run on a laptop with MMseqs2 18.8cc5c and is accepted. The 2026-12-04
+run on Sherlock gave TEA rows for the real and the shuffled queries, 5,737 queries each. They
+are in `tables/scope40_hitlists_run_2026-12-04_mean_sensitivity.tsv`, which holds the mean of
+`sensitivity_foldseek_script`.
+
+`tea_sensitive.default.real` next to the paper's own file,
+`data/tea_scope40_rocx_files/tea_all.rocx` (5,737 queries, Foldseek's denominators), means
+only; the queries have not been compared one by one:
+
+| level | this run | paper's file |
+|---|---|---|
+| family | 0.819 | 0.802 |
+| superfamily | 0.591 | 0.580 |
+| fold | 0.092 | 0.087 |
 
 Foldseek's TM mode, the 3Di text export and both 3Di searches were run on Sherlock on 40
-structures (2026-12-04) with the same images; they have not run at full size or inside this
-pipeline yet. Foldseek names the 48 domains that span two chains `d1w2w.1_A` and `d1w2w.1_B`;
+structures (2026-12-04) with the same images. The 2026-12-04 run has full-size rows for
+Foldseek and Foldseek-TM in the same table, but its database held every NMR model (39,611
+entries), so those rows are marked and the rerun with the first model only is pending. The
+table has no 3Di rows. Foldseek names the 48 domains that span two chains `d1w2w.1_A` and `d1w2w.1_B`;
 every Foldseek step keeps the first 7 characters, which is the domain id.
 
 Not here yet, from the Foldseek paper's Fig. 2: TM-align, Dali and CE (days of cluster time
