@@ -13,7 +13,9 @@ from pathlib import Path
 
 import polars as pl
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebooks"))
+# The tables and the figure go into the repository, whichever folder the script is run from.
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "notebooks"))
 import pubfig as pf  # noqa: E402
 
 CUTOFF = 0.10
@@ -47,8 +49,8 @@ def main(metrics_csv):
         .sort("alphabet", "k", "species_mya")
     )
     assert table.group_by("variant").len()["len"].unique().to_list() == [9]
-    Path("tables").mkdir(exist_ok=True)
-    table.write_csv("tables/midi_plus_05_exact_full_fmax.csv")
+    (REPO / "tables").mkdir(exist_ok=True)
+    table.write_csv(REPO / "tables" / "midi_plus_05_exact_full_fmax.csv")
     median = (
         table.group_by("alphabet", "k", "variant")
         .agg(
@@ -58,7 +60,7 @@ def main(metrics_csv):
         )
         .sort("median_fmax_nine_species", descending=True)
     )
-    median.write_csv("tables/midi_plus_05_exact_full_median_fmax.csv")
+    median.write_csv(REPO / "tables" / "midi_plus_05_exact_full_median_fmax.csv")
     best = median.row(0, named=True)
 
     pf.use_style()
@@ -97,8 +99,8 @@ def main(metrics_csv):
     bx.set_xlim(0, 2200)
     for a, letter in zip((ax, bx), "ab"):
         pf.panel_label(a, letter)
-    Path("figures").mkdir(exist_ok=True)
-    pf.save(fig, "figures/midi_plus_05_exact_full_fmax")
+    (REPO / "figures").mkdir(exist_ok=True)
+    pf.save(fig, REPO / "figures" / "midi_plus_05_exact_full_fmax")
 
 
 if __name__ == "__main__":
