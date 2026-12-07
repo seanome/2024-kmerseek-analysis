@@ -1,4 +1,4 @@
-tool	setting	queries	level	n_queries	mean_sensitivity_to_first_fp	note
+tool	setting	queries	level	n_queries	mean_sensitivity_foldseek_script	note
 foldseek	default	real	family	5737	0.8129	database held every NMR model (39611 entries); rerun with first model only pending
 foldseek	default	real	fold	5737	0.0944	database held every NMR model (39611 entries); rerun with first model only pending
 foldseek	default	real	superfamily	5737	0.565	database held every NMR model (39611 entries); rerun with first model only pending
