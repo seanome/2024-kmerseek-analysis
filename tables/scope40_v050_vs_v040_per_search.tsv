@@ -1,0 +1,1391 @@
+alphabet	ksize	setting	level	fit_v050	v040	status_v050	auc_v040	auc_v050	difference	n_rows_v040	n_rows_v050	n_queries_with_hits_v040	n_queries_with_hits_v050
+aro_hyd_chg_pol4	10	c_min_x1.1	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.045118			11408839		3047
+aro_hyd_chg_pol4	10	c_min_x1.1	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.011477			11408839		3047
+aro_hyd_chg_pol4	11	c_min_x1.1	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.033065			2688676		2080
+aro_hyd_chg_pol4	11	c_min_x1.1	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.007407			2688676		2080
+aro_hyd_chg_pol4	14	c2	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.015977			65606		621
+aro_hyd_chg_pol4	14	c2	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.002046			65606		621
+aro_hyd_chg_pol4	14	c_min	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.014944			65630		621
+aro_hyd_chg_pol4	14	c_min	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.001816			65630		621
+aro_hyd_chg_pol4	15	c2	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.010439			20951		397
+aro_hyd_chg_pol4	15	c2	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.001089			20951		397
+aro_hyd_chg_pol4	15	c_min	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.010110			21008		397
+aro_hyd_chg_pol4	15	c_min	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.001063			21008		397
+aro_hyd_chg_pol4	15	c_min_x1.1	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.009899			21008		397
+aro_hyd_chg_pol4	15	c_min_x1.1	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.001037			21008		397
+aro_hyd_chg_pol4	15	exact	family	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.008657			21076		397
+aro_hyd_chg_pol4	15	exact	superfamily	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.000833			21076		397
+aro_hyd_chg_pol4	16	c2	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.006496			7628		263
+aro_hyd_chg_pol4	16	c2	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.000820			7628		263
+aro_hyd_chg_pol4	16	c_min_x1.1	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.006718			7622		263
+aro_hyd_chg_pol4	16	c_min_x1.1	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.000830			7622		263
+aro_hyd_chg_pol4	16	exact	family	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.006388			7660		263
+aro_hyd_chg_pol4	16	exact	superfamily	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.000812			7660		263
+aro_hyd_chg_pol4	17	c_min	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.005441			3054		189
+aro_hyd_chg_pol4	17	c_min	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.000696			3054		189
+aro_hyd_chg_pol4	18	c_min	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.003871			1368		131
+aro_hyd_chg_pol4	18	c_min	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.000200			1368		131
+aro_hyd_chg_pol4	18	c_min_x1.1	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.003871			1368		131
+aro_hyd_chg_pol4	18	c_min_x1.1	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.000200			1368		131
+aro_hyd_chg_pol4	18	exact	family	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.003869			1372		131
+aro_hyd_chg_pol4	18	exact	superfamily	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.000200			1372		131
+dayhoff6	9	c2	family	fit stored in the index	scored	ok	0.043482	0.048988	0.005506	3631848	3614494	2631	2631
+dayhoff6	9	c2	superfamily	fit stored in the index	scored	ok	0.012207	0.013416	0.001209	3631848	3614494	2631	2631
+dayhoff6	9	c_max	family	fit stored in the index	scored	ok	0.065012	0.069962	0.004951	3630598	3613693	2631	2631
+dayhoff6	9	c_max	superfamily	fit stored in the index	scored	ok	0.019005	0.020290	0.001284	3630598	3613693	2631	2631
+dayhoff6	9	c_min	family	fit stored in the index	scored	ok	0.018090	0.043496	0.025407	3639567	3620869	2631	2631
+dayhoff6	9	c_min	superfamily	fit stored in the index	scored	ok	0.003868	0.011798	0.007930	3639567	3620869	2631	2631
+dayhoff6	9	c_min_x1.1	family	fit stored in the index	scored	ok	0.034334	0.054847	0.020513	3635595	3616945	2631	2631
+dayhoff6	9	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.007918	0.014918	0.007000	3635595	3616945	2631	2631
+dayhoff6	9	c_opt	family	fit stored in the index	scored	ok	0.054229	0.065260	0.011030	3631017	3614761	2631	2631
+dayhoff6	9	c_opt	superfamily	fit stored in the index	scored	ok	0.016265	0.018970	0.002705	3631017	3614761	2631	2631
+dayhoff6	9	exact	family	exact search, no fit needed	scored	ok	0.027010	0.027010	0.000000	3648757	3630752	2631	2631
+dayhoff6	9	exact	superfamily	exact search, no fit needed	scored	ok	0.007678	0.007678	0.000000	3648757	3630752	2631	2631
+dayhoff6	10	c2	family	fit stored in the index	scored	ok	0.034649	0.039359	0.004711	726448	710345	1789	1789
+dayhoff6	10	c2	superfamily	fit stored in the index	scored	ok	0.008285	0.009015	0.000730	726448	710345	1789	1789
+dayhoff6	10	c_max	family	fit stored in the index	scored	ok	0.046984	0.049709	0.002725	725631	709583	1789	1789
+dayhoff6	10	c_max	superfamily	fit stored in the index	scored	ok	0.010960	0.011736	0.000776	725631	709583	1789	1789
+dayhoff6	10	c_min	family	fit stored in the index	scored	ok	0.014204	0.034193	0.019989	727381	711309	1789	1789
+dayhoff6	10	c_min	superfamily	fit stored in the index	scored	ok	0.002285	0.007147	0.004862	727381	711309	1789	1789
+dayhoff6	10	c_min_x1.1	family	fit stored in the index	scored	ok	0.025634	0.041352	0.015719	726539	710463	1789	1789
+dayhoff6	10	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.005007	0.008978	0.003971	726539	710463	1789	1789
+dayhoff6	10	c_opt	family	fit stored in the index	scored	ok	0.039976	0.048139	0.008162	725770	709698	1789	1789
+dayhoff6	10	c_opt	superfamily	fit stored in the index	scored	ok	0.009496	0.010949	0.001452	725770	709698	1789	1789
+dayhoff6	10	exact	family	exact search, no fit needed	scored	ok	0.024446	0.024446	0.000000	730861	714432	1789	1789
+dayhoff6	10	exact	superfamily	exact search, no fit needed	scored	ok	0.005648	0.005648	0.000000	730861	714432	1789	1789
+dayhoff6	13	c2	family	fit stored in the index	scored	ok	0.015731	0.016282	0.000551	30371	15010	558	558
+dayhoff6	13	c2	superfamily	fit stored in the index	scored	ok	0.002321	0.002447	0.000126	30371	15010	558	558
+dayhoff6	13	c_max	family	fit stored in the index	scored	ok	0.016756	0.016966	0.000211	30258	14905	558	558
+dayhoff6	13	c_max	superfamily	fit stored in the index	scored	ok	0.002584	0.002672	0.000088	30258	14905	558	558
+dayhoff6	14	exact	family	exact search, no fit needed	scored	ok	0.010574	0.010574	0.000000	21683	6218	381	381
+dayhoff6	14	exact	superfamily	exact search, no fit needed	scored	ok	0.000812	0.000812	0.000000	21683	6218	381	381
+funcgroups8	7	c2	family	fit stored in the index	scored	ok	0.035473	0.042817	0.007343	65748390	65943176	3700	3700
+funcgroups8	7	c2	superfamily	fit stored in the index	scored	ok	0.010834	0.013081	0.002247	65748390	65943176	3700	3700
+funcgroups8	7	c_min	family	fit stored in the index	scored	ok	0.015117	0.051327	0.036210	60051488	59524412	3663	3668
+funcgroups8	7	c_min	superfamily	fit stored in the index	scored	ok	0.002652	0.014984	0.012332	60051488	59524412	3663	3668
+funcgroups8	7	c_min_x1.1	family	fit stored in the index	scored	ok	0.024978	0.063445	0.038467	60062011	59594840	3663	3668
+funcgroups8	7	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.004838	0.017595	0.012756	60062011	59594840	3663	3668
+funcgroups8	7	exact	family	exact search, no fit needed	scored	ok	0.020259	0.020259	0.000000	66411474	66380901	3705	3705
+funcgroups8	7	exact	superfamily	exact search, no fit needed	scored	ok	0.006216	0.006216	0.000000	66411474	66380901	3705	3705
+funcgroups8	8	c2	family	fit stored in the index	scored	ok	0.032016	0.036921	0.004905	9633162	9618606	2450	2450
+funcgroups8	8	c2	superfamily	fit stored in the index	scored	ok	0.008088	0.009360	0.001272	9633162	9618606	2450	2450
+funcgroups8	8	c_min	family	fit stored in the index	scored	ok	0.013166	0.040459	0.027292	9499458	9412291	2449	2449
+funcgroups8	8	c_min	superfamily	fit stored in the index	scored	ok	0.001612	0.008855	0.007243	9499458	9412291	2449	2449
+funcgroups8	8	c_min_x1.1	family	fit stored in the index	scored	ok	0.019738	0.047033	0.027295	9497663	9411546	2449	2449
+funcgroups8	8	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002638	0.010484	0.007846	9497663	9411546	2449	2449
+funcgroups8	8	exact	family	exact search, no fit needed	scored	ok	0.017341	0.017341	0.000000	9676160	9654220	2450	2450
+funcgroups8	8	exact	superfamily	exact search, no fit needed	scored	ok	0.004771	0.004771	0.000000	9676160	9654220	2450	2450
+funcgroups8	9	c2	family	fit stored in the index	scored	ok	0.025201	0.028631	0.003430	1592369	1574911	1507	1507
+funcgroups8	9	c2	superfamily	fit stored in the index	scored	ok	0.005445	0.006312	0.000866	1592369	1574911	1507	1507
+funcgroups8	9	c_min	family	fit stored in the index	scored	ok	0.010906	0.030048	0.019142	1594411	1575230	1507	1507
+funcgroups8	9	c_min	superfamily	fit stored in the index	scored	ok	0.001175	0.005472	0.004297	1594411	1575230	1507	1507
+funcgroups8	9	c_min_x1.1	family	fit stored in the index	scored	ok	0.015984	0.032655	0.016671	1593949	1574793	1507	1507
+funcgroups8	9	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002099	0.005931	0.003832	1593949	1574793	1507	1507
+funcgroups8	9	exact	family	exact search, no fit needed	scored	ok	0.016208	0.016208	0.000000	1597110	1579310	1507	1507
+funcgroups8	9	exact	superfamily	exact search, no fit needed	scored	ok	0.003536	0.003536	0.000000	1597110	1579310	1507	1507
+funcgroups8	10	c2	family	fit stored in the index	scored	ok	0.020712	0.022450	0.001738	330889	314745	992	992
+funcgroups8	10	c2	superfamily	fit stored in the index	scored	ok	0.003329	0.003846	0.000517	330889	314745	992	992
+funcgroups8	10	c_min	family	fit stored in the index	scored	ok	0.009785	0.022576	0.012791	331205	315078	992	992
+funcgroups8	10	c_min	superfamily	fit stored in the index	scored	ok	0.000853	0.003620	0.002766	331205	315078	992	992
+funcgroups8	10	c_min_x1.1	family	fit stored in the index	scored	ok	0.014117	0.023423	0.009306	331051	314940	992	992
+funcgroups8	10	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001571	0.003474	0.001903	331051	314940	992	992
+funcgroups8	10	exact	family	exact search, no fit needed	scored	ok	0.015265	0.015265	0.000000	332088	315740	992	992
+funcgroups8	10	exact	superfamily	exact search, no fit needed	scored	ok	0.002668	0.002668	0.000000	332088	315740	992	992
+funcgroups8	11	c2	family	fit stored in the index	scored	ok	0.015313	0.016723	0.001410	88720	72997	632	632
+funcgroups8	11	c2	superfamily	fit stored in the index	scored	ok	0.002411	0.002562	0.000152	88720	72997	632	632
+funcgroups8	11	c_min	family	fit stored in the index	scored	ok	0.008857	0.016831	0.007974	88762	73061	632	632
+funcgroups8	11	c_min	superfamily	fit stored in the index	scored	ok	0.000822	0.002498	0.001676	88762	73061	632	632
+funcgroups8	11	c_min_x1.1	family	fit stored in the index	scored	ok	0.011714	0.017394	0.005681	88704	73011	632	632
+funcgroups8	11	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001205	0.002469	0.001264	88704	73011	632	632
+funcgroups8	11	exact	family	exact search, no fit needed	scored	ok	0.013285	0.013285	0.000000	89230	73356	632	632
+funcgroups8	11	exact	superfamily	exact search, no fit needed	scored	ok	0.002165	0.002165	0.000000	89230	73356	632	632
+funcgroups8	12	c2	family	fit stored in the index	scored	ok	0.010915	0.011825	0.000910	35372	19839	413	413
+funcgroups8	12	c2	superfamily	fit stored in the index	scored	ok	0.001631	0.001660	0.000030	35372	19839	413	413
+funcgroups8	12	c_min	family	no fit, ranked by run E-value	scored	ok	0.008211	0.011858	0.003647	35390	19922	413	413
+funcgroups8	12	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000900	0.001645	0.000746	35390	19922	413	413
+funcgroups8	12	c_min_x1.1	family	fit stored in the index	scored	ok	0.009074	0.011952	0.002878	35357	19844	413	413
+funcgroups8	12	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001007	0.001664	0.000656	35357	19844	413	413
+funcgroups8	12	exact	family	exact search, no fit needed	scored	ok	0.010395	0.010395	0.000000	35668	20000	413	413
+funcgroups8	12	exact	superfamily	exact search, no fit needed	scored	ok	0.001379	0.001379	0.000000	35668	20000	413	413
+funcgroups8	13	c2	family	fit stored in the index	scored	ok	0.007731	0.007752	0.000021	22064	6649	256	256
+funcgroups8	13	c2	superfamily	fit stored in the index	scored	ok	0.000739	0.000751	0.000013	22064	6649	256	256
+funcgroups8	13	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.007275	0.007927	0.000652	22042	6686	256	256
+funcgroups8	13	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.000709	0.000751	0.000042	22042	6686	256	256
+funcgroups8	14	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.004848			2730		163
+funcgroups8	14	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000102			2730		163
+funcgroups8	14	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.004848			2728		163
+funcgroups8	14	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000102			2728		163
+funcgroups8	14	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.004848			2724		163
+funcgroups8	14	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000102			2724		163
+funcgroups8	14	exact	family	exact search, no fit needed	scored	ok	0.004795	0.004795	0.000000	18200	2740	163	163
+funcgroups8	14	exact	superfamily	exact search, no fit needed	scored	ok	0.000096	0.000096	0.000000	18200	2740	163	163
+gbmr4	13	c2	family	fit stored in the index	scored	ok	0.062906	0.075742	0.012836	26173442	26154676	3756	3756
+gbmr4	13	c2	superfamily	fit stored in the index	scored	ok	0.022356	0.026155	0.003799	26173442	26154676	3756	3756
+gbmr4	13	c_max	family	fit stored in the index	scored	ok	0.065015	0.076571	0.011556	26076487	26056616	3754	3755
+gbmr4	13	c_max	superfamily	fit stored in the index	scored	ok	0.024074	0.026764	0.002691	26076487	26056616	3754	3755
+gbmr4	13	c_min	family	fit stored in the index	scored	ok	0.013052	0.059110	0.046058	25256775	25162722	3747	3750
+gbmr4	13	c_min	superfamily	fit stored in the index	scored	ok	0.004001	0.019188	0.015186	25256775	25162722	3747	3750
+gbmr4	13	c_min_x1.1	family	fit stored in the index	scored	ok	0.025675	0.063537	0.037863	25296490	25211300	3745	3748
+gbmr4	13	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.008523	0.020675	0.012152	25296490	25211300	3745	3748
+gbmr4	13	c_opt	family	fit stored in the index	scored	ok	0.011181	0.028285	0.017104	25230789	25133049	3747	3750
+gbmr4	13	c_opt	superfamily	fit stored in the index	scored	ok	0.003361	0.008910	0.005549	25230789	25133049	3747	3750
+gbmr4	13	exact	family	exact search, no fit needed	scored	ok	0.019078	0.019078	0.000000	26320575	26298964	3759	3759
+gbmr4	13	exact	superfamily	exact search, no fit needed	scored	ok	0.006508	0.006508	0.000000	26320575	26298964	3759	3759
+gbmr4	14	c2	family	fit stored in the index	scored	ok	0.052693	0.059887	0.007195	9399050	9380599	3100	3100
+gbmr4	14	c2	superfamily	fit stored in the index	scored	ok	0.016856	0.018889	0.002033	9399050	9380599	3100	3100
+gbmr4	14	c_max	family	fit stored in the index	scored	ok	0.054179	0.063880	0.009702	9395260	9376581	3100	3100
+gbmr4	14	c_max	superfamily	fit stored in the index	scored	ok	0.018327	0.020921	0.002593	9395260	9376581	3100	3100
+gbmr4	14	c_min	family	fit stored in the index	scored	ok	0.010856	0.049791	0.038935	9357675	9312331	3099	3100
+gbmr4	14	c_min	superfamily	fit stored in the index	scored	ok	0.003249	0.014698	0.011449	9357675	9312331	3099	3100
+gbmr4	14	c_min_x1.1	family	fit stored in the index	scored	ok	0.020843	0.054703	0.033860	9355356	9312755	3099	3100
+gbmr4	14	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.006713	0.016602	0.009889	9355356	9312755	3099	3100
+gbmr4	14	c_opt	family	fit stored in the index	scored	ok	0.009611	0.046845	0.037234	9356024	9309296	3099	3100
+gbmr4	14	c_opt	superfamily	fit stored in the index	scored	ok	0.002959	0.014060	0.011101	9356024	9309296	3099	3100
+gbmr4	14	exact	family	exact search, no fit needed	scored	ok	0.017681	0.017681	0.000000	9425869	9407442	3100	3100
+gbmr4	14	exact	superfamily	exact search, no fit needed	scored	ok	0.005685	0.005685	0.000000	9425869	9407442	3100	3100
+gbmr4	15	c2	family	fit stored in the index	scored	ok	0.043196	0.049659	0.006463	3548861	3532166	2485	2485
+gbmr4	15	c2	superfamily	fit stored in the index	scored	ok	0.012081	0.013974	0.001893	3548861	3532166	2485	2485
+gbmr4	15	c_max	family	fit stored in the index	scored	ok	0.044235	0.050673	0.006438	3548988	3532275	2485	2485
+gbmr4	15	c_max	superfamily	fit stored in the index	scored	ok	0.013071	0.014920	0.001850	3548988	3532275	2485	2485
+gbmr4	15	c_min	family	fit stored in the index	scored	ok	0.009299	0.042907	0.033608	3551790	3532956	2485	2485
+gbmr4	15	c_min	superfamily	fit stored in the index	scored	ok	0.002522	0.010714	0.008191	3551790	3532956	2485	2485
+gbmr4	15	c_min_x1.1	family	fit stored in the index	scored	ok	0.016898	0.037304	0.020406	3550426	3531710	2485	2485
+gbmr4	15	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.005343	0.010270	0.004926	3550426	3531710	2485	2485
+gbmr4	15	c_opt	family	fit stored in the index	scored	ok	0.007455	0.041741	0.034285	3551952	3532930	2485	2485
+gbmr4	15	c_opt	superfamily	fit stored in the index	scored	ok	0.002300	0.010422	0.008121	3551952	3532930	2485	2485
+gbmr4	15	exact	family	exact search, no fit needed	scored	ok	0.016513	0.016513	0.000000	3555771	3538816	2485	2485
+gbmr4	15	exact	superfamily	exact search, no fit needed	scored	ok	0.005177	0.005177	0.000000	3555771	3538816	2485	2485
+gbmr4	16	c2	family	fit stored in the index	scored	ok	0.036320	0.040558	0.004238	1412105	1396104	1962	1962
+gbmr4	16	c2	superfamily	fit stored in the index	scored	ok	0.008886	0.010037	0.001151	1412105	1396104	1962	1962
+gbmr4	16	c_max	family	fit stored in the index	scored	ok	0.036758	0.041146	0.004388	1412167	1396174	1962	1962
+gbmr4	16	c_max	superfamily	fit stored in the index	scored	ok	0.009408	0.010543	0.001135	1412167	1396174	1962	1962
+gbmr4	16	c_min	family	fit stored in the index	scored	ok	0.008561	0.022520	0.013959	1413316	1397247	1962	1962
+gbmr4	16	c_min	superfamily	fit stored in the index	scored	ok	0.001855	0.004991	0.003136	1413316	1397247	1962	1962
+gbmr4	16	c_min_x1.1	family	fit stored in the index	scored	ok	0.015730	0.037798	0.022068	1412869	1396797	1962	1962
+gbmr4	16	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.003746	0.008629	0.004883	1412869	1396797	1962	1962
+gbmr4	16	c_opt	family	fit stored in the index	scored	ok	0.006971	0.033930	0.026959	1413423	1397342	1962	1962
+gbmr4	16	c_opt	superfamily	fit stored in the index	scored	ok	0.001581	0.007486	0.005905	1413423	1397342	1962	1962
+gbmr4	16	exact	family	exact search, no fit needed	scored	ok	0.015580	0.015580	0.000000	1414769	1398562	1962	1962
+gbmr4	16	exact	superfamily	exact search, no fit needed	scored	ok	0.004386	0.004386	0.000000	1414769	1398562	1962	1962
+gbmr4	17	c2	family	fit stored in the index	scored	ok	0.029734	0.032974	0.003240	584288	568611	1512	1512
+gbmr4	17	c2	superfamily	fit stored in the index	scored	ok	0.007147	0.007791	0.000644	584288	568611	1512	1512
+gbmr4	17	c_max	family	fit stored in the index	scored	ok	0.030153	0.032786	0.002633	584310	568635	1512	1512
+gbmr4	17	c_max	superfamily	fit stored in the index	scored	ok	0.007393	0.008246	0.000853	584310	568635	1512	1512
+gbmr4	17	c_min	family	fit stored in the index	scored	ok	0.007365	0.027989	0.020624	584719	569044	1512	1512
+gbmr4	17	c_min	superfamily	fit stored in the index	scored	ok	0.001170	0.006365	0.005195	584719	569044	1512	1512
+gbmr4	17	c_min_x1.1	family	fit stored in the index	scored	ok	0.013424	0.029355	0.015931	584529	568854	1512	1512
+gbmr4	17	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002829	0.006831	0.004002	584529	568854	1512	1512
+gbmr4	17	c_opt	family	fit stored in the index	scored	ok	0.006294	0.027493	0.021199	584768	569093	1512	1512
+gbmr4	17	c_opt	superfamily	fit stored in the index	scored	ok	0.000946	0.006308	0.005363	584768	569093	1512	1512
+gbmr4	17	exact	family	exact search, no fit needed	scored	ok	0.014899	0.014899	0.000000	585575	569716	1512	1512
+gbmr4	17	exact	superfamily	exact search, no fit needed	scored	ok	0.003577	0.003577	0.000000	585575	569716	1512	1512
+gbmr4	18	c2	family	fit stored in the index	scored	ok	0.024408	0.026626	0.002218	253242	237755	1137	1137
+gbmr4	18	c2	superfamily	fit stored in the index	scored	ok	0.004984	0.005201	0.000217	253242	237755	1137	1137
+gbmr4	18	c_max	family	fit stored in the index	scored	ok	0.024364	0.026560	0.002196	253256	237771	1137	1137
+gbmr4	18	c_max	superfamily	fit stored in the index	scored	ok	0.005283	0.005482	0.000200	253256	237771	1137	1137
+gbmr4	18	c_min	family	fit stored in the index	scored	ok	0.007998	0.023352	0.015354	253464	237977	1137	1137
+gbmr4	18	c_min	superfamily	fit stored in the index	scored	ok	0.000796	0.004470	0.003674	253464	237977	1137	1137
+gbmr4	18	c_min_x1.1	family	fit stored in the index	scored	ok	0.012692	0.024295	0.011603	253369	237882	1137	1137
+gbmr4	18	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002321	0.004799	0.002478	253369	237882	1137	1137
+gbmr4	18	c_opt	family	fit stored in the index	scored	ok	0.006824	0.023400	0.016576	253489	238002	1137	1137
+gbmr4	18	c_opt	superfamily	fit stored in the index	scored	ok	0.000634	0.004469	0.003835	253489	238002	1137	1137
+gbmr4	18	exact	family	exact search, no fit needed	scored	ok	0.014382	0.014382	0.000000	254003	238352	1137	1137
+gbmr4	18	exact	superfamily	exact search, no fit needed	scored	ok	0.002651	0.002651	0.000000	254003	238352	1137	1137
+gbmr4	19	c2	family	fit stored in the index	scored	ok	0.018196	0.019886	0.001690	116789	101396	871	871
+gbmr4	19	c2	superfamily	fit stored in the index	scored	ok	0.003059	0.003349	0.000291	116789	101396	871	871
+gbmr4	19	c_max	family	no fit, ranked by run E-value	scored	ok	0.018220	0.017737	-0.000483	116793	101578	871	871
+gbmr4	19	c_max	superfamily	no fit, ranked by run E-value	scored	ok	0.003185	0.002623	-0.000562	116793	101578	871	871
+gbmr4	19	c_min	family	fit stored in the index	scored	ok	0.006815	0.018549	0.011734	116915	101522	871	871
+gbmr4	19	c_min	superfamily	fit stored in the index	scored	ok	0.000547	0.002714	0.002167	116915	101522	871	871
+gbmr4	19	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.010619	0.017780	0.007160	116852	101556	871	871
+gbmr4	19	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.001316	0.002580	0.001264	116852	101556	871	871
+gbmr4	19	c_opt	family	fit stored in the index	scored	ok	0.005861	0.018041	0.012181	116927	101534	871	871
+gbmr4	19	c_opt	superfamily	fit stored in the index	scored	ok	0.000431	0.002727	0.002296	116927	101534	871	871
+gbmr4	19	exact	family	exact search, no fit needed	scored	ok	0.012614	0.012614	0.000000	117267	101738	871	871
+gbmr4	19	exact	superfamily	exact search, no fit needed	scored	ok	0.002245	0.002245	0.000000	117267	101738	871	871
+gbmr4	20	c2	family	fit stored in the index	scored	ok	0.014879	0.016013	0.001134	59738	44395	662	662
+gbmr4	20	c2	superfamily	fit stored in the index	scored	ok	0.002144	0.002425	0.000281	59738	44395	662	662
+gbmr4	20	c_max	family	fit stored in the index	scored	ok	0.014870	0.016077	0.001206	59741	44400	662	662
+gbmr4	20	c_max	superfamily	fit stored in the index	scored	ok	0.002258	0.002371	0.000112	59741	44400	662	662
+gbmr4	20	c_min	family	no fit, ranked by run E-value	scored	ok	0.007476	0.015172	0.007696	59815	44496	662	662
+gbmr4	20	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000578	0.001944	0.001366	59815	44496	662	662
+gbmr4	20	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.010431	0.015121	0.004690	59773	44492	662	662
+gbmr4	20	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.001093	0.001931	0.000838	59773	44492	662	662
+gbmr4	20	c_opt	family	no fit, ranked by run E-value	scored	ok	0.006772	0.015100	0.008328	59819	44492	662	662
+gbmr4	20	c_opt	superfamily	no fit, ranked by run E-value	scored	ok	0.000463	0.001931	0.001469	59819	44492	662	662
+gbmr4	20	exact	family	exact search, no fit needed	scored	ok	0.011177	0.011177	0.000000	60063	44604	662	662
+gbmr4	20	exact	superfamily	exact search, no fit needed	scored	ok	0.001621	0.001621	0.000000	60063	44604	662	662
+gbmr4	21	c2	family	fit stored in the index	scored	ok	0.011393	0.011985	0.000592	35423	20115	509	509
+gbmr4	21	c2	superfamily	fit stored in the index	scored	ok	0.001700	0.001717	0.000018	35423	20115	509	509
+gbmr4	21	c_max	family	fit stored in the index	scored	ok	0.011391	0.012057	0.000666	35432	20126	509	509
+gbmr4	21	c_max	superfamily	fit stored in the index	scored	ok	0.001728	0.001655	-0.000073	35432	20126	509	509
+gbmr4	21	c_opt	family	fit stored in the index	scored	ok	0.006723	0.011571	0.004848	35476	20168	509	509
+gbmr4	21	c_opt	superfamily	fit stored in the index	scored	ok	0.000451	0.001411	0.000960	35476	20168	509	509
+gbmr4	22	c2	family	no fit, ranked by run E-value	scored	ok	0.007885	0.008106	0.000221	24939	9702	369	369
+gbmr4	22	c2	superfamily	no fit, ranked by run E-value	scored	ok	0.000997	0.000819	-0.000178	24939	9702	369	369
+gbmr4	22	c_max	family	fit stored in the index	scored	ok	0.007895	0.008201	0.000305	24944	9670	369	369
+gbmr4	22	c_max	superfamily	fit stored in the index	scored	ok	0.001018	0.000967	-0.000051	24944	9670	369	369
+gbmr4	22	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.008010			9696		369
+gbmr4	22	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000819			9696		369
+gbmr4	22	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.006821	0.008010	0.001189	24958	9696	369	369
+gbmr4	22	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.000772	0.000819	0.000047	24958	9696	369	369
+gbmr4	22	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.008010			9696		369
+gbmr4	22	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000819			9696		369
+gbmr4	22	exact	family	exact search, no fit needed	scored	ok	0.007461	0.007461	0.000000	25108	9740	369	369
+gbmr4	22	exact	superfamily	exact search, no fit needed	scored	ok	0.000731	0.000731	0.000000	25108	9740	369	369
+gbmr4	28	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000709			492		65
+gbmr4	28	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000005			492		65
+gbmr4	28	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000709			492		65
+gbmr4	28	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000005			492		65
+gbmr4	28	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.000709			492		65
+gbmr4	28	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000005			492		65
+gbmr4	28	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.000709			492		65
+gbmr4	28	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000005			492		65
+gbmr4	28	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.000709			492		65
+gbmr4	28	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000005			492		65
+gbmr4	28	exact	family	exact search, no fit needed	scored	ok	0.000709	0.000709	0.000000	15735	496	65	65
+gbmr4	28	exact	superfamily	exact search, no fit needed	scored	ok	0.000005	0.000005	0.000000	15735	496	65	65
+gbmr7	11	c_min	family	fit stored in the index	scored	ok	0.006750	0.044158	0.037408	229187981	224731449	3644	3712
+gbmr7	11	c_min	superfamily	fit stored in the index	scored	ok	0.001885	0.015398	0.013513	229187981	224731449	3644	3712
+gbmr7	11	c_min_x1.1	family	fit stored in the index	scored	ok	0.010176	0.044840	0.034664	234191658	230854888	3654	3723
+gbmr7	11	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002602	0.015535	0.012933	234191658	230854888	3654	3723
+gbmr7	11	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.018705			197446678		3644
+gbmr7	11	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.005107			197446678		3644
+gbmr7	11	exact	family	exact search, no fit needed	scored	ok	0.006151	0.006151	0.000000	300546552	301342854	3900	3915
+gbmr7	11	exact	superfamily	exact search, no fit needed	scored	ok	0.002327	0.002327	0.000000	300546552	301342854	3900	3915
+gbmr7	12	c2	family	fit stored in the index	scored	ok	0.022147	0.037278	0.015131	116980363	117276894	3175	3181
+gbmr7	12	c2	superfamily	fit stored in the index	scored	ok	0.006611	0.011328	0.004717	116980363	117276894	3175	3181
+gbmr7	12	c_max	family	fit stored in the index	scored	ok	0.019991	0.036136	0.016145	117015336	117369756	3175	3182
+gbmr7	12	c_max	superfamily	fit stored in the index	scored	ok	0.006165	0.011035	0.004870	117015336	117369756	3175	3182
+gbmr7	12	c_min	family	fit stored in the index	scored	ok	0.005103	0.036478	0.031375	98413253	97273806	3077	3102
+gbmr7	12	c_min	superfamily	fit stored in the index	scored	ok	0.001379	0.011169	0.009790	98413253	97273806	3077	3102
+gbmr7	12	c_min_x1.1	family	fit stored in the index	scored	ok	0.008276	0.038097	0.029822	99975613	99109929	3082	3108
+gbmr7	12	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001863	0.011359	0.009496	99975613	99109929	3082	3108
+gbmr7	12	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.018043			89388779		3058
+gbmr7	12	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.004709			89388779		3058
+gbmr7	12	exact	family	exact search, no fit needed	scored	ok	0.006223	0.006223	0.000000	120953530	121100861	3200	3200
+gbmr7	12	exact	superfamily	exact search, no fit needed	scored	ok	0.002165	0.002165	0.000000	120953530	121100861	3200	3200
+gbmr7	13	c_min_x1.1	family	fit stored in the index	scored	ok	0.006380	0.031129	0.024749	41384768	41146467	2408	2414
+gbmr7	13	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001644	0.007208	0.005565	41384768	41146467	2408	2414
+gbmr7	13	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.017477			38634753		2402
+gbmr7	13	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.003656			38634753		2402
+gbmr7	14	c2	family	fit stored in the index	scored	ok	0.014696	0.024018	0.009322	17577962	17548430	1856	1857
+gbmr7	14	c2	superfamily	fit stored in the index	scored	ok	0.003297	0.004882	0.001584	17577962	17548430	1856	1857
+gbmr7	14	c_max	family	fit stored in the index	scored	ok	0.014152	0.023361	0.009208	17580236	17551851	1856	1857
+gbmr7	14	c_max	superfamily	fit stored in the index	scored	ok	0.002988	0.004813	0.001826	17580236	17551851	1856	1857
+gbmr7	14	c_min	family	fit stored in the index	scored	ok	0.004145	0.023156	0.019012	16625038	16442321	1844	1840
+gbmr7	14	c_min	superfamily	fit stored in the index	scored	ok	0.000663	0.005353	0.004690	16625038	16442321	1844	1840
+gbmr7	14	c_min_x1.1	family	fit stored in the index	scored	ok	0.005597	0.024161	0.018564	16707377	16543272	1845	1840
+gbmr7	14	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001366	0.005449	0.004083	16707377	16543272	1845	1840
+gbmr7	14	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.016614			16042312		1836
+gbmr7	14	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.003211			16042312		1836
+gbmr7	15	c2	family	fit stored in the index	scored	ok	0.012089	0.018272	0.006183	6832784	6805610	1337	1338
+gbmr7	15	c2	superfamily	fit stored in the index	scored	ok	0.002119	0.003010	0.000892	6832784	6805610	1337	1338
+gbmr7	15	c_max	family	fit stored in the index	scored	ok	0.011765	0.017687	0.005923	6833232	6806483	1337	1338
+gbmr7	15	c_max	superfamily	fit stored in the index	scored	ok	0.001998	0.003014	0.001016	6833232	6806483	1337	1338
+gbmr7	15	c_min	family	fit stored in the index	scored	ok	0.004452	0.017289	0.012837	6692016	6606068	1331	1332
+gbmr7	15	c_min	superfamily	fit stored in the index	scored	ok	0.000417	0.003384	0.002967	6692016	6606068	1331	1332
+gbmr7	15	c_min_x1.1	family	fit stored in the index	scored	ok	0.005989	0.018150	0.012162	6704933	6625094	1332	1333
+gbmr7	15	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000803	0.003413	0.002610	6704933	6625094	1332	1333
+gbmr7	15	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.015290			6537356		1330
+gbmr7	15	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.002304			6537356		1330
+gbmr7	15	exact	family	exact search, no fit needed	scored	ok	0.005868	0.005868	0.000000	6873569	6852572	1339	1339
+gbmr7	15	exact	superfamily	exact search, no fit needed	scored	ok	0.000767	0.000767	0.000000	6873569	6852572	1339	1339
+gbmr7	16	c_max	family	fit stored in the index	scored	ok	0.010047	0.014555	0.004508	2700471	2681272	905	905
+gbmr7	16	c_max	superfamily	fit stored in the index	scored	ok	0.001319	0.001976	0.000657	2700471	2681272	905	905
+gbmr7	16	c_min	family	fit stored in the index	scored	ok	0.004458	0.014114	0.009656	2690368	2656606	905	905
+gbmr7	16	c_min	superfamily	fit stored in the index	scored	ok	0.000284	0.002040	0.001756	2690368	2656606	905	905
+gbmr7	16	c_min_x1.1	family	fit stored in the index	scored	ok	0.005507	0.014839	0.009331	2691614	2659438	905	905
+gbmr7	16	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000651	0.002073	0.001421	2691614	2659438	905	905
+gbmr7	16	exact	family	exact search, no fit needed	scored	ok	0.005862	0.005862	0.000000	2703497	2684808	905	905
+gbmr7	16	exact	superfamily	exact search, no fit needed	scored	ok	0.000554	0.000554	0.000000	2703497	2684808	905	905
+gbmr7	17	c2	family	fit stored in the index	scored	ok	0.007855	0.010847	0.002993	1110719	1093178	607	607
+gbmr7	17	c2	superfamily	fit stored in the index	scored	ok	0.000885	0.001153	0.000268	1110719	1093178	607	607
+gbmr7	17	c_max	family	fit stored in the index	scored	ok	0.007775	0.010729	0.002954	1110713	1093172	607	607
+gbmr7	17	c_max	superfamily	fit stored in the index	scored	ok	0.000885	0.001158	0.000272	1110713	1093172	607	607
+gbmr7	17	c_min	family	fit stored in the index	scored	ok	0.003369	0.011201	0.007832	1110860	1090653	607	606
+gbmr7	17	c_min	superfamily	fit stored in the index	scored	ok	0.000286	0.001142	0.000857	1110860	1090653	607	606
+gbmr7	17	c_min_x1.1	family	fit stored in the index	scored	ok	0.004207	0.011583	0.007376	1110861	1090936	607	606
+gbmr7	17	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000453	0.001155	0.000702	1110861	1090936	607	606
+gbmr7	17	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.010639			1089725		606
+gbmr7	17	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001062			1089725		606
+gbmr7	17	exact	family	exact search, no fit needed	scored	ok	0.005450	0.005450	0.000000	1111123	1093806	607	607
+gbmr7	17	exact	superfamily	exact search, no fit needed	scored	ok	0.000452	0.000452	0.000000	1111123	1093806	607	607
+gbmr7	19	c_min	family	fit stored in the index	scored	ok	0.003628	0.006398	0.002770	207223	191103	278	278
+gbmr7	19	c_min	superfamily	fit stored in the index	scored	ok	0.000246	0.000373	0.000126	207223	191103	278	278
+gbmr7	20	c_min	family	fit stored in the index	scored	ok	0.002992	0.004771	0.001780	99417	83594	180	180
+gbmr7	20	c_min	superfamily	fit stored in the index	scored	ok	0.000115	0.000173	0.000058	99417	83594	180	180
+gbmr7	20	c_min_x1.1	family	fit stored in the index	scored	ok	0.003166	0.005073	0.001908	99413	83590	180	180
+gbmr7	20	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000117	0.000173	0.000055	99413	83590	180	180
+gbmr7	20	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.005141			83594		180
+gbmr7	20	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000169			83594		180
+gbmr7	21	c_max	family	fit stored in the index	scored	ok	0.003145	0.003682	0.000537	53642	38018	117	117
+gbmr7	21	c_max	superfamily	fit stored in the index	scored	ok	0.000117	0.000124	0.000007	53642	38018	117	117
+gbmr7	22	c2	family	fit stored in the index	scored	ok	0.001967	0.002476	0.000509	32236	16722	77	77
+gbmr7	22	c2	superfamily	fit stored in the index	scored	ok	0.000097	0.000101	0.000003	32236	16722	77	77
+gbmr7	22	c_max	family	fit stored in the index	scored	ok	0.001958	0.002476	0.000518	32236	16722	77	77
+gbmr7	22	c_max	superfamily	fit stored in the index	scored	ok	0.000097	0.000101	0.000003	32236	16722	77	77
+gbmr7	22	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.002453			16722		77
+gbmr7	22	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000101			16722		77
+gbmr7	22	c_min_x1.1	family	fit stored in the index	scored	ok	0.001506	0.002453	0.000947	32236	16722	77	77
+gbmr7	22	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000094	0.000101	0.000007	32236	16722	77	77
+gbmr7	22	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.002453			16722		77
+gbmr7	22	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000101			16722		77
+gbmr7	22	exact	family	exact search, no fit needed	scored	ok	0.002319	0.002319	0.000000	32294	16722	77	77
+gbmr7	22	exact	superfamily	exact search, no fit needed	scored	ok	0.000097	0.000097	0.000000	32294	16722	77	77
+gbmr7	23	c2	family	fit stored in the index	refused: no fit	ok		0.001527			7968		45
+gbmr7	23	c2	superfamily	fit stored in the index	refused: no fit	ok		0.000000			7968		45
+gbmr7	23	c_max	family	fit stored in the index	refused: no fit	ok		0.001527			7968		45
+gbmr7	23	c_max	superfamily	fit stored in the index	refused: no fit	ok		0.000000			7968		45
+gbmr7	23	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.001527			7968		45
+gbmr7	23	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			7968		45
+gbmr7	23	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.001527			7968		45
+gbmr7	23	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			7968		45
+gbmr7	23	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.001527			7968		45
+gbmr7	23	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			7968		45
+gbmr7	23	exact	family	exact search, no fit needed	scored	ok	0.001505	0.001505	0.000000	23459	7968	45	45
+gbmr7	23	exact	superfamily	exact search, no fit needed	scored	ok	0.000000	0.000000	0.000000	23459	7968	45	45
+gbmr7	26	exact	family	exact search, no fit needed	scored	ok	0.000373	0.000373	0.000000	16508	1160	18	18
+gbmr7	26	exact	superfamily	exact search, no fit needed	scored	ok	0.000000	0.000000	0.000000	16508	1160	18	18
+gbmr7	28	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000194			422		12
+gbmr7	28	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			422		12
+gbmr7	28	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000194			422		12
+gbmr7	28	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			422		12
+gbmr7	28	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.000194			422		12
+gbmr7	28	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			422		12
+gbmr7	28	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.000194			422		12
+gbmr7	28	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			422		12
+gbmr7	28	exact	family	exact search, no fit needed	scored	ok	0.000194	0.000194	0.000000	15693	422	12	12
+gbmr7	28	exact	superfamily	exact search, no fit needed	scored	ok	0.000000	0.000000	0.000000	15693	422	12	12
+gbmr7	30	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000149			140		6
+gbmr7	30	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			140		6
+gbmr7	30	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000149			140		6
+gbmr7	30	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			140		6
+gbmr7	30	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.000149			140		6
+gbmr7	30	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			140		6
+gbmr7	30	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.000149			140		6
+gbmr7	30	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			140		6
+gbmr7	30	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.000149			140		6
+gbmr7	30	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			140		6
+gbmr7	30	exact	family	exact search, no fit needed	scored	ok	0.000149	0.000149	0.000000	15358	140	6	6
+gbmr7	30	exact	superfamily	exact search, no fit needed	scored	ok	0.000000	0.000000	0.000000	15358	140	6	6
+gbmr7	32	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000105			84		4
+gbmr7	32	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			84		4
+gbmr7	32	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000105			84		4
+gbmr7	32	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			84		4
+gbmr7	32	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.000105			84		4
+gbmr7	32	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			84		4
+gbmr7	32	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.000105			84		4
+gbmr7	32	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			84		4
+gbmr7	32	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.000105			84		4
+gbmr7	32	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			84		4
+gbmr7	32	exact	family	exact search, no fit needed	scored	ok	0.000105	0.000105	0.000000	15249	84	4	4
+gbmr7	32	exact	superfamily	exact search, no fit needed	scored	ok	0.000000	0.000000	0.000000	15249	84	4	4
+gbmr7	33	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000000			58		0
+gbmr7	33	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			58		0
+gbmr7	33	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000000			58		0
+gbmr7	33	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			58		0
+gbmr7	34	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000000			50		0
+gbmr7	34	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			50		0
+gbmr7	34	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000000			50		0
+gbmr7	34	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			50		0
+hp_kyte_doolittle2	19	c2	family	fit stored in the index	scored	ok	0.022142	0.025133	0.002991	9069743	9053360	2738	2738
+hp_kyte_doolittle2	19	c2	superfamily	fit stored in the index	scored	ok	0.006408	0.007106	0.000698	9069743	9053360	2738	2738
+hp_kyte_doolittle2	19	c_max	family	fit stored in the index	scored	ok	0.021665	0.023764	0.002099	9069822	9053309	2738	2738
+hp_kyte_doolittle2	19	c_max	superfamily	fit stored in the index	scored	ok	0.006245	0.006902	0.000658	9069822	9053309	2738	2738
+hp_kyte_doolittle2	19	c_min_x1.1	family	fit stored in the index	scored	ok	0.010268	0.018976	0.008709	9060181	9036943	2738	2737
+hp_kyte_doolittle2	19	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002892	0.005691	0.002799	9060181	9036943	2738	2737
+hp_kyte_doolittle2	19	c_opt	family	fit stored in the index	scored	ok	0.019530	0.024838	0.005308	9066183	9048614	2738	2738
+hp_kyte_doolittle2	19	c_opt	superfamily	fit stored in the index	scored	ok	0.005706	0.006880	0.001175	9066183	9048614	2738	2738
+hp_kyte_doolittle2	19	exact	family	exact search, no fit needed	scored	ok	0.004893	0.004893	0.000000	9084569	9066702	2738	2738
+hp_kyte_doolittle2	19	exact	superfamily	exact search, no fit needed	scored	ok	0.001974	0.001974	0.000000	9084569	9066702	2738	2738
+hp_kyte_doolittle2	20	c_min	family	fit stored in the index	scored	ok	0.003624	0.012961	0.009337	4505389	4487201	2213	2213
+hp_kyte_doolittle2	20	c_min	superfamily	fit stored in the index	scored	ok	0.001241	0.003297	0.002056	4505389	4487201	2213	2213
+hp_kyte_doolittle2	20	c_opt	family	fit stored in the index	scored	ok	0.016422	0.020444	0.004022	4503539	4487071	2213	2213
+hp_kyte_doolittle2	20	c_opt	superfamily	fit stored in the index	scored	ok	0.004460	0.005441	0.000981	4503539	4487071	2213	2213
+hp_kyte_doolittle2	21	c_max	family	fit stored in the index	scored	ok	0.015349	0.017003	0.001653	2281757	2265667	1714	1714
+hp_kyte_doolittle2	21	c_max	superfamily	fit stored in the index	scored	ok	0.004116	0.004431	0.000315	2281757	2265667	1714	1714
+hp_kyte_doolittle2	21	c_min	family	fit stored in the index	scored	ok	0.003353	0.011179	0.007826	2282594	2266328	1714	1714
+hp_kyte_doolittle2	21	c_min	superfamily	fit stored in the index	scored	ok	0.001130	0.002760	0.001630	2282594	2266328	1714	1714
+hp_kyte_doolittle2	21	c_min_x1.1	family	fit stored in the index	scored	ok	0.008411	0.014050	0.005639	2282216	2266084	1714	1714
+hp_kyte_doolittle2	21	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002120	0.004119	0.001998	2282216	2266084	1714	1714
+hp_kyte_doolittle2	21	c_opt	family	fit stored in the index	scored	ok	0.013766	0.017122	0.003357	2281907	2265909	1714	1714
+hp_kyte_doolittle2	21	c_opt	superfamily	fit stored in the index	scored	ok	0.003938	0.004586	0.000648	2281907	2265909	1714	1714
+hp_kyte_doolittle2	21	exact	family	exact search, no fit needed	scored	ok	0.004839	0.004839	0.000000	2283162	2266934	1714	1714
+hp_kyte_doolittle2	21	exact	superfamily	exact search, no fit needed	scored	ok	0.001606	0.001606	0.000000	2283162	2266934	1714	1714
+hp_kyte_doolittle2	25	c_max	family	fit stored in the index	scored	ok	0.006338	0.007000	0.000662	179218	163822	563	563
+hp_kyte_doolittle2	25	c_max	superfamily	fit stored in the index	scored	ok	0.001149	0.001201	0.000052	179218	163822	563	563
+hp_kyte_doolittle2	25	c_min_x1.1	family	fit stored in the index	scored	ok	0.003953	0.006274	0.002321	179226	163830	563	563
+hp_kyte_doolittle2	25	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000700	0.001208	0.000508	179226	163830	563	563
+hp_kyte_doolittle2	25	exact	family	exact search, no fit needed	scored	ok	0.004169	0.004169	0.000000	179328	163882	563	563
+hp_kyte_doolittle2	25	exact	superfamily	exact search, no fit needed	scored	ok	0.000759	0.000759	0.000000	179328	163882	563	563
+hp_kyte_doolittle2	27	c2	family	fit stored in the index	scored	ok	0.005194	0.005551	0.000357	60803	45526	319	319
+hp_kyte_doolittle2	27	c2	superfamily	fit stored in the index	scored	ok	0.000561	0.000569	0.000009	60803	45526	319	319
+hp_kyte_doolittle2	29	c2	family	no fit, ranked by run E-value	scored	ok	0.002342	0.002128	-0.000214	28175	12972	154	154
+hp_kyte_doolittle2	29	c2	superfamily	no fit, ranked by run E-value	scored	ok	0.000164	0.000164	0.000000	28175	12972	154	154
+hp_kyte_doolittle2	29	c_max	family	no fit, ranked by run E-value	scored	ok	0.002276	0.002130	-0.000146	28175	12972	154	154
+hp_kyte_doolittle2	29	c_max	superfamily	no fit, ranked by run E-value	scored	ok	0.000164	0.000164	0.000000	28175	12972	154	154
+hp_kyte_doolittle2	29	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.002137			12972		154
+hp_kyte_doolittle2	29	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000146			12972		154
+hp_kyte_doolittle2	29	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.001506	0.002134	0.000628	28179	12972	154	154
+hp_kyte_doolittle2	29	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.000149	0.000161	0.000012	28179	12972	154	154
+hp_kyte_doolittle2	29	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.002118			12972		154
+hp_kyte_doolittle2	29	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000150			12972		154
+hp_kyte_doolittle2	29	exact	family	exact search, no fit needed	scored	ok	0.002109	0.002109	0.000000	28225	12980	154	154
+hp_kyte_doolittle2	29	exact	superfamily	exact search, no fit needed	scored	ok	0.000143	0.000143	0.000000	28225	12980	154	154
+hp_kyte_doolittle2	31	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.001643			3972		91
+hp_kyte_doolittle2	31	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000070			3972		91
+hp_kyte_doolittle2	31	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.001659			3972		91
+hp_kyte_doolittle2	31	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000070			3972		91
+hp_kyte_doolittle2	31	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.001657			3972		91
+hp_kyte_doolittle2	31	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000070			3972		91
+hp_kyte_doolittle2	31	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.001631			3972		91
+hp_kyte_doolittle2	31	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000070			3972		91
+hp_kyte_doolittle2	31	exact	family	exact search, no fit needed	scored	ok	0.001627	0.001627	0.000000	19140	3978	91	91
+hp_kyte_doolittle2	31	exact	superfamily	exact search, no fit needed	scored	ok	0.000067	0.000067	0.000000	19140	3978	91	91
+hp_kyte_doolittle2	32	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.001562			2288		80
+hp_kyte_doolittle2	32	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000063			2288		80
+hp_kyte_doolittle2	32	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.001564			2288		80
+hp_kyte_doolittle2	32	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000063			2288		80
+hp_kyte_doolittle2	32	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.001543			2288		80
+hp_kyte_doolittle2	32	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000063			2288		80
+hp_kyte_doolittle2	32	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.001552			2288		80
+hp_kyte_doolittle2	32	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000063			2288		80
+hp_kyte_doolittle2	32	exact	family	exact search, no fit needed	scored	ok	0.001541	0.001541	0.000000	17423	2290	80	80
+hp_kyte_doolittle2	32	exact	superfamily	exact search, no fit needed	scored	ok	0.000060	0.000060	0.000000	17423	2290	80	80
+hp_kyte_doolittle2	33	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.001316			1372		62
+hp_kyte_doolittle2	33	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000055			1372		62
+hp_kyte_doolittle2	33	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.001318			1372		62
+hp_kyte_doolittle2	33	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000055			1372		62
+hp_kyte_doolittle2	33	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.001309			1372		62
+hp_kyte_doolittle2	33	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000055			1372		62
+hp_kyte_doolittle2	33	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.001309			1372		62
+hp_kyte_doolittle2	33	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000055			1372		62
+hp_kyte_doolittle2	33	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.001318			1372		62
+hp_kyte_doolittle2	33	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000055			1372		62
+hp_kyte_doolittle2	33	exact	family	exact search, no fit needed	scored	ok	0.001307	0.001307	0.000000	16482	1372	62	62
+hp_kyte_doolittle2	33	exact	superfamily	exact search, no fit needed	scored	ok	0.000052	0.000052	0.000000	16482	1372	62	62
+hp_kyte_doolittle2	34	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000942			774		54
+hp_kyte_doolittle2	34	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000025			774		54
+hp_kyte_doolittle2	34	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000942			774		54
+hp_kyte_doolittle2	34	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000025			774		54
+hp_kyte_doolittle2	34	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.000942			774		54
+hp_kyte_doolittle2	34	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000025			774		54
+hp_kyte_doolittle2	36	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000131			296		24
+hp_kyte_doolittle2	36	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000016			296		24
+hp_kyte_doolittle2	36	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000131			296		24
+hp_kyte_doolittle2	36	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000016			296		24
+hp_kyte_doolittle2	36	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.000131			296		24
+hp_kyte_doolittle2	36	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000016			296		24
+hp_kyte_doolittle2	36	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.000131			296		24
+hp_kyte_doolittle2	36	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000016			296		24
+hp_kyte_doolittle2	36	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.000131			296		24
+hp_kyte_doolittle2	36	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000016			296		24
+hp_kyte_doolittle2	36	exact	family	exact search, no fit needed	scored	ok	0.000131	0.000131	0.000000	15312	296	24	24
+hp_kyte_doolittle2	36	exact	superfamily	exact search, no fit needed	scored	ok	0.000016	0.000016	0.000000	15312	296	24	24
+hp_kyte_doolittle2	37	exact	family	exact search, no fit needed	scored	ok	0.000110	0.000110	0.000000	15181	194	20	20
+hp_kyte_doolittle2	37	exact	superfamily	exact search, no fit needed	scored	ok	0.000005	0.000005	0.000000	15181	194	20	20
+hp_lehninger2	17	c_max	family	fit stored in the index	scored	ok	0.023815	0.025355	0.001540	17469908	17453372	3014	3014
+hp_lehninger2	17	c_max	superfamily	fit stored in the index	scored	ok	0.007305	0.007869	0.000564	17469908	17453372	3014	3014
+hp_lehninger2	17	exact	family	exact search, no fit needed	scored	ok	0.005851	0.005851	0.000000	17519069	17498690	3014	3014
+hp_lehninger2	17	exact	superfamily	exact search, no fit needed	scored	ok	0.001357	0.001357	0.000000	17519069	17498690	3014	3014
+hp_lehninger2	18	c2	family	fit stored in the index	scored	ok	0.020870	0.021447	0.000577	8053144	8035586	2366	2366
+hp_lehninger2	18	c2	superfamily	fit stored in the index	scored	ok	0.005302	0.005932	0.000630	8053144	8035586	2366	2366
+hp_lehninger2	18	c_max	family	fit stored in the index	scored	ok	0.020065	0.021312	0.001247	8053945	8036595	2366	2366
+hp_lehninger2	18	c_max	superfamily	fit stored in the index	scored	ok	0.005376	0.005753	0.000377	8053945	8036595	2366	2366
+hp_lehninger2	18	c_min	family	no fit, ranked by run E-value	scored	ok	0.000952	0.004549	0.003598	8060359	8044860	2364	2363
+hp_lehninger2	18	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000238	0.000915	0.000677	8060359	8044860	2364	2363
+hp_lehninger2	18	c_min_x1.1	family	fit stored in the index	scored	ok	0.014558	0.017609	0.003052	8055314	8038236	2364	2362
+hp_lehninger2	18	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.003030	0.004617	0.001586	8055314	8038236	2364	2362
+hp_lehninger2	18	c_opt	family	fit stored in the index	scored	ok	0.020048	0.021058	0.001010	8054160	8036911	2366	2366
+hp_lehninger2	18	c_opt	superfamily	fit stored in the index	scored	ok	0.005315	0.005506	0.000191	8054160	8036911	2366	2366
+hp_lehninger2	18	exact	family	exact search, no fit needed	scored	ok	0.005872	0.005872	0.000000	8065851	8047632	2366	2366
+hp_lehninger2	18	exact	superfamily	exact search, no fit needed	scored	ok	0.001136	0.001136	0.000000	8065851	8047632	2366	2366
+hp_lehninger2	19	c2	family	fit stored in the index	scored	ok	0.016997	0.018060	0.001063	3829355	3812686	1864	1864
+hp_lehninger2	19	c2	superfamily	fit stored in the index	scored	ok	0.003910	0.004182	0.000272	3829355	3812686	1864	1864
+hp_lehninger2	19	c_max	family	fit stored in the index	scored	ok	0.016928	0.018005	0.001076	3829549	3812920	1864	1864
+hp_lehninger2	19	c_max	superfamily	fit stored in the index	scored	ok	0.004005	0.004315	0.000310	3829549	3812920	1864	1864
+hp_lehninger2	19	c_min	family	no fit, ranked by run E-value	scored	ok	0.001019	0.004549	0.003530	3831633	3815700	1864	1864
+hp_lehninger2	19	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000365	0.000874	0.000509	3831633	3815700	1864	1864
+hp_lehninger2	19	c_min_x1.1	family	fit stored in the index	scored	ok	0.012342	0.014553	0.002211	3830144	3813678	1864	1864
+hp_lehninger2	19	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002515	0.003811	0.001296	3830144	3813678	1864	1864
+hp_lehninger2	19	c_opt	family	fit stored in the index	scored	ok	0.016689	0.017780	0.001091	3829607	3812971	1864	1864
+hp_lehninger2	19	c_opt	superfamily	fit stored in the index	scored	ok	0.003994	0.004142	0.000148	3829607	3812971	1864	1864
+hp_lehninger2	19	exact	family	exact search, no fit needed	scored	ok	0.005940	0.005940	0.000000	3833225	3816202	1864	1864
+hp_lehninger2	19	exact	superfamily	exact search, no fit needed	scored	ok	0.001077	0.001077	0.000000	3833225	3816202	1864	1864
+hp_lehninger2	20	c_min	family	no fit, ranked by run E-value	scored	ok	0.001589	0.004549	0.002961	1867605	1851690	1369	1369
+hp_lehninger2	20	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000276	0.000632	0.000356	1867605	1851690	1369	1369
+hp_lehninger2	21	c2	family	fit stored in the index	scored	ok	0.011294	0.012001	0.000707	926554	910846	999	999
+hp_lehninger2	21	c2	superfamily	fit stored in the index	scored	ok	0.001744	0.001915	0.000170	926554	910846	999	999
+hp_lehninger2	21	c_max	family	fit stored in the index	scored	ok	0.011729	0.012168	0.000439	926566	910858	999	999
+hp_lehninger2	21	c_max	superfamily	fit stored in the index	scored	ok	0.001999	0.002080	0.000080	926566	910858	999	999
+hp_lehninger2	21	c_min	family	no fit, ranked by run E-value	scored	ok	0.001746	0.004549	0.002803	926770	911116	999	999
+hp_lehninger2	21	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000221	0.000584	0.000364	926770	911116	999	999
+hp_lehninger2	21	c_min_x1.1	family	fit stored in the index	scored	ok	0.008338	0.009653	0.001315	926639	910925	999	999
+hp_lehninger2	21	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001168	0.001927	0.000759	926639	910925	999	999
+hp_lehninger2	21	c_opt	family	fit stored in the index	scored	ok	0.011279	0.012050	0.000771	926587	910872	999	999
+hp_lehninger2	21	c_opt	superfamily	fit stored in the index	scored	ok	0.001910	0.002036	0.000126	926587	910872	999	999
+hp_lehninger2	21	exact	family	exact search, no fit needed	scored	ok	0.005126	0.005126	0.000000	927152	911266	999	999
+hp_lehninger2	21	exact	superfamily	exact search, no fit needed	scored	ok	0.000626	0.000626	0.000000	927152	911266	999	999
+hp_lehninger2	22	c_min_x1.1	family	fit stored in the index	scored	ok	0.006314	0.007723	0.001410	466851	451337	711	711
+hp_lehninger2	22	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000817	0.001081	0.000264	466851	451337	711	711
+hp_lehninger2	23	c_min_x1.1	family	fit stored in the index	scored	ok	0.006249	0.006992	0.000744	240676	225281	514	514
+hp_lehninger2	23	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000615	0.000738	0.000124	240676	225281	514	514
+hp_lehninger2	24	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.004547			112580		378
+hp_lehninger2	24	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000362			112580		378
+hp_lehninger2	25	c2	family	fit stored in the index	scored	ok	0.005705	0.005569	-0.000136	72397	57113	288	288
+hp_lehninger2	25	c2	superfamily	fit stored in the index	scored	ok	0.000396	0.000435	0.000039	72397	57113	288	288
+hp_lehninger2	25	c_max	family	fit stored in the index	scored	ok	0.005740	0.005615	-0.000126	72395	57111	288	288
+hp_lehninger2	25	c_max	superfamily	fit stored in the index	scored	ok	0.000407	0.000438	0.000031	72395	57111	288	288
+hp_lehninger2	25	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.004216			57126		288
+hp_lehninger2	25	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000234			57126		288
+hp_lehninger2	25	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.004216			57126		288
+hp_lehninger2	25	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000234			57126		288
+hp_lehninger2	25	c_opt	family	fit stored in the index	scored	ok	0.005554	0.005816	0.000262	72395	57111	288	288
+hp_lehninger2	25	c_opt	superfamily	fit stored in the index	scored	ok	0.000443	0.000446	0.000003	72395	57111	288	288
+hp_lehninger2	25	exact	family	exact search, no fit needed	scored	ok	0.004509	0.004509	0.000000	72504	57138	288	288
+hp_lehninger2	25	exact	superfamily	exact search, no fit needed	scored	ok	0.000319	0.000319	0.000000	72504	57138	288	288
+hp_lehninger2	26	c2	family	fit stored in the index	scored	ok	0.004741	0.004753	0.000012	44162	28910	205	205
+hp_lehninger2	26	c2	superfamily	fit stored in the index	scored	ok	0.000127	0.000128	0.000001	44162	28910	205	205
+hp_lehninger2	26	c_max	family	fit stored in the index	scored	ok	0.004769	0.004777	0.000009	44161	28909	205	205
+hp_lehninger2	26	c_max	superfamily	fit stored in the index	scored	ok	0.000128	0.000133	0.000005	44161	28909	205	205
+hp_lehninger2	26	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.004142			28918		205
+hp_lehninger2	26	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000099			28918		205
+hp_lehninger2	26	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.004142			28918		205
+hp_lehninger2	26	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000099			28918		205
+hp_lehninger2	26	c_opt	family	fit stored in the index	scored	ok	0.004616	0.004788	0.000172	44161	28909	205	205
+hp_lehninger2	26	c_opt	superfamily	fit stored in the index	scored	ok	0.000128	0.000130	0.000002	44161	28909	205	205
+hp_lehninger2	26	exact	family	exact search, no fit needed	scored	ok	0.004471	0.004471	0.000000	44246	28924	205	205
+hp_lehninger2	26	exact	superfamily	exact search, no fit needed	scored	ok	0.000152	0.000152	0.000000	44246	28924	205	205
+hp_lehninger2	28	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.003602			7620		139
+hp_lehninger2	28	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000035			7620		139
+hp_lehninger2	29	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.002374			3978		104
+hp_lehninger2	29	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000024			3978		104
+hp_lehninger2	29	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.002374			3978		104
+hp_lehninger2	29	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000028			3978		104
+hp_lehninger2	29	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.002372			3978		104
+hp_lehninger2	29	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000028			3978		104
+hp_lehninger2	29	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.002372			3978		104
+hp_lehninger2	29	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000028			3978		104
+hp_lehninger2	29	exact	family	exact search, no fit needed	scored	ok	0.002330	0.002330	0.000000	19195	3978	104	104
+hp_lehninger2	29	exact	superfamily	exact search, no fit needed	scored	ok	0.000030	0.000030	0.000000	19195	3978	104	104
+hp_lehninger_c_nonpolar2	15	c_min	family	no fit, ranked by run E-value	scored	ok	0.000945	0.004945	0.004001	89592590	89637498	4273	4282
+hp_lehninger_c_nonpolar2	15	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000458	0.001236	0.000778	89592590	89637498	4273	4282
+hp_lehninger_c_nonpolar2	15	c_min_x1.1	family	fit stored in the index	scored	ok	0.018716	0.025836	0.007120	89457870	89600295	4271	4280
+hp_lehninger_c_nonpolar2	15	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.006498	0.009452	0.002954	89457870	89600295	4271	4280
+hp_lehninger_c_nonpolar2	15	c_opt	family	fit stored in the index	scored	ok	0.032789	0.035093	0.002304	92674352	92938967	4300	4307
+hp_lehninger_c_nonpolar2	15	c_opt	superfamily	fit stored in the index	scored	ok	0.012449	0.013210	0.000762	92674352	92938967	4300	4307
+hp_lehninger_c_nonpolar2	15	exact	family	exact search, no fit needed	scored	ok	0.006682	0.006682	0.000000	95544069	95510464	4331	4331
+hp_lehninger_c_nonpolar2	15	exact	superfamily	exact search, no fit needed	scored	ok	0.002258	0.002258	0.000000	95544069	95510464	4331	4331
+hp_lehninger_c_nonpolar2	16	c2	family	fit stored in the index	scored	ok	0.032171	0.033223	0.001052	42169693	42178318	3780	3780
+hp_lehninger_c_nonpolar2	16	c2	superfamily	fit stored in the index	scored	ok	0.010849	0.011601	0.000751	42169693	42178318	3780	3780
+hp_lehninger_c_nonpolar2	16	c_max	family	fit stored in the index	scored	ok	0.032096	0.033681	0.001584	42062003	42073418	3779	3779
+hp_lehninger_c_nonpolar2	16	c_max	superfamily	fit stored in the index	scored	ok	0.010786	0.011791	0.001004	42062003	42073418	3779	3779
+hp_lehninger_c_nonpolar2	16	c_min	family	no fit, ranked by run E-value	scored	ok	0.001639	0.004945	0.003306	41321119	41296061	3769	3771
+hp_lehninger_c_nonpolar2	16	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000382	0.001079	0.000697	41321119	41296061	3769	3771
+hp_lehninger_c_nonpolar2	16	c_min_x1.1	family	fit stored in the index	scored	ok	0.018940	0.024770	0.005831	41275998	41258572	3769	3771
+hp_lehninger_c_nonpolar2	16	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.005839	0.008541	0.002702	41275998	41258572	3769	3771
+hp_lehninger_c_nonpolar2	16	c_opt	family	fit stored in the index	scored	ok	0.030572	0.032440	0.001868	41918944	41932277	3778	3779
+hp_lehninger_c_nonpolar2	16	c_opt	superfamily	fit stored in the index	scored	ok	0.010662	0.011468	0.000806	41918944	41932277	3778	3779
+hp_lehninger_c_nonpolar2	16	exact	family	exact search, no fit needed	scored	ok	0.006216	0.006216	0.000000	42419877	42394504	3784	3784
+hp_lehninger_c_nonpolar2	16	exact	superfamily	exact search, no fit needed	scored	ok	0.002138	0.002138	0.000000	42419877	42394504	3784	3784
+hp_lehninger_c_nonpolar2	20	c2	family	fit stored in the index	scored	ok	0.017131	0.018071	0.000940	2049546	2033324	1570	1570
+hp_lehninger_c_nonpolar2	20	c2	superfamily	fit stored in the index	scored	ok	0.003375	0.003544	0.000168	2049546	2033324	1570	1570
+hp_lehninger_c_nonpolar2	20	c_max	family	fit stored in the index	scored	ok	0.017427	0.018238	0.000811	2049590	2033368	1570	1570
+hp_lehninger_c_nonpolar2	20	c_max	superfamily	fit stored in the index	scored	ok	0.003348	0.003516	0.000168	2049590	2033368	1570	1570
+hp_lehninger_c_nonpolar2	20	c_min	family	no fit, ranked by run E-value	scored	ok	0.003477	0.004945	0.001469	2050368	2034298	1570	1570
+hp_lehninger_c_nonpolar2	20	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000533	0.000740	0.000207	2050368	2034298	1570	1570
+hp_lehninger_c_nonpolar2	20	c_min_x1.1	family	fit stored in the index	scored	ok	0.011456	0.014635	0.003179	2049911	2033688	1570	1570
+hp_lehninger_c_nonpolar2	20	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002034	0.003098	0.001064	2049911	2033688	1570	1570
+hp_lehninger_c_nonpolar2	20	c_opt	family	fit stored in the index	scored	ok	0.017266	0.018538	0.001272	2049700	2033448	1570	1570
+hp_lehninger_c_nonpolar2	20	c_opt	superfamily	fit stored in the index	scored	ok	0.003498	0.003684	0.000186	2049700	2033448	1570	1570
+hp_lehninger_c_nonpolar2	20	exact	family	exact search, no fit needed	scored	ok	0.005300	0.005300	0.000000	2051119	2034606	1570	1570
+hp_lehninger_c_nonpolar2	20	exact	superfamily	exact search, no fit needed	scored	ok	0.001039	0.001039	0.000000	2051119	2034606	1570	1570
+hp_lehninger_c_nonpolar2	21	c2	family	fit stored in the index	scored	ok	0.013865	0.014202	0.000337	1018889	1003100	1150	1150
+hp_lehninger_c_nonpolar2	21	c2	superfamily	fit stored in the index	scored	ok	0.002203	0.002306	0.000103	1018889	1003100	1150	1150
+hp_lehninger_c_nonpolar2	21	c_max	family	fit stored in the index	scored	ok	0.013720	0.014322	0.000603	1018901	1003115	1150	1150
+hp_lehninger_c_nonpolar2	21	c_max	superfamily	fit stored in the index	scored	ok	0.002241	0.002310	0.000068	1018901	1003115	1150	1150
+hp_lehninger_c_nonpolar2	21	c_min	family	no fit, ranked by run E-value	scored	ok	0.003319	0.004945	0.001626	1019165	1003418	1150	1150
+hp_lehninger_c_nonpolar2	21	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000369	0.000616	0.000247	1019165	1003418	1150	1150
+hp_lehninger_c_nonpolar2	21	c_min_x1.1	family	fit stored in the index	scored	ok	0.009251	0.011141	0.001890	1019030	1003208	1150	1150
+hp_lehninger_c_nonpolar2	21	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001343	0.002167	0.000824	1019030	1003208	1150	1150
+hp_lehninger_c_nonpolar2	21	c_opt	family	fit stored in the index	scored	ok	0.013661	0.014415	0.000753	1018952	1003143	1150	1150
+hp_lehninger_c_nonpolar2	21	c_opt	superfamily	fit stored in the index	scored	ok	0.002298	0.002569	0.000271	1018952	1003143	1150	1150
+hp_lehninger_c_nonpolar2	22	exact	family	exact search, no fit needed	scored	ok	0.004710	0.004710	0.000000	515298	499560	864	864
+hp_lehninger_c_nonpolar2	22	exact	superfamily	exact search, no fit needed	scored	ok	0.000632	0.000632	0.000000	515298	499560	864	864
+hp_lehninger_c_nonpolar2	23	c2	family	fit stored in the index	scored	ok	0.008802	0.008691	-0.000112	266111	250668	646	646
+hp_lehninger_c_nonpolar2	23	c2	superfamily	fit stored in the index	scored	ok	0.001050	0.001054	0.000003	266111	250668	646	646
+hp_lehninger_c_nonpolar2	23	c_max	family	fit stored in the index	scored	ok	0.008380	0.008726	0.000346	266119	250677	646	646
+hp_lehninger_c_nonpolar2	23	c_max	superfamily	fit stored in the index	scored	ok	0.001084	0.001094	0.000010	266119	250677	646	646
+hp_lehninger_c_nonpolar2	23	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.004945			250730		646
+hp_lehninger_c_nonpolar2	23	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000391			250730		646
+hp_lehninger_c_nonpolar2	23	c_min_x1.1	family	fit stored in the index	scored	ok	0.006484	0.007392	0.000908	266136	250689	646	646
+hp_lehninger_c_nonpolar2	23	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000821	0.001008	0.000186	266136	250689	646	646
+hp_lehninger_c_nonpolar2	23	c_opt	family	fit stored in the index	scored	ok	0.008443	0.008838	0.000395	266121	250678	646	646
+hp_lehninger_c_nonpolar2	23	c_opt	superfamily	fit stored in the index	scored	ok	0.001068	0.001189	0.000121	266121	250678	646	646
+hp_lehninger_c_nonpolar2	23	exact	family	exact search, no fit needed	scored	ok	0.004678	0.004678	0.000000	266365	250802	646	646
+hp_lehninger_c_nonpolar2	23	exact	superfamily	exact search, no fit needed	scored	ok	0.000525	0.000525	0.000000	266365	250802	646	646
+hp_lehninger_c_nonpolar2	24	c2	family	fit stored in the index	scored	ok	0.008003	0.007940	-0.000064	141192	125841	480	480
+hp_lehninger_c_nonpolar2	24	c2	superfamily	fit stored in the index	scored	ok	0.000823	0.000823	-0.000000	141192	125841	480	480
+hp_lehninger_c_nonpolar2	24	c_max	family	fit stored in the index	scored	ok	0.007791	0.007907	0.000116	141194	125843	480	480
+hp_lehninger_c_nonpolar2	24	c_max	superfamily	fit stored in the index	scored	ok	0.000827	0.000846	0.000020	141194	125843	480	480
+hp_lehninger_c_nonpolar2	24	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.004943			125872		480
+hp_lehninger_c_nonpolar2	24	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000353			125872		480
+hp_lehninger_c_nonpolar2	24	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.006123	0.004950	-0.001173	141207	125872	480	480
+hp_lehninger_c_nonpolar2	24	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.000685	0.000353	-0.000331	141207	125872	480	480
+hp_lehninger_c_nonpolar2	24	c_opt	family	fit stored in the index	scored	ok	0.007419	0.008003	0.000584	141197	125845	480	480
+hp_lehninger_c_nonpolar2	24	c_opt	superfamily	fit stored in the index	scored	ok	0.000948	0.000950	0.000003	141197	125845	480	480
+hp_lehninger_c_nonpolar2	24	exact	family	exact search, no fit needed	scored	ok	0.004632	0.004632	0.000000	141372	125922	480	480
+hp_lehninger_c_nonpolar2	24	exact	superfamily	exact search, no fit needed	scored	ok	0.000453	0.000453	0.000000	141372	125922	480	480
+hp_lehninger_c_nonpolar2	25	c_max	family	fit stored in the index	scored	ok	0.006513	0.006449	-0.000064	79059	63765	354	354
+hp_lehninger_c_nonpolar2	25	c_max	superfamily	fit stored in the index	scored	ok	0.000561	0.000584	0.000023	79059	63765	354	354
+hp_lehninger_c_nonpolar2	26	c2	family	fit stored in the index	scored	ok	0.005658	0.005595	-0.000063	47882	32626	270	270
+hp_lehninger_c_nonpolar2	26	c2	superfamily	fit stored in the index	scored	ok	0.000392	0.000394	0.000002	47882	32626	270	270
+hp_lehninger_c_nonpolar2	26	c_max	family	fit stored in the index	scored	ok	0.005686	0.005629	-0.000058	47884	32628	270	270
+hp_lehninger_c_nonpolar2	26	c_max	superfamily	fit stored in the index	scored	ok	0.000392	0.000405	0.000013	47884	32628	270	270
+hp_lehninger_c_nonpolar2	26	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.004580			32640		270
+hp_lehninger_c_nonpolar2	26	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000215			32640		270
+hp_lehninger_c_nonpolar2	26	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.004580			32640		270
+hp_lehninger_c_nonpolar2	26	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000215			32640		270
+hp_lehninger_c_nonpolar2	26	c_opt	family	fit stored in the index	scored	ok	0.005297	0.005610	0.000313	47883	32627	270	270
+hp_lehninger_c_nonpolar2	26	c_opt	superfamily	fit stored in the index	scored	ok	0.000389	0.000399	0.000010	47883	32627	270	270
+hp_lehninger_c_nonpolar2	26	exact	family	exact search, no fit needed	scored	ok	0.004212	0.004212	0.000000	47984	32662	270	270
+hp_lehninger_c_nonpolar2	26	exact	superfamily	exact search, no fit needed	scored	ok	0.000252	0.000252	0.000000	47984	32662	270	270
+hp_lehninger_c_nonpolar2	27	c2	family	fit stored in the index	scored	ok	0.004831	0.004818	-0.000014	32073	16852	216	216
+hp_lehninger_c_nonpolar2	27	c2	superfamily	fit stored in the index	scored	ok	0.000212	0.000212	0.000000	32073	16852	216	216
+hp_lehninger_c_nonpolar2	27	c_max	family	fit stored in the index	scored	ok	0.004848	0.004842	-0.000006	32073	16852	216	216
+hp_lehninger_c_nonpolar2	27	c_max	superfamily	fit stored in the index	scored	ok	0.000212	0.000212	0.000000	32073	16852	216	216
+hp_lehninger_c_nonpolar2	27	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.004123			16862		216
+hp_lehninger_c_nonpolar2	27	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000116			16862		216
+hp_lehninger_c_nonpolar2	27	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.004123			16862		216
+hp_lehninger_c_nonpolar2	27	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000116			16862		216
+hp_lehninger_c_nonpolar2	27	c_opt	family	fit stored in the index	scored	ok	0.004657	0.004840	0.000184	32072	16851	216	216
+hp_lehninger_c_nonpolar2	27	c_opt	superfamily	fit stored in the index	scored	ok	0.000212	0.000212	0.000000	32072	16851	216	216
+hp_lehninger_c_nonpolar2	27	exact	family	exact search, no fit needed	scored	ok	0.003700	0.003700	0.000000	32161	16876	216	216
+hp_lehninger_c_nonpolar2	27	exact	superfamily	exact search, no fit needed	scored	ok	0.000153	0.000153	0.000000	32161	16876	216	216
+hp_lehninger_c_nonpolar2	28	c2	family	no fit, ranked by run E-value	scored	ok	0.004067	0.003693	-0.000374	23957	8776	162	162
+hp_lehninger_c_nonpolar2	28	c2	superfamily	no fit, ranked by run E-value	scored	ok	0.000118	0.000079	-0.000040	23957	8776	162	162
+hp_lehninger_c_nonpolar2	28	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.003693			8776		162
+hp_lehninger_c_nonpolar2	28	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000079			8776		162
+hp_lehninger_c_nonpolar2	28	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.003695			8776		162
+hp_lehninger_c_nonpolar2	28	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000080			8776		162
+hp_lehninger_c_nonpolar2	28	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.003695			8776		162
+hp_lehninger_c_nonpolar2	28	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000080			8776		162
+hp_lehninger_c_nonpolar2	28	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.003693			8776		162
+hp_lehninger_c_nonpolar2	28	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000079			8776		162
+hp_lehninger_c_nonpolar2	28	exact	family	exact search, no fit needed	scored	ok	0.003531	0.003531	0.000000	24033	8786	162	162
+hp_lehninger_c_nonpolar2	28	exact	superfamily	exact search, no fit needed	scored	ok	0.000080	0.000080	0.000000	24033	8786	162	162
+hp_lehninger_c_nonpolar2	29	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.002745			4658		117
+hp_lehninger_c_nonpolar2	29	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000052			4658		117
+hp_lehninger_c_nonpolar2	29	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.002745			4658		117
+hp_lehninger_c_nonpolar2	29	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000052			4658		117
+hp_lehninger_c_nonpolar2	29	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.002790			4658		117
+hp_lehninger_c_nonpolar2	29	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000053			4658		117
+hp_lehninger_c_nonpolar2	29	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.002790			4658		117
+hp_lehninger_c_nonpolar2	29	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000053			4658		117
+hp_lehninger_c_nonpolar2	29	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.002745			4658		117
+hp_lehninger_c_nonpolar2	29	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000052			4658		117
+hp_lehninger_c_nonpolar2	29	exact	family	exact search, no fit needed	scored	ok	0.002642	0.002642	0.000000	19881	4664	117	117
+hp_lehninger_c_nonpolar2	29	exact	superfamily	exact search, no fit needed	scored	ok	0.000071	0.000071	0.000000	19881	4664	117	117
+hp_lehninger_c_nonpolar2	30	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.002383			2588		83
+hp_lehninger_c_nonpolar2	30	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000037			2588		83
+hp_lehninger_c_nonpolar2	30	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.002383			2588		83
+hp_lehninger_c_nonpolar2	30	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000037			2588		83
+hp_lehninger_c_nonpolar2	30	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.002383			2588		83
+hp_lehninger_c_nonpolar2	30	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000038			2588		83
+hp_lehninger_c_nonpolar2	30	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.002383			2588		83
+hp_lehninger_c_nonpolar2	30	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000038			2588		83
+hp_lehninger_c_nonpolar2	30	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.002383			2588		83
+hp_lehninger_c_nonpolar2	30	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000037			2588		83
+hp_lehninger_c_nonpolar2	30	exact	family	exact search, no fit needed	scored	ok	0.002312	0.002312	0.000000	17782	2588	83	83
+hp_lehninger_c_nonpolar2	30	exact	superfamily	exact search, no fit needed	scored	ok	0.000038	0.000038	0.000000	17782	2588	83	83
+hp_lehninger_c_nonpolar2	31	exact	family	exact search, no fit needed	scored	ok	0.001597	0.001597	0.000000	16660	1500	65	65
+hp_lehninger_c_nonpolar2	31	exact	superfamily	exact search, no fit needed	scored	ok	0.000021	0.000021	0.000000	16660	1500	65	65
+hp_lehninger_hpc3	18	exact	family	exact search, no fit needed	scored	ok	0.005343	0.005343	0.000000	5392875	5375164	2086	2086
+hp_lehninger_hpc3	18	exact	superfamily	exact search, no fit needed	scored	ok	0.001161	0.001161	0.000000	5392875	5375164	2086	2086
+hp_lehninger_hpc3	24	c2	family	fit stored in the index	scored	ok	0.006940	0.006910	-0.000030	84585	69264	322	322
+hp_lehninger_hpc3	24	c2	superfamily	fit stored in the index	scored	ok	0.000580	0.000583	0.000004	84585	69264	322	322
+hp_lehninger_hpc3	24	c_max	family	fit stored in the index	scored	ok	0.006783	0.006990	0.000207	84585	69263	322	322
+hp_lehninger_hpc3	24	c_max	superfamily	fit stored in the index	scored	ok	0.000579	0.000586	0.000007	84585	69263	322	322
+hp_lehninger_hpc3	24	c_min	family	no fit, ranked by run E-value	scored	ok	0.002376	0.005536	0.003160	84604	69288	322	322
+hp_lehninger_hpc3	24	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000235	0.000473	0.000237	84604	69288	322	322
+hp_lehninger_hpc3	24	c_min_x1.1	family	fit stored in the index	scored	ok	0.004321	0.006013	0.001692	84592	69270	322	322
+hp_lehninger_hpc3	24	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000359	0.000409	0.000050	84592	69270	322	322
+hp_lehninger_hpc3	24	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.005519			69288		322
+hp_lehninger_hpc3	24	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000473			69288		322
+hp_lehninger_hpc3	24	exact	family	exact search, no fit needed	scored	ok	0.004922	0.004922	0.000000	84724	69310	322	322
+hp_lehninger_hpc3	24	exact	superfamily	exact search, no fit needed	scored	ok	0.000405	0.000405	0.000000	84724	69310	322	322
+hp_lehninger_hpc3	25	c2	family	fit stored in the index	scored	ok	0.005718	0.005583	-0.000135	49941	34671	244	244
+hp_lehninger_hpc3	25	c2	superfamily	fit stored in the index	scored	ok	0.000496	0.000496	0.000000	49941	34671	244	244
+hp_lehninger_hpc3	25	c_max	family	fit stored in the index	scored	ok	0.005578	0.005582	0.000004	49939	34669	244	244
+hp_lehninger_hpc3	25	c_max	superfamily	fit stored in the index	scored	ok	0.000497	0.000501	0.000004	49939	34669	244	244
+hp_lehninger_hpc3	25	c_min	family	no fit, ranked by run E-value	scored	ok	0.002401	0.005237	0.002837	49950	34682	244	244
+hp_lehninger_hpc3	25	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.000255	0.000404	0.000149	49950	34682	244	244
+hp_lehninger_hpc3	25	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.003842	0.005130	0.001287	49942	34682	244	244
+hp_lehninger_hpc3	25	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.000365	0.000406	0.000041	49942	34682	244	244
+hp_lehninger_hpc3	25	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.005246			34682		244
+hp_lehninger_hpc3	25	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000404			34682		244
+hp_lehninger_hpc3	25	exact	family	exact search, no fit needed	scored	ok	0.004836	0.004836	0.000000	50042	34694	244	244
+hp_lehninger_hpc3	25	exact	superfamily	exact search, no fit needed	scored	ok	0.000351	0.000351	0.000000	50042	34694	244	244
+hp_lehninger_hpc3	26	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.004539			17378		174
+hp_lehninger_hpc3	26	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000103			17378		174
+hp_lehninger_hpc3	27	c2	family	fit stored in the index	scored	ok	0.003906	0.003912	0.000006	24035	8824	146	146
+hp_lehninger_hpc3	27	c2	superfamily	fit stored in the index	scored	ok	0.000094	0.000094	0.000000	24035	8824	146	146
+hp_lehninger_hpc3	27	c_max	family	fit stored in the index	scored	ok	0.003921	0.003924	0.000003	24034	8823	146	146
+hp_lehninger_hpc3	27	c_max	superfamily	fit stored in the index	scored	ok	0.000094	0.000094	0.000000	24034	8823	146	146
+hp_lehninger_hpc3	28	exact	family	exact search, no fit needed	scored	ok	0.003429	0.003429	0.000000	19755	4514	114	114
+hp_lehninger_hpc3	28	exact	superfamily	exact search, no fit needed	scored	ok	0.000025	0.000025	0.000000	19755	4514	114	114
+hp_lehninger_hpc3	29	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.001811	0.002183	0.000372	17521	2374	80	80
+hp_lehninger_hpc3	29	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.000012	0.000012	0.000000	17521	2374	80	80
+hp_lehninger_hpc3	29	exact	family	exact search, no fit needed	scored	ok	0.002162	0.002162	0.000000	17585	2374	80	80
+hp_lehninger_hpc3	29	exact	superfamily	exact search, no fit needed	scored	ok	0.000012	0.000012	0.000000	17585	2374	80	80
+hp_pbotc_1st_ed2	18	c_opt	family	fit stored in the index	scored	ok	0.028774	0.030109	0.001335	7840762	7823612	2758	2758
+hp_pbotc_1st_ed2	18	c_opt	superfamily	fit stored in the index	scored	ok	0.009820	0.010318	0.000498	7840762	7823612	2758	2758
+hp_pbotc_1st_ed2	19	c2	family	fit stored in the index	scored	ok	0.024590	0.025340	0.000750	3732847	3716507	2218	2218
+hp_pbotc_1st_ed2	19	c2	superfamily	fit stored in the index	scored	ok	0.006986	0.007076	0.000090	3732847	3716507	2218	2218
+hp_pbotc_1st_ed2	19	c_max	family	fit stored in the index	scored	ok	0.025082	0.025955	0.000873	3733008	3716666	2218	2218
+hp_pbotc_1st_ed2	19	c_max	superfamily	fit stored in the index	scored	ok	0.006961	0.007129	0.000169	3733008	3716666	2218	2218
+hp_pbotc_1st_ed2	21	c_max	family	fit stored in the index	scored	ok	0.017490	0.018103	0.000613	904025	888399	1348	1348
+hp_pbotc_1st_ed2	21	c_max	superfamily	fit stored in the index	scored	ok	0.003721	0.003941	0.000220	904025	888399	1348	1348
+hp_pbotc_1st_ed2	23	c2	family	fit stored in the index	scored	ok	0.013197	0.013554	0.000357	236486	221083	806	806
+hp_pbotc_1st_ed2	23	c2	superfamily	fit stored in the index	scored	ok	0.002020	0.002073	0.000053	236486	221083	806	806
+hp_pbotc_1st_ed2	24	c2	family	fit stored in the index	scored	ok	0.011646	0.012177	0.000531	126498	111152	622	622
+hp_pbotc_1st_ed2	24	c2	superfamily	fit stored in the index	scored	ok	0.001424	0.001501	0.000077	126498	111152	622	622
+hp_pbotc_1st_ed2	24	c_max	family	fit stored in the index	scored	ok	0.011424	0.012428	0.001004	126507	111161	622	622
+hp_pbotc_1st_ed2	24	c_max	superfamily	fit stored in the index	scored	ok	0.001511	0.001536	0.000026	126507	111161	622	622
+hp_pbotc_1st_ed2	24	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.007756			111198		622
+hp_pbotc_1st_ed2	24	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000977			111198		622
+hp_pbotc_1st_ed2	24	c_min_x1.1	family	fit stored in the index	scored	ok	0.007456	0.009840	0.002385	126532	111186	622	622
+hp_pbotc_1st_ed2	24	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001176	0.001453	0.000278	126532	111186	622	622
+hp_pbotc_1st_ed2	24	c_opt	family	fit stored in the index	scored	ok	0.011003	0.012077	0.001074	126511	111165	622	622
+hp_pbotc_1st_ed2	24	c_opt	superfamily	fit stored in the index	scored	ok	0.001498	0.001521	0.000024	126511	111165	622	622
+hp_pbotc_1st_ed2	24	exact	family	exact search, no fit needed	scored	ok	0.008530	0.008530	0.000000	126694	111260	622	622
+hp_pbotc_1st_ed2	24	exact	superfamily	exact search, no fit needed	scored	ok	0.001139	0.001139	0.000000	126694	111260	622	622
+hp_pbotc_1st_ed2	27	c2	family	fit stored in the index	scored	ok	0.007633	0.007666	0.000033	30085	14840	295	295
+hp_pbotc_1st_ed2	27	c2	superfamily	fit stored in the index	scored	ok	0.000530	0.000530	0.000000	30085	14840	295	295
+hp_pbotc_1st_ed2	28	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.004997			7750		207
+hp_pbotc_1st_ed2	28	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000197			7750		207
+hp_pbotc_1st_ed2	28	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.005230			7750		207
+hp_pbotc_1st_ed2	28	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000190			7750		207
+hp_pbotc_1st_ed2	28	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.005289			7750		207
+hp_pbotc_1st_ed2	28	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000190			7750		207
+hp_pbotc_1st_ed2	28	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.005289			7750		207
+hp_pbotc_1st_ed2	28	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000190			7750		207
+hp_pbotc_1st_ed2	28	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.005289			7750		207
+hp_pbotc_1st_ed2	28	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000190			7750		207
+hp_pbotc_1st_ed2	30	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.002880			2374		109
+hp_pbotc_1st_ed2	30	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000064			2374		109
+hp_pbotc_1st_ed_hpc3	16	c2	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.037447			25432901		3591
+hp_pbotc_1st_ed_hpc3	16	c2	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.013454			25432901		3591
+hp_pbotc_1st_ed_hpc3	18	c2	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.026655			5105395		2373
+hp_pbotc_1st_ed_hpc3	18	c2	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.007682			5105395		2373
+hp_pbotc_1st_ed_hpc3	18	c_min	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.013831			5109721		2373
+hp_pbotc_1st_ed_hpc3	18	c_min	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.003458			5109721		2373
+hp_pbotc_1st_ed_hpc3	18	c_min_x1.1	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.011496			5106563		2373
+hp_pbotc_1st_ed_hpc3	18	c_min_x1.1	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.003238			5106563		2373
+hp_pbotc_1st_ed_hpc3	18	exact	family	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.008120			5111702		2373
+hp_pbotc_1st_ed_hpc3	18	exact	superfamily	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.001978			5111702		2373
+hp_pbotc_1st_ed_hpc3	20	c_min_x1.1	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.013316			1147266		1373
+hp_pbotc_1st_ed_hpc3	20	c_min_x1.1	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.002992			1147266		1373
+hp_pbotc_1st_ed_hpc3	21	c2	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.016295			556428		1069
+hp_pbotc_1st_ed_hpc3	21	c2	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.003087			556428		1069
+hp_pbotc_1st_ed_hpc3	21	c_min	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.009332			556616		1069
+hp_pbotc_1st_ed_hpc3	21	c_min	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.001442			556616		1069
+hp_pbotc_1st_ed_hpc3	21	exact	family	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.008197			556758		1069
+hp_pbotc_1st_ed_hpc3	21	exact	superfamily	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.001231			556758		1069
+hp_pbotc_1st_ed_hpc3	22	exact	family	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.008172			271720		806
+hp_pbotc_1st_ed_hpc3	22	exact	superfamily	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.000925			271720		806
+hp_pbotc_1st_ed_hpc3	23	c_min	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.008311			132888		608
+hp_pbotc_1st_ed_hpc3	23	c_min	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.000967			132888		608
+hp_pbotc_1st_ed_hpc3	24	c_min_x1.1	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.008312			66106		454
+hp_pbotc_1st_ed_hpc3	24	c_min_x1.1	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.000896			66106		454
+hp_pbotc_1st_ed_hpc3	26	c2	family	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.007868			16750		277
+hp_pbotc_1st_ed_hpc3	26	c2	superfamily	fit stored in the index	not run: alphabet new in 0.5.0	ok		0.000441			16750		277
+hp_pbotc_1st_ed_hpc3	28	c_min	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.004445			4410		156
+hp_pbotc_1st_ed_hpc3	28	c_min	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.000077			4410		156
+hp_thomas_dill2	18	c2	family	fit stored in the index	scored	ok	0.036804	0.038664	0.001860	10429138	10411600	3145	3145
+hp_thomas_dill2	18	c2	superfamily	fit stored in the index	scored	ok	0.012843	0.013543	0.000700	10429138	10411600	3145	3145
+hp_thomas_dill2	18	c_max	family	fit stored in the index	scored	ok	0.036455	0.037686	0.001231	10429119	10411528	3145	3145
+hp_thomas_dill2	18	c_max	superfamily	fit stored in the index	scored	ok	0.012855	0.013383	0.000528	10429119	10411528	3145	3145
+hp_thomas_dill2	18	c_min_x1.1	family	fit stored in the index	scored	ok	0.018823	0.029475	0.010652	10429804	10411390	3145	3145
+hp_thomas_dill2	18	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.007434	0.010873	0.003439	10429804	10411390	3145	3145
+hp_thomas_dill2	18	c_opt	family	fit stored in the index	scored	ok	0.034893	0.038129	0.003236	10430263	10412634	3145	3145
+hp_thomas_dill2	18	c_opt	superfamily	fit stored in the index	scored	ok	0.012554	0.013619	0.001064	10430263	10412634	3145	3145
+hp_thomas_dill2	19	c_min	family	no fit, ranked by run E-value	scored	ok	0.004925	0.007064	0.002139	4999427	4984832	2578	2578
+hp_thomas_dill2	19	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.001884	0.002599	0.000715	4999427	4984832	2578	2578
+hp_thomas_dill2	19	c_opt	family	fit stored in the index	scored	ok	0.030547	0.032447	0.001900	4997130	4980497	2578	2578
+hp_thomas_dill2	19	c_opt	superfamily	fit stored in the index	scored	ok	0.009671	0.010272	0.000601	4997130	4980497	2578	2578
+hp_thomas_dill2	19	exact	family	exact search, no fit needed	scored	ok	0.009013	0.009013	0.000000	5002745	4985932	2578	2578
+hp_thomas_dill2	19	exact	superfamily	exact search, no fit needed	scored	ok	0.003439	0.003439	0.000000	5002745	4985932	2578	2578
+hp_thomas_dill2	20	c_min	family	no fit, ranked by run E-value	scored	ok	0.005160	0.007064	0.001904	2454677	2439280	2066	2066
+hp_thomas_dill2	20	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.001408	0.002462	0.001055	2454677	2439280	2066	2066
+hp_thomas_dill2	21	c2	family	fit stored in the index	scored	ok	0.023189	0.023716	0.000527	1229033	1213283	1629	1629
+hp_thomas_dill2	21	c2	superfamily	fit stored in the index	scored	ok	0.006112	0.006447	0.000334	1229033	1213283	1629	1629
+hp_thomas_dill2	25	c2	family	fit stored in the index	scored	ok	0.011153	0.011619	0.000466	97030	81694	633	633
+hp_thomas_dill2	25	c2	superfamily	fit stored in the index	scored	ok	0.001939	0.002064	0.000126	97030	81694	633	633
+hp_thomas_dill2	25	c_max	family	fit stored in the index	scored	ok	0.010920	0.011433	0.000512	97032	81696	633	633
+hp_thomas_dill2	25	c_max	superfamily	fit stored in the index	scored	ok	0.001937	0.002032	0.000095	97032	81696	633	633
+hp_thomas_dill2	25	c_opt	family	fit stored in the index	scored	ok	0.010930	0.011485	0.000555	97039	81703	633	633
+hp_thomas_dill2	25	c_opt	superfamily	fit stored in the index	scored	ok	0.001979	0.002020	0.000041	97039	81703	633	633
+hp_thomas_dill2	26	c2	family	fit stored in the index	scored	ok	0.009899	0.010149	0.000250	57882	42582	490	490
+hp_thomas_dill2	26	c2	superfamily	fit stored in the index	scored	ok	0.001579	0.001602	0.000023	57882	42582	490	490
+hp_thomas_dill2	26	c_max	family	fit stored in the index	scored	ok	0.009867	0.010022	0.000155	57884	42584	490	490
+hp_thomas_dill2	26	c_max	superfamily	fit stored in the index	scored	ok	0.001579	0.001583	0.000004	57884	42584	490	490
+hp_thomas_dill2	26	exact	family	exact search, no fit needed	scored	ok	0.006861	0.006861	0.000000	58000	42646	490	490
+hp_thomas_dill2	26	exact	superfamily	exact search, no fit needed	scored	ok	0.001196	0.001196	0.000000	58000	42646	490	490
+hp_thomas_dill2	27	c2	family	fit stored in the index	scored	ok	0.008022	0.008202	0.000180	37721	22456	372	372
+hp_thomas_dill2	27	c2	superfamily	fit stored in the index	scored	ok	0.001025	0.001039	0.000013	37721	22456	372	372
+hp_thomas_dill2	27	c_max	family	fit stored in the index	scored	ok	0.007980	0.008083	0.000103	37721	22456	372	372
+hp_thomas_dill2	27	c_max	superfamily	fit stored in the index	scored	ok	0.001024	0.001042	0.000018	37721	22456	372	372
+hp_thomas_dill2	27	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.006008			22468		372
+hp_thomas_dill2	27	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000855			22468		372
+hp_thomas_dill2	27	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.006008			22468		372
+hp_thomas_dill2	27	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000855			22468		372
+hp_thomas_dill2	27	c_opt	family	fit stored in the index	scored	ok	0.008117	0.008500	0.000384	37729	22464	372	372
+hp_thomas_dill2	27	c_opt	superfamily	fit stored in the index	scored	ok	0.000992	0.001015	0.000023	37729	22464	372	372
+hp_thomas_dill2	27	exact	family	exact search, no fit needed	scored	ok	0.005791	0.005791	0.000000	37805	22490	372	372
+hp_thomas_dill2	27	exact	superfamily	exact search, no fit needed	scored	ok	0.000847	0.000847	0.000000	37805	22490	372	372
+hp_thomas_dill2	29	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.002929			6562		195
+hp_thomas_dill2	29	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000251			6562		195
+hp_thomas_dill2	29	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.002932			6564		195
+hp_thomas_dill2	29	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000251			6564		195
+hp_thomas_dill2	29	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.003100			6562		195
+hp_thomas_dill2	29	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000251			6562		195
+hp_thomas_dill2	29	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.003100			6562		195
+hp_thomas_dill2	29	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000251			6562		195
+hp_thomas_dill2	29	exact	family	exact search, no fit needed	scored	ok	0.003045	0.003045	0.000000	21813	6576	195	195
+hp_thomas_dill2	29	exact	superfamily	exact search, no fit needed	scored	ok	0.000248	0.000248	0.000000	21813	6576	195	195
+hp_thomas_dill2	30	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.002443			3698		151
+hp_thomas_dill2	30	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000138			3698		151
+hp_thomas_dill2	30	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.002443			3700		151
+hp_thomas_dill2	30	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000138			3700		151
+hp_thomas_dill2	30	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.002637			3698		151
+hp_thomas_dill2	30	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000138			3698		151
+hp_thomas_dill2	30	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.002637			3698		151
+hp_thomas_dill2	30	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000138			3698		151
+hp_thomas_dill2	30	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.002593			3698		151
+hp_thomas_dill2	30	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000138			3698		151
+hp_thomas_dill2	30	exact	family	exact search, no fit needed	scored	ok	0.002551	0.002551	0.000000	18912	3708	151	151
+hp_thomas_dill2	30	exact	superfamily	exact search, no fit needed	scored	ok	0.000138	0.000138	0.000000	18912	3708	151	151
+hp_thomas_dill2	31	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.001948			2110		117
+hp_thomas_dill2	31	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000075			2110		117
+hp_thomas_dill2	31	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.001948			2112		117
+hp_thomas_dill2	31	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000075			2112		117
+hp_thomas_dill2	31	exact	family	exact search, no fit needed	scored	ok	0.001863	0.001863	0.000000	17284	2120	117	117
+hp_thomas_dill2	31	exact	superfamily	exact search, no fit needed	scored	ok	0.000075	0.000075	0.000000	17284	2120	117	117
+hp_thomas_dill2	32	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.001702			1296		95
+hp_thomas_dill2	32	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000054			1296		95
+hp_thomas_dill2	32	exact	family	exact search, no fit needed	scored	ok	0.001671	0.001671	0.000000	16437	1298	95	95
+hp_thomas_dill2	32	exact	superfamily	exact search, no fit needed	scored	ok	0.000054	0.000054	0.000000	16437	1298	95	95
+hp_thomas_dill2	33	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.001318			818		69
+hp_thomas_dill2	33	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000052			818		69
+hp_thomas_dill2	34	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.001051			530		50
+hp_thomas_dill2	34	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000011			530		50
+hp_thomas_dill2	36	exact	family	exact search, no fit needed	scored	ok	0.000361	0.000361	0.000000	15266	240	20	20
+hp_thomas_dill2	36	exact	superfamily	exact search, no fit needed	scored	ok	0.000010	0.000010	0.000000	15266	240	20	20
+hp_thomas_dill_no_c2	16	c_max	family	fit stored in the index	scored	ok	0.040752	0.043698	0.002947	54764823	54806889	4257	4258
+hp_thomas_dill_no_c2	16	c_max	superfamily	fit stored in the index	scored	ok	0.017066	0.018019	0.000952	54764823	54806889	4257	4258
+hp_thomas_dill_no_c2	16	exact	family	exact search, no fit needed	scored	ok	0.009185	0.009185	0.000000	55196265	55171464	4261	4261
+hp_thomas_dill_no_c2	16	exact	superfamily	exact search, no fit needed	scored	ok	0.004978	0.004978	0.000000	55196265	55171464	4261	4261
+hp_thomas_dill_no_c2	17	c2	family	fit stored in the index	scored	ok	0.036326	0.038861	0.002535	25003498	24990937	3696	3696
+hp_thomas_dill_no_c2	17	c2	superfamily	fit stored in the index	scored	ok	0.014975	0.015778	0.000803	25003498	24990937	3696	3696
+hp_thomas_dill_no_c2	17	c_max	family	fit stored in the index	scored	ok	0.035354	0.037755	0.002401	25006502	24993677	3696	3696
+hp_thomas_dill_no_c2	17	c_max	superfamily	fit stored in the index	scored	ok	0.014555	0.015197	0.000642	25006502	24993677	3696	3696
+hp_thomas_dill_no_c2	17	c_min	family	fit stored in the index	scored	ok	0.004317	0.018574	0.014256	24787604	24747285	3696	3695
+hp_thomas_dill_no_c2	17	c_min	superfamily	fit stored in the index	scored	ok	0.002197	0.008102	0.005905	24787604	24747285	3696	3695
+hp_thomas_dill_no_c2	17	c_min_x1.1	family	fit stored in the index	scored	ok	0.017759	0.030203	0.012444	24802339	24771771	3696	3696
+hp_thomas_dill_no_c2	17	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.007525	0.011916	0.004391	24802339	24771771	3696	3696
+hp_thomas_dill_no_c2	17	c_opt	family	fit stored in the index	scored	ok	0.033758	0.037761	0.004003	24963628	24948005	3696	3696
+hp_thomas_dill_no_c2	17	c_opt	superfamily	fit stored in the index	scored	ok	0.013514	0.015137	0.001623	24963628	24948005	3696	3696
+hp_thomas_dill_no_c2	17	exact	family	exact search, no fit needed	scored	ok	0.008909	0.008909	0.000000	25092643	25072072	3696	3696
+hp_thomas_dill_no_c2	17	exact	superfamily	exact search, no fit needed	scored	ok	0.004739	0.004739	0.000000	25092643	25072072	3696	3696
+hp_thomas_dill_no_c2	19	c2	family	fit stored in the index	scored	ok	0.029949	0.031159	0.001210	5602451	5585669	2525	2525
+hp_thomas_dill_no_c2	19	c2	superfamily	fit stored in the index	scored	ok	0.009568	0.009931	0.000364	5602451	5585669	2525	2525
+hp_thomas_dill_no_c2	19	c_max	family	fit stored in the index	scored	ok	0.029906	0.030832	0.000926	5602361	5585583	2525	2525
+hp_thomas_dill_no_c2	19	c_max	superfamily	fit stored in the index	scored	ok	0.009396	0.009739	0.000344	5602361	5585583	2525	2525
+hp_thomas_dill_no_c2	19	c_min	family	fit stored in the index	scored	ok	0.005457	0.016277	0.010820	5605512	5588899	2525	2525
+hp_thomas_dill_no_c2	19	c_min	superfamily	fit stored in the index	scored	ok	0.001722	0.005421	0.003698	5605512	5588899	2525	2525
+hp_thomas_dill_no_c2	19	c_min_x1.1	family	fit stored in the index	scored	ok	0.014879	0.025052	0.010173	5603773	5587250	2525	2525
+hp_thomas_dill_no_c2	19	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.005085	0.007911	0.002827	5603773	5587250	2525	2525
+hp_thomas_dill_no_c2	19	c_opt	family	fit stored in the index	scored	ok	0.027734	0.030378	0.002644	5602919	5586152	2525	2525
+hp_thomas_dill_no_c2	19	c_opt	superfamily	fit stored in the index	scored	ok	0.008934	0.009715	0.000781	5602919	5586152	2525	2525
+hp_thomas_dill_no_c2	19	exact	family	exact search, no fit needed	scored	ok	0.007642	0.007642	0.000000	5609027	5592028	2525	2525
+hp_thomas_dill_no_c2	19	exact	superfamily	exact search, no fit needed	scored	ok	0.003458	0.003458	0.000000	5609027	5592028	2525	2525
+hp_thomas_dill_no_c2	20	c_min_x1.1	family	fit stored in the index	scored	ok	0.014129	0.023292	0.009163	2757447	2741297	2027	2027
+hp_thomas_dill_no_c2	20	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.004311	0.006893	0.002582	2757447	2741297	2027	2027
+hp_thomas_dill_no_c2	22	exact	family	exact search, no fit needed	scored	ok	0.007782	0.007782	0.000000	706414	690702	1275	1275
+hp_thomas_dill_no_c2	22	exact	superfamily	exact search, no fit needed	scored	ok	0.001960	0.001960	0.000000	706414	690702	1275	1275
+hp_thomas_dill_no_c2	25	c_min_x1.1	family	fit stored in the index	scored	ok	0.007376	0.011160	0.003784	107507	92181	599	599
+hp_thomas_dill_no_c2	25	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.001370	0.001978	0.000609	107507	92181	599	599
+hp_thomas_dill_no_c2	29	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.003166			7280		180
+hp_thomas_dill_no_c2	29	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000343			7280		180
+hp_thomas_dill_no_c2	29	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.003166			7282		180
+hp_thomas_dill_no_c2	29	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000343			7282		180
+hp_thomas_dill_no_c2	29	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.003149			7280		180
+hp_thomas_dill_no_c2	29	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000346			7280		180
+hp_thomas_dill_no_c2	32	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.001453			1358		91
+hp_thomas_dill_no_c2	32	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000054			1358		91
+hp_thomas_dill_no_c2	32	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.001453			1358		91
+hp_thomas_dill_no_c2	32	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000054			1358		91
+hp_thomas_dill_no_c2	34	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000963			508		52
+hp_thomas_dill_no_c2	34	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000029			508		52
+hsdm17	6	c2	family	fit stored in the index	scored	ok	0.048258	0.053851	0.005593	1456637	1439254	2430	2430
+hsdm17	6	c2	superfamily	fit stored in the index	scored	ok	0.012543	0.014091	0.001549	1456637	1439254	2430	2430
+hsdm17	6	c_max	family	fit stored in the index	scored	ok	0.081459	0.085185	0.003726	1453749	1436542	2430	2430
+hsdm17	6	c_max	superfamily	fit stored in the index	scored	ok	0.022563	0.023435	0.000872	1453749	1436542	2430	2430
+hsdm17	6	c_min	family	fit stored in the index	scored	ok	0.019422	0.049596	0.030173	1463119	1445836	2430	2430
+hsdm17	6	c_min	superfamily	fit stored in the index	scored	ok	0.004059	0.012776	0.008717	1463119	1445836	2430	2430
+hsdm17	6	c_min_x1.1	family	fit stored in the index	scored	ok	0.030214	0.056255	0.026041	1459268	1441990	2430	2430
+hsdm17	6	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.006761	0.014487	0.007726	1459268	1441990	2430	2430
+hsdm17	6	c_opt	family	fit stored in the index	scored	ok	0.065387	0.077075	0.011689	1453703	1436759	2430	2430
+hsdm17	6	c_opt	superfamily	fit stored in the index	scored	ok	0.018811	0.021948	0.003136	1453703	1436759	2430	2430
+hsdm17	6	exact	family	exact search, no fit needed	scored	ok	0.046187	0.046187	0.000000	1471132	1453138	2430	2430
+hsdm17	6	exact	superfamily	exact search, no fit needed	scored	ok	0.011545	0.011545	0.000000	1471132	1453138	2430	2430
+hsdm17	7	c2	family	fit stored in the index	scored	ok	0.040852	0.044973	0.004121	141115	125266	1526	1526
+hsdm17	7	c2	superfamily	fit stored in the index	scored	ok	0.008275	0.009379	0.001104	141115	125266	1526	1526
+hsdm17	7	c_max	family	fit stored in the index	scored	ok	0.054793	0.056111	0.001317	139989	124221	1526	1526
+hsdm17	7	c_max	superfamily	fit stored in the index	scored	ok	0.010990	0.011441	0.000451	139989	124221	1526	1526
+hsdm17	7	c_min	family	no fit, ranked by run E-value	scored	ok	0.020281	0.039724	0.019443	142035	126972	1526	1526
+hsdm17	7	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.003496	0.008278	0.004781	142035	126972	1526	1526
+hsdm17	7	c_min_x1.1	family	fit stored in the index	scored	ok	0.029253	0.046566	0.017313	141084	125311	1526	1526
+hsdm17	7	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.005286	0.009187	0.003901	141084	125311	1526	1526
+hsdm17	7	c_opt	family	fit stored in the index	scored	ok	0.049018	0.054061	0.005043	139926	124158	1526	1526
+hsdm17	7	c_opt	superfamily	fit stored in the index	scored	ok	0.009995	0.011042	0.001047	139926	124158	1526	1526
+hsdm17	7	exact	family	exact search, no fit needed	scored	ok	0.037498	0.037498	0.000000	144546	128312	1526	1526
+hsdm17	7	exact	superfamily	exact search, no fit needed	scored	ok	0.007506	0.007506	0.000000	144546	128312	1526	1526
+hsdm17	8	c2	family	fit stored in the index	scored	ok	0.030627	0.032190	0.001564	38116	22611	1005	1005
+hsdm17	8	c2	superfamily	fit stored in the index	scored	ok	0.004893	0.005060	0.000167	38116	22611	1005	1005
+hsdm17	8	c_max	family	fit stored in the index	scored	ok	0.033261	0.033730	0.000469	37671	22226	1005	1005
+hsdm17	8	c_max	superfamily	fit stored in the index	scored	ok	0.005256	0.005298	0.000042	37671	22226	1005	1005
+hsdm17	8	c_min	family	no fit, ranked by run E-value	scored	ok	0.022392	0.031889	0.009497	38326	23152	1005	1005
+hsdm17	8	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.002966	0.004912	0.001945	38326	23152	1005	1005
+hsdm17	8	c_min_x1.1	family	fit stored in the index	scored	ok	0.026533	0.032477	0.005944	38028	22579	1005	1005
+hsdm17	8	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.003670	0.004845	0.001175	38028	22579	1005	1005
+hsdm17	8	c_opt	family	fit stored in the index	scored	ok	0.032250	0.033240	0.000990	37655	22210	1005	1005
+hsdm17	8	c_opt	superfamily	fit stored in the index	scored	ok	0.004897	0.005178	0.000281	37655	22210	1005	1005
+hsdm17	8	exact	family	exact search, no fit needed	scored	ok	0.029041	0.029041	0.000000	39392	23618	1005	1005
+hsdm17	8	exact	superfamily	exact search, no fit needed	scored	ok	0.004542	0.004542	0.000000	39392	23618	1005	1005
+hsdm17	9	c2	family	fit stored in the index	scored	ok	0.017123	0.017152	0.000029	22693	7294	566	566
+hsdm17	9	c2	superfamily	fit stored in the index	scored	ok	0.002622	0.002626	0.000004	22693	7294	566	566
+hsdm17	9	c_max	family	fit stored in the index	scored	ok	0.017152	0.017173	0.000021	22499	7149	566	566
+hsdm17	9	c_max	superfamily	fit stored in the index	scored	ok	0.002624	0.002634	0.000010	22499	7149	566	566
+hsdm17	9	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.017161			7476		566
+hsdm17	9	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.002630			7476		566
+hsdm17	9	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.016510	0.017161	0.000651	22634	7470	566	566
+hsdm17	9	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.002496	0.002630	0.000134	22634	7470	566	566
+hsdm17	9	c_opt	family	fit stored in the index	scored	ok	0.017126	0.017135	0.000009	22510	7158	566	566
+hsdm17	9	c_opt	superfamily	fit stored in the index	scored	ok	0.002622	0.002634	0.000013	22510	7158	566	566
+hsdm17	9	exact	family	exact search, no fit needed	scored	ok	0.016811	0.016811	0.000000	23226	7626	566	566
+hsdm17	9	exact	superfamily	exact search, no fit needed	scored	ok	0.002633	0.002633	0.000000	23226	7626	566	566
+hsdm17	10	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.009998			3310		343
+hsdm17	10	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001379			3310		343
+hsdm17	10	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.009998			3294		343
+hsdm17	10	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001379			3294		343
+hsdm17	10	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.009998			3296		343
+hsdm17	10	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001379			3296		343
+hsdm17	10	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.009998			3294		343
+hsdm17	10	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001379			3294		343
+hsdm17	10	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.009998			3296		343
+hsdm17	10	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001379			3296		343
+hsdm17	10	exact	family	exact search, no fit needed	scored	ok	0.009975	0.009975	0.000000	18860	3342	343	343
+hsdm17	10	exact	superfamily	exact search, no fit needed	scored	ok	0.001385	0.001385	0.000000	18860	3342	343	343
+massspec18	5	exact	family	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.047266			4108350		3010
+massspec18	5	exact	superfamily	exact search, no fit needed	not run: alphabet new in 0.5.0	ok		0.014498			4108350		3010
+massspec18	7	c_min	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.030347			22712		980
+massspec18	7	c_min	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.004033			22712		980
+massspec18	7	c_min_x1.1	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.030256			22694		980
+massspec18	7	c_min_x1.1	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.004042			22694		980
+massspec18	8	c2	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.016977			6574		547
+massspec18	8	c2	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.001451			6574		547
+massspec18	9	c2	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.008467			2858		297
+massspec18	9	c2	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.000328			2858		297
+massspec18	9	c_min_x1.1	family	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.008467			2834		297
+massspec18	9	c_min_x1.1	superfamily	no fit, ranked by run E-value	not run: alphabet new in 0.5.0	ok		0.000328			2834		297
+mmseqs12	5	c_min_x1.1	family	fit stored in the index	scored	ok	0.047844	0.098918	0.051075	97563868	97887646	4639	4643
+mmseqs12	5	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.019100	0.036330	0.017230	97563868	97887646	4639	4643
+mmseqs12	6	c2	family	fit stored in the index	scored	ok	0.053575	0.062448	0.008873	4766733	4747985	3136	3136
+mmseqs12	6	c2	superfamily	fit stored in the index	scored	ok	0.017538	0.020179	0.002641	4766733	4747985	3136	3136
+mmseqs12	6	c_max	family	fit stored in the index	scored	ok	0.102782	0.108651	0.005869	4763048	4744719	3136	3136
+mmseqs12	6	c_max	superfamily	fit stored in the index	scored	ok	0.033400	0.034939	0.001539	4763048	4744719	3136	3136
+mmseqs12	6	c_min_x1.1	family	fit stored in the index	scored	ok	0.043976	0.076554	0.032578	4771122	4752503	3136	3136
+mmseqs12	6	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.012782	0.023299	0.010516	4771122	4752503	3136	3136
+mmseqs12	6	c_opt	family	fit stored in the index	scored	ok	0.094849	0.105362	0.010514	4763523	4746779	3136	3136
+mmseqs12	6	c_opt	superfamily	fit stored in the index	scored	ok	0.030899	0.034014	0.003115	4763523	4746779	3136	3136
+mmseqs12	7	c2	family	fit stored in the index	scored	ok	0.045752	0.052528	0.006776	370051	353869	2008	2008
+mmseqs12	7	c2	superfamily	fit stored in the index	scored	ok	0.011926	0.013095	0.001169	370051	353869	2008	2008
+mmseqs12	7	c_max	family	fit stored in the index	scored	ok	0.067850	0.070281	0.002431	368118	352035	2008	2008
+mmseqs12	7	c_max	superfamily	fit stored in the index	scored	ok	0.017120	0.017749	0.000629	368118	352035	2008	2008
+mmseqs12	7	c_min	family	no fit, ranked by run E-value	scored	ok	0.018516	0.038914	0.020398	370537	356436	2008	2008
+mmseqs12	7	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.004196	0.010273	0.006078	370537	356436	2008	2008
+mmseqs12	7	c_min_x1.1	family	fit stored in the index	scored	ok	0.034130	0.056041	0.021910	369168	353079	2008	2008
+mmseqs12	7	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.007929	0.013409	0.005480	369168	353079	2008	2008
+mmseqs12	7	c_opt	family	fit stored in the index	scored	ok	0.064300	0.069035	0.004735	368116	352038	2008	2008
+mmseqs12	7	c_opt	superfamily	fit stored in the index	scored	ok	0.016562	0.017325	0.000763	368116	352038	2008	2008
+mmseqs12	7	exact	family	exact search, no fit needed	scored	ok	0.041809	0.041809	0.000000	375829	359270	2008	2008
+mmseqs12	7	exact	superfamily	exact search, no fit needed	scored	ok	0.010496	0.010496	0.000000	375829	359270	2008	2008
+mmseqs12	8	c2	family	fit stored in the index	scored	ok	0.036121	0.039992	0.003872	68060	52421	1322	1322
+mmseqs12	8	c2	superfamily	fit stored in the index	scored	ok	0.006582	0.007244	0.000663	68060	52421	1322	1322
+mmseqs12	8	c_min_x1.1	family	fit stored in the index	scored	ok	0.028503	0.041138	0.012635	67607	52039	1322	1322
+mmseqs12	8	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.004806	0.007219	0.002413	67607	52039	1322	1322
+mmseqs12	8	exact	family	exact search, no fit needed	scored	ok	0.035154	0.035154	0.000000	70337	54394	1322	1322
+mmseqs12	8	exact	superfamily	exact search, no fit needed	scored	ok	0.006076	0.006076	0.000000	70337	54394	1322	1322
+mmseqs12	9	c_min	family	no fit, ranked by run E-value	scored	ok	0.020736	0.025953	0.005217	28924	13806	832	832
+mmseqs12	9	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.002687	0.003879	0.001192	28924	13806	832	832
+mmseqs12	9	c_opt	family	fit stored in the index	scored	ok	0.026369	0.026814	0.000445	28623	13201	832	832
+mmseqs12	9	c_opt	superfamily	fit stored in the index	scored	ok	0.003925	0.003935	0.000011	28623	13201	832	832
+mmseqs12	9	exact	family	exact search, no fit needed	scored	ok	0.024794	0.024794	0.000000	29915	14202	832	832
+mmseqs12	9	exact	superfamily	exact search, no fit needed	scored	ok	0.003519	0.003519	0.000000	29915	14202	832	832
+mmseqs12	10	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.016375			5684		523
+mmseqs12	10	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.002383			5684		523
+mmseqs12	10	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.016564			5646		523
+mmseqs12	10	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.002383			5646		523
+mmseqs12	10	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.016560			5640		523
+mmseqs12	10	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.002383			5640		523
+mmseqs12	10	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.016171	0.016560	0.000389	20780	5644	523	523
+mmseqs12	10	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.002349	0.002383	0.000034	20780	5644	523	523
+mmseqs12	10	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.016560			5638		523
+mmseqs12	10	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.002383			5638		523
+mmseqs12	10	exact	family	exact search, no fit needed	scored	ok	0.016471	0.016471	0.000000	21359	5778	523	523
+mmseqs12	10	exact	superfamily	exact search, no fit needed	scored	ok	0.002358	0.002358	0.000000	21359	5778	523	523
+polarity4	11	c_max	family	fit stored in the index	scored	ok	0.026782	0.029729	0.002948	20924434	20921010	2488	2487
+polarity4	11	c_max	superfamily	fit stored in the index	scored	ok	0.006982	0.008444	0.001461	20924434	20921010	2488	2487
+polarity4	12	c2	family	fit stored in the index	scored	ok	0.015475	0.018236	0.002761	6481759	6464977	1675	1675
+polarity4	12	c2	superfamily	fit stored in the index	scored	ok	0.003599	0.004553	0.000955	6481759	6464977	1675	1675
+polarity4	13	c2	family	fit stored in the index	scored	ok	0.013664	0.015839	0.002175	2211117	2192763	1085	1085
+polarity4	13	c2	superfamily	fit stored in the index	scored	ok	0.002602	0.003283	0.000681	2211117	2192763	1085	1085
+polarity4	13	exact	family	exact search, no fit needed	scored	ok	0.006927	0.006927	0.000000	2215102	2195624	1085	1085
+polarity4	13	exact	superfamily	exact search, no fit needed	scored	ok	0.001060	0.001060	0.000000	2215102	2195624	1085	1085
+polarity4	14	c2	family	fit stored in the index	scored	ok	0.010760	0.012106	0.001346	817733	800721	698	698
+polarity4	14	c2	superfamily	fit stored in the index	scored	ok	0.001857	0.002009	0.000151	817733	800721	698	698
+polarity4	14	c_max	family	fit stored in the index	scored	ok	0.013774	0.014440	0.000666	817634	800579	698	698
+polarity4	14	c_max	superfamily	fit stored in the index	scored	ok	0.002184	0.002249	0.000065	817634	800579	698	698
+polarity4	14	c_min	family	fit stored in the index	scored	ok	0.004252	0.010905	0.006653	817840	799831	698	698
+polarity4	14	c_min	superfamily	fit stored in the index	scored	ok	0.000416	0.001429	0.001013	817840	799831	698	698
+polarity4	14	c_min_x1.1	family	fit stored in the index	scored	ok	0.007188	0.012001	0.004813	817816	799830	698	698
+polarity4	14	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000584	0.001546	0.000962	817816	799830	698	698
+polarity4	14	c_opt	family	fit stored in the index	scored	ok	0.005884	0.011403	0.005520	817786	799771	698	698
+polarity4	14	c_opt	superfamily	fit stored in the index	scored	ok	0.000458	0.001429	0.000970	817786	799771	698	698
+polarity4	14	exact	family	exact search, no fit needed	scored	ok	0.006247	0.006247	0.000000	819092	801312	698	698
+polarity4	14	exact	superfamily	exact search, no fit needed	scored	ok	0.000742	0.000742	0.000000	819092	801312	698	698
+polarity4	16	c_min	family	fit stored in the index	scored	ok	0.003338	0.006912	0.003574	143943	127914	299	299
+polarity4	16	c_min	superfamily	fit stored in the index	scored	ok	0.000292	0.000600	0.000308	143943	127914	299	299
+polarity4	17	c2	family	fit stored in the index	scored	ok	0.004095	0.004927	0.000832	69699	53970	202	202
+polarity4	17	c2	superfamily	fit stored in the index	scored	ok	0.000546	0.000523	-0.000023	69699	53970	202	202
+polarity4	17	c_max	family	fit stored in the index	scored	ok	0.004679	0.005045	0.000366	69697	53972	202	202
+polarity4	17	c_max	superfamily	fit stored in the index	scored	ok	0.000569	0.000529	-0.000041	69697	53972	202	202
+polarity4	17	c_min_x1.1	family	fit stored in the index	scored	ok	0.003114	0.004618	0.001504	69731	54014	202	202
+polarity4	17	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000246	0.000502	0.000256	69731	54014	202	202
+polarity4	17	c_opt	family	fit stored in the index	scored	ok	0.002859	0.004455	0.001596	69731	54014	202	202
+polarity4	17	c_opt	superfamily	fit stored in the index	scored	ok	0.000246	0.000506	0.000259	69731	54014	202	202
+polarity4	17	exact	family	exact search, no fit needed	scored	ok	0.003388	0.003388	0.000000	69902	54066	202	202
+polarity4	17	exact	superfamily	exact search, no fit needed	scored	ok	0.000444	0.000444	0.000000	69902	54066	202	202
+polarity4	19	c2	family	fit stored in the index	scored	ok	0.002242	0.002301	0.000058	24939	9530	92	92
+polarity4	19	c2	superfamily	fit stored in the index	scored	ok	0.000321	0.000299	-0.000022	24939	9530	92	92
+polarity4	19	c_max	family	fit stored in the index	refused: no fit	ok		0.002303			9529		92
+polarity4	19	c_max	superfamily	fit stored in the index	refused: no fit	ok		0.000299			9529		92
+polarity4	19	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.002179			9538		92
+polarity4	19	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000299			9538		92
+polarity4	19	c_min_x1.1	family	fit stored in the index	scored	ok	0.001935	0.002029	0.000095	24941	9536	92	92
+polarity4	19	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.000233	0.000255	0.000022	24941	9536	92	92
+polarity4	19	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.002179			9538		92
+polarity4	19	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000299			9538		92
+polarity4	19	exact	family	exact search, no fit needed	scored	ok	0.001923	0.001923	0.000000	25062	9546	92	92
+polarity4	19	exact	superfamily	exact search, no fit needed	scored	ok	0.000321	0.000321	0.000000	25062	9546	92	92
+polarity4	20	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.001783			4328		60
+polarity4	20	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000117			4328		60
+polarity4	20	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.001783			4328		60
+polarity4	20	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000117			4328		60
+polarity4	21	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000659			1932		36
+polarity4	21	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			1932		36
+polarity4	22	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000564			864		27
+polarity4	22	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			864		27
+polarity4	22	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.000564			864		27
+polarity4	22	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			864		27
+polarity4	22	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.000564			864		27
+polarity4	22	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			864		27
+polarity4	22	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.000564			864		27
+polarity4	22	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			864		27
+polarity4	22	exact	family	exact search, no fit needed	scored	ok	0.000564	0.000564	0.000000	16207	866	27	27
+polarity4	22	exact	superfamily	exact search, no fit needed	scored	ok	0.000000	0.000000	0.000000	16207	866	27	27
+polarity4	23	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.000466			414		18
+polarity4	23	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			414		18
+polarity4	23	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000466			414		18
+polarity4	23	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			414		18
+polarity4	23	exact	family	exact search, no fit needed	scored	ok	0.000466	0.000466	0.000000	15736	416	18	18
+polarity4	23	exact	superfamily	exact search, no fit needed	scored	ok	0.000000	0.000000	0.000000	15736	416	18	18
+polarity4	24	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.000462			218		16
+polarity4	24	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			218		16
+polarity4	24	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.000462			218		16
+polarity4	24	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			218		16
+polarity4	24	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.000462			218		16
+polarity4	24	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000000			218		16
+polarity4	24	exact	family	exact search, no fit needed	scored	ok	0.000462	0.000462	0.000000	15525	218	16	16
+polarity4	24	exact	superfamily	exact search, no fit needed	scored	ok	0.000000	0.000000	0.000000	15525	218	16	16
+protein20	4	c2	family	no fit, ranked by run E-value	scored	ok	0.051973	0.032064	-0.019909	50355491	50926674	4249	4249
+protein20	4	c2	superfamily	no fit, ranked by run E-value	scored	ok	0.018240	0.012260	-0.005980	50355491	50926674	4249	4249
+protein20	4	c_max	family	no fit, ranked by run E-value	scored	ok	0.127150	0.032064	-0.095086	50362384	50926674	4244	4249
+protein20	4	c_max	superfamily	no fit, ranked by run E-value	scored	ok	0.050678	0.012260	-0.038418	50362384	50926674	4244	4249
+protein20	4	c_min	family	no fit, ranked by run E-value	scored	ok	0.007336	0.032064	0.024728	50708778	50926674	4246	4249
+protein20	4	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.002245	0.012260	0.010015	50708778	50926674	4246	4249
+protein20	4	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.025519	0.032064	0.006545	50498530	50926674	4246	4249
+protein20	4	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.008890	0.012260	0.003370	50498530	50926674	4246	4249
+protein20	4	exact	family	exact search, no fit needed	scored	ok	0.058302	0.058302	0.000000	50958298	50926674	4249	4249
+protein20	4	exact	superfamily	exact search, no fit needed	scored	ok	0.022360	0.022360	0.000000	50958298	50926674	4249	4249
+protein20	5	c2	family	no fit, ranked by run E-value	scored	ok	0.043640	0.032079	-0.011561	794148	788350	2371	2371
+protein20	5	c2	superfamily	no fit, ranked by run E-value	scored	ok	0.011401	0.008767	-0.002635	794148	788350	2371	2371
+protein20	5	c_max	family	no fit, ranked by run E-value	scored	ok	0.077185	0.032079	-0.045106	791716	788350	2371	2371
+protein20	5	c_max	superfamily	no fit, ranked by run E-value	scored	ok	0.021906	0.008767	-0.013139	791716	788350	2371	2371
+protein20	5	c_min	family	no fit, ranked by run E-value	scored	ok	0.010966	0.032079	0.021113	798306	788350	2371	2371
+protein20	5	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.001883	0.008767	0.006883	798306	788350	2371	2371
+protein20	5	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.025083	0.032079	0.006996	794489	788350	2371	2371
+protein20	5	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.006248	0.008767	0.002519	794489	788350	2371	2371
+protein20	5	c_opt	family	no fit, ranked by run E-value	scored	ok	0.074466	0.032079	-0.042387	791728	788350	2371	2371
+protein20	5	c_opt	superfamily	no fit, ranked by run E-value	scored	ok	0.021233	0.008767	-0.012467	791728	788350	2371	2371
+protein20	5	exact	family	exact search, no fit needed	scored	ok	0.046223	0.046223	0.000000	806250	788350	2371	2371
+protein20	5	exact	superfamily	exact search, no fit needed	scored	ok	0.012488	0.012488	0.000000	806250	788350	2371	2371
+protein20	6	c2	family	no fit, ranked by run E-value	scored	ok	0.035151	0.031853	-0.003298	62283	48760	1302	1302
+protein20	6	c2	superfamily	no fit, ranked by run E-value	scored	ok	0.006075	0.005767	-0.000307	62283	48760	1302	1302
+protein20	6	c_max	family	no fit, ranked by run E-value	scored	ok	0.043517	0.031853	-0.011664	61423	48760	1302	1302
+protein20	6	c_max	superfamily	no fit, ranked by run E-value	scored	ok	0.007699	0.005767	-0.001931	61423	48760	1302	1302
+protein20	6	c_min	family	no fit, ranked by run E-value	scored	ok	0.017631	0.031853	0.014222	62850	48760	1302	1302
+protein20	6	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.002511	0.005767	0.003256	62850	48760	1302	1302
+protein20	6	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.027039	0.031853	0.004814	61996	48760	1302	1302
+protein20	6	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.004194	0.005767	0.001574	61996	48760	1302	1302
+protein20	6	c_opt	family	no fit, ranked by run E-value	scored	ok	0.042546	0.031853	-0.010693	61426	48760	1302	1302
+protein20	6	c_opt	superfamily	no fit, ranked by run E-value	scored	ok	0.007576	0.005767	-0.001809	61426	48760	1302	1302
+protein20	6	exact	family	exact search, no fit needed	scored	ok	0.034484	0.034484	0.000000	65068	48760	1302	1302
+protein20	6	exact	superfamily	exact search, no fit needed	scored	ok	0.006400	0.006400	0.000000	65068	48760	1302	1302
+protein20	7	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.021844			10164		707
+protein20	7	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.003372			10164		707
+protein20	7	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.021844			10164		707
+protein20	7	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.003372			10164		707
+protein20	7	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.021844			10164		707
+protein20	7	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.003372			10164		707
+protein20	7	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.022039	0.021844	-0.000196	24828	10164	707	707
+protein20	7	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.003121	0.003372	0.000251	24828	10164	707	707
+protein20	7	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.021844			10164		707
+protein20	7	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.003372			10164		707
+protein20	7	exact	family	exact search, no fit needed	scored	ok	0.021875	0.021875	0.000000	26008	10164	707	707
+protein20	7	exact	superfamily	exact search, no fit needed	scored	ok	0.003292	0.003292	0.000000	26008	10164	707	707
+protein20	8	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.011370			3908		387
+protein20	8	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000859			3908		387
+protein20	8	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.011370			3908		387
+protein20	8	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000859			3908		387
+protein20	8	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.011370			3908		387
+protein20	8	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000859			3908		387
+protein20	8	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.011370			3908		387
+protein20	8	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000859			3908		387
+protein20	8	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.011370			3908		387
+protein20	8	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000859			3908		387
+protein20	8	exact	family	exact search, no fit needed	scored	ok	0.011330	0.011330	0.000000	19550	3908	387	387
+protein20	8	exact	superfamily	exact search, no fit needed	scored	ok	0.000792	0.000792	0.000000	19550	3908	387	387
+sdm12	5	c_min_x1.1	family	fit stored in the index	scored	ok	0.043050	0.116260	0.073209	284788495	287342683	5050	5074
+sdm12	5	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.018021	0.045045	0.027025	284788495	287342683	5050	5074
+sdm12	5	c_opt	family	fit stored in the index	scored	ok	0.103413	0.154412	0.050999	282647532	286400359	5040	5070
+sdm12	5	c_opt	superfamily	fit stored in the index	scored	ok	0.041999	0.061306	0.019307	282647532	286400359	5040	5070
+sdm12	6	c2	family	fit stored in the index	scored	ok	0.057319	0.069967	0.012648	25373567	25354176	3973	3973
+sdm12	6	c2	superfamily	fit stored in the index	scored	ok	0.019534	0.024314	0.004780	25373567	25354176	3973	3973
+sdm12	6	c_max	family	fit stored in the index	scored	ok	0.119989	0.131924	0.011936	25313615	25314429	3972	3972
+sdm12	6	c_max	superfamily	fit stored in the index	scored	ok	0.043134	0.047580	0.004446	25313615	25314429	3972	3972
+sdm12	6	c_min	family	fit stored in the index	scored	ok	0.021761	0.078735	0.056974	25216404	25181688	3972	3972
+sdm12	6	c_min	superfamily	fit stored in the index	scored	ok	0.007469	0.026619	0.019150	25216404	25181688	3972	3972
+sdm12	6	c_min_x1.1	family	fit stored in the index	scored	ok	0.041584	0.095647	0.054062	25143476	25114300	3971	3971
+sdm12	6	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.014283	0.033217	0.018935	25143476	25114300	3971	3971
+sdm12	6	c_opt	family	fit stored in the index	scored	ok	0.090434	0.122850	0.032416	25054497	25085563	3971	3971
+sdm12	6	c_opt	superfamily	fit stored in the index	scored	ok	0.032257	0.044138	0.011881	25054497	25085563	3971	3971
+sdm12	6	exact	family	exact search, no fit needed	scored	ok	0.049076	0.049076	0.000000	25590028	25565364	3973	3973
+sdm12	6	exact	superfamily	exact search, no fit needed	scored	ok	0.018238	0.018238	0.000000	25590028	25565364	3973	3973
+sdm12	7	c2	family	fit stored in the index	scored	ok	0.049742	0.059413	0.009672	1908597	1891413	2737	2737
+sdm12	7	c2	superfamily	fit stored in the index	scored	ok	0.014965	0.017529	0.002564	1908597	1891413	2737	2737
+sdm12	7	c_max	family	fit stored in the index	scored	ok	0.084865	0.093243	0.008378	1905996	1888941	2737	2737
+sdm12	7	c_max	superfamily	fit stored in the index	scored	ok	0.024669	0.026862	0.002193	1905996	1888941	2737	2737
+sdm12	7	c_min	family	fit stored in the index	scored	ok	0.021846	0.065854	0.044007	1913853	1896695	2737	2737
+sdm12	7	c_min	superfamily	fit stored in the index	scored	ok	0.005893	0.017994	0.012101	1913853	1896695	2737	2737
+sdm12	7	c_min_x1.1	family	fit stored in the index	scored	ok	0.037234	0.072302	0.035069	1909331	1892185	2737	2737
+sdm12	7	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.010313	0.020565	0.010252	1909331	1892185	2737	2737
+sdm12	7	c_opt	family	fit stored in the index	scored	ok	0.069759	0.087328	0.017569	1905995	1888912	2737	2737
+sdm12	7	c_opt	superfamily	fit stored in the index	scored	ok	0.019580	0.024979	0.005399	1905995	1888912	2737	2737
+sdm12	7	exact	family	exact search, no fit needed	scored	ok	0.039546	0.039546	0.000000	1922700	1905064	2737	2737
+sdm12	7	exact	superfamily	exact search, no fit needed	scored	ok	0.012307	0.012307	0.000000	1922700	1905064	2737	2737
+sdm12	8	c2	family	fit stored in the index	scored	ok	0.041372	0.048610	0.007238	249808	233961	1833	1833
+sdm12	8	c2	superfamily	fit stored in the index	scored	ok	0.010392	0.011462	0.001070	249808	233961	1833	1833
+sdm12	8	c_max	family	fit stored in the index	scored	ok	0.060684	0.064148	0.003464	248608	232826	1833	1833
+sdm12	8	c_max	superfamily	fit stored in the index	scored	ok	0.013574	0.014020	0.000445	248608	232826	1833	1833
+sdm12	8	c_min	family	fit stored in the index	scored	ok	0.021194	0.051541	0.030346	250240	234456	1833	1833
+sdm12	8	c_min	superfamily	fit stored in the index	scored	ok	0.004582	0.010637	0.006055	250240	234456	1833	1833
+sdm12	8	c_min_x1.1	family	fit stored in the index	scored	ok	0.031984	0.054885	0.022901	249037	233259	1833	1833
+sdm12	8	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.007182	0.011520	0.004339	249037	233259	1833	1833
+sdm12	8	c_opt	family	fit stored in the index	scored	ok	0.053492	0.062431	0.008939	248486	232716	1833	1833
+sdm12	8	c_opt	superfamily	fit stored in the index	scored	ok	0.011449	0.013550	0.002102	248486	232716	1833	1833
+sdm12	8	exact	family	exact search, no fit needed	scored	ok	0.034418	0.034418	0.000000	253374	237218	1833	1833
+sdm12	8	exact	superfamily	exact search, no fit needed	scored	ok	0.008673	0.008673	0.000000	253374	237218	1833	1833
+sdm12	9	c_max	family	fit stored in the index	scored	ok	0.036585	0.037371	0.000785	58405	42942	1129	1129
+sdm12	9	c_max	superfamily	fit stored in the index	scored	ok	0.006198	0.006429	0.000231	58405	42942	1129	1129
+sdm12	9	c_min	family	no fit, ranked by run E-value	scored	ok	0.019890	0.033677	0.013787	59006	43892	1129	1129
+sdm12	9	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.003316	0.005806	0.002490	59006	43892	1129	1129
+sdm12	9	exact	family	exact search, no fit needed	scored	ok	0.028291	0.028291	0.000000	60290	44554	1129	1129
+sdm12	9	exact	superfamily	exact search, no fit needed	scored	ok	0.005528	0.005528	0.000000	60290	44554	1129	1129
+sdm12	10	c_max	family	fit stored in the index	scored	ok	0.020708	0.021143	0.000436	27219	11864	708	708
+sdm12	10	c_max	superfamily	fit stored in the index	scored	ok	0.003545	0.003556	0.000011	27219	11864	708	708
+sdm12	10	c_min	family	no fit, ranked by run E-value	scored	ok	0.017437	0.020887	0.003450	27463	12270	708	708
+sdm12	10	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.003118	0.003468	0.000350	27463	12270	708	708
+sdm12	10	exact	family	exact search, no fit needed	scored	ok	0.019721	0.019721	0.000000	28086	12508	708	708
+sdm12	10	exact	superfamily	exact search, no fit needed	scored	ok	0.003443	0.003443	0.000000	28086	12508	708	708
+sdm12	11	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.013381			5034		468
+sdm12	11	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001855			5034		468
+sdm12	12	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.008223			2720		297
+sdm12	12	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001072			2720		297
+sdm12	12	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.008223			2702		297
+sdm12	12	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001072			2702		297
+sdm12	12	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.008281			2702		297
+sdm12	12	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001072			2702		297
+sdm12	12	exact	family	exact search, no fit needed	scored	ok	0.008266	0.008266	0.000000	18198	2748	297	297
+sdm12	12	exact	superfamily	exact search, no fit needed	scored	ok	0.001072	0.001072	0.000000	18198	2748	297	297
+uniprot18	4	c2	family	fit stored in the index	scored	ok	0.043435	0.044488	0.001053	122046289	122069050	4611	4611
+uniprot18	4	c2	superfamily	fit stored in the index	scored	ok	0.015417	0.015335	-0.000082	122046289	122069050	4611	4611
+uniprot18	4	c_max	family	fit stored in the index	scored	ok	0.117147	0.125390	0.008243	121340026	122111093	4600	4607
+uniprot18	4	c_max	superfamily	fit stored in the index	scored	ok	0.048358	0.050737	0.002378	121340026	122111093	4600	4607
+uniprot18	4	c_min	family	no fit, ranked by run E-value	scored	ok	0.005648	0.027361	0.021712	122423650	123013537	4600	4607
+uniprot18	4	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.001810	0.009951	0.008141	122423650	123013537	4600	4607
+uniprot18	4	c_min_x1.1	family	fit stored in the index	scored	ok	0.024408	0.046846	0.022438	121742582	122544199	4600	4608
+uniprot18	4	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.009925	0.018108	0.008182	121742582	122544199	4600	4608
+uniprot18	4	c_opt	family	fit stored in the index	scored	ok	0.102739	0.114290	0.011551	121438969	122294685	4601	4609
+uniprot18	4	c_opt	superfamily	fit stored in the index	scored	ok	0.041943	0.046548	0.004605	121438969	122294685	4601	4609
+uniprot18	4	exact	family	exact search, no fit needed	scored	ok	0.045480	0.045480	0.000000	123871494	123830276	4611	4611
+uniprot18	4	exact	superfamily	exact search, no fit needed	scored	ok	0.018119	0.018119	0.000000	123871494	123830276	4611	4611
+uniprot18	5	c2	family	fit stored in the index	scored	ok	0.035793	0.039989	0.004196	2429864	2411654	2594	2594
+uniprot18	5	c2	superfamily	fit stored in the index	scored	ok	0.009349	0.010458	0.001109	2429864	2411654	2594	2594
+uniprot18	5	c_max	family	fit stored in the index	scored	ok	0.073454	0.077424	0.003971	2427795	2409881	2594	2594
+uniprot18	5	c_max	superfamily	fit stored in the index	scored	ok	0.021741	0.022587	0.000847	2427795	2409881	2594	2594
+uniprot18	5	c_min	family	no fit, ranked by run E-value	scored	ok	0.008026	0.027375	0.019349	2440480	2428216	2594	2594
+uniprot18	5	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.001465	0.007254	0.005789	2440480	2428216	2594	2594
+uniprot18	5	c_min_x1.1	family	fit stored in the index	scored	ok	0.023692	0.036752	0.013060	2432561	2414582	2594	2594
+uniprot18	5	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.006362	0.010906	0.004545	2432561	2414582	2594	2594
+uniprot18	5	c_opt	family	fit stored in the index	scored	ok	0.066956	0.073218	0.006262	2427911	2410577	2594	2594
+uniprot18	5	c_opt	superfamily	fit stored in the index	scored	ok	0.020199	0.021413	0.001214	2427911	2410577	2594	2594
+uniprot18	5	exact	family	exact search, no fit needed	scored	ok	0.039334	0.039334	0.000000	2451706	2432790	2594	2594
+uniprot18	5	exact	superfamily	exact search, no fit needed	scored	ok	0.010753	0.010753	0.000000	2451706	2432790	2594	2594
+uniprot18	6	c2	family	fit stored in the index	scored	ok	0.029452	0.033023	0.003571	118336	102364	1383	1383
+uniprot18	6	c2	superfamily	fit stored in the index	scored	ok	0.005302	0.005885	0.000583	118336	102364	1383	1383
+uniprot18	6	c_max	family	fit stored in the index	scored	ok	0.043056	0.045194	0.002138	117473	101673	1383	1383
+uniprot18	6	c_max	superfamily	fit stored in the index	scored	ok	0.008242	0.008377	0.000134	117473	101673	1383	1383
+uniprot18	6	c_min	family	no fit, ranked by run E-value	scored	ok	0.010357	0.027301	0.016944	118889	103780	1383	1383
+uniprot18	6	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.001487	0.005084	0.003597	118889	103780	1383	1383
+uniprot18	6	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.023065	0.027351	0.004286	117889	103752	1383	1383
+uniprot18	6	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.004251	0.005090	0.000838	117889	103752	1383	1383
+uniprot18	6	c_opt	family	fit stored in the index	scored	ok	0.040265	0.043192	0.002928	117514	101703	1383	1383
+uniprot18	6	c_opt	superfamily	fit stored in the index	scored	ok	0.007943	0.008154	0.000211	117514	101703	1383	1383
+uniprot18	6	exact	family	exact search, no fit needed	scored	ok	0.029810	0.029810	0.000000	121362	104926	1383	1383
+uniprot18	6	exact	superfamily	exact search, no fit needed	scored	ok	0.005973	0.005973	0.000000	121362	104926	1383	1383
+uniprot18	7	c2	family	fit stored in the index	scored	ok	0.022118	0.022679	0.000561	29305	13751	741	741
+uniprot18	7	c2	superfamily	fit stored in the index	scored	ok	0.003169	0.003329	0.000160	29305	13751	741	741
+uniprot18	7	c_max	family	fit stored in the index	scored	ok	0.023670	0.023901	0.000231	28992	13536	741	741
+uniprot18	7	c_max	superfamily	fit stored in the index	scored	ok	0.003484	0.003516	0.000032	28992	13536	741	741
+uniprot18	7	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.022089			14130		741
+uniprot18	7	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.003277			14130		741
+uniprot18	7	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.020969	0.022089	0.001121	29100	14114	741	741
+uniprot18	7	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.002977	0.003279	0.000302	29100	14114	741	741
+uniprot18	7	c_opt	family	fit stored in the index	scored	ok	0.023530	0.023873	0.000343	29009	13544	741	741
+uniprot18	7	c_opt	superfamily	fit stored in the index	scored	ok	0.003466	0.003521	0.000055	29009	13544	741	741
+uniprot18	7	exact	family	exact search, no fit needed	scored	ok	0.021394	0.021394	0.000000	30368	14502	741	741
+uniprot18	7	exact	superfamily	exact search, no fit needed	scored	ok	0.002934	0.002934	0.000000	30368	14502	741	741
+uniprot18	8	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.011378			4294		398
+uniprot18	8	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000865			4294		398
+uniprot18	8	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.011378			4262		398
+uniprot18	8	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000865			4262		398
+uniprot18	8	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.011378			4266		398
+uniprot18	8	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000865			4266		398
+uniprot18	8	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.011332	0.011378	0.000046	19453	4262	398	398
+uniprot18	8	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.000805	0.000865	0.000060	19453	4262	398	398
+uniprot18	8	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.011378			4268		398
+uniprot18	8	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000865			4268		398
+uniprot18	8	exact	family	exact search, no fit needed	scored	ok	0.011315	0.011315	0.000000	20016	4374	398	398
+uniprot18	8	exact	superfamily	exact search, no fit needed	scored	ok	0.000796	0.000796	0.000000	20016	4374	398	398
+uniprot18	9	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.005440			1906		220
+uniprot18	9	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000213			1906		220
+uniprot18	9	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.005440			1894		220
+uniprot18	9	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000213			1894		220
+uniprot18	9	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.005440			1894		220
+uniprot18	9	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000213			1894		220
+uniprot18	9	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.005440			1894		220
+uniprot18	9	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000213			1894		220
+uniprot18	9	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.005440			1898		220
+uniprot18	9	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000213			1898		220
+uniprot18	9	exact	family	exact search, no fit needed	scored	ok	0.005440	0.005440	0.000000	17472	1938	220	220
+uniprot18	9	exact	superfamily	exact search, no fit needed	scored	ok	0.000213	0.000213	0.000000	17472	1938	220	220
+wass14	6	c2	family	fit stored in the index	scored	ok	0.025610	0.028191	0.002581	747068	730406	1746	1746
+wass14	6	c2	superfamily	fit stored in the index	scored	ok	0.005761	0.006548	0.000787	747068	730406	1746	1746
+wass14	6	c_max	family	fit stored in the index	scored	ok	0.044910	0.048233	0.003323	745958	729460	1746	1746
+wass14	6	c_max	superfamily	fit stored in the index	scored	ok	0.010116	0.010633	0.000517	745958	729460	1746	1746
+wass14	6	c_min	family	no fit, ranked by run E-value	scored	ok	0.006982	0.020430	0.013448	748868	733632	1746	1746
+wass14	6	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.001131	0.004588	0.003457	748868	733632	1746	1746
+wass14	6	c_min_x1.1	family	fit stored in the index	scored	ok	0.015954	0.030123	0.014170	747577	731063	1746	1746
+wass14	6	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.003159	0.006662	0.003503	747577	731063	1746	1746
+wass14	6	c_opt	family	fit stored in the index	scored	ok	0.042623	0.046659	0.004036	745943	729618	1746	1746
+wass14	6	c_opt	superfamily	fit stored in the index	scored	ok	0.009543	0.010399	0.000856	745943	729618	1746	1746
+wass14	6	exact	family	exact search, no fit needed	scored	ok	0.023323	0.023323	0.000000	752510	735338	1746	1746
+wass14	6	exact	superfamily	exact search, no fit needed	scored	ok	0.005185	0.005185	0.000000	752510	735338	1746	1746
+wass14	7	c2	family	fit stored in the index	scored	ok	0.020123	0.021739	0.001616	76298	60649	902	902
+wass14	7	c2	superfamily	fit stored in the index	scored	ok	0.003537	0.003941	0.000404	76298	60649	902	902
+wass14	7	c_max	family	fit stored in the index	scored	ok	0.027313	0.028038	0.000724	75885	60335	902	902
+wass14	7	c_max	superfamily	fit stored in the index	scored	ok	0.004639	0.004782	0.000143	75885	60335	902	902
+wass14	7	c_min	family	no fit, ranked by run E-value	scored	ok	0.009197	0.019909	0.010712	76349	61076	902	902
+wass14	7	c_min	superfamily	no fit, ranked by run E-value	scored	ok	0.001225	0.003414	0.002189	76349	61076	902	902
+wass14	7	c_min_x1.1	family	fit stored in the index	scored	ok	0.016055	0.023217	0.007163	76100	60545	902	902
+wass14	7	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.002452	0.003855	0.001403	76100	60545	902	902
+wass14	7	c_opt	family	fit stored in the index	scored	ok	0.026554	0.027881	0.001326	75893	60342	902	902
+wass14	7	c_opt	superfamily	fit stored in the index	scored	ok	0.004458	0.004664	0.000206	75893	60342	902	902
+wass14	7	exact	family	exact search, no fit needed	scored	ok	0.018876	0.018876	0.000000	77624	61628	902	902
+wass14	7	exact	superfamily	exact search, no fit needed	scored	ok	0.002602	0.002602	0.000000	77624	61628	902	902
+wass14	8	c2	family	fit stored in the index	refused: no fit	ok		0.014419			9703		491
+wass14	8	c2	superfamily	fit stored in the index	refused: no fit	ok		0.001349			9703		491
+wass14	8	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.013864	0.014288	0.000424	25034	9848	491	491
+wass14	8	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.000968	0.001284	0.000317	25034	9848	491	491
+wass14	8	exact	family	exact search, no fit needed	scored	ok	0.013598	0.013598	0.000000	25688	10008	491	491
+wass14	8	exact	superfamily	exact search, no fit needed	scored	ok	0.001222	0.001222	0.000000	25688	10008	491	491
+wass14	9	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.007832			2886		271
+wass14	9	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000295			2886		271
+wass14	9	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.007844			2868		271
+wass14	9	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000295			2868		271
+wass14	9	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.007844			2866		271
+wass14	9	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000295			2866		271
+wass14	9	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.007844			2866		271
+wass14	9	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000295			2866		271
+wass14	9	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.007844			2868		271
+wass14	9	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000295			2868		271
+wass14	9	exact	family	exact search, no fit needed	scored	ok	0.007821	0.007821	0.000000	18486	2926	271	271
+wass14	9	exact	superfamily	exact search, no fit needed	scored	ok	0.000295	0.000295	0.000000	18486	2926	271	271
+wwmj5	9	c_min	family	fit stored in the index	scored	ok	0.015671	0.039280	0.023609	4148535	4130746	2836	2836
+wwmj5	9	c_min	superfamily	fit stored in the index	scored	ok	0.003892	0.010328	0.006437	4148535	4130746	2836	2836
+wwmj5	9	c_min_x1.1	family	fit stored in the index	scored	ok	0.036417	0.052558	0.016141	4142624	4125093	2836	2836
+wwmj5	9	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.009337	0.013241	0.003904	4142624	4125093	2836	2836
+wwmj5	9	exact	family	exact search, no fit needed	scored	ok	0.024432	0.024432	0.000000	4156662	4138476	2836	2836
+wwmj5	9	exact	superfamily	exact search, no fit needed	scored	ok	0.005510	0.005510	0.000000	4156662	4138476	2836	2836
+wwmj5	10	c_max	family	fit stored in the index	scored	ok	0.049503	0.050917	0.001415	809427	793291	1896	1896
+wwmj5	10	c_max	superfamily	fit stored in the index	scored	ok	0.010291	0.010711	0.000420	809427	793291	1896	1896
+wwmj5	10	c_min	family	fit stored in the index	scored	ok	0.014765	0.031803	0.017038	810936	794787	1896	1896
+wwmj5	10	c_min	superfamily	fit stored in the index	scored	ok	0.002409	0.006606	0.004197	810936	794787	1896	1896
+wwmj5	10	c_min_x1.1	family	fit stored in the index	scored	ok	0.029572	0.040271	0.010699	809860	793713	1896	1896
+wwmj5	10	c_min_x1.1	superfamily	fit stored in the index	scored	ok	0.005765	0.008210	0.002446	809860	793713	1896	1896
+wwmj5	10	c_opt	family	fit stored in the index	scored	ok	0.047474	0.049216	0.001742	809466	793388	1896	1896
+wwmj5	10	c_opt	superfamily	fit stored in the index	scored	ok	0.009603	0.010371	0.000768	809466	793388	1896	1896
+wwmj5	10	exact	family	exact search, no fit needed	scored	ok	0.022651	0.022651	0.000000	813608	797058	1896	1896
+wwmj5	10	exact	superfamily	exact search, no fit needed	scored	ok	0.003884	0.003884	0.000000	813608	797058	1896	1896
+wwmj5	13	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.015388			14886		571
+wwmj5	13	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.001642			14886		571
+wwmj5	13	c_max	family	fit stored in the index	scored	ok	0.016703	0.017075	0.000373	30015	14676	571	571
+wwmj5	13	c_max	superfamily	fit stored in the index	scored	ok	0.001801	0.001775	-0.000025	30015	14676	571	571
+wwmj5	13	c_min_x1.1	family	no fit, ranked by run E-value	scored	ok	0.015196	0.015098	-0.000098	30036	14824	571	571
+wwmj5	13	c_min_x1.1	superfamily	no fit, ranked by run E-value	scored	ok	0.001509	0.001679	0.000170	30036	14824	571	571
+wwmj5	15	c2	family	no fit, ranked by run E-value	refused: no fit	ok		0.005541			2498		233
+wwmj5	15	c2	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000474			2498		233
+wwmj5	15	c_max	family	no fit, ranked by run E-value	refused: no fit	ok		0.005593			2492		233
+wwmj5	15	c_max	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000474			2492		233
+wwmj5	15	c_min	family	no fit, ranked by run E-value	refused: no fit	ok		0.005593			2490		233
+wwmj5	15	c_min	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000474			2490		233
+wwmj5	15	c_min_x1.1	family	no fit, ranked by run E-value	refused: no fit	ok		0.005593			2490		233
+wwmj5	15	c_min_x1.1	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000474			2490		233
+wwmj5	15	c_opt	family	no fit, ranked by run E-value	refused: no fit	ok		0.005593			2490		233
+wwmj5	15	c_opt	superfamily	no fit, ranked by run E-value	refused: no fit	ok		0.000474			2490		233
+wwmj5	15	exact	family	exact search, no fit needed	scored	ok	0.005541	0.005541	0.000000	17930	2516	233	233
+wwmj5	15	exact	superfamily	exact search, no fit needed	scored	ok	0.000474	0.000474	0.000000	17930	2516	233	233
