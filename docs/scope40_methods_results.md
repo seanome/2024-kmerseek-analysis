@@ -68,7 +68,7 @@ and different family (n = 22,410; 4,892; 2,072; 314; 2). Grey triangles, same-fa
 with every query shuffled (dipeptide counts kept), the chance level. hp_thomas_dill2 groups
 residues as hydrophobic (ACFILMVWY) and polar (DEGHKNPQRST).
 
-### At one false positive per query kmerseek finds 0.18 of a domain's family, and its E-value is within 3-fold of the measured count
+### At one false positive per query kmerseek finds 0.18 of a domain's family, and its E-value is within about 3-fold of the measured count
 
 The score above stops at each query's first false positive, so it says nothing about a list
 cut at one score for every query, which is how an E-value threshold is used. We therefore also
@@ -94,7 +94,7 @@ size. Ranking the same hits by another column found fewer family members at one 
 hit per query: 0.173 by region E-value, 0.082 by summed TF-IDF (a score that gives rare k-mers
 more weight), 0.041 by the Poisson P value of the whole query and 0.027 by the Jaccard index
 (hsdm17, k = 4; Supplementary Fig. Y1). The region E-value is the best ranking column kmerseek
-has, and across alphabets it means the same number of false positives to within 3-fold.
+has, and across alphabets it means the same number of false positives to within about 3-fold.
 
 ### Figure Y
 
@@ -113,7 +113,7 @@ coloured by the number of letters in the alphabet.
 
 ![kmerseek's reported E-value against the measured different-fold hits per query](https://raw.githubusercontent.com/seanome/2024-kmerseek-analysis/d09b7253caa9b87225537ad990cd42ec3b287a6f/figures/scope40_reported_evalue_against_measured_kmerseek_v050.png)
 
-**Figure Yb (panel or supplement, to decide). kmerseek's region E-value is within 3-fold of
+**Figure Yb (panel or supplement, to decide). kmerseek's region E-value is within about 3-fold of
 the false positives it returns in 21 of 23 searches.** One line per kmerseek 0.5.0 search.
 x axis, a cut on the reported E-value. y axis, different-fold hits per query with a reported
 E-value at or below the cut. Black diagonal, reported equals measured; grey band, within
