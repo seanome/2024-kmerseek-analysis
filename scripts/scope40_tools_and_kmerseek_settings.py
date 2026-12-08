@@ -24,7 +24,8 @@ Inputs (--collect; all copied from Sherlock)
 
 Outputs
   tables/scope40_tools_and_kmerseek_settings.tsv   one row per search and level
-  figures/scope40_tools_and_kmerseek_settings.{svg,png}
+  figures/scope40_tools_and_kmerseek_settings_by_{family,superfamily}.{svg,png}
+      rows sorted from best to worst at that level
 
 Without --collect the figure is redrawn from the table.
 """
@@ -37,7 +38,7 @@ import polars as pl
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "notebooks"))
 import pubfig as pf  # noqa: E402
-from figure_utils import alphabet_positions, alphabet_size  # noqa: E402
+from figure_utils import alphabet_size  # noqa: E402
 
 TABLE = REPO / "tables" / "scope40_tools_and_kmerseek_settings.tsv"
 FIGURE = REPO / "figures" / "scope40_tools_and_kmerseek_settings"
@@ -97,7 +98,7 @@ def collect(tools_dir, kmerseek_tsv, paper_dir):
     return out
 
 
-def draw(t):
+def draw(t, sort_level):
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
 
@@ -105,10 +106,13 @@ def draw(t):
     blue, light = pf.OKABE_ITO["blue"], "#9cc4e0"
     km = t.filter(pl.col("kind") == "kmerseek 0.5.0")
     tools = t.filter(pl.col("kind") == "other tool")
-    pos = alphabet_positions(km["alphabet"].unique().to_list())
-    top = max(pos.values())
-    tool_names = [n for n, *_ in TOOLS]
-    tool_pos = {n: top + 2.0 + (len(tool_names) - 1 - i) for i, n in enumerate(tool_names)}
+    # rows from best to worst at the level sorted by: a tool by its score, an alphabet by its best search
+    tv = dict(tools.filter(pl.col("level") == sort_level).select("name", "sensitivity").iter_rows())
+    kv = dict(km.filter(pl.col("level") == sort_level).group_by("alphabet").agg(pl.col("sensitivity").max()).iter_rows())
+    order = sorted({**tv, **kv}.items(), key=lambda kv_: (kv_[1], kv_[0]))
+    rank = {name: i for i, (name, _) in enumerate(order)}
+    pos = {a: rank[a] for a in kv}
+    tool_pos = {n: rank[n] for n in tv}
     kinds = {n: kind for n, kind, *_ in TOOLS}
 
     fig, axs = pf.figure(pf.TWO_COLUMN_MM, 150, ncols=3, sharey=True)
@@ -138,7 +142,8 @@ def draw(t):
     labels = [f"{a} ({alphabet_size(a)})" for a in pos] + [f"{n} ({kinds[n]})" for n in tool_pos]
     axs[0].set_yticks(ticks, labels)
     axs[0].set_ylim(-0.7, max(tool_pos.values()) + 0.7)
-    axs[0].set_ylabel("kmerseek 0.5.0 alphabet (number of letters)" + " " * 30 + "Other tools (input)")
+    axs[0].set_ylabel(f"Other tool (input) or kmerseek 0.5.0 alphabet (letters),\nbest at {sort_level} level on top")
+    axs[LEVELS.index(sort_level)].set_title("rows sorted by this panel", fontsize=6, loc="right")
     handles = [
         Line2D([], [], marker="D", color="black", linestyle="", markersize=3, label="Other tool, rerun here"),
         Line2D([], [], marker="o", markerfacecolor="none", markeredgecolor="black", markeredgewidth=0.6,
@@ -149,7 +154,7 @@ def draw(t):
                label="Best search of that alphabet, with its k"),
     ]
     fig.legend(handles=handles, loc="outside upper center", ncol=2)
-    pf.save(fig, FIGURE)
+    pf.save(fig, FIGURE.with_name(f"{FIGURE.name}_by_{sort_level}"))
     plt.close(fig)
 
 
@@ -162,7 +167,8 @@ def main():
     a = ap.parse_args()
     t = collect(a.tools, a.kmerseek, a.paper) if a.collect else pl.read_csv(
         TABLE, separator="\t", schema_overrides={"paper_file": pl.Float64, "ksize": pl.Int64})
-    draw(t)
+    for sort_level in ("family", "superfamily"):
+        draw(t, sort_level)
     tl = t.filter(pl.col("kind") == "other tool").pivot(on="level", index="name", values="sensitivity")
     print(tl)
     km = t.filter(pl.col("kind") == "kmerseek 0.5.0")
