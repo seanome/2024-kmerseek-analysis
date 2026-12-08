@@ -1,0 +1,53 @@
+# The 48 kmerseek 0.5.0 SCOPe40 searches whose true pairs are listed against FoldSeek, TEA and
+# MMseqs2: the kmerseek rows of nextflow-runs/scope40-hitlists/curves/tasks_true_pairs.tsv
+# (branch olgabot/scope40-hitlists-tea, commit c85e7586), in that file's order. One search per line, as alphabet:k:setting, the form main.nf's --searches
+# takes. The Makefile's run-v050-controls-*-sbatch targets read this file and search the same
+# 48 with shuffled and with reversed queries.
+aro_hyd_arg_chg_pol5:8:c_min_x1.1
+aro_hyd_chg_pol4:8:c_min_x1.1
+dayhoff6:6:c_max
+funcgroups8:7:c_min_x1.1
+gbmr4:13:c_max
+gbmr7:11:c_min_x1.1
+hp_kyte_doolittle2:17:c2
+hp_kyte_doolittle2:18:c2
+hp_kyte_doolittle2:19:c2
+hp_kyte_doolittle2:20:c2
+hp_lehninger2:15:c2
+hp_lehninger2:16:c_max
+hp_lehninger2:17:c_max
+hp_lehninger2:18:c2
+hp_lehninger_c_nonpolar2:15:c_max
+hp_lehninger_c_nonpolar2:16:c_max
+hp_lehninger_c_nonpolar2:17:c_max
+hp_lehninger_c_nonpolar2:18:c_max
+hp_lehninger_hpc3:15:c2
+hp_lehninger_hpc3:16:c2
+hp_lehninger_hpc3:17:c2
+hp_lehninger_hpc3:18:c2
+hp_pbotc_1st_ed2:17:c_max
+hp_pbotc_1st_ed2:17:c_opt
+hp_pbotc_1st_ed2:18:c_opt
+hp_pbotc_1st_ed2:19:c_opt
+hp_pbotc_1st_ed2:20:c_max
+hp_pbotc_1st_ed_hpc3:15:c2
+hp_pbotc_1st_ed_hpc3:16:c2
+hp_pbotc_1st_ed_hpc3:17:c2
+hp_pbotc_1st_ed_hpc3:18:c2
+hp_thomas_dill2:16:c2
+hp_thomas_dill2:17:c2
+hp_thomas_dill2:18:c_opt
+hp_thomas_dill2:19:c2
+hp_thomas_dill_no_c2:16:c2
+hp_thomas_dill_no_c2:17:c2
+hp_thomas_dill_no_c2:18:c2
+hp_thomas_dill_no_c2:19:c2
+hsdm17:4:c_max
+massspec18:4:c_min_x1.1
+mmseqs12:5:c_max
+polarity4:9:c_max
+protein20:4:exact
+sdm12:5:c_max
+uniprot18:4:c_max
+wass14:4:c_max
+wwmj5:7:c_max

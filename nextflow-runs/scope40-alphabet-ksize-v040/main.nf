@@ -28,6 +28,9 @@
  * Usage (see the Makefile):
  *   nextflow run main.nf -profile sherlock --fasta /path/astral-...-40-2.08.fa --outdir ...
  *   nextflow run main.nf -profile standard --pairs protein20:5 --settings_only exact,c2
+ *
+ * Chance controls: --shuffle_queries or --reverse_queries searches shuffled or reversed copies
+ * of the queries against the same indexes of the real sequences.
  */
 
 def home = System.getProperty('user.home')
@@ -93,6 +96,12 @@ params.combine_truncate = false
 params.shuffle_k       = 2
 params.shuffle_seed    = 1
 params.shuffle_script  = "${projectDir}/../scope40-lowcomplexity-null/bin/shuffle_fasta.py"
+// A second chance control: search each query written backwards (bin/reverse_fasta.py) against
+// the real database. A reversed protein keeps its residues, its length and its runs of repeated
+// residues, and was not made by evolution, so its hits are counted as chance (the reversed
+// decoys of mass-spectrometry searches). Queries keep their names, as with shuffle_queries.
+// One or the other: both on stops the run.
+params.reverse_queries = false
 
 // The build of kmerseek's v0.4.0 tag (0aed5ca), the image the dark-set 0.4 runs use.
 params.kmerseek_image = 'docker.io/olgabot/kmerseek:0.4.0-rc5'
@@ -200,6 +209,13 @@ def kaQueriesFor(String alphabet, int ksize) {
     (int) (Math.round(Math.min(params.ka_queries_max as double, n) / 50.0d) * 50)
 }
 
+// The label of a chance-control query set, '' for the real queries. It goes into the
+// `queries` column of the score tables (--query-set).
+def querySetLabel() {
+    if (params.shuffle_queries) return "shuffled_k${params.shuffle_k}_seed${params.shuffle_seed}".toString()
+    params.reverse_queries ? 'reversed' : ''
+}
+
 def xdropFor(String penalty) {
     String.format('%.3f', (params.xdrop_per_penalty as double) * (penalty as double))
 }
@@ -304,6 +320,23 @@ process shuffleQueries {
     """
 }
 
+// No stub block: the script is plain Python and takes a second, so `make stub` runs it for real.
+process reverseQueries {
+    publishDir params.outdir, mode: 'copy'
+    container params.kmerseek_image
+
+    input:
+    path fasta
+
+    output:
+    path 'scope40.reversed.fa', emit: fasta
+
+    script:
+    """
+    reverse_fasta.py --input ${fasta} --output scope40.reversed.fa
+    """
+}
+
 process kmerseekIndex {
     tag "${alphabet}.k${ksize}"
     container params.kmerseek_image
@@ -388,7 +421,7 @@ process searchAndScore {
     def score = "score_scope40_setting.py --domains ${domains} --ref-rocx ${ref_rocx} --utils ${utils} " +
                 "--alphabet ${alphabet} --ksize ${ksize} --setting ${setting} --penalty '${penalty}' " +
                 "--out ${slug}.auc.tsv --class-level" +
-                (params.shuffle_queries ? " --query-set shuffled_k${params.shuffle_k}_seed${params.shuffle_seed}" : '') +
+                (querySetLabel() ? " --query-set ${querySetLabel()}" : '') +
                 (params.pair_identity ? " --pair-identity ${identity} --bands-out ${slug}.bands.tsv" : '')
     """
     set -euo pipefail
@@ -445,7 +478,7 @@ process combineAlphabets {
     path "scope40_${params.results_tag}_combined_bands.tsv"
 
     script:
-    def label = (params.shuffle_queries ? "--query-set shuffled_k${params.shuffle_k}_seed${params.shuffle_seed}" : '') +
+    def label = (querySetLabel() ? "--query-set ${querySetLabel()}" : '') +
                 (params.combine_truncate ? ' --truncate' : '')
     """
     combine_alphabets.py --domains ${domains} --ref-rocx ${ref_rocx} --utils ${utils} \
@@ -481,6 +514,8 @@ process collectScores {
 }
 
 workflow {
+    if (params.shuffle_queries && params.reverse_queries)
+        error "--shuffle_queries and --reverse_queries are both on: a run searches one query set, so turn one off"
     def pairs = resolvePairs()
     if (!pairs) error "no alphabet-ksize pair matches --alphabets/--ksizes/--pairs"
     def produced = pairs.collectMany { a, k, settings -> settings.collect { st, c -> "${a}:${k}:${st}".toString() } }
@@ -488,7 +523,8 @@ workflow {
     if (missingSearches) error "--searches not in the settings table or k range: ${missingSearches.join(', ')}"
     log.info "SCOPe40, image ${params.kmerseek_image}: ${pairs.size()} alphabet-ksize pairs, " +
              "${pairs.sum { it[2].size() }} searches" +
-             (params.shuffle_queries ? ", queries shuffled (k ${params.shuffle_k}, seed ${params.shuffle_seed})" : '')
+             (params.shuffle_queries ? ", queries shuffled (k ${params.shuffle_k}, seed ${params.shuffle_seed})" : '') +
+             (params.reverse_queries ? ", queries reversed" : '')
 
     prepared = prepareScope(channel.fromPath(params.fasta, checkIfExists: true))
     fasta    = prepared.fasta.first()
@@ -498,10 +534,11 @@ workflow {
     }).combine(fasta)
     indexes = kmerseekIndex(index_in)
 
-    // The index is always built from the real sequences; only the queries are shuffled.
+    // The index is always built from the real sequences; only the queries are shuffled or
+    // reversed.
     queries = params.shuffle_queries
         ? shuffleQueries(fasta, channel.fromPath(params.shuffle_script, checkIfExists: true)).fasta.first()
-        : fasta
+        : (params.reverse_queries ? reverseQueries(fasta).fasta : fasta)
     settings_ch = channel.fromList(pairs.collectMany { a, k, settings -> settings.collect { s, c -> [a, k, s, c] } })
     scored = searchAndScore(settings_ch
         .combine(indexes, by: [0, 1])
