@@ -37,7 +37,8 @@ FIGURE = REPO / "figures" / "scope40_kmerseek_only_pairs_where"
 LEVELS = ["family", "superfamily", "fold"]
 N_TOP = 12
 NAMES = REPO / "tables" / "scope40_superfamily_names.tsv"
-NAME_WRAP = 36  # characters per line of a panel a row label; a longer name goes onto two lines
+NAME_WRAP = 28  # characters per line of a panel a superfamily name; a longer name goes onto two lines
+CODE_GAP_PT = 5  # space between a panel a superfamily name and the column of SCOP codes, in points
 # Pairs found only by kmerseek with shuffled queries, by number of alphabets that find the
 # pair. Not in the two tables: printed by scripts/scope40_kmerseek_only_pairs_detail.py.
 SHUFFLED_BY_N_ALPHABETS = {1: 839, 2: 46, 3: 9, 4: 2, 5: 1}
@@ -82,10 +83,10 @@ def load():
     return sf, real_by_n, foldseek, n_above, names
 
 
-def row_label(code, name):
-    """'<code>  <name>', the name broken onto a second line under its own start if it is long."""
-    lines = textwrap.wrap(f"{code}  {name}", NAME_WRAP, break_long_words=False, break_on_hyphens=False)
-    assert len(lines) <= 2, (code, lines)
+def row_label(name):
+    """The superfamily's name, broken onto a second line if it is long. Its SCOP code is drawn separately."""
+    lines = textwrap.wrap(name, NAME_WRAP, break_long_words=False, break_on_hyphens=False)
+    assert len(lines) <= 2, (name, lines)
     return "\n".join(lines)
 
 
@@ -105,8 +106,9 @@ def draw(sf, real_by_n, foldseek, n_above, names):
     # a. which superfamilies
     sf = sf.sort("real_only", descending=True)
     top, rest = sf.head(N_TOP), sf.tail(sf.height - N_TOP)
-    labels = [row_label(s, names[s]) for s in top["superfamily"]]
-    labels.append(f"all other superfamilies ({rest.height:,})")
+    codes = top["superfamily"].to_list()
+    labels = [row_label(names[s]) for s in codes]
+    labels.append("")  # the summed row has no name and code: its one label is drawn in the code column
     real = top["real_only"].to_list() + [rest["real_only"].sum()]
     shuffled = top["shuffled_only"].to_list() + [rest["shuffled_only"].sum()]
     # Largest on top; a gap sets the summed row apart from the single superfamilies.
@@ -118,9 +120,20 @@ def draw(sf, real_by_n, foldseek, n_above, names):
     for x, yy in zip(real, y):
         ax_a.annotate(f"{x:,}", (x, yy + dodge), xytext=(4, 0), textcoords="offset points",
                       va="center", ha="left", fontsize=NUMBER_PT)
+    # Each row reads "<name>  <SCOP code>", right-aligned against the axis. The codes are their own
+    # right-aligned column next to the tick marks; the names (the tick labels) end left of the widest code.
+    # The summed last row has no code, so its label ends at the same place as the codes.
+    tick_pt = plt.rcParams["ytick.major.size"] + plt.rcParams["ytick.major.pad"]
+    code_texts = [ax_a.annotate(code, (0, yy), xycoords=ax_a.get_yaxis_transform(), xytext=(-tick_pt, 0),
+                                textcoords="offset points", ha="right", va="center_baseline",
+                                fontsize=plt.rcParams["ytick.labelsize"])
+                  for code, yy in zip(codes + [f"all other superfamilies ({rest.height:,})"], y)]
+    renderer = fig.canvas.get_renderer()
+    code_column_pt = max(t.get_window_extent(renderer).width for t in code_texts[:N_TOP]) * 72 / fig.dpi
     ax_a.set_yticks(y, labels)
+    ax_a.tick_params(axis="y", pad=plt.rcParams["ytick.major.pad"] + code_column_pt + CODE_GAP_PT)
     for tick in ax_a.get_yticklabels():
-        tick.set_multialignment("left")
+        tick.set_multialignment("right")
         tick.set_linespacing(1.05)
     ax_a.set_ylim(-1.2, N_TOP + 0.7)
     ax_a.set_xlim(0, max(real) * 1.15)
@@ -173,7 +186,7 @@ def draw(sf, real_by_n, foldseek, n_above, names):
 
     # Panel a's letter sits over the left edge of its row labels, wherever the layout puts them.
     fig.canvas.draw()
-    labels_left = min(t.get_window_extent().x0 for t in ax_a.get_yticklabels())
+    labels_left = min(t.get_window_extent().x0 for t in ax_a.get_yticklabels() + code_texts)
     dx_a = (labels_left - ax_a.get_window_extent().x0) * 72 / fig.dpi - 10
     for ax, letter, dx in ((ax_a, "a", dx_a), (ax_b, "b", -24), (ax_c, "c", -42)):
         pf.panel_label(ax, letter, dx_pt=dx)
