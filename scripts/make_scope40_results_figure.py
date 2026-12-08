@@ -23,6 +23,13 @@ Versions. The single searches are kmerseek 0.5.0 (PR 229, 22 alphabets) with pro
 alphabet. The eight searches combined, their identity bands and the shuffled-query control
 are still kmerseek 0.4.0 (PR 107) until `make run-v051-combine-lowk-sbatch` and its shuffled
 twin have run; every row's `tool` column names its version.
+
+k sizes. `k_choice` says how a single search's k was picked: "best on SCOPe40" is the
+alphabet's highest same-family value over every k searched. The other two values are the k
+sizes of the Botryllus proteome search against Swiss-Prot (2026-10-28, 19 alphabets, listed in
+tables/botryllus_proteome_search_ksizes.tsv): for each alphabet, the k whose k-mers carry about
+as many bits as protein20 k-mers of length 6 (about 25 bits) and of length 7 (about 29 bits).
+At those k the row is the mismatch penalty with the highest same-family value.
 """
 
 import argparse
@@ -36,6 +43,12 @@ REPO = Path(__file__).resolve().parents[1]
 DATA = Path.home() / "data/scope"
 AUC_TSV = REPO / "tables/scope40_results_section_auc.tsv"
 BANDS_TSV = REPO / "tables/scope40_results_section_identity_bands.tsv"
+BOTRYLLUS_K_TSV = REPO / "tables/botryllus_proteome_search_ksizes.tsv"
+BEST_K = "best on SCOPe40"
+BOTRYLLUS_K = {
+    6: "Botryllus proteome search, bits of protein20 k = 6",
+    7: "Botryllus proteome search, bits of protein20 k = 7",
+}
 FIG_STEM = REPO / "figures/scope40_results_section_kmerseek_vs_foldseek_tea_mmseqs2"
 
 RUN = "results-scope40-alphabet-ksize-v040"
@@ -157,6 +170,7 @@ def collect():
                     alphabet=None,
                     ksize=None,
                     setting=None,
+                    k_choice=None,
                     n_searches=None,
                     queries="real",
                     level=level,
@@ -183,6 +197,7 @@ def collect():
                     alphabet=None,
                     ksize=None,
                     setting=r["searches"],
+                    k_choice=None,
                     n_searches=r["n_searches"],
                     queries=query_set,
                     level=level,
@@ -237,6 +252,7 @@ def collect():
                         alphabet=alphabet,
                         ksize=top["ksize"],
                         setting=top["setting"],
+                        k_choice=BEST_K,
                         n_searches=1,
                         queries="real",
                         level=level,
@@ -246,7 +262,42 @@ def collect():
                         source=top["source"],
                     )
                 )
+    botryllus = pl.read_csv(BOTRYLLUS_K_TSV, separator="\t")
+    assert botryllus.height == 38 and botryllus["alphabet"].n_unique() == 19
+    group_of = {a: g for g, alphabets in GROUPS for a in alphabets}
+    for b in botryllus.sort("protein20_k", "alphabet").iter_rows(named=True):
+        at_k = family.filter(
+            (pl.col("alphabet") == b["alphabet"]) & (pl.col("ksize") == b["ksize"])
+        )
+        assert at_k.height > 0, b
+        top = at_k.row(0, named=True)
+        same = ranked.filter(
+            (pl.col("alphabet") == b["alphabet"])
+            & (pl.col("ksize") == b["ksize"])
+            & (pl.col("setting") == top["setting"])
+        )
+        for level in LEVELS:
+            r = same.filter(pl.col("level") == level).row(0, named=True)
+            rows.append(
+                dict(
+                    group=group_of[b["alphabet"]],
+                    tool=top["tool"],
+                    label=f"{b['alphabet']}, k = {b['ksize']}, {SETTING_WORDS[top['setting']]}",
+                    alphabet=b["alphabet"],
+                    ksize=b["ksize"],
+                    setting=top["setting"],
+                    k_choice=BOTRYLLUS_K[b["protein20_k"]],
+                    n_searches=1,
+                    queries="real",
+                    level=level,
+                    n_queries=r["n_queries_ref"],
+                    n_queries_with_hits=r["n_ref_with_hits"],
+                    auc=r["auc_ref_db"],
+                    source=top["source"],
+                )
+            )
     auc = pl.DataFrame(rows, infer_schema_length=None)
+    assert auc.height == 84 + 38 * 3, auc.height
     AUC_TSV.parent.mkdir(exist_ok=True)
     auc.write_csv(AUC_TSV, separator="\t", float_precision=6)
     print(f"wrote {AUC_TSV} ({auc.height} rows)")
@@ -289,7 +340,13 @@ def draw():
         pf.OKABE_ITO["bluish_green"],
         pf.OKABE_ITO["reddish_purple"],
     )
-    auc = pl.read_csv(AUC_TSV, separator="\t").filter(pl.col("queries") == "real")
+    everything = pl.read_csv(AUC_TSV, separator="\t").filter(
+        pl.col("queries") == "real"
+    )
+    at_botryllus_k = everything.filter(pl.col("k_choice") == BOTRYLLUS_K[6])
+    auc = everything.filter(
+        pl.col("k_choice").is_null() | (pl.col("k_choice") == BEST_K)
+    )
     bands = pl.read_csv(BANDS_TSV, separator="\t")
 
     # Row positions, top to bottom, with a gap between groups.
@@ -361,6 +418,26 @@ def draw():
                 va="center",
                 ha="left",
                 fontsize=5,
+            )
+            n_marks += 1
+        row_of = {
+            r["alphabet"]: ypos[r["label"]]
+            for r in d.iter_rows(named=True)
+            if r["alphabet"]
+        }
+        for row in at_botryllus_k.filter(pl.col("level") == level).iter_rows(
+            named=True
+        ):
+            ax.plot(
+                row["auc"],
+                row_of[row["alphabet"]],
+                linestyle="none",
+                marker="o",
+                color=blue,
+                markerfacecolor="white",
+                markeredgewidth=0.6,
+                markersize=3,
+                zorder=2,
             )
             n_marks += 1
         ax.set_xlabel(
@@ -485,6 +562,17 @@ def draw():
             [],
             [],
             linestyle="none",
+            marker="o",
+            color=blue,
+            markerfacecolor="white",
+            markeredgewidth=0.6,
+            markersize=3,
+            label="the same alphabet at its Botryllus proteome search k (about 25 bits per k-mer)",
+        ),
+        Line2D(
+            [],
+            [],
+            linestyle="none",
             marker="D",
             color=blue,
             markerfacecolor="white",
@@ -507,7 +595,7 @@ def draw():
     FIG_STEM.parent.mkdir(exist_ok=True)
     pf.save(fig, str(FIG_STEM), formats=("pdf", "svg", "png"))
     print(
-        f"drew {n_marks} marks: {auc.filter(pl.col('level') != 'fold').height} AUC values and 15 band values"
+        f"drew {n_marks} marks: {auc.filter(pl.col('level') != 'fold').height} AUC values, {at_botryllus_k.filter(pl.col('level') != 'fold').height} at the Botryllus k and 15 band values"
     )
     print(f"wrote {FIG_STEM}.pdf .svg .png")
 

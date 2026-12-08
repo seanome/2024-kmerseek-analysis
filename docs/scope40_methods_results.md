@@ -28,8 +28,15 @@ model and then aligns those. A 17-letter alphabet (hsdm17, k = 4) reached 0.168 
 the fourth has six (dayhoff6, k = 6, 0.143). The best two-letter hydrophobic/polar alphabet
 (hp_thomas_dill2, k = 16) reached 0.050, an eighth of MMseqs2. For pairs in the same
 superfamily but different families the best single search reached 0.072 (hsdm17, k = 4),
-against 0.172 for MMseqs2 (Fig. Xb). On this test one kmerseek search finds about 40% of
-what MMseqs2 finds, and no hydrophobic/polar alphabet comes near an aligner.
+against 0.172 for MMseqs2 (Fig. Xb). These values need short k-mers. For each of the 19
+alphabets of our proteome search against Swiss-Prot, the highest value was at the shortest
+k-mer searched. At the k-mer lengths of that proteome search, whose k-mers carry about 25 bits
+(k = 6 in the 20-letter alphabet, k = 9 in sdm12), the best search reached 0.046 (mmseqs12,
+k = 8), sdm12 fell from 0.171 to 0.037 and hp_thomas_dill2 (k = 26) from 0.050 to 0.010 (open
+circles in Fig. Xa). At about 29 bits per k-mer the best was 0.022 (20-letter alphabet,
+k = 7). On this test one kmerseek search finds about 40% of what MMseqs2 finds at its best
+k-mer length and about 11% at the k-mer lengths of the proteome search, and no
+hydrophobic/polar alphabet comes near an aligner.
 
 _The next two paragraphs and panel c are still kmerseek 0.4.0. They change when the eight
 searches have been combined with 0.5.1, with real and with shuffled queries._
@@ -67,7 +74,10 @@ square, Foldseek on the domain structures; purple square, TEA on the sequences, 
 letters from a protein language model; green square, MMseqs2 on the sequences; all three from
 the per-query files of the TEA benchmark. Blue circles, one kmerseek search per
 alphabet (0.5.0; the 20-letter alphabet 0.5.1), at the k-mer length and mismatch penalty C
-with the highest value in **a**, grouped by alphabet size. Blue diamond, the smallest E-value
+with the highest value in **a**, grouped by alphabet size. Open blue circles, the same
+alphabet at the k-mer length of our proteome search against Swiss-Prot whose k-mers carry
+about 25 bits (as many as k = 6 in the 20-letter alphabet), at the penalty with the highest
+value in **a**; 19 of the 23 alphabets were in that search. Blue diamond, the smallest E-value
 per pair over eight kmerseek 0.4.0 searches
 (hsdm17 k = 4, sdm12 k = 5, mmseqs12 k = 5, protein20 k = 4, dayhoff6 k = 6, uniprot18 k = 4 and
 wass14 k = 4 at C = c_max; hp_thomas_dill2 k = 16 at C = 2). **b**, The same searches for
@@ -173,6 +183,14 @@ pairs (hsdm17, k = 7, C = c_min). The eight searches combined, the identity band
 shuffled queries below are from kmerseek 0.4.0 (tag v0.4.0, container
 `olgabot/kmerseek:0.4.0-rc5`), with the same options.
 
+**k-mer lengths of the proteome search.** The Botryllus proteome search against Swiss-Prot
+(2026-10-28) used 19 of these alphabets, each at two k-mer lengths: the k whose k-mers carry
+about as many bits (k x log2 of the number of letters) as 20-letter k-mers of length 6 (24.4
+to 27.6 bits) and of length 7 (28.5 to 31.0 bits). The 38 pairs are in
+`tables/botryllus_proteome_search_ksizes.tsv`. All 38 are among the 300 pairs searched here,
+so no search was added. For each pair we report the search with the highest same-family value
+over its mismatch penalties, as for the best k-mer length.
+
 **Ranking.** Hits of an extension search were ranked by the region E-value, smallest first
 (for a search without a fit, the E-value of the longest exact run).
 Exact searches have no E-value and were ranked by the Jaccard index of the two k-mer sets.
@@ -258,10 +276,19 @@ Mean sensitivity up to the first false positive over 5,713 queries (higher is be
 | kmerseek 0.5.0 dayhoff6, k = 6, C = c_max | 0.143 | 0.057 | 0.0001 |
 | kmerseek 0.5.1 protein20, k = 4, C = c_max | 0.133 | 0.053 | 0.0001 |
 | kmerseek 0.5.0 hp_thomas_dill2, k = 16, C = 2 (best hydrophobic/polar) | 0.050 | 0.021 | 0.0001 |
+| **At the k-mer lengths of the proteome search, about 25 bits per k-mer** | | | |
+| kmerseek 0.5.0 mmseqs12, k = 8, C = c_max (best of the 19 alphabets) | 0.046 | 0.008 | 0.00003 |
+| kmerseek 0.5.1 protein20, k = 6, C = c_max | 0.045 | 0.008 | 0.00002 |
+| kmerseek 0.5.0 sdm12, k = 9, C = c_max | 0.037 | 0.006 | 0.00001 |
+| kmerseek 0.5.0 hp_thomas_dill2, k = 26, C = c_opt | 0.010 | 0.002 | 0.000003 |
+| **About 29 bits per k-mer** | | | |
+| kmerseek 0.5.1 protein20, k = 7, C = c_opt (best of the 19 alphabets) | 0.022 | 0.003 | 0.000001 |
 
 The same searches in kmerseek 0.4.0, as in the draft of 2026-12-04: hsdm17 0.149 and 0.062
 (then the best single search), sdm12 0.148, protein20 0.127 and 0.051, hp_thomas_dill2 0.048
 and 0.019. All 23 alphabets are in `tables/scope40_results_section_auc.tsv` and Fig. Xa,b.
+The rows at the proteome-search k-mer lengths, all 38, are in the same table: column
+`k_choice` says how each row's k was picked.
 
 - kmerseek 0.5.0 rows: `~/data/scope/results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv`
   (sha256 3c116ea7..., Sherlock head job 55038462, ended 2026-12-08), column `auc_ref_db`;
