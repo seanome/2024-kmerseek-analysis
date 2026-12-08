@@ -20,7 +20,8 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --output=logs/s40-run-fitted.%j.log
 set -euo pipefail
-ml python/3.12.1
+# gcc/14.2.0: the binary was built with it and needs its libstdc++ to start.
+ml python/3.12.1 gcc/14.2.0
 HERE=${HERE:?the pilot_run_fitted folder}
 BIN=${BIN:?path of the kmerseek binary}
 LINE=${LINE:?line of tasks.tsv}
