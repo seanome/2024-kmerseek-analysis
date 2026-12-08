@@ -23,6 +23,13 @@
 #   make run-combine-lowk-sbatch   the same with the eight best searches on FoldSeek's scale
 #                               (below k_min), each query's hits cut at its first different-class
 #                               hit; run-combine-lowk-shuffled-sbatch: on shuffled queries
+#   make run-v050-all-sbatch    kmerseek 0.5.0: every search of the settings table, hit lists kept
+#   make run-v050-controls-shuffled-sbatch   chance controls for 0.5.0: the 48 searches of
+#   make run-v050-controls-reversed-sbatch   assets/v050_control_searches.txt with each query
+#                               shuffled (dipeptide counts kept), or written backwards, against
+#                               the real indexes of run-v050-all-sbatch; both can run at once
+#   make watch-v050-controls-shuffled / stop-v050-controls-shuffled
+#   make watch-v050-controls-reversed / stop-v050-controls-reversed
 SHELL := /bin/bash
 MAKEFILE_DIR := $(abspath $(dir $(firstword $(MAKEFILE_LIST))))
 REPO_DIR     := $(abspath $(MAKEFILE_DIR)/../..)
@@ -71,7 +78,10 @@ NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile $(PROFILE) -resume \
         run-below-kmin-sbatch run-best-k-identity-sbatch run-identity-sbatch \
         watch-below-kmin stop-below-kmin run-shuffled-sbatch watch-shuffled stop-shuffled \
         run-combine-sbatch run-combine-shuffled-sbatch watch-combine watch-combine-shuffled \
-        run-combine-lowk-sbatch run-combine-lowk-shuffled-sbatch watch-combine-lowk watch-combine-lowk-shuffled
+        run-combine-lowk-sbatch run-combine-lowk-shuffled-sbatch watch-combine-lowk watch-combine-lowk-shuffled \
+        v050-control-searches-listed \
+        run-v050-controls-shuffled-sbatch watch-v050-controls-shuffled stop-v050-controls-shuffled \
+        run-v050-controls-reversed-sbatch watch-v050-controls-reversed stop-v050-controls-reversed
 
 # ---- follow-up of notebook 277: k below k_min, and every search split by identity --------
 # The 16 alphabets whose best family or superfamily AUC (region_evalue; jaccard for exact)
@@ -230,6 +240,54 @@ watch-v050-all:
 
 stop-v050-all:
 	$(MAKE) stop $(V050_ALL_VARS)
+
+# ---- kmerseek 0.5.0 chance controls: shuffled and reversed queries -----------------------------
+# How many hits a 0.5.0 search reports for queries that are not real proteins, for the 48
+# searches whose true pairs are listed against FoldSeek, TEA and MMseqs2
+# (assets/v050_control_searches.txt, one alphabet:k:setting per line). Two query sets, each in
+# its own results folder with its own head job:
+#   shuffled  each query shuffled on its own, dipeptide counts kept (SHUFFLE_K 2, SHUFFLE_SEED 1)
+#   reversed  each query written backwards (bin/reverse_fasta.py)
+# Targets are the real sequences: both read the indexes run-v050-all-sbatch built and build
+# none (all 47 were there with their calibrated.C<penalty> files on 2026-12-08). A search whose
+# penalty has no calibrated.C<penalty> file in its index fails and is listed as `failed`; it
+# does not run without a fit.
+# Same image and flags as run-v050-all-sbatch, so each search keeps its hit list in
+# <outdir>/pairs/. The k_below flags stay: 27 of the 48 searches are below their alphabet's
+# k_min, and without them --searches stops on those.
+V050_CTRL_LIST := $(MAKEFILE_DIR)/assets/v050_control_searches.txt
+V050_CTRL_SEARCHES := $(shell grep -E '^[a-z0-9_]+:[0-9]+:[a-z0-9_.]+$$' $(V050_CTRL_LIST) 2>/dev/null | paste -sd, -)
+V050_CTRL_ARGS = $(V050_ALL_ARGS) --index_dir $(SCOPE_DIR)/results-scope40-alphabet-ksize-v050/indexes \
+            --searches $(V050_CTRL_SEARCHES)
+V050_CTRL_SHUF_VARS = OUTDIR=$(SCOPE_DIR)/results-scope40-alphabet-ksize-v050-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v050-controls-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            HEAD_JOBNAME=nfdrv-scope40-v050-ctlshuf HEAD_SESSION=scope40v050ctlshuf
+V050_CTRL_REV_VARS = OUTDIR=$(SCOPE_DIR)/results-scope40-alphabet-ksize-v050-reversed \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v050-controls-reversed \
+            HEAD_JOBNAME=nfdrv-scope40-v050-ctlrev HEAD_SESSION=scope40v050ctlrev
+
+# An empty list would leave --searches with no value, and the run would not be these 48.
+v050-control-searches-listed:
+	@test -n "$(V050_CTRL_SEARCHES)" || { echo "no search read from $(V050_CTRL_LIST)"; exit 1; }
+
+run-v050-controls-shuffled-sbatch: v050-control-searches-listed
+	$(MAKE) run-sbatch $(V050_CTRL_SHUF_VARS) NF_ARGS="$(V050_CTRL_ARGS) --shuffle_queries true \
+	  --shuffle_k $(SHUFFLE_K) --shuffle_seed $(SHUFFLE_SEED)"
+
+run-v050-controls-reversed-sbatch: v050-control-searches-listed
+	$(MAKE) run-sbatch $(V050_CTRL_REV_VARS) NF_ARGS="$(V050_CTRL_ARGS) --reverse_queries true"
+
+watch-v050-controls-shuffled:
+	$(MAKE) watch $(V050_CTRL_SHUF_VARS)
+
+stop-v050-controls-shuffled:
+	$(MAKE) stop $(V050_CTRL_SHUF_VARS)
+
+watch-v050-controls-reversed:
+	$(MAKE) watch $(V050_CTRL_REV_VARS)
+
+stop-v050-controls-reversed:
+	$(MAKE) stop $(V050_CTRL_REV_VARS)
 
 # ---- kmerseek 0.5.1: protein20 only -----------------------------------------------------------
 # 0.5.0 did not extend protein20 regions past their exact k-mer run (kmerseek PR 171), so no
