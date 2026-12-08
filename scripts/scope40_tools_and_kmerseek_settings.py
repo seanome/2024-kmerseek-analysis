@@ -38,7 +38,7 @@ import polars as pl
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "notebooks"))
 import pubfig as pf  # noqa: E402
-from figure_utils import alphabet_size  # noqa: E402
+from figure_utils import ALPHABET_SIZE_GROUPS, alphabet_size, alphabet_size_group  # noqa: E402
 
 TABLE = REPO / "tables" / "scope40_tools_and_kmerseek_settings.tsv"
 FIGURE = REPO / "figures" / "scope40_tools_and_kmerseek_settings"
@@ -103,7 +103,9 @@ def draw(t, sort_level):
     from matplotlib.lines import Line2D
 
     pf.use_style()
-    blue, light = pf.OKABE_ITO["blue"], "#9cc4e0"
+    # one colour per alphabet size group, smallest alphabets first
+    group_colour = [pf.OKABE_ITO[c] for c in ("orange", "bluish_green", "blue", "reddish_purple")]
+    colour = lambda a: group_colour[alphabet_size_group(a)]  # noqa: E731
     km = t.filter(pl.col("kind") == "kmerseek 0.5.0")
     tools = t.filter(pl.col("kind") == "other tool")
     # rows from best to worst at the level sorted by: a tool by its score, an alphabet by its best search
@@ -119,10 +121,11 @@ def draw(t, sort_level):
     n_search = km.select("alphabet", "ksize", "setting").unique().height
     for ax, lv, letter in zip(axs, LEVELS, "abc"):
         x = km.filter(pl.col("level") == lv)
-        ax.scatter(x["sensitivity"], [pos[a] for a in x["alphabet"]], s=5, color=light, linewidths=0,
-                   zorder=2, rasterized=False)
+        ax.scatter(x["sensitivity"], [pos[a] for a in x["alphabet"]], s=5, c=[colour(a) for a in x["alphabet"]],
+                   alpha=0.3, linewidths=0, zorder=2)
         best = x.sort("sensitivity", descending=True).group_by("alphabet", maintain_order=True).first()
-        ax.scatter(best["sensitivity"], [pos[a] for a in best["alphabet"]], s=14, color=blue, linewidths=0, zorder=3)
+        ax.scatter(best["sensitivity"], [pos[a] for a in best["alphabet"]], s=14,
+                   c=[colour(a) for a in best["alphabet"]], linewidths=0, zorder=3)
         tl = tools.filter(pl.col("level") == lv)
         xmax = max(tl["sensitivity"].max(), tl["paper_file"].max() or 0)
         for r in best.iter_rows(named=True):
@@ -148,12 +151,16 @@ def draw(t, sort_level):
         Line2D([], [], marker="D", color="black", linestyle="", markersize=3, label="Other tool, rerun here"),
         Line2D([], [], marker="o", markerfacecolor="none", markeredgecolor="black", markeredgewidth=0.6,
                linestyle="", markersize=4.5, label="Same tool, the paper's own file"),
-        Line2D([], [], marker="o", color=light, linestyle="", markersize=2.5,
+        Line2D([], [], marker="o", color=pf.GREY, alpha=0.5, linestyle="", markersize=2.5,
                label=f"One kmerseek search (one alphabet, k and setting; {n_search:,} in all)"),
-        Line2D([], [], marker="o", color=blue, linestyle="", markersize=4,
+        Line2D([], [], marker="o", color=pf.GREY, linestyle="", markersize=4,
                label="Best search of that alphabet, with its k"),
+    ] + [
+        Line2D([], [], marker="s", color=c, linestyle="", markersize=4,
+               label=f"kmerseek alphabet with {lo} letters" if lo == hi else f"kmerseek alphabet with {lo} to {hi} letters")
+        for c, (lo, hi) in zip(group_colour, ALPHABET_SIZE_GROUPS)
     ]
-    fig.legend(handles=handles, loc="outside upper center", ncol=2)
+    fig.legend(handles=handles, loc="outside upper center", ncol=4)
     pf.save(fig, FIGURE.with_name(f"{FIGURE.name}_by_{sort_level}"))
     plt.close(fig)
 
