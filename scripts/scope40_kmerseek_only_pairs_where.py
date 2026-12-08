@@ -12,14 +12,17 @@ Three panels:
   c  what Foldseek did with these pairs: did not report them, or ranked them below its
      first different-fold hit (2 pairs have the same rank as that hit, a tie)
 
-Inputs (both written by scripts/scope40_kmerseek_only_pairs_detail.py)
+Inputs (the first two written by scripts/scope40_kmerseek_only_pairs_detail.py)
   tables/scope40_kmerseek_only_pairs_by_superfamily.tsv
   tables/scope40_kmerseek_only_pairs_detail.tsv
+  tables/scope40_superfamily_names.tsv   SCOPe 2.08's name for each superfamily in panel a,
+                                         copied from the SCOPe page in its "source" column
 
 Output
   figures/scope40_kmerseek_only_pairs_where.{svg,png}
 """
 import sys
+import textwrap
 from pathlib import Path
 
 import polars as pl
@@ -33,12 +36,8 @@ DETAIL = REPO / "tables" / "scope40_kmerseek_only_pairs_detail.tsv"
 FIGURE = REPO / "figures" / "scope40_kmerseek_only_pairs_where"
 LEVELS = ["family", "superfamily", "fold"]
 N_TOP = 12
-# SCOP's own names for the three superfamilies a reader is most likely to know.
-SCOP_NAMES = {
-    "c.37.1": "P-loop NTP hydrolases",
-    "c.2.1": "NAD(P)-binding Rossmann-fold",
-    "c.3.1": "FAD/NAD(P)-binding domain",
-}
+NAMES = REPO / "tables" / "scope40_superfamily_names.tsv"
+NAME_WRAP = 36  # characters per line of a panel a row label; a longer name goes onto two lines
 # Pairs found only by kmerseek with shuffled queries, by number of alphabets that find the
 # pair. Not in the two tables: printed by scripts/scope40_kmerseek_only_pairs_detail.py.
 SHUFFLED_BY_N_ALPHABETS = {1: 839, 2: 46, 3: 9, 4: 2, 5: 1}
@@ -76,10 +75,21 @@ def load():
     n_tied = detail.filter(pl.col("fs_rank") == pl.col("fs_first_fp_rank")).height
     print(f"Foldseek ranked the pair at or above its first different-fold hit: {n_above} pairs, "
           f"{n_tied} of them at the same rank as that hit")
-    return sf, real_by_n, foldseek, n_above
+    # quote_char=None: SCOPe writes quotation marks inside some names; they are part of the name.
+    names = dict(pl.read_csv(NAMES, separator="\t", quote_char=None).select("superfamily", "name").iter_rows())
+    missing = [s for s in sf.sort("real_only", descending=True).head(N_TOP)["superfamily"] if s not in names]
+    assert not missing, f"no SCOPe name in {NAMES.name} for {missing}"
+    return sf, real_by_n, foldseek, n_above, names
 
 
-def draw(sf, real_by_n, foldseek, n_above):
+def row_label(code, name):
+    """'<code>  <name>', the name broken onto a second line under its own start if it is long."""
+    lines = textwrap.wrap(f"{code}  {name}", NAME_WRAP, break_long_words=False, break_on_hyphens=False)
+    assert len(lines) <= 2, (code, lines)
+    return "\n".join(lines)
+
+
+def draw(sf, real_by_n, foldseek, n_above, names):
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
@@ -89,13 +99,13 @@ def draw(sf, real_by_n, foldseek, n_above):
     blue, grey, sky = pf.OKABE_ITO["blue"], pf.GREY, pf.OKABE_ITO["sky_blue"]
     above_colour = pf.OKABE_ITO["orange"]
     open_kw = dict(facecolors="none", edgecolors=blue, linewidths=0.6)
-    fig, (ax_a, ax_b, ax_c) = pf.figure(pf.TWO_COLUMN_MM, 85, ncols=3,
-                                        gridspec_kw=dict(width_ratios=[1.2, 0.8, 1.25]))
+    fig, (ax_a, ax_b, ax_c) = pf.figure(pf.TWO_COLUMN_MM, 108, ncols=3,
+                                        gridspec_kw=dict(width_ratios=[1.0, 0.8, 1.2]))
 
     # a. which superfamilies
     sf = sf.sort("real_only", descending=True)
     top, rest = sf.head(N_TOP), sf.tail(sf.height - N_TOP)
-    labels = [f"{s} {SCOP_NAMES[s]}" if s in SCOP_NAMES else s for s in top["superfamily"]]
+    labels = [row_label(s, names[s]) for s in top["superfamily"]]
     labels.append(f"all other superfamilies ({rest.height:,})")
     real = top["real_only"].to_list() + [rest["real_only"].sum()]
     shuffled = top["shuffled_only"].to_list() + [rest["shuffled_only"].sum()]
@@ -109,6 +119,9 @@ def draw(sf, real_by_n, foldseek, n_above):
         ax_a.annotate(f"{x:,}", (x, yy + dodge), xytext=(4, 0), textcoords="offset points",
                       va="center", ha="left", fontsize=NUMBER_PT)
     ax_a.set_yticks(y, labels)
+    for tick in ax_a.get_yticklabels():
+        tick.set_multialignment("left")
+        tick.set_linespacing(1.05)
     ax_a.set_ylim(-1.2, N_TOP + 0.7)
     ax_a.set_xlim(0, max(real) * 1.15)
     ax_a.set_xlabel("True pairs only kmerseek finds (n)")
@@ -158,7 +171,11 @@ def draw(sf, real_by_n, foldseek, n_above):
     ax_c.set_xlabel("True pairs only kmerseek finds (n)")
     ax_c.set_ylabel("Closest SCOP level the pair shares")
 
-    for ax, letter, dx in ((ax_a, "a", -118), (ax_b, "b", -24), (ax_c, "c", -42)):
+    # Panel a's letter sits over the left edge of its row labels, wherever the layout puts them.
+    fig.canvas.draw()
+    labels_left = min(t.get_window_extent().x0 for t in ax_a.get_yticklabels())
+    dx_a = (labels_left - ax_a.get_window_extent().x0) * 72 / fig.dpi - 10
+    for ax, letter, dx in ((ax_a, "a", dx_a), (ax_b, "b", -24), (ax_c, "c", -42)):
         pf.panel_label(ax, letter, dx_pt=dx)
 
     handles = [
