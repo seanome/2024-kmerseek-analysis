@@ -30,6 +30,14 @@ OUT=${OUT:-$SCRATCH/scope/results-scope40-hitlists/run_fitted_pilot}
 PY=${PY:-$SCRATCH/venvs/nb275/bin/python}
 IFS=$'\t' read -r name alphabet ksize penalty _mem _time < <(sed -n "${LINE}p" "$HERE/tasks.tsv")
 xdrop=$(awk -v c="$penalty" 'BEGIN { printf "%.3f", 4 * c }')
+# The 0.5.0 run's search filters. OPEN=1 lets every region through instead, to see how many
+# chance hits those filters remove before the E-value is counted; its outputs end in .open.
+filters="--threshold 0.0 --min-shared-kmers 2 --max-query-pvalue 0.05 --min-region-score 1.3"
+out_name=$name
+if [ "${OPEN:-0}" = 1 ]; then
+  filters="--threshold 0.0 --min-shared-kmers 1 --max-query-pvalue 1 --min-region-score 0"
+  out_name=$name.open
+fi
 export RAYON_NUM_THREADS=$SLURM_CPUS_PER_TASK POLARS_MAX_THREADS=$SLURM_CPUS_PER_TASK
 mkdir -p "$OUT/indexes" "$OUT/hits" "$OUT/evalue_check"
 idx=$OUT/indexes/scope40.$alphabet.k$ksize.kmerseek.rocksdb
@@ -47,12 +55,12 @@ grep -A3 "Fitting r_run" "$idx/index.log" || echo "no run fit lines in $idx/inde
 # One row per query-target pair: the smallest of each E-value over the pair's regions. A
 # pair's regions are written one after another, and scope40_curves.py takes the smallest
 # again, so a pair split in two here is still counted once.
-hits=$OUT/hits/$name.run_fitted.tsv.gz
+hits=$OUT/hits/$out_name.run_fitted.tsv.gz
 "$BIN" search --alphabet "$alphabet" --ksize "$ksize" --query "$SCOPE/scope40.ids.fa" --target "$idx" \
     --extend-mismatch-penalty "$penalty" --extend-xdrop "$xdrop" --ka-queries 0 \
     --chain-max-gap 30 --chain-max-shift 10 \
-    --threshold 0.0 --min-shared-kmers 2 --max-query-pvalue 0.05 --min-region-score 1.3 \
-    2> "$OUT/hits/$name.search.log" \
+    $filters \
+    2> "$OUT/hits/$out_name.search.log" \
   | awk -F, -v OFS='\t' '
       function smaller(a, b) { return (b == "" || (a != "" && a + 0 <= b + 0)) ? a : b }
       function flush() { if (pair != "") print q, t, run, fitted }
@@ -65,13 +73,13 @@ hits=$OUT/hits/$name.run_fitted.tsv.gz
       END { flush() }' \
   | gzip > "$hits.tmp"
 mv "$hits.tmp" "$hits"
-tail -4 "$OUT/hits/$name.search.log"
+tail -4 "$OUT/hits/$out_name.search.log"
 echo "$(date -Is) $(zcat "$hits" | wc -l) pair rows in $hits"
 
 for score in run fitted; do
   "$PY" "$HERE/../bin/scope40_curves.py" --domains "$SCRATCH/scope/results-scope40-hitlists/scope_domains.tsv" \
       --queries "$HERE/../../../data/tea_scope40_rocx_files/foldseek.rocx" \
       --hits "$hits" --columns query,target,run,fitted --score "$score" --lower-first \
-      --name "$name.$score" --outdir "$OUT/evalue_check" --evalue-grid --only-new
+      --name "$out_name.$score" --outdir "$OUT/evalue_check" --evalue-grid --only-new
 done
 echo "$(date -Is) done"
