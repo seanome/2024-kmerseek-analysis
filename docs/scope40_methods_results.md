@@ -1,10 +1,14 @@
 # SCOPe40: Results and Methods draft
 
-Draft of 2026-12-04 for the kmerseek paper. Every number below is in
-`tables/scope40_results_section_auc.tsv` or `tables/scope40_results_section_identity_bands.tsv`,
-both written by `scripts/make_scope40_results_figure.py --collect` from the result tables of
-the kmerseek 0.4 SCOPe40 runs (PR 107, notebook 277). The last section lists what has to be
-settled before this text goes into the manuscript.
+Draft of 2026-12-04, single searches moved to kmerseek 0.5.0 and 0.5.1 on 2026-12-08. Every
+number in the first three Results paragraphs is in `tables/scope40_results_section_auc.tsv` or
+`tables/scope40_results_section_identity_bands.tsv`, both written by
+`scripts/make_scope40_results_figure.py --collect`. Single searches are kmerseek 0.5.0 (PR 229),
+with the 20-letter alphabet from 0.5.1, because 0.5.0 did not extend its regions (kmerseek
+PR 171) and 0.5.1 changes no other alphabet. The eight searches combined, the identity bands
+and the shuffled queries are still kmerseek 0.4.0 (PR 107, notebook 277) and are marked so;
+their 0.5.1 run is `make run-v051-combine-lowk-both-sbatch` (PR 229). The last section lists
+what has to be settled before this text goes into the manuscript.
 
 ## Results
 
@@ -13,22 +17,28 @@ settled before this text goes into the manuscript.
 SCOPe40 asks whether a search ranks a domain's known relatives above unrelated domains. It is
 the test Foldseek and MMseqs2 report, so it places kmerseek next to an aligner that reads
 sequence and one that reads structure. We searched all 15,177 SCOPe 2.08 domains (clustered at
-40% identity) against each other with kmerseek 0.4.0, in 19 alphabets and 1,520 searches. For
+40% identity) against each other with kmerseek 0.5, in 23 alphabets and 1,696 searches. For
 each query we counted the share of its relatives ranked above the first hit from a different
 fold, out of all its relatives in the database (higher is better; 1 means every relative ranks
-first). The best single search, a 17-letter alphabet at k = 4 (hsdm17), reached a mean of 0.149
+first). The best single search, a 12-letter alphabet at k = 5 (sdm12), reached a mean of 0.171
 for same-family pairs, against 0.403 for MMseqs2, 0.805 for TEA and 0.817 for Foldseek (Fig. Xa).
 TEA reads sequence only: it rewrites each sequence in letters learned from a protein language
-model and then aligns those. The full
-20-letter alphabet reached 0.127 (k = 4). The best two-letter hydrophobic/polar alphabet
-(hp_thomas_dill2, k = 16) reached 0.048, an eighth of MMseqs2. On this test the alphabets
-of 12 to 20 letters lead, and no hydrophobic/polar alphabet comes near an aligner.
+model and then aligns those. A 17-letter alphabet (hsdm17, k = 4) reached 0.168 and the full
+20-letter alphabet 0.133 (k = 4). Three of the four best alphabets have 12 or 17 letters, and
+the fourth has six (dayhoff6, k = 6, 0.143). The best two-letter hydrophobic/polar alphabet
+(hp_thomas_dill2, k = 16) reached 0.050, an eighth of MMseqs2. For pairs in the same
+superfamily but different families the best single search reached 0.072 (hsdm17, k = 4),
+against 0.172 for MMseqs2 (Fig. Xb). On this test one kmerseek search finds about 40% of
+what MMseqs2 finds, and no hydrophobic/polar alphabet comes near an aligner.
+
+_The next two paragraphs and panel c are still kmerseek 0.4.0. They change when the eight
+searches have been combined with 0.5.1, with real and with shuffled queries._
 
 Alphabets differ in which relatives they find. We took, for each query-target pair, the
 smallest E-value over the eight best searches (one each from seven alphabets of 6 to 20 letters
 and one hydrophobic/polar alphabet). This combined list reached 0.193 for same-family pairs and
 0.086 for pairs in the same superfamily but different families, against 0.149 and 0.062 for the
-best single search (Fig. Xa,b). That is 48% and 50% of MMseqs2 (0.403 and 0.172), and 24% and
+best single search of 0.4.0 (Fig. Xa,b). That is 48% and 50% of MMseqs2 (0.403 and 0.172), and 24% and
 15% of Foldseek (0.817 and 0.574) and of TEA (0.805 and 0.583). The gain is not chance: with each query shuffled, keeping
 its dipeptide counts, the same combined list scored 0.00006. Combining eight searches moves
 kmerseek from about a third of MMseqs2 to half.
@@ -46,7 +56,7 @@ therefore finds SCOPe relatives down to about 30% identity and almost none below
 
 ### Figure X
 
-![SCOPe40: kmerseek 0.4.0 against Foldseek and MMseqs2](../figures/scope40_results_section_kmerseek_v040_vs_foldseek_mmseqs2.png)
+![SCOPe40: kmerseek against Foldseek, TEA and MMseqs2](../figures/scope40_results_section_kmerseek_vs_foldseek_tea_mmseqs2.png)
 
 **Figure X. kmerseek finds half as many SCOPe40 relatives before the first false positive as
 MMseqs2, and finds them only above 20% identity.** Query set and target database are the same
@@ -55,12 +65,13 @@ pairs: for each of 5,713 queries, the share of its family members in the databas
 its first hit from a different fold, averaged over queries (0 to 1, higher is better). Orange
 square, Foldseek on the domain structures; purple square, TEA on the sequences, rewritten in
 letters from a protein language model; green square, MMseqs2 on the sequences; all three from
-the per-query files of the TEA benchmark. Blue circles, one kmerseek 0.4.0 search per
-alphabet, at the k-mer length and mismatch penalty C with the highest value in **a**, grouped
-by alphabet size. Blue diamond, the smallest E-value per pair over eight kmerseek searches
+the per-query files of the TEA benchmark. Blue circles, one kmerseek search per
+alphabet (0.5.0; the 20-letter alphabet 0.5.1), at the k-mer length and mismatch penalty C
+with the highest value in **a**, grouped by alphabet size. Blue diamond, the smallest E-value
+per pair over eight kmerseek 0.4.0 searches
 (hsdm17 k = 4, sdm12 k = 5, mmseqs12 k = 5, protein20 k = 4, dayhoff6 k = 6, uniprot18 k = 4 and
 wass14 k = 4 at C = c_max; hp_thomas_dill2 k = 16 at C = 2). **b**, The same searches for
-pairs in the same superfamily but different families. **c**, The eight searches combined:
+pairs in the same superfamily but different families. **c**, The eight 0.4.0 searches combined:
 the percentage of structure-aligned domain pairs ranked above the query's first different-fold
 hit, by the share of identical residues over the aligned columns. Filled diamonds, same-family
 pairs (n = 12,600; 7,904; 3,972; 576; 18 from left to right). Open diamonds, same superfamily
@@ -133,24 +144,30 @@ Supplementary figures, in PR 232: `figures/scope40_fp_per_query_by_score_column_
 superfamilies and 1,257 folds, from all seven classes (a to g). The same file was the query
 set and the target database. A domain's match to itself was dropped.
 
-**kmerseek searches.** We ran kmerseek 0.4.0 (tag v0.4.0, container
-`olgabot/kmerseek:0.4.0-rc5`). Each index kept every k-mer (`--scaled 1`). We tested 19
-alphabets: seven with two or three letters built on a hydrophobic/polar split, six with 4 to 8
-letters, five with 12 to 18 letters, and the 20 amino acids. Each alphabet was searched at
+**kmerseek searches.** We ran kmerseek 0.5.0 (tag v0.5.0, container `olgabot/kmerseek:0.5.0`)
+for 22 alphabets and kmerseek 0.5.1 (`olgabot/kmerseek:0.5.1`) for the 20 amino acids. 0.5.0
+did not extend 20-letter regions past their exact k-mer run; 0.5.1 fixes that and changes no
+other alphabet. Each index kept every k-mer (`--scaled 1`). We tested 23
+alphabets: eight with two or three letters built on a hydrophobic/polar split, eight with 4 to 8
+letters, six with 12 to 18 letters, and the 20 amino acids. Each alphabet was searched at
 every k-mer length in a range chosen for it beforehand from the number of bits per k-mer
-(notebook 274). Sixteen alphabets were also searched at one and two residues shorter, never
-under 15 bits per k-mer (k x log2 of the number of letters). That gave 256 alphabet and k-mer length pairs. Each
+(notebook 274). Twenty alphabets were also searched at one and two residues shorter, never
+under 15 bits per k-mer (k x log2 of the number of letters). That gave 300 alphabet and k-mer length pairs. Each
 pair was searched with exact k-mer matching and with ungapped extension at up to five
 mismatch penalties C: c_min, 1.1 x c_min, c_opt, c_max and C = 2 (defined in PR 107;
 funcgroups8 has no c_opt or c_max). The give-up margin of the extension (BLAST calls this the
 X-drop) was 4 x C, and neighbouring extended segments were chained when at most 30 residues
 apart and shifted by at most 10. All other options were kmerseek's defaults: at least 2 shared
-k-mers, query P value at most 0.05, region score at least 1.3. In total 1,520 searches ran.
-kmerseek refused 472 of the 1,264 extension searches because it could not fit the E-value
-statistics for that alphabet, k-mer length and penalty; these have no score and are not counted
-as 0.
+k-mers, query P value at most 0.05, region score at least 1.3. In total 1,696 searches ran:
+300 exact and 1,396 with extension. For 625 of the 1,396 kmerseek could not fit the E-value
+statistics for that alphabet, k-mer length and penalty. Those searches still ran, and their
+hits carry the E-value of the longest exact run; the best of them scored 0.040 for same-family
+pairs (hsdm17, k = 7, C = c_min). The eight searches combined, the identity bands and the
+shuffled queries below are from kmerseek 0.4.0 (tag v0.4.0, container
+`olgabot/kmerseek:0.4.0-rc5`), with the same options.
 
-**Ranking.** Hits of an extension search were ranked by the region E-value, smallest first.
+**Ranking.** Hits of an extension search were ranked by the region E-value, smallest first
+(for a search without a fit, the E-value of the longest exact run).
 Exact searches have no E-value and were ranked by the Jaccard index of the two k-mer sets.
 Both choices were made on this benchmark: the E-value had the highest median same-family
 score over the extension searches, and the Jaccard index over the exact ones (notebook 277).
@@ -223,15 +240,27 @@ Mean sensitivity up to the first false positive over 5,713 queries (higher is be
 | Foldseek (structures) | 0.817 | 0.574 | 0.102 |
 | TEA (sequences, letters from a protein language model) | 0.805 | 0.583 | 0.087 |
 | MMseqs2 (sequences) | 0.403 | 0.172 | 0.0008 |
-| kmerseek, smallest E-value of 8 searches | 0.193 | 0.086 | 0.0001 |
-| the same, shuffled queries | 0.00006 | 0.00008 | 0.00004 |
-| kmerseek hsdm17, k = 4, C = c_max (best single search) | 0.149 | 0.062 | 0.0001 |
-| kmerseek protein20, k = 4, C = c_max | 0.127 | 0.051 | 0.0001 |
-| kmerseek hp_thomas_dill2, k = 16, C = 2 (best hydrophobic/polar) | 0.048 | 0.019 | 0.0001 |
+| kmerseek 0.4.0, smallest E-value of 8 searches | 0.193 | 0.086 | 0.0001 |
+| the same, shuffled queries (0.4.0) | 0.00006 | 0.00008 | 0.00004 |
+| kmerseek 0.5.0 sdm12, k = 5, C = c_max (best single search) | 0.171 | 0.071 | 0.0002 |
+| kmerseek 0.5.0 hsdm17, k = 4, C = c_max | 0.168 | 0.072 | 0.0002 |
+| kmerseek 0.5.0 mmseqs12, k = 5, C = c_max | 0.157 | 0.063 | 0.0002 |
+| kmerseek 0.5.0 dayhoff6, k = 6, C = c_max | 0.143 | 0.057 | 0.0001 |
+| kmerseek 0.5.1 protein20, k = 4, C = c_max | 0.133 | 0.053 | 0.0001 |
+| kmerseek 0.5.0 hp_thomas_dill2, k = 16, C = 2 (best hydrophobic/polar) | 0.050 | 0.021 | 0.0001 |
 
-- kmerseek rows: `~/data/scope/results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv`
-  (sha256 076d0cc8..., 1,520 searches, Sherlock head job 47646307, 2026-10-13), column
-  `auc_ref_db`.
+The same searches in kmerseek 0.4.0, as in the draft of 2026-12-04: hsdm17 0.149 and 0.062
+(then the best single search), sdm12 0.148, protein20 0.127 and 0.051, hp_thomas_dill2 0.048
+and 0.019. All 23 alphabets are in `tables/scope40_results_section_auc.tsv` and Fig. Xa,b.
+
+- kmerseek 0.5.0 rows: `~/data/scope/results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv`
+  (sha256 3c116ea7..., Sherlock head job 55038462, ended 2026-12-08), column `auc_ref_db`;
+  its protein20 rows are not used.
+- kmerseek 0.5.1 row: `~/data/scope/results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv`
+  (sha256 f613392f..., head job 55162377, 2026-12-08).
+- 0.4.0 values: `results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv`
+  (sha256 076d0cc8..., 1,520 searches, head job 47646307, 2026-10-13). Search by search,
+  0.5.0 against 0.4.0 is in PR 229.
 - Combined rows: `results-scope40-alphabet-ksize-v040-combine-lowk` and
   `...-combine-lowk-shuffled-k2-seed1` (head jobs 47944803 and 47944861, 2026-10-15).
 - Foldseek, TEA and MMseqs2: column means of
@@ -254,9 +283,10 @@ Mean share of each query's family members found, pooled list of 5,713 queries (h
 | kmerseek hsdm17, k = 4, C = c_max | 0.143 | 0.173 | 0.210 |
 | kmerseek hp_thomas_dill2, k = 16, C = 2 | 0.039 | 0.055 | 0.075 |
 
-Sensitivity up to the first false positive, kmerseek 0.5.0, for comparison with the 0.4.0 table
-above: sdm12 k = 5, 0.171 family and 0.075 superfamily; hsdm17 k = 4, 0.168 and 0.076; eight
-searches by reported E-value, 0.210 and 0.096.
+Sensitivity up to the first false positive from the PR 232 tables, kmerseek 0.5.0: sdm12
+k = 5, 0.171 family and 0.075 superfamily; hsdm17 k = 4, 0.168 and 0.076; eight searches by
+reported E-value, 0.210 and 0.096 (protein20 not extended). The superfamily values differ from
+the first table (0.071 and 0.072); see item 5a below.
 
 - `tables/scope40_fp_per_query_at.tsv`, `tables/scope40_evalue_check.tsv` and
   `tables/scope40_merge_measured_summary.tsv` on the PR 232 branch (Sherlock array 55164952 and
@@ -283,12 +313,19 @@ searches by reported E-value, 0.210 and 0.096.
 4. **Best k, penalty and ranking column were picked on the benchmark itself.** There is no
    held-out set, which favours kmerseek. Either say so in the text or fix one setting per
    alphabet from another data set.
-5. **Two kmerseek versions are mixed.** The false-positives-per-query text, Figure Y and
-   the check of the combined list are from kmerseek 0.5.0. The first two Results
-   paragraphs, Figure X, the identity bands and the shuffled-query control are still 0.4.0.
-   The 0.5.0 values to move them to are in the table above (best single search sdm12 k = 5
-   at 0.171, eight searches 0.210); 0.5.0 has no shuffled-query run and no identity-band
-   table yet, so that half needs a run before the text can change.
+5. **The eight searches combined are still kmerseek 0.4.0.** Single searches (first Results
+   paragraph, circles of Figure X), the false-positives-per-query text and Figure Y are 0.5.0,
+   with protein20 from 0.5.1 in Figure X. The second and third Results paragraphs, the
+   diamonds of Figure X and panel c are 0.4.0. `make run-v051-combine-lowk-both-sbatch`
+   (PR 229) runs the eight searches and combines them with 0.5.1, with real and with shuffled
+   queries; then `make_scope40_results_figure.py` reads those two folders and the two
+   paragraphs are rewritten. PR 232's 0.210 for the eight searches is from 0.5.0, where the
+   protein20 list was not extended, so it is not used here.
+5a. **Two superfamily values for one search.** For hsdm17 k = 4 the pipeline's score table
+   gives 0.072 (used here) and the PR 232 table gives 0.076; for sdm12 k = 5, 0.071 and 0.075.
+   Family values agree (0.168 and 0.171). Not looked into.
+5b. **protein20 in 0.5.1 has no E-value fit at the two smallest penalties** for k = 4 to 6,
+   where 0.4.0 had one. Not looked into; these are not the best protein20 searches.
 6. **How the 38,267 identity pairs were sampled** (notebook 230) needs one sentence in the
    Methods; this draft did not check it.
 7. **References to resolve against the source, not from memory:** SCOPe 2.08, Foldseek,

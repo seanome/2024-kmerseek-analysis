@@ -6,9 +6,8 @@ Two steps, so the figure can be rebuilt from the repo alone:
   python scripts/make_scope40_results_figure.py --collect   # needs ~/data/scope (see SOURCES)
   python scripts/make_scope40_results_figure.py             # tables/ -> figures/
 
---collect reads the result tables of the kmerseek 0.4 SCOPe40 runs (PR 107, pipeline
-nextflow-runs/scope40-alphabet-ksize-v040 on branch olgabot/scope40-alphabet-ksize-v040) and
-the TEA paper's per-query files for Foldseek, TEA and MMseqs2 (data/tea_scope40_rocx_files), checks
+--collect reads the result tables of the kmerseek SCOPe40 runs (pipeline
+nextflow-runs/scope40-alphabet-ksize-v040) and the TEA paper's per-query files for Foldseek, TEA and MMseqs2 (data/tea_scope40_rocx_files), checks
 each file's sha256, and writes
 
   tables/scope40_results_section_auc.tsv             one row per tool or search and SCOP level
@@ -18,6 +17,12 @@ Every kmerseek AUC is `auc_ref_db`: per query, true positives ranked above the f
 different-fold hit, divided by every true positive in the database, averaged over the 5,713
 queries of the Foldseek and MMseqs2 files (a query with no hit counts as 0). Extension searches
 are ranked by region_evalue, exact searches by jaccard, as in notebook 277.
+
+Versions. The single searches are kmerseek 0.5.0 (PR 229, 22 alphabets) with protein20 from
+0.5.1: 0.5.0 did not extend protein20 regions (kmerseek PR 171), and 0.5.1 changes no other
+alphabet. The eight searches combined, their identity bands and the shuffled-query control
+are still kmerseek 0.4.0 (PR 107) until `make run-v051-combine-lowk-sbatch` and its shuffled
+twin have run; every row's `tool` column names its version.
 """
 
 import argparse
@@ -31,13 +36,18 @@ REPO = Path(__file__).resolve().parents[1]
 DATA = Path.home() / "data/scope"
 AUC_TSV = REPO / "tables/scope40_results_section_auc.tsv"
 BANDS_TSV = REPO / "tables/scope40_results_section_identity_bands.tsv"
-FIG_STEM = REPO / "figures/scope40_results_section_kmerseek_v040_vs_foldseek_mmseqs2"
+FIG_STEM = REPO / "figures/scope40_results_section_kmerseek_vs_foldseek_tea_mmseqs2"
 
 RUN = "results-scope40-alphabet-ksize-v040"
 SOURCES = {
+    # Sherlock /scratch/users/olgabot/scope/<folder>/<file>, head jobs 55038462 and 55162377
     "all_searches": (
-        DATA / f"{RUN}-full-identity/scope40_v040_auc.tsv",
-        "076d0cc81b55acd712bbe98fd6399b9553d41eef8b5c80151c8ebc1636969095",
+        DATA / "results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv",
+        "3c116ea7592c2737e56a80ffef787b07ccf35884965555b3eb8da8304b164f68",
+    ),
+    "protein20_v051": (
+        DATA / "results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv",
+        "f613392f57f664285f27a046171441c6e6ee3a9e88ccd0f4166c439c548fc87e",
     ),
     "combined_auc": (DATA / f"{RUN}-combine-lowk/scope40_v040_combined_auc.tsv", None),
     "combined_bands": (
@@ -59,15 +69,28 @@ ROCX_COLUMN = {"family": "FAM", "superfamily": "SFAM", "fold": "FOLD"}
 # Alphabet size groups, largest first (clear-figures rule 7d).
 GROUPS = [
     ("20 letters", ["protein20"]),
-    ("12 to 18 letters", ["uniprot18", "hsdm17", "wass14", "sdm12", "mmseqs12"]),
+    (
+        "12 to 18 letters",
+        ["massspec18", "uniprot18", "hsdm17", "wass14", "sdm12", "mmseqs12"],
+    ),
     (
         "4 to 8 letters",
-        ["funcgroups8", "gbmr7", "dayhoff6", "wwmj5", "polarity4", "gbmr4"],
+        [
+            "funcgroups8",
+            "gbmr7",
+            "dayhoff6",
+            "wwmj5",
+            "aro_hyd_arg_chg_pol5",
+            "polarity4",
+            "gbmr4",
+            "aro_hyd_chg_pol4",
+        ],
     ),
     (
         "2 or 3 letters\n(hydrophobic/polar)",
         [
             "hp_lehninger_hpc3",
+            "hp_pbotc_1st_ed_hpc3",
             "hp_thomas_dill2",
             "hp_thomas_dill_no_c2",
             "hp_lehninger_c_nonpolar2",
@@ -156,7 +179,7 @@ def collect():
                 dict(
                     group="kmerseek, 8 searches",
                     tool="kmerseek 0.4.0",
-                    label="kmerseek, smallest E-value\nof 8 searches",
+                    label="kmerseek 0.4.0, smallest\nE-value of 8 searches",
                     alphabet=None,
                     ksize=None,
                     setting=r["searches"],
@@ -170,9 +193,22 @@ def collect():
                 )
             )
 
-    searches, src = read_source("all_searches")
+    v050, src_v050 = read_source("all_searches")
+    v051, src_v051 = read_source("protein20_v051")
+    assert v051["alphabet"].unique().to_list() == ["protein20"]
+    # protein20 comes from 0.5.1 only; the 0.5.0 protein20 rows are dropped, not mixed in.
+    searches = pl.concat(
+        [
+            v050.filter(pl.col("alphabet") != "protein20").with_columns(
+                tool=pl.lit("kmerseek 0.5.0"), source=pl.lit(src_v050)
+            ),
+            v051.with_columns(tool=pl.lit("kmerseek 0.5.1"), source=pl.lit(src_v051)),
+        ],
+        how="vertical_relaxed",
+    )
     n = searches.select("alphabet", "ksize", "setting").unique().height
-    assert n == 1520, n
+    assert n == 1696, n
+    assert searches["alphabet"].n_unique() == sum(len(a) for _, a in GROUPS) == 23
     ranked = searches.filter(
         (pl.col("status") == "ok")
         & (
@@ -196,7 +232,7 @@ def collect():
                 rows.append(
                     dict(
                         group=group,
-                        tool="kmerseek 0.4.0",
+                        tool=top["tool"],
                         label=f"{alphabet}, k = {top['ksize']}, {SETTING_WORDS[top['setting']]}",
                         alphabet=alphabet,
                         ksize=top["ksize"],
@@ -207,7 +243,7 @@ def collect():
                         n_queries=r["n_queries_ref"],
                         n_queries_with_hits=r["n_ref_with_hits"],
                         auc=r["auc_ref_db"],
-                        source=src,
+                        source=top["source"],
                     )
                 )
     auc = pl.DataFrame(rows, infer_schema_length=None)
@@ -267,7 +303,7 @@ def draw():
                 "MMseqs2 (sequence)",
             ],
         ),
-        ("", ["kmerseek, smallest E-value\nof 8 searches"]),
+        ("", ["kmerseek 0.4.0, smallest\nE-value of 8 searches"]),
     ]
     fam = auc.filter(pl.col("level") == "family")
     for group, alphabets in GROUPS:
@@ -288,7 +324,7 @@ def draw():
     n_marks = 0
 
     fig = plt.figure(
-        figsize=(pf.TWO_COLUMN_MM * pf.MM, 112 * pf.MM), layout="constrained"
+        figsize=(pf.TWO_COLUMN_MM * pf.MM, 128 * pf.MM), layout="constrained"
     )
     grid = fig.add_gridspec(1, 3, width_ratios=[1, 1, 0.95])
     ax_f = fig.add_subplot(grid[0])
@@ -434,7 +470,7 @@ def draw():
             marker="o",
             color=blue,
             markersize=3.5,
-            label="kmerseek 0.4.0, one search (the alphabet's best k)",
+            label="kmerseek 0.5.0, one search (the alphabet's best k); protein20 is 0.5.1",
         ),
         Line2D(
             [],
