@@ -41,7 +41,7 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
-.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch fp-per-query-sbatch merge-measured-sbatch run-sbatch watch stop
+.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch fp-per-query-sbatch merge-measured-sbatch run-evalue-fit-sbatch run-sbatch watch stop
 
 # tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
 # TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
@@ -72,6 +72,7 @@ test:
 	$(PYTHON) $(MAKEFILE_DIR)/tests/test_score_hitlist.py
 	$(PYTHON) $(MAKEFILE_DIR)/tests/test_scope40_curves.py
 	$(PYTHON) $(MAKEFILE_DIR)/tests/test_scope40_merge_measured.py
+	$(PYTHON) $(MAKEFILE_DIR)/tests/test_scope40_run_evalue_fit.py
 
 lint:
 	$(LINT_NF) lint $(MAKEFILE_DIR)/main.nf $(MAKEFILE_DIR)/nextflow.config
@@ -142,6 +143,18 @@ merge-measured-sbatch:
 	mkdir -p $(OUTDIR)/merged_measured
 	HERE=$(MAKEFILE_DIR) OUT=$(OUTDIR) PAIRS=$(V050_PAIRS) sbatch --export=ALL \
 	  --output=$(OUTDIR)/merged_measured/%j.log $(MAKEFILE_DIR)/curves/merge_measured.sbatch
+
+# Two numbers fitted to each kmerseek search's run E-value on half the benchmark queries and
+# checked on the other half (bin/scope40_run_evalue_fit.py), over the 24 searches of
+# curves/tasks_run_evalue_fit.tsv. Files go to $(OUTDIR)/run_evalue_fit.
+# FIT_ARRAY picks tasks, for a pilot: make run-evalue-fit-sbatch FIT_ARRAY=1,4,8
+FIT_ARRAY ?=
+run-evalue-fit-sbatch:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	mkdir -p $(OUTDIR)/run_evalue_fit/logs
+	n=$$(wc -l < $(MAKEFILE_DIR)/curves/tasks_run_evalue_fit.tsv); \
+	 HERE=$(MAKEFILE_DIR) OUT=$(OUTDIR) sbatch --array=$(if $(FIT_ARRAY),$(FIT_ARRAY),1-$$n) --export=ALL \
+	   --output=$(OUTDIR)/run_evalue_fit/logs/%A_%a.log $(MAKEFILE_DIR)/curves/run_evalue_fit.sbatch
 
 run-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
