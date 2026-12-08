@@ -41,7 +41,7 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
-.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch fp-per-query-sbatch run-sbatch watch stop
+.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch fp-per-query-sbatch merge-measured-sbatch run-sbatch watch stop
 
 # tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
 # TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
@@ -71,6 +71,7 @@ tea-env:
 test:
 	$(PYTHON) $(MAKEFILE_DIR)/tests/test_score_hitlist.py
 	$(PYTHON) $(MAKEFILE_DIR)/tests/test_scope40_curves.py
+	$(PYTHON) $(MAKEFILE_DIR)/tests/test_scope40_merge_measured.py
 
 lint:
 	$(LINT_NF) lint $(MAKEFILE_DIR)/main.nf $(MAKEFILE_DIR)/nextflow.config
@@ -131,6 +132,16 @@ fp-per-query-sbatch:
 	 TASKS=$(MAKEFILE_DIR)/curves/tasks_fp_per_query.tsv \
 	 sbatch --array=$(if $(FP_ARRAY),$(FP_ARRAY),1-$$n) --mem=48G --time=30:00 --export=ALL \
 	   --output=$(OUTDIR)/fp_per_query/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
+
+# The draft's eight kmerseek searches merged into one list, by reported E-value and by
+# measured different-fold hits per query (bin/scope40_merge_measured.py): one job, files in
+# $(OUTDIR)/merged_measured.
+V050_PAIRS ?= $(SCOPE_DIR)/results-scope40-alphabet-ksize-v050/pairs
+merge-measured-sbatch:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	mkdir -p $(OUTDIR)/merged_measured
+	HERE=$(MAKEFILE_DIR) OUT=$(OUTDIR) PAIRS=$(V050_PAIRS) sbatch --export=ALL \
+	  --output=$(OUTDIR)/merged_measured/%j.log $(MAKEFILE_DIR)/curves/merge_measured.sbatch
 
 run-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
