@@ -2485,8 +2485,12 @@ run-midi-plus-hp-k35-k40: prefetch-images
 # chromosomes) in place of the 998, against the same nine targets. The query FASTA, Pfam
 # answer key and structures come from $(M05_DATA)/qfo, /annotations and /structures, the
 # folders `make run` reads. Three things differ from the other two sets:
-#   * M05_COMBOS has no default and must be passed. The query load is about 21 times the
-#     998-protein run, so pick the settings from that run's scores first.
+#   * Its default settings are the six two-letter hydrophobic/polar alphabets at even k
+#     from 18 to 30, 42 settings (Olga, 2026-12-08). In the extended 998-protein run their
+#     median Fmax peaks at k 27 to 30 and falls from k 31 on
+#     (tables/midi_plus_05_extend_full_median_fmax.csv). The 998-protein runs used odd k
+#     and 30, so k 18 to 28 even have no score, index, memory or time record yet. Pass
+#     M05_COMBOS to run other settings. The query load is about 21 times the 998-protein run.
 #   * Its own outdir, results-0.5-<mode>-genome beside results/. kmerseekSearch stores
 #     human_vs_<species>...regions.parquet under the outdir with no record of the query
 #     set in the name, so sharing an outdir with a 998-protein run would hand back that
@@ -2532,10 +2536,13 @@ M05_FULL_COMBOS := $(subst $(hplong_space),$(comma),$(strip \
                    $(foreach k,5 6 7 8 9 10,protein20:$(k)) \
                    $(foreach k,9 11 13 15 17 19 21,dayhoff6:$(k)) \
                    $(foreach a,$(M05_HP),$(foreach k,$(M05_HP_K),$(a):$(k)))))
+M05_GENOME_HP_K := 18 20 22 24 26 28 30
+M05_GENOME_COMBOS := $(subst $(hplong_space),$(comma),$(strip \
+                     $(foreach a,$(M05_HP),$(foreach k,$(M05_GENOME_HP_K),$(a):$(k)))))
 M05_PILOT_COMBOS := protein20:5,dayhoff6:9,hp_thomas_dill2:19,hp_thomas_dill2:30
 m05_pilot    = $(filter pilot,$(M05_SET))
 m05_genome   = $(filter genome,$(M05_SET))
-M05_COMBOS  ?= $(if $(m05_pilot),$(M05_PILOT_COMBOS),$(if $(m05_genome),,$(M05_FULL_COMBOS)))
+M05_COMBOS  ?= $(if $(m05_pilot),$(M05_PILOT_COMBOS),$(if $(m05_genome),$(M05_GENOME_COMBOS),$(M05_FULL_COMBOS)))
 M05_TARGETS ?= $(if $(m05_pilot),mouse$(comma)zebrafish,$(MIDI_TARGETS))
 M05_NAME     = midi-plus-0.5-$(M05_MODE)$(if $(m05_pilot),-pilot,)$(if $(m05_genome),-genome,)
 # Folder that holds the query's qfo/, annotations/ and structures/.
@@ -2553,7 +2560,7 @@ run-midi-plus-0.5: prefetch-images
 	@case "$(M05_MODE)" in exact|extend) ;; *) echo "  M05_MODE must be exact or extend, not '$(M05_MODE)'"; exit 1;; esac
 	@case "$(M05_SET)" in full|pilot|genome) ;; *) echo "  M05_SET must be full, pilot or genome, not '$(M05_SET)'"; exit 1;; esac
 	@test -n "$(M05_COMBOS)" || \
-	  { echo "  M05_SET=genome needs M05_COMBOS=<alphabet:k,...>: choose the settings from the 998-protein run"; exit 1; }
+	  { echo "  M05_COMBOS is empty: pass M05_COMBOS=<alphabet:k,...>"; exit 1; }
 	@test -d "$(M05_QUERY_DATA)/qfo" || \
 	  { echo "  no $(M05_QUERY_DATA)/qfo; set M05_MAIN to the clone that ran run-midi-plus"; exit 1; }
 	mkdir -p run-$(M05_NAME)
