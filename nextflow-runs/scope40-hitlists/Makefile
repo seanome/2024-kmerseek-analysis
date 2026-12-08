@@ -50,7 +50,7 @@ NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
 .PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch \
-        tasks-true-pairs-controls true-pairs-controls-sbatch ploop-counts-sbatch run-sbatch watch stop
+        tasks-true-pairs-controls true-pairs-controls-sbatch ploop-counts-sbatch ploop-counts-hp-k20-30-sbatch run-sbatch watch stop
 
 # tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
 # TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
@@ -199,12 +199,20 @@ true-pairs-controls-sbatch:
 # 344 of 15,177 queries as it reads, where that run (array 55162554) loaded every row and
 # peaked at 26 GB and 74 s per task.
 QUERY_SF ?= c.37.1
+# PLOOP_TASKS: the searches to count. ploop-counts-hp-k20-30-sbatch counts the hydrophobic-polar
+# alphabets at k = 20 to 30 (even), setting c2, from the kmerseek 0.5.0 hit lists already on
+# Sherlock (hp_lehninger_hpc3 stops at k 28: its k_max is 29), and the one shuffled-query
+# search that exists at these k (hp_kyte_doolittle2 k 20).
+PLOOP_TASKS ?= $(MAKEFILE_DIR)/curves/tasks_ploop_counts.tsv
+ploop-counts-hp-k20-30-sbatch:
+	$(MAKE) ploop-counts-sbatch PLOOP_TASKS=$(MAKEFILE_DIR)/curves/tasks_ploop_counts_hp_k20_30.tsv
+
 ploop-counts-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
 	mkdir -p $(OUTDIR)/curves/logs
-	n=$$(wc -l < $(MAKEFILE_DIR)/curves/tasks_ploop_counts.tsv); \
+	n=$$(wc -l < $(PLOOP_TASKS)); \
 	 sbatch --array=1-$$n \
-	   --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR),TASKS=$(MAKEFILE_DIR)/curves/tasks_ploop_counts.tsv,QUERY_SF=$(QUERY_SF) \
+	   --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR),TASKS=$(PLOOP_TASKS),QUERY_SF=$(QUERY_SF) \
 	   --output=$(OUTDIR)/curves/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
 
 run-sbatch:
