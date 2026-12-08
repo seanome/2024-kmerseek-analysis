@@ -43,7 +43,9 @@ The benchmark's own script has `-e 10000`
 The two means are over different query sets: 5,737 queries in this run and 5,713 in
 `mmseqs.rocx`. All 5,713 are among the 5,737 of `tea_all.rocx`; 24 are missing. For 38 of the
 shared queries the two paper files give different family sizes (`FAMCNT`), so the paper's
-MMseqs2 search may have used a different set of domains. The 2026-12-08 run with `-e 10000` scored 0.328 / 0.130 / 0.000 again (`tables/scope40_hitlists_run_2026-12-08_mean_sensitivity.tsv`), so the E-value cutoff is not the cause. Of the 5,713 queries in the paper's file, 2,358 score higher there, 3,040 the same and 315 higher here; on those 5,713 queries alone this run scores family 0.326. Example: from `d2f23a1` the paper's file finds its one family member; here `d1grja1` is not among the top hits. The cause is not known.
+MMseqs2 search may have used a different set of domains. The 2026-12-08 run with `-e 10000` scored 0.328 / 0.130 / 0.000 again (`tables/scope40_hitlists_run_2026-12-08_mean_sensitivity.tsv`), so the E-value cutoff is not the cause. Of the 5,713 queries in the paper's file, 2,358 score higher there, 3,040 the same and 315 higher here; on those 5,713 queries alone this run scores family 0.326. Example: from `d2f23a1` the paper's file finds its one family member; here `d1grja1` is not among the top hits.
+
+The cause is MMseqs2's prefilter, the fast first pass that picks which pairs get aligned (tested 2026-12-08, `tables/scope40_mmseqs2_gap_tests_2026-12-08.tsv`). At `-s 7.5` it passes about 236 targets per query. With the prefilter off (`--prefilter-mode 2`, every pair aligned) the same MMseqs2 scores 0.411 / 0.171 / 0.001, against 0.403 / 0.172 / 0.001 in the paper's file, and the `d2f23a1`-`d1grja1` pair is found at 22 bits. MMseqs2 13.45111 with the benchmark script's exact command scores 0.328 / 0.129 / 0.001, so the version is not the cause. How the paper's file was made is not known; the pipeline still runs the `-s 7.5` search.
 
 The Foldseek database is built from the first NMR model of each file. With every model it
 held 39,611 entries for 15,177 files. One file, `d6a1ia1.ent`, has no coordinates, so the
