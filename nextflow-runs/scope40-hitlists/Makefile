@@ -41,7 +41,7 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
-.PHONY: test lint pdbstyle tea-env score-kmerseek run-sbatch watch stop
+.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch run-sbatch watch stop
 
 # tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
 # TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
@@ -87,6 +87,15 @@ score-kmerseek:
 	bash $(MAKEFILE_DIR)/score_existing_kmerseek.sbatch
 	n=$$(wc -l < $(OUTDIR)/kmerseek/tables.txt); \
 	 cd $(MAKEFILE_DIR)/../.. && sbatch --array=0-$$((n - 1)) nextflow-runs/scope40-hitlists/score_existing_kmerseek.sbatch
+
+# Per-query scores and precision-recall curves from the full hit lists (7 tools and each
+# kmerseek 0.5.0 alphabet's best search at superfamily level): 30 small array tasks.
+curves-sbatch:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	mkdir -p $(OUTDIR)/curves/logs
+	n=$$(wc -l < $(MAKEFILE_DIR)/curves/tasks.tsv); \
+	 sbatch --array=1-$$n --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR) \
+	   --output=$(OUTDIR)/curves/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
 
 run-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
