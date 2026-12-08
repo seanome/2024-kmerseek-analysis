@@ -68,6 +68,62 @@ and different family (n = 22,410; 4,892; 2,072; 314; 2). Grey triangles, same-fa
 with every query shuffled (dipeptide counts kept), the chance level. hp_thomas_dill2 groups
 residues as hydrophobic (ACFILMVWY) and polar (DEGHKNPQRST).
 
+### At one false positive per query kmerseek finds 0.18 of a domain's family, and its E-value is within 3-fold of the measured count
+
+The score above stops at each query's first false positive, so it says nothing about a list
+cut at one score for every query, which is how an E-value threshold is used. We therefore also
+counted false positives directly (kmerseek 0.5.0; PR 232). We pooled the hits of all 5,713
+queries, cut the pooled list at each score, and divided the number of different-fold hits above
+the cut by 5,713. This is an E-value measured on the benchmark: the number of wrong hits a
+query returns at that cut, in the same unit for every tool. At one different-fold hit per query
+the best kmerseek search (sdm12, k = 5) had found 0.176 of each query's family members, the
+eight searches combined 0.219, MMseqs2 0.324, TEA 0.404 and Foldseek 0.727 (Fig. Ya). At 0.1
+per query the values were 0.146, 0.184, 0.300, 0.197 and 0.449; at 10 they were 0.215, 0.269,
+0.344, 0.579 and 0.819. kmerseek stays below MMseqs2 at every cut, and allowing a hundred
+times more false positives adds 0.07 to its family share.
+
+The count also tests kmerseek's own E-value. kmerseek reports the Karlin-Altschul E-value of
+an extended region when it has one, and otherwise the E-value of the longest exact run. At a
+reported region E-value of 1, kmerseek returned 0.33 to 0.67 different-fold hits per query in
+21 of 23 searches (Fig. Yb), so the reported value overstates the measured count by 1.5- to
+3-fold. Two searches were further off: the 20-letter alphabet at k = 4 returned 0.12, and
+gbmr4 at k = 13 returned none (0.01 at a reported E-value of 10). The run E-value taken alone
+was less even: at a reported value of 1 it returned 0.12 different-fold hits per query for the
+20-letter alphabet and 0.99 for the four-letter gbmr4, an 8-fold spread that follows alphabet
+size. Ranking the same hits by another column found fewer family members at one different-fold
+hit per query: 0.173 by region E-value, 0.082 by summed TF-IDF (a score that gives rare k-mers
+more weight), 0.041 by the Poisson P value of the whole query and 0.027 by the Jaccard index
+(hsdm17, k = 4; Supplementary Fig. Y1). The region E-value is the best ranking column kmerseek
+has, and across alphabets it means the same number of false positives to within 3-fold.
+
+### Figure Y
+
+![SCOPe40: share of relatives found against different-fold hits per query](https://raw.githubusercontent.com/seanome/2024-kmerseek-analysis/d09b7253caa9b87225537ad990cd42ec3b287a6f/figures/scope40_fp_per_query_tools_and_kmerseek_v050.png)
+
+**Figure Y. At any number of false positives per query, kmerseek finds fewer SCOPe40
+relatives than MMseqs2, TEA or Foldseek.** Query set and target database are the same 15,177
+SCOPe 2.08 domains at 40% identity. For each tool the hits of 5,713 queries were pooled and
+sorted by score. x axis, hits to a different fold at or above a score cut, divided by 5,713
+(spaced by ratio: the step from 0.1 to 1 takes as much room as the step from 1 to 10). y axis,
+the share of each query's relatives at or above the same cut, averaged over the 5,713 queries
+(0 to 1, higher is better). **a**, Family members. **b**, Same superfamily, different family.
+**c**, Same fold, different superfamily. Thick lines, Foldseek, Foldseek-TM, TEA, 3Di and
+MMseqs2, ranked by bit score. Thin lines, 24 kmerseek 0.5.0 searches ranked by region E-value,
+coloured by the number of letters in the alphabet.
+
+![kmerseek's reported E-value against the measured different-fold hits per query](https://raw.githubusercontent.com/seanome/2024-kmerseek-analysis/d09b7253caa9b87225537ad990cd42ec3b287a6f/figures/scope40_reported_evalue_against_measured_kmerseek_v050.png)
+
+**Figure Yb (panel or supplement, to decide). kmerseek's region E-value is within 3-fold of
+the false positives it returns in 21 of 23 searches.** One line per kmerseek 0.5.0 search.
+x axis, a cut on the reported E-value. y axis, different-fold hits per query with a reported
+E-value at or below the cut. Black diagonal, reported equals measured; grey band, within
+2-fold. **a**, The region E-value. **b**, Only regions with a Karlin-Altschul E-value. **c**,
+Only the E-value of the longest exact run.
+
+Supplementary figures, in PR 232: `figures/scope40_fp_per_query_by_score_column_kmerseek_v050.png`
+(nine ranking columns) and `figures/scope40_fp_per_query_eight_searches_merged_kmerseek_v050.png`
+(the two ways of combining eight searches).
+
 ## Methods
 
 ### SCOPe40 benchmark
@@ -121,6 +177,31 @@ to its first hit from a different class, plus every same-family hit. A query-tar
 then took its smallest region E-value over the eight lists, and the merged list was scored
 as above.
 
+**False positives per query.** For each tool the hits of the 5,713 scored queries were pooled
+into one list and sorted by score, with a different-fold hit placed before a true positive of
+the same score. At every position of a different-fold hit we recorded the number of
+different-fold hits so far divided by 5,713, and the mean over the 5,713 queries of the share
+of each query's true positives so far (the weights and the three levels are those of the score
+above). We report the share at 0.1, 1 and 10 different-fold hits per query. Foldseek,
+Foldseek-TM, TEA, 3Di and MMseqs2 were run on our domain file for this (PR 230) and ranked by
+bit score; kmerseek 0.5.0 was ranked by region E-value. A hit to a different fold counts as
+false even if the two domains are in truth related.
+
+**Reported against measured E-value.** For each kmerseek search and each reported E-value from
+1e-12 to 1e4 (four values per factor of 10) we counted the different-fold hits with a region
+E-value at or below it and divided by 5,713. We did this for all hits, for hits with a
+Karlin-Altschul E-value only, and for the run E-value of every hit. kmerseek's reported
+E-value is used in this paper to rank hits; statements about the number of false positives
+use the measured count.
+
+**Combining searches by measured count.** To check that the combined list does not depend on
+E-values being on one scale across alphabets, we repeated the combination with each hit's
+reported E-value replaced by the different-fold hits per query its own search returns at that
+E-value. The domains were split at random into two halves, and a query in one half took its
+counts from the queries of the other half. Over three random splits the combined family score
+(kmerseek 0.5.0) was 0.2085, 0.2087 and 0.2084, against 0.2104 with reported E-values, and the
+superfamily score 0.094 to 0.095 against 0.096. We kept the reported E-value.
+
 **Shuffled queries.** As a chance control every query was shuffled on its own, keeping its
 residue and dipeptide counts (seed 1), and searched against the unshuffled database. A
 shuffled query keeps its name and SCOPe labels, so every relative it ranks above its first
@@ -158,6 +239,31 @@ Mean sensitivity up to the first false positive over 5,713 queries (higher is be
 - Recomputed for this draft on 2026-12-04 from those files; each value matches notebook 277
   (sections 6, 7 and 9) and `tables/277_scope40_combined_lowk_auc.tsv` on the PR 107 branch.
 
+### False positives per query (kmerseek 0.5.0, PR 232)
+
+Mean share of each query's family members found, pooled list of 5,713 queries (higher is better).
+
+| Tool or search | 0.1 different-fold hits per query | 1 | 10 |
+|---|---|---|---|
+| Foldseek | 0.449 | 0.727 | 0.819 |
+| TEA sensitive | 0.197 | 0.404 | 0.579 |
+| MMseqs2 | 0.300 | 0.324 | 0.344 |
+| kmerseek, smallest reported E-value of 8 searches | 0.184 | 0.219 | 0.269 |
+| kmerseek, smallest measured count of 8 searches (seed 1) | 0.181 | 0.217 | 0.268 |
+| kmerseek sdm12, k = 5, C = c_max (best single search in 0.5.0) | 0.146 | 0.176 | 0.215 |
+| kmerseek hsdm17, k = 4, C = c_max | 0.143 | 0.173 | 0.210 |
+| kmerseek hp_thomas_dill2, k = 16, C = 2 | 0.039 | 0.055 | 0.075 |
+
+Sensitivity up to the first false positive, kmerseek 0.5.0, for comparison with the 0.4.0 table
+above: sdm12 k = 5, 0.171 family and 0.075 superfamily; hsdm17 k = 4, 0.168 and 0.076; eight
+searches by reported E-value, 0.210 and 0.096.
+
+- `tables/scope40_fp_per_query_at.tsv`, `tables/scope40_evalue_check.tsv` and
+  `tables/scope40_merge_measured_summary.tsv` on the PR 232 branch (Sherlock array 55164952 and
+  job 55165134, 2026-12-08).
+- The MMseqs2 values here are from our own run on the 15,177-domain file (PR 230), not from the
+  TEA benchmark's file used in the first table.
+
 ## To settle before this goes into the manuscript
 
 1. **The older SCOPe40 numbers are replaced.** Earlier drafts quoted kmerseek values that
@@ -177,10 +283,19 @@ Mean sensitivity up to the first false positive over 5,713 queries (higher is be
 4. **Best k, penalty and ranking column were picked on the benchmark itself.** There is no
    held-out set, which favours kmerseek. Either say so in the text or fix one setting per
    alphabet from another data set.
-5. **kmerseek 0.4.0, not 0.5.0.** A rerun on 0.5.0 would replace these numbers.
+5. **Two kmerseek versions are mixed.** The false-positives-per-query text, Figure Y and
+   the check of the combined list are from kmerseek 0.5.0. The first two Results
+   paragraphs, Figure X, the identity bands and the shuffled-query control are still 0.4.0.
+   The 0.5.0 values to move them to are in the table above (best single search sdm12 k = 5
+   at 0.171, eight searches 0.210); 0.5.0 has no shuffled-query run and no identity-band
+   table yet, so that half needs a run before the text can change.
 6. **How the 38,267 identity pairs were sampled** (notebook 230) needs one sentence in the
    Methods; this draft did not check it.
 7. **References to resolve against the source, not from memory:** SCOPe 2.08, Foldseek,
    MMseqs2, the TEA benchmark, US-align.
 8. **Figure number and placement**, and whether panel c belongs here or in a supplementary
    figure.
+9. **gbmr4, k = 13 reports E-values about 1,000 times too large** (no different-fold hit at
+   a reported E-value of 1). Not looked into; it is not one of the eight combined searches.
+10. **Whether the reported-against-measured figure is a panel of Figure Y or a
+   supplementary figure.**
