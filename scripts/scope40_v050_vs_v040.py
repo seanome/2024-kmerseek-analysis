@@ -92,6 +92,10 @@ def collect(new_dir, old_path):
     )
     assert out.height == 2 * len(files), (out.height, len(files))
     assert out["fit_v050"].null_count() == 0
+    # fit_state gives the exact label to any fit file it does not recognise (the pipeline
+    # writes "not reported"), so only an exact search may carry it
+    mislabelled = out.filter((pl.col("fit_v050") == "exact search, no fit needed") != (pl.col("setting") == "exact"))
+    assert mislabelled.height == 0, mislabelled.select(KEY + ["fit_v050"]).unique()
     # a search 0.4.0 scored must have its 0.4.0 value
     assert out.filter((pl.col("v040") == "scored") & pl.col("auc_v040").is_null()).height == 0
     TABLE.parent.mkdir(exist_ok=True)
