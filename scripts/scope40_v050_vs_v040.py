@@ -12,8 +12,8 @@ the figure is a count of finished searches.
 Inputs
   --new   folder of <alphabet>.k<k>.<setting>.auc.tsv and .fit.txt copied from Sherlock
           /scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/scores
-          (default ~/data/scope/results-scope40-alphabet-ksize-v050-partial-2026-12-07,
-          copied 2026-12-07 13:50 with 695 of 1,696 searches finished)
+          (default ~/data/scope/results-scope40-alphabet-ksize-v050-scores-2026-12-08,
+          copied 2026-12-08 after the run ended, all 1,696 searches)
   --old   ~/data/scope/results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv
 
 Outputs
@@ -29,7 +29,7 @@ from pathlib import Path
 import polars as pl
 
 REPO = Path(__file__).resolve().parents[1]
-NEW = Path.home() / "data/scope/results-scope40-alphabet-ksize-v050-partial-2026-12-07"
+NEW = Path.home() / "data/scope/results-scope40-alphabet-ksize-v050-scores-2026-12-08"
 OLD = Path.home() / "data/scope/results-scope40-alphabet-ksize-v040-full-identity/scope40_v040_auc.tsv"
 TABLE = REPO / "tables/scope40_v050_vs_v040_per_search.tsv"
 FIGURE = REPO / "figures/scope40_v050_vs_v040_per_search"
@@ -122,7 +122,7 @@ def summarise(t):
         ).sort("fit_v050"))
     with pl.Config(tbl_rows=12, tbl_cols=12, tbl_width_chars=200):
         show = KEY + ["fit_v050", "v040", "auc_v040", "auc_v050", "difference"]
-        print("\nfamily, best 0.5.0 searches so far")
+        print("\nfamily, best 0.5.0 searches")
         print(fam.sort("auc_v050", descending=True).select(show).head(8))
         print("family, largest drops")
         print(fam.sort("difference", nulls_last=True).select(show).head(6))
@@ -185,6 +185,6 @@ if __name__ == "__main__":
     args = p.parse_args()
     if args.collect:
         collect(args.new, args.old)
-    table = pl.read_csv(TABLE, separator="\t")
+    table = pl.read_csv(TABLE, separator="\t", infer_schema_length=None)
     summarise(table)
     draw(table)
