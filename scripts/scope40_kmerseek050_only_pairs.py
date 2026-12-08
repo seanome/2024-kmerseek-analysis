@@ -112,6 +112,15 @@ def main():
     n = t.group_by("queries").agg(pl.col("setting").n_unique())
     print("searches with a count, by query set: "
           + ", ".join(f"{q} {dict(n.iter_rows()).get(q, 0)}" for q in PREFIX))
+    lacking = [q for q in CONTROLS if q not in set(t["queries"].unique())]
+    if lacking:
+        # Measured with kmerseek 0.4.0 (tables/scope40_kmerseek_only_pairs.tsv): shuffled
+        # queries gave 897 such pairs against 2,207 real over 16 searches, and for
+        # hp_thomas_dill2 80 to 92 real against 68 to 72 shuffled, which is chance level.
+        print(f"READ WITH CARE: no {' or '.join(lacking)}-query counts yet, so the real-query counts "
+              "below are NOT evidence that kmerseek finds these pairs for a biological reason. With "
+              "kmerseek 0.4.0, shuffled queries gave 897 such pairs against 2,207 real over 16 "
+              "searches, and for hp_thomas_dill2 80 to 92 real against 68 to 72 shuffled (chance level).")
     # Side by side: one row per search, one column per query set and level. null = no file.
     wide = (t.with_columns((pl.col("queries") + " " + pl.col("level")).alias("column"))
             .pivot(on="column", index="setting", values="pairs_no_other_tool_finds"))

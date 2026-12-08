@@ -187,7 +187,13 @@ def draw(t):
     ncol = max(len(marks), len(patches))
     blank = Line2D([], [], linestyle="", label="")
     pad = lambda handles: handles + [blank] * (ncol - len(handles))  # noqa: E731
-    fig.legend(handles=[h for pair in zip(pad(marks), pad(patches)) for h in pair],
+    # Said on the figure itself: without the chance counts a real-query count proves nothing.
+    lacking = [q for q in QUERY_SETS if q not in present]
+    warning = ("Chance level is not measured yet: the same searches with "
+               + " and with ".join(f"{q} queries" for q in lacking)
+               + " have not been run,\nso a count here may be no higher than chance.") if lacking else None
+    fig.legend(handles=[h for pair in zip(pad(marks), pad(patches)) for h in pair], title=warning,
+               title_fontproperties={"weight": "bold"},
                loc="outside upper center", ncol=ncol, columnspacing=1.5, handletextpad=0.4)
 
     # Place the k column just right of the widest alphabet name and the penalty column just
