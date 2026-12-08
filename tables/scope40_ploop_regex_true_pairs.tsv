@@ -1,0 +1,13 @@
+pattern	query_superfamily	true_pairs_pattern_reports	of_those_found_by_the_7_tools	of_those_found_only_by_kmerseek	of_those_found_by_no_search	true_pairs_pattern_credited_by_benchmark_rule	true_pairs_that_exist	found_by_the_7_tools	found_by_kmerseek	found_by_the_7_tools_or_kmerseek
+GK[ST]	all superfamilies	86982	22652	767	63563	0				
+GK[ST]	c.37.1	71556	13816	744	56996	0	117992	19355	3751	20199
+G.{4}GK[ST]	all superfamilies	43596	10100	623	32873	0				
+G.{4}GK[ST]	c.37.1	43472	10001	623	32848	0	117992	19355	3751	20199
+[AG].{4}GK[ST]	all superfamilies	56932	11919	693	44320	0				
+[AG].{4}GK[ST]	c.37.1	56406	11614	693	44099	0	117992	19355	3751	20199
+G.G..G	all superfamilies	41988	24863	141	16984	0				
+G.G..G	c.2.1	17822	6781	44	10997	0	138012	59201	16668	59400
+G.G..G	c.3.1	2970	1949	74	947	0	5402	3205	593	3289
+G.G..[GA]	all superfamilies	98696	56141	223	42332	0				
+G.G..[GA]	c.2.1	37056	13423	79	23554	0	138012	59201	16668	59400
+G.G..[GA]	c.3.1	3782	2417	75	1290	0	5402	3205	593	3289
