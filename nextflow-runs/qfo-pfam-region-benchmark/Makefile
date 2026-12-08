@@ -2485,12 +2485,15 @@ run-midi-plus-hp-k35-k40: prefetch-images
 # chromosomes) in place of the 998, against the same nine targets. The query FASTA, Pfam
 # answer key and structures come from $(M05_DATA)/qfo, /annotations and /structures, the
 # folders `make run` reads. Three things differ from the other two sets:
-#   * Its default settings are the six two-letter hydrophobic/polar alphabets at even k
-#     from 18 to 30, 42 settings (Olga, 2026-12-08). In the extended 998-protein run their
-#     median Fmax peaks at k 27 to 30 and falls from k 31 on
-#     (tables/midi_plus_05_extend_full_median_fmax.csv). The 998-protein runs used odd k
-#     and 30, so k 18 to 28 even have no score, index, memory or time record yet. Pass
-#     M05_COMBOS to run other settings. The query load is about 21 times the 998-protein run.
+#   * Its default settings are the 16 that the Botryllus against Swiss-Prot run of
+#     2026-10-28 used for this benchmark's eight alphabets (Olga, 2026-12-08): two k per
+#     alphabet, chosen there to carry about as many bits per k-mer as protein20 at k = 6
+#     and k = 7 (about 25 and 29 bits). For the two-letter alphabets that is k 25 to 31,
+#     where their median Fmax peaks in the extended 998-protein run
+#     (tables/midi_plus_05_extend_full_median_fmax.csv). Four of the 16 were not in the
+#     998-protein runs and have no score, index, memory or time record yet: dayhoff6 k12
+#     and k14, hp_thomas_dill2 k26 and hp_thomas_dill_no_c2 k26. Pass M05_COMBOS to run
+#     other settings. The query load is about 21 times the 998-protein run.
 #   * Its own outdir, results-0.5-<mode>-genome beside results/. kmerseekSearch stores
 #     human_vs_<species>...regions.parquet under the outdir with no record of the query
 #     set in the name, so sharing an outdir with a 998-protein run would hand back that
@@ -2536,9 +2539,14 @@ M05_FULL_COMBOS := $(subst $(hplong_space),$(comma),$(strip \
                    $(foreach k,5 6 7 8 9 10,protein20:$(k)) \
                    $(foreach k,9 11 13 15 17 19 21,dayhoff6:$(k)) \
                    $(foreach a,$(M05_HP),$(foreach k,$(M05_HP_K),$(a):$(k)))))
-M05_GENOME_HP_K := 18 20 22 24 26 28 30
 M05_GENOME_COMBOS := $(subst $(hplong_space),$(comma),$(strip \
-                     $(foreach a,$(M05_HP),$(foreach k,$(M05_GENOME_HP_K),$(a):$(k)))))
+                     protein20:6 protein20:7 dayhoff6:12 dayhoff6:14 \
+                     hp_pbotc_1st_ed2:25 hp_pbotc_1st_ed2:29 \
+                     hp_thomas_dill2:26 hp_thomas_dill2:30 \
+                     hp_thomas_dill_no_c2:26 hp_thomas_dill_no_c2:30 \
+                     hp_lehninger2:25 hp_lehninger2:29 \
+                     hp_lehninger_c_nonpolar2:25 hp_lehninger_c_nonpolar2:29 \
+                     hp_kyte_doolittle2:27 hp_kyte_doolittle2:31))
 M05_PILOT_COMBOS := protein20:5,dayhoff6:9,hp_thomas_dill2:19,hp_thomas_dill2:30
 m05_pilot    = $(filter pilot,$(M05_SET))
 m05_genome   = $(filter genome,$(M05_SET))
