@@ -1,0 +1,92 @@
+foldseek	/scratch/users/olgabot/scope/results-scope40-hitlists/hits/foldseek.default.real.hits.tsv.gz	bits	--higher-first	--fix-names	
+foldseek_tm	/scratch/users/olgabot/scope/results-scope40-hitlists/hits/foldseek_tm.default.real.hits.tsv.gz	bits	--higher-first	--fix-names	
+3di_sensitive	/scratch/users/olgabot/scope/results-scope40-hitlists/hits/3di_sensitive.default.real.hits.tsv.gz	bits	--higher-first	--fix-names	
+3di_exact	/scratch/users/olgabot/scope/results-scope40-hitlists/hits/3di_exact.default.real.hits.tsv.gz	bits	--higher-first	--fix-names	
+tea_sensitive	/scratch/users/olgabot/scope/results-scope40-hitlists/hits/tea_sensitive.default.real.hits.tsv.gz	bits	--higher-first		
+tea_exact	/scratch/users/olgabot/scope/results-scope40-hitlists/hits/tea_exact.default.real.hits.tsv.gz	bits	--higher-first		
+mmseqs2	/scratch/users/olgabot/scope/results-scope40-hitlists/hits/mmseqs2_seqseq.s7.5.real.hits.tsv.gz	bits	--higher-first		
+kmerseek.hsdm17.k4.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.sdm12.k5.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/sdm12.k5.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.mmseqs12.k5.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/mmseqs12.k5.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.dayhoff6.k6.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/dayhoff6.k6.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.uniprot18.k4.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/uniprot18.k4.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.wass14.k4.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/wass14.k4.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.wwmj5.k7.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/wwmj5.k7.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.gbmr4.k13.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/gbmr4.k13.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.massspec18.k4.c_min_x1.1	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/massspec18.k4.c_min_x1.1.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/aro_hyd_chg_pol4.k8.c_min_x1.1.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.protein20.k4.exact	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/protein20.k4.exact.pairs.parquet	jaccard	--higher-first		
+kmerseek.hp_thomas_dill2.k16.c2	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.hp_thomas_dill_no_c2.k16.c2	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill_no_c2.k16.c2.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/aro_hyd_arg_chg_pol5.k8.c_min_x1.1.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.funcgroups8.k7.c_min_x1.1	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/funcgroups8.k7.c_min_x1.1.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_pbotc_1st_ed_hpc3.k15.c2.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.gbmr7.k11.c_min_x1.1	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/gbmr7.k11.c_min_x1.1.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.polarity4.k9.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/polarity4.k9.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_lehninger_c_nonpolar2.k15.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_pbotc_1st_ed2.k17.c_opt.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.hp_kyte_doolittle2.k17.c2	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_kyte_doolittle2.k17.c2.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.hp_lehninger2.k15.c2	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_lehninger2.k15.c2.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.hp_lehninger_hpc3.k15.c2	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_lehninger_hpc3.k15.c2.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.protein20.k4.c_max	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/protein20.k4.c_max.pairs.parquet	region_evalue	--lower-first		--evalue-grid
+kmerseek.hsdm17.k4.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.hsdm17.k4.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.sdm12.k5.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/sdm12.k5.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.sdm12.k5.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/sdm12.k5.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.mmseqs12.k5.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/mmseqs12.k5.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.mmseqs12.k5.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/mmseqs12.k5.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.dayhoff6.k6.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/dayhoff6.k6.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.dayhoff6.k6.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/dayhoff6.k6.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.uniprot18.k4.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/uniprot18.k4.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.uniprot18.k4.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/uniprot18.k4.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.wass14.k4.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/wass14.k4.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.wass14.k4.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/wass14.k4.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.wwmj5.k7.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/wwmj5.k7.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.wwmj5.k7.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/wwmj5.k7.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.gbmr4.k13.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/gbmr4.k13.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.gbmr4.k13.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/gbmr4.k13.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.massspec18.k4.c_min_x1.1.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/massspec18.k4.c_min_x1.1.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.massspec18.k4.c_min_x1.1.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/massspec18.k4.c_min_x1.1.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/aro_hyd_chg_pol4.k8.c_min_x1.1.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/aro_hyd_chg_pol4.k8.c_min_x1.1.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.protein20.k4.exact.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/protein20.k4.exact.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.hp_thomas_dill2.k16.c2.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.hp_thomas_dill2.k16.c2.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.hp_thomas_dill_no_c2.k16.c2.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill_no_c2.k16.c2.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.hp_thomas_dill_no_c2.k16.c2.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill_no_c2.k16.c2.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/aro_hyd_arg_chg_pol5.k8.c_min_x1.1.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/aro_hyd_arg_chg_pol5.k8.c_min_x1.1.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.funcgroups8.k7.c_min_x1.1.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/funcgroups8.k7.c_min_x1.1.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.funcgroups8.k7.c_min_x1.1.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/funcgroups8.k7.c_min_x1.1.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_pbotc_1st_ed_hpc3.k15.c2.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_pbotc_1st_ed_hpc3.k15.c2.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.gbmr7.k11.c_min_x1.1.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/gbmr7.k11.c_min_x1.1.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.gbmr7.k11.c_min_x1.1.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/gbmr7.k11.c_min_x1.1.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.polarity4.k9.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/polarity4.k9.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.polarity4.k9.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/polarity4.k9.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_lehninger_c_nonpolar2.k15.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_lehninger_c_nonpolar2.k15.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_pbotc_1st_ed2.k17.c_opt.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_pbotc_1st_ed2.k17.c_opt.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.hp_kyte_doolittle2.k17.c2.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_kyte_doolittle2.k17.c2.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.hp_kyte_doolittle2.k17.c2.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_kyte_doolittle2.k17.c2.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.hp_lehninger2.k15.c2.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_lehninger2.k15.c2.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.hp_lehninger2.k15.c2.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_lehninger2.k15.c2.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.hp_lehninger_hpc3.k15.c2.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_lehninger_hpc3.k15.c2.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.hp_lehninger_hpc3.k15.c2.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_lehninger_hpc3.k15.c2.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.protein20.k4.c_max.by_region_ka_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/protein20.k4.c_max.pairs.parquet	region_ka_evalue	--lower-first		--evalue-grid
+kmerseek.protein20.k4.c_max.by_region_run_evalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/protein20.k4.c_max.pairs.parquet	region_run_evalue	--lower-first		--evalue-grid
+kmerseek.hsdm17.k4.c_max.by_region_ka_bits	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	region_ka_bits	--higher-first		
+kmerseek.hsdm17.k4.c_max.by_region_tfidf	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	region_tfidf	--higher-first		
+kmerseek.hsdm17.k4.c_max.by_region_mean_idf	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	region_mean_idf	--higher-first		
+kmerseek.hsdm17.k4.c_max.by_region_tail_probability	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	region_tail_probability	--lower-first		
+kmerseek.hsdm17.k4.c_max.by_query_poisson_pvalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	query_poisson_pvalue	--lower-first		
+kmerseek.hsdm17.k4.c_max.by_jaccard	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	jaccard	--higher-first		
+kmerseek.hsdm17.k4.c_max.by_containment	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hsdm17.k4.c_max.pairs.parquet	containment	--higher-first		
+kmerseek.hp_thomas_dill2.k16.c2.by_region_ka_bits	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	region_ka_bits	--higher-first		
+kmerseek.hp_thomas_dill2.k16.c2.by_region_tfidf	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	region_tfidf	--higher-first		
+kmerseek.hp_thomas_dill2.k16.c2.by_region_mean_idf	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	region_mean_idf	--higher-first		
+kmerseek.hp_thomas_dill2.k16.c2.by_region_tail_probability	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	region_tail_probability	--lower-first		
+kmerseek.hp_thomas_dill2.k16.c2.by_query_poisson_pvalue	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	query_poisson_pvalue	--lower-first		
+kmerseek.hp_thomas_dill2.k16.c2.by_jaccard	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	jaccard	--higher-first		
+kmerseek.hp_thomas_dill2.k16.c2.by_containment	/scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050/pairs/hp_thomas_dill2.k16.c2.pairs.parquet	containment	--higher-first		

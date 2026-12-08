@@ -41,7 +41,7 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
-.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch run-sbatch watch stop
+.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch fp-per-query-sbatch run-sbatch watch stop
 
 # tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
 # TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
@@ -70,6 +70,7 @@ tea-env:
 
 test:
 	$(PYTHON) $(MAKEFILE_DIR)/tests/test_score_hitlist.py
+	$(PYTHON) $(MAKEFILE_DIR)/tests/test_scope40_curves.py
 
 lint:
 	$(LINT_NF) lint $(MAKEFILE_DIR)/main.nf $(MAKEFILE_DIR)/nextflow.config
@@ -111,6 +112,25 @@ true-pairs-sbatch:
 	 sbatch --array=1-$$n \
 	   --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR),TASKS=$(MAKEFILE_DIR)/curves/tasks_true_pairs.tsv,EXTRA=--true-pairs-out \
 	   --output=$(OUTDIR)/curves/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
+
+# Relatives found against different-fold hits per query, and for kmerseek the reported
+# E-value against that measured count (scope40_curves.py --fp-per-query --evalue-grid), over
+# curves/tasks_fp_per_query.tsv: the 30 searches of curves-sbatch, protein20 k4 c_max, each
+# kmerseek search ranked by region_ka_evalue and by region_run_evalue alone, and two searches
+# ranked by seven other score columns. Files go to $(OUTDIR)/fp_per_query. Queries: the 5,713
+# of the Foldseek paper's score file. Memory and time from array 55162554, which read the same
+# largest table (dayhoff6.k6.c_max, 10.6 GB) and peaked at 26 GB and 74 s per task.
+# FP_ARRAY picks tasks, for a pilot: make fp-per-query-sbatch FP_ARRAY=7,8,19
+FP_ARRAY ?=
+FP_EXTRA := --fp-per-query --only-new --queries $(MAKEFILE_DIR)/../../data/tea_scope40_rocx_files/foldseek.rocx
+fp-per-query-sbatch:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	mkdir -p $(OUTDIR)/fp_per_query/logs
+	n=$$(wc -l < $(MAKEFILE_DIR)/curves/tasks_fp_per_query.tsv); \
+	 HERE=$(MAKEFILE_DIR) OUT=$(OUTDIR) SUBDIR=fp_per_query EXTRA="$(FP_EXTRA)" \
+	 TASKS=$(MAKEFILE_DIR)/curves/tasks_fp_per_query.tsv \
+	 sbatch --array=$(if $(FP_ARRAY),$(FP_ARRAY),1-$$n) --mem=48G --time=30:00 --export=ALL \
+	   --output=$(OUTDIR)/fp_per_query/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
 
 run-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }

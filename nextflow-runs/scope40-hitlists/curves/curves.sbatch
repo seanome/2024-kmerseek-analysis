@@ -12,16 +12,19 @@ set -euo pipefail
 ml python/3.12.1
 HERE=${HERE:?set by make curves-sbatch}
 OUT=${OUT:?set by make curves-sbatch}
-# Optional, set by `make true-pairs-sbatch`: TASKS, another task list; EXTRA, more options
-# for scope40_curves.py.
+# Optional, set by `make true-pairs-sbatch` and `make fp-per-query-sbatch`: TASKS, another
+# task list (a sixth column holds options for that task alone); EXTRA, more options for
+# scope40_curves.py; SUBDIR, the folder under OUT the files go to.
 TASKS=${TASKS:-$HERE/curves/tasks.tsv}
 EXTRA=${EXTRA:-}
+SUBDIR=${SUBDIR:-curves}
 line=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$TASKS")
 name=$(printf '%s' "$line" | cut -f1)
 hits=$(printf '%s' "$line" | cut -f2)
 score=$(printf '%s' "$line" | cut -f3)
 dir=$(printf '%s' "$line" | cut -f4)
 fixn=$(printf '%s' "$line" | cut -f5)
+more=$(printf '%s' "$line" | cut -f6)
 export POLARS_MAX_THREADS=8
 "$SCRATCH/venvs/nb275/bin/python" "$HERE/bin/scope40_curves.py" --domains "$OUT/scope_domains.tsv" \
-    --hits "$hits" --score "$score" $dir $fixn --name "$name" --outdir "$OUT/curves" $EXTRA
+    --hits "$hits" --score "$score" $dir $fixn $more --name "$name" --outdir "$OUT/$SUBDIR" $EXTRA

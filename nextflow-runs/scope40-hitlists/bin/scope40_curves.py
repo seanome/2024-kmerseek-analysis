@@ -33,15 +33,34 @@ when the sixth character is a dot.
 ranks above its query's first different-fold hit, for every query in the domain list (not
 only the benchmark queries): query, target, label (family, superfamily or fold).
 
-Outputs: <outdir>/<name>.per_query.parquet and <outdir>/<name>.precision_recall.tsv
+3. With --fp-per-query: relatives found against different-fold hits per query. The hits of
+   the benchmark queries (or of those listed in --queries) are pooled and sorted by score,
+   false positives first among equal scores. Row n_fp = c is the list cut just before its
+   (c + 1)-th different-fold hit: fp_per_query = c / number of queries, and sensitivity_<level>
+   is the mean over queries of the share of a query's relatives in the list so far (the
+   weights of curve 2: 1 / family size, 1 / (superfamily - family), 1 / (fold - superfamily)).
+   A different-fold hit is a known wrong answer, so fp_per_query is an E-value measured on
+   the benchmark: wrong hits per query at that score cut-off. Rows are kept for about 400
+   values of c spaced by ratio, for c = 0, for the last c, and for 0.01, 0.1, 1 and 10 false
+   positives per query (the last c when the list has fewer).
+4. With --evalue-grid (a score that is an E-value, --lower-first): for cut-offs from 1e-12
+   to 1e4, four per factor of 10, the number of different-fold hits of those queries with a
+   score at or below the cut-off, per query. Equal to the cut-off if the E-value is right.
+
+Outputs: <outdir>/<name>.per_query.parquet and <outdir>/<name>.precision_recall.tsv; with
+--fp-per-query <outdir>/<name>.fp_per_query.tsv; with --evalue-grid
+<outdir>/<name>.evalue_check.tsv. --only-new writes only the last two.
 """
 import argparse
 import sys
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 
 LEVELS = ("family", "superfamily", "fold")
+FP_PER_QUERY_AT = (0.01, 0.1, 1.0, 10.0)
+EVALUE_GRID = [10.0 ** (i / 4) for i in range(-48, 17)]  # 1e-12 to 1e4
 
 
 def domain_table(path):
@@ -154,6 +173,56 @@ def precision_recall(h, dom, higher_first):
         *[(pl.col(f"tp_{lv}") / n_queries).alias(f"recall_{lv}") for lv in LEVELS])
 
 
+def query_codes(dom, queries_file=None):
+    """Codes of the queries the pooled curves count: the benchmark queries, or those of them
+    whose name is in the first column of queries_file (a header line matches no domain)."""
+    q = dom.filter("is_query")
+    if queries_file is not None:
+        names = {line.split()[0] for line in queries_file.read_text().splitlines() if line.strip()}
+        q = q.filter(pl.col("domain_id").is_in(list(names)))
+    return q["idx"]
+
+
+def fp_per_query(h, dom, higher_first, codes):
+    """Curve 3 of the top of this file, one row per kept count of different-fold hits."""
+    n_queries = len(codes)
+    w = (h.filter(pl.col("q").is_in(codes.to_list()))
+         .sort(["score", "label", "q", "t"], descending=[higher_first, False, False, False])
+         .select(
+             (pl.col("label") == 0).cast(pl.Int64).cum_sum().alias("n_fp"),
+             (pl.when(pl.col("label") == 1).then(1 / pl.col("famn")).otherwise(0.0)).cum_sum().alias("tp_family"),
+             (pl.when(pl.col("label") == 2).then(1 / (pl.col("sfn") - pl.col("famn"))).otherwise(0.0))
+             .cum_sum().alias("tp_superfamily"),
+             (pl.when(pl.col("label") == 3).then(1 / (pl.col("foldn") - pl.col("sfn"))).otherwise(0.0))
+             .cum_sum().alias("tp_fold"),
+             "score"))
+    last = int(w["n_fp"][-1]) if w.height else 0
+    keep = {0, last, *(min(int(x * n_queries), last) for x in FP_PER_QUERY_AT)}
+    if last > 1:
+        keep |= {int(round(v)) for v in np.geomspace(1, last, 400)}
+    rows = (w.filter(pl.col("n_fp").is_in(sorted(keep))).group_by("n_fp", maintain_order=True)
+            .agg(pl.col("score").last(), *[pl.col(f"tp_{lv}").last() for lv in LEVELS]))
+    grid = pl.DataFrame({"n_fp": sorted(keep)}, schema={"n_fp": pl.Int64})
+    # no row for n_fp = 0 when the best-scoring hit of all is a false positive
+    return (grid.join(rows, on="n_fp", how="left").sort("n_fp")
+            .with_columns(*[pl.col(f"tp_{lv}").fill_null(0.0) for lv in LEVELS])
+            .select("n_fp", (pl.col("n_fp") / n_queries).alias("fp_per_query"),
+                    pl.col("score").alias("worst_score_in_list"),
+                    *[(pl.col(f"tp_{lv}") / n_queries).alias(f"sensitivity_{lv}") for lv in LEVELS],
+                    pl.lit(n_queries).alias("n_queries")))
+
+
+def evalue_check(h, codes):
+    """Curve 4: different-fold hits per query at or below each reported E-value cut-off."""
+    n_queries = len(codes)
+    hq = h.filter(pl.col("q").is_in(codes.to_list()) & pl.col("score").is_finite())
+    fp = np.sort(hq.filter(pl.col("label") == 0)["score"].to_numpy())
+    n_fp = np.searchsorted(fp, EVALUE_GRID, side="right")
+    return pl.DataFrame({"reported_evalue": EVALUE_GRID, "n_fp": n_fp,
+                         "measured_fp_per_query": n_fp / n_queries,
+                         "n_hits_with_score": hq.height, "n_queries": n_queries})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--domains", type=Path, required=True)
@@ -168,10 +237,28 @@ def main():
     ap.add_argument("--outdir", type=Path, required=True)
     ap.add_argument("--true-pairs-out", action="store_true",
                     help="also write <name>.true_pairs.parquet (see the top of this file)")
+    ap.add_argument("--fp-per-query", action="store_true", help="also write <name>.fp_per_query.tsv")
+    ap.add_argument("--evalue-grid", action="store_true", help="also write <name>.evalue_check.tsv")
+    ap.add_argument("--queries", type=Path, help="count only the benchmark queries named in "
+                    "this file's first column (for --fp-per-query and --evalue-grid)")
+    ap.add_argument("--only-new", action="store_true",
+                    help="write only the --fp-per-query and --evalue-grid files")
     a = ap.parse_args()
+    if a.evalue_grid and a.higher_first:
+        ap.error("--evalue-grid needs a score that is an E-value (--lower-first)")
     dom = domain_table(a.domains)
     h = label(read_hits(a.hits, a.score, a.columns.split(","), dom, a.fix_names, a.higher_first), dom)
     a.outdir.mkdir(parents=True, exist_ok=True)
+    codes = query_codes(dom, a.queries)
+    if a.fp_per_query:
+        fq = fp_per_query(h, dom, a.higher_first, codes)
+        fq.write_csv(a.outdir / f"{a.name}.fp_per_query.tsv", separator="\t")
+        print(f"{a.name}: {len(codes)} queries, {fq['n_fp'][-1]} different-fold hits, family "
+              f"sensitivity {fq['sensitivity_family'][-1]:.4f} over the whole list", file=sys.stderr)
+    if a.evalue_grid:
+        evalue_check(h, codes).write_csv(a.outdir / f"{a.name}.evalue_check.tsv", separator="\t")
+    if a.only_new:
+        return
     s = ranked(h, a.higher_first)
     pq = per_query(s, dom)
     pq.write_parquet(a.outdir / f"{a.name}.per_query.parquet")
