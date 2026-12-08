@@ -165,3 +165,44 @@ whole search run is set by hhsearch, about 2 to 6 hours once its databases are b
 other tool finishes inside the first hour. To get results sooner, run without HH-suite first:
 `make run-sbatch NF_ARGS="--tools foldseek,prostt5,mmseqs2_seqseq,mmseqs2_iterative,hmmer3_phmmer,hmmer3_jackhmmer"`,
 then the same with `--tools hhblits`.
+
+## Pilot: the run E-value with its constants fitted inside kmerseek (kmerseek PR 173)
+
+kmerseek PR 173 fits the run E-value's two constants, K_run and r_run, on the index when it
+is built, and reports `region_run_fitted_evalue`. `pilot_run_fitted/` builds that binary on
+Sherlock, rebuilds three SCOPe40 indexes, reruns the 0.5.0 searches on them, and counts
+different-fold hits per query at each cut-off of both run E-values.
+
+```bash
+sbatch --chdir=$SCRATCH/kmerseek-run-evalue-fit pilot_run_fitted/build_kmerseek.sbatch
+sbatch --mem=<memory> --time=<time> --export=ALL,LINE=<n>,HERE=$PWD/pilot_run_fitted,BIN=<kmerseek> pilot_run_fitted/search.sbatch
+```
+
+Decision rule, set before the run: all three searches give 0.5 to 2 different-fold hits per
+query at a fitted run E-value of 1. Result: not met. One of three is inside the range, and
+it was inside before the fit.
+
+| search | K_run | r_run | run E-value of 1 | fitted run E-value of 1 | average a whole-number score allows |
+|---|---|---|---|---|---|
+| hp_thomas_dill2 k=16, C=2 | 0.257 | 0.964 | 0.587 | 0.576 | 0.73 |
+| hsdm17 k=4, c_max | 0.394 | 0.962 | 0.138 | 0.150 | 0.39 |
+| protein20 k=4, c_max | 0.475 | 0.952 | 0.116 | 0.092 | 0.33 |
+
+The last column: a run length is a whole number, and one more agreeing position multiplies
+the run E-value by Pr(same). The runs that pass a cut-off c have E-values from
+c x Pr(same) to c, so even a calibrated run E-value gives fewer than c hits per query:
+c x (1 - Pr(same)) / ln(1 / Pr(same)) on average. Pr(same) is 0.51, 0.10 and 0.06 for the
+three alphabets.
+
+What was ruled out: the search filters. With `--min-shared-kmers 1 --max-query-pvalue 1
+--min-region-score 0` (jobs with `OPEN=1`) hp_thomas_dill2 and protein20 give the same
+counts at every cut-off up to 10 (3,288 and 523 at a fitted E-value of 1, both ways).
+
+What is not explained: hsdm17 and protein20 sit 2.6 and 3.6 times below the whole-number
+average at a cut-off of 1, with or without the fit.
+
+The hsdm17 search returned the same 113,801,909 pairs and 603,160,564 rows as the 0.5.0
+run. Peak memory was 26.8 GB for hsdm17 (110 GB asked), 10.7 GB for hp_thomas_dill2 and
+6.5 GB for protein20; tables in `tables/scope40_run_fitted_pilot.tsv`, figure
+`figures/scope40_run_fitted_pilot_kmerseek_pr173.png`
+(`scripts/scope40_run_fitted_pilot_figure.py`).
