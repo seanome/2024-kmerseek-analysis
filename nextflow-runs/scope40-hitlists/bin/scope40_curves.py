@@ -29,6 +29,10 @@ Usage:
 calls the 48 two-chain domains g1w2w.1. Cut to 7 characters and turn the leading d into g
 when the sixth character is a dot.
 
+--true-pairs-out: also write <outdir>/<name>.true_pairs.parquet, one row per true hit that
+ranks above its query's first different-fold hit, for every query in the domain list (not
+only the benchmark queries): query, target, label (family, superfamily or fold).
+
 Outputs: <outdir>/<name>.per_query.parquet and <outdir>/<name>.precision_recall.tsv
 """
 import argparse
@@ -102,12 +106,26 @@ def label(lf, dom):
             .collect())
 
 
-def per_query(h, dom, higher_first):
-    s = (h.select("q", "t", "score", "label")
-         .sort(["q", "score", "label", "t"], descending=[False, higher_first, False, False])
-         # label 0 (false positive) sorts first among equal scores
-         .with_columns((pl.col("label") == 0).cast(pl.Int32).cum_sum().over("q").alias("nfp")))
-    tp = (s.filter(pl.col("nfp") == 0).group_by("q")
+def ranked(h, higher_first):
+    """Each query's hits in rank order; nfp counts the different-fold hits at or above a row."""
+    return (h.select("q", "t", "score", "label")
+            .sort(["q", "score", "label", "t"], descending=[False, higher_first, False, False])
+            # label 0 (false positive) sorts first among equal scores
+            .with_columns((pl.col("label") == 0).cast(pl.Int32).cum_sum().over("q").alias("nfp")))
+
+
+def true_pairs(s, dom):
+    """True hits above each query's first different-fold hit, all queries, ids as strings."""
+    ids = pl.Enum(dom["domain_id"].to_list())  # idx is the row number, so code = position
+    names = pl.Enum(["fp", *LEVELS])
+    return (s.filter(pl.col("nfp") == 0).select("q", "t", "label")
+            .select(pl.col("q").cast(ids).cast(pl.Utf8).alias("query"),
+                    pl.col("t").cast(ids).cast(pl.Utf8).alias("target"),
+                    pl.col("label").cast(pl.UInt32).cast(names).cast(pl.Utf8)))
+
+
+def per_query(s, dom):
+    tp =(s.filter(pl.col("nfp") == 0).group_by("q")
           .agg(*[(pl.col("label") == i + 1).sum().alias(f"tp_{lv}") for i, lv in enumerate(LEVELS)]))
     n = s.group_by("q").agg(pl.len().alias("n_hits"))
     return (dom.filter("is_query").select(pl.col("idx").alias("q"), pl.col("domain_id").alias("query"),
@@ -148,12 +166,21 @@ def main():
     ap.add_argument("--fix-names", action="store_true")
     ap.add_argument("--name", required=True)
     ap.add_argument("--outdir", type=Path, required=True)
+    ap.add_argument("--true-pairs-out", action="store_true",
+                    help="also write <name>.true_pairs.parquet (see the top of this file)")
     a = ap.parse_args()
     dom = domain_table(a.domains)
     h = label(read_hits(a.hits, a.score, a.columns.split(","), dom, a.fix_names, a.higher_first), dom)
     a.outdir.mkdir(parents=True, exist_ok=True)
-    pq = per_query(h, dom, a.higher_first)
+    s = ranked(h, a.higher_first)
+    pq = per_query(s, dom)
     pq.write_parquet(a.outdir / f"{a.name}.per_query.parquet")
+    if a.true_pairs_out:
+        tp = true_pairs(s, dom)
+        tp.write_parquet(a.outdir / f"{a.name}.true_pairs.parquet")
+        print(f"{a.name}: {tp.height} true pairs above the first different-fold hit, "
+              f"{tp['query'].n_unique()} queries", file=sys.stderr)
+    del s
     pr = precision_recall(h, dom, a.higher_first)
     pr.write_csv(a.outdir / f"{a.name}.precision_recall.tsv", separator="\t")
     print(f"{a.name}: {h.height} hits, {pq.height} queries, mean family sensitivity "

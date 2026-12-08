@@ -41,7 +41,7 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
-.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch run-sbatch watch stop
+.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch run-sbatch watch stop
 
 # tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
 # TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
@@ -95,6 +95,21 @@ curves-sbatch:
 	mkdir -p $(OUTDIR)/curves/logs
 	n=$$(wc -l < $(MAKEFILE_DIR)/curves/tasks.tsv); \
 	 sbatch --array=1-$$n --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR) \
+	   --output=$(OUTDIR)/curves/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
+
+# The same job over curves/tasks_true_pairs.tsv (7 tools, and for kmerseek 0.5.0 every
+# alphabet's best search at superfamily and at family level plus, for the hydrophobic-polar
+# alphabets, the best search at each of the three next-best k: 55 tasks), also writing
+# <name>.true_pairs.parquet: every true pair ranked above its query's first different-fold
+# hit, for all 15,177 queries. Same resources as curves-sbatch: its largest input is also
+# the largest here (dayhoff6.k6.c_max, 10.6 GB), and that run (array 55162554) peaked at
+# 26 GB and 74 s per task.
+true-pairs-sbatch:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	mkdir -p $(OUTDIR)/curves/logs
+	n=$$(wc -l < $(MAKEFILE_DIR)/curves/tasks_true_pairs.tsv); \
+	 sbatch --array=1-$$n \
+	   --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR),TASKS=$(MAKEFILE_DIR)/curves/tasks_true_pairs.tsv,EXTRA=--true-pairs-out \
 	   --output=$(OUTDIR)/curves/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
 
 run-sbatch:
