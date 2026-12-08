@@ -43,8 +43,7 @@ The benchmark's own script has `-e 10000`
 The two means are over different query sets: 5,737 queries in this run and 5,713 in
 `mmseqs.rocx`. All 5,713 are among the 5,737 of `tea_all.rocx`; 24 are missing. For 38 of the
 shared queries the two paper files give different family sizes (`FAMCNT`), so the paper's
-MMseqs2 search may have used a different set of domains. Whether `-e 10000` closes the gap
-has not been run yet, and this run has not been scored on the 5,713 queries alone.
+MMseqs2 search may have used a different set of domains. The 2026-12-08 run with `-e 10000` scored 0.328 / 0.130 / 0.000 again (`tables/scope40_hitlists_run_2026-12-08_mean_sensitivity.tsv`), so the E-value cutoff is not the cause. Of the 5,713 queries in the paper's file, 2,358 score higher there, 3,040 the same and 315 higher here; on those 5,713 queries alone this run scores family 0.326. Example: from `d2f23a1` the paper's file finds its one family member; here `d1grja1` is not among the top hits. The cause is not known.
 
 The Foldseek database is built from the first NMR model of each file. With every model it
 held 39,611 entries for 15,177 files. One file, `d6a1ia1.ent`, has no coordinates, so the
@@ -73,7 +72,7 @@ papers' own files (5,713 queries; means only, the queries were not compared one 
 | Foldseek | 0.816 | 0.570 | 0.099 | 0.817 / 0.574 / 0.102 |
 | Foldseek-TM | 0.757 | 0.520 | 0.082 | none |
 | 3Di sensitive | 0.666 | 0.425 | 0.057 | 0.646 / 0.407 / 0.051 |
-| 3Di exact | 0.386 | 0.192 | 0.014 | none |
+| 3Di exact | 0.386 | 0.192 | 0.014 | 0.382 / 0.189 / 0.014 |
 
 Not here yet, from the Foldseek paper's Fig. 2: TM-align, Dali and CE (days of cluster time
 each), Geometricus, CLE-SW and 3D-BLAST. From the TEA paper: EBA and the exhaustive TEA + 3Di
