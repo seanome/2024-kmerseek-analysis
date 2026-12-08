@@ -71,7 +71,9 @@ NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile $(PROFILE) -resume \
         run-below-kmin-sbatch run-best-k-identity-sbatch run-identity-sbatch \
         watch-below-kmin stop-below-kmin run-shuffled-sbatch watch-shuffled stop-shuffled \
         run-combine-sbatch run-combine-shuffled-sbatch watch-combine watch-combine-shuffled \
-        run-combine-lowk-sbatch run-combine-lowk-shuffled-sbatch watch-combine-lowk watch-combine-lowk-shuffled
+        run-combine-lowk-sbatch run-combine-lowk-shuffled-sbatch watch-combine-lowk watch-combine-lowk-shuffled \
+        run-v051-combine-lowk-sbatch run-v051-combine-lowk-shuffled-sbatch run-v051-combine-lowk-both-sbatch \
+        watch-v051-combine-lowk watch-v051-combine-lowk-shuffled
 
 # ---- follow-up of notebook 277: k below k_min, and every search split by identity --------
 # The 16 alphabets whose best family or superfamily AUC (region_evalue; jaccard for exact)
@@ -252,6 +254,39 @@ watch-v051-protein20:
 
 stop-v051-protein20:
 	$(MAKE) stop $(V051_P20_VARS)
+
+# ---- kmerseek 0.5.1: the eight searches combined, real and shuffled queries --------------------
+# The 0.5.1 counterpart of run-combine-lowk-sbatch and run-combine-lowk-shuffled-sbatch, for the
+# combined score, its identity bands and the chance level in the Results (PR 228). All eight
+# searches run on 0.5.1, so the combined list is one version: protein20 needs 0.5.1, and 0.5.1
+# changes no other alphabet. Each of the two runs builds its own eight indexes, so they do not
+# depend on each other and run-v051-combine-lowk-both-sbatch starts both at once.
+V051_COMB_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v051-combine-lowk
+V051_COMB_SHUF_OUTDIR := $(V051_COMB_OUTDIR)-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED)
+V051_COMB_ARGS = --kmerseek_image $(V051_IMAGE) --kmerseek_exact_flags true --results_tag v051 $(V050_KEEP_HITS) \
+            --k_below 2 --k_below_alphabets $(BELOW_KMIN_ALPHABETS) --min_seed_bits 15 \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz \
+            --searches $(COMBINE_LOWK_SEARCHES) --combine true --combine_truncate true --combine_memory '128 GB'
+V051_COMB_VARS = OUTDIR=$(V051_COMB_OUTDIR) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v051-combine-lowk HEAD_JOBNAME=nfdrv-scope40-v051-comb HEAD_SESSION=scope40v051comb
+V051_COMB_SHUF_VARS = OUTDIR=$(V051_COMB_SHUF_OUTDIR) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v051-combine-lowk-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            HEAD_JOBNAME=nfdrv-scope40-v051-combshuf HEAD_SESSION=scope40v051combshuf
+
+run-v051-combine-lowk-sbatch:
+	$(MAKE) run-sbatch $(V051_COMB_VARS) NF_ARGS="$(V051_COMB_ARGS) --index_dir $(V051_COMB_OUTDIR)/indexes"
+
+run-v051-combine-lowk-shuffled-sbatch:
+	$(MAKE) run-sbatch $(V051_COMB_SHUF_VARS) NF_ARGS="$(V051_COMB_ARGS) --index_dir $(V051_COMB_SHUF_OUTDIR)/indexes \
+	  --shuffle_queries true --shuffle_k $(SHUFFLE_K) --shuffle_seed $(SHUFFLE_SEED)"
+
+run-v051-combine-lowk-both-sbatch: run-v051-combine-lowk-sbatch run-v051-combine-lowk-shuffled-sbatch
+
+watch-v051-combine-lowk:
+	$(MAKE) watch $(V051_COMB_VARS)
+
+watch-v051-combine-lowk-shuffled:
+	$(MAKE) watch $(V051_COMB_SHUF_VARS)
 
 run-v050-stage1-sbatch:
 	$(MAKE) run-sbatch $(V050_STAGE1_VARS) NF_ARGS="$(V050_ARGS) --searches $(V050_STAGE1_SEARCHES)"
