@@ -231,6 +231,28 @@ watch-v050-all:
 stop-v050-all:
 	$(MAKE) stop $(V050_ALL_VARS)
 
+# ---- kmerseek 0.5.1: protein20 only -----------------------------------------------------------
+# 0.5.0 did not extend protein20 regions past their exact k-mer run (kmerseek PR 171), so no
+# protein20 index got an E-value fit and every protein20 extension search of run-v050-all-sbatch
+# was an exact search ranked by the run E-value. 0.5.1 fixes that and changes no other alphabet,
+# so only protein20 is searched again: k 4 to 8, six settings each, 5 indexes and 30 searches.
+# Own folder: the indexes are built again with 0.5.1, since the fit is stored in the index.
+V051_IMAGE := docker.io/olgabot/kmerseek:0.5.1
+V051_P20_ARGS = --kmerseek_image $(V051_IMAGE) --kmerseek_exact_flags true --results_tag v051 $(V050_KEEP_HITS) \
+            --alphabets protein20 --k_below 2 --k_below_alphabets protein20 --min_seed_bits 15 \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
+V051_P20_VARS = OUTDIR=$(SCOPE_DIR)/results-scope40-alphabet-ksize-v051-protein20 \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v051-protein20 HEAD_JOBNAME=nfdrv-scope40-v051-p20 HEAD_SESSION=scope40v051p20
+
+run-v051-protein20-sbatch:
+	$(MAKE) run-sbatch $(V051_P20_VARS) NF_ARGS="$(V051_P20_ARGS)"
+
+watch-v051-protein20:
+	$(MAKE) watch $(V051_P20_VARS)
+
+stop-v051-protein20:
+	$(MAKE) stop $(V051_P20_VARS)
+
 run-v050-stage1-sbatch:
 	$(MAKE) run-sbatch $(V050_STAGE1_VARS) NF_ARGS="$(V050_ARGS) --searches $(V050_STAGE1_SEARCHES)"
 
