@@ -33,6 +33,16 @@ when the sixth character is a dot.
 ranks above its query's first different-fold hit, for every query in the domain list (not
 only the benchmark queries): query, target, label (family, superfamily or fold).
 
+--query-superfamily <code> (for example c.37.1): a different job. Keep only the hits whose
+query is in that superfamily, pool them, sort them by score with the same tie rule as the
+precision-recall curve (different-fold hits first among equal scores, then query and target
+order), and write only <outdir>/<name>.<code>.counts.tsv: plain running counts, no weights.
+Columns n_hits, score, fp (different-fold hits so far), tp_family, tp_superfamily, tp_fold
+(true hits so far, by the closest level query and target share). One row every 100 hits,
+the last hit, and the last hit before the first different-fold hit (so the count of true
+hits ranked above every different-fold hit is exact). Every query of the superfamily
+counts, not only the benchmark queries. No row at all when the search has no such hit.
+
 Outputs: <outdir>/<name>.per_query.parquet and <outdir>/<name>.precision_recall.tsv
 """
 import argparse
@@ -67,11 +77,17 @@ def fix(col):
     return pl.when(c.str.slice(5, 1) == ".").then(pl.lit("g") + c.str.slice(1)).otherwise(c)
 
 
-def read_hits(path, score, columns, dom, fix_names, higher_first):
+def read_hits(path, score, columns, dom, fix_names, higher_first, queries=None):
+    """queries: if given, a list of domain ids; only hits with one of them as query are kept."""
     ids = pl.Enum(dom["domain_id"].to_list())
     worst = float("-inf") if higher_first else float("inf")
     if path.suffix == ".parquet":
-        lf = pl.scan_parquet(path).select(pl.col("query_domain").cast(pl.Utf8).alias("query"),
+        lf = pl.scan_parquet(path)
+        if queries is not None:
+            # on the file's own column, so each block of the file is cut to these rows as it is
+            # read and a 10 GB pair table never sits in memory whole
+            lf = lf.filter(pl.col("query_domain").cast(pl.Utf8).is_in(queries))
+        lf = lf.select(pl.col("query_domain").cast(pl.Utf8).alias("query"),
                                           pl.col("target_domain").cast(pl.Utf8).alias("target"),
                                           pl.col(score).cast(pl.Float64).alias("score"))
         dedup = False  # one row per pair
@@ -82,6 +98,8 @@ def read_hits(path, score, columns, dom, fix_names, higher_first):
         dedup = True
     if fix_names:
         lf = lf.with_columns(fix("query").alias("query"), fix("target").alias("target"))
+    if queries is not None and path.suffix != ".parquet":
+        lf = lf.filter(pl.col("query").is_in(queries))  # after the names are fixed
     lf = (lf.with_columns(pl.col("query").cast(ids, strict=False).to_physical().alias("q"),
                           pl.col("target").cast(ids, strict=False).to_physical().alias("t"),
                           # a pair with no score (no E-value fit) ranks last
@@ -154,6 +172,19 @@ def precision_recall(h, dom, higher_first):
         *[(pl.col(f"tp_{lv}") / n_queries).alias(f"recall_{lv}") for lv in LEVELS])
 
 
+def counts(h, higher_first):
+    """Running counts of different-fold and true hits down the pooled, sorted hit list."""
+    w = (h.sort(["score", "label", "q", "t"], descending=[higher_first, False, False, False])
+         .select("score",
+                 (pl.col("label") == 0).cast(pl.Int64).cum_sum().alias("fp"),
+                 *[(pl.col("label") == i + 1).cast(pl.Int64).cum_sum().alias(f"tp_{lv}")
+                   for i, lv in enumerate(LEVELS)])
+         .with_row_index("n_hits", offset=1)
+         .select("n_hits", "score", "fp", *[f"tp_{lv}" for lv in LEVELS]))
+    keep = pl.concat([w.gather_every(100, offset=99), w.filter(pl.col("fp") == 0).tail(1), w.tail(1)])
+    return keep.unique("n_hits").sort("n_hits")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--domains", type=Path, required=True)
@@ -168,8 +199,26 @@ def main():
     ap.add_argument("--outdir", type=Path, required=True)
     ap.add_argument("--true-pairs-out", action="store_true",
                     help="also write <name>.true_pairs.parquet (see the top of this file)")
+    ap.add_argument("--query-superfamily", metavar="CODE",
+                    help="only write <name>.<CODE>.counts.tsv for the queries of this superfamily "
+                         "(see the top of this file)")
     a = ap.parse_args()
     dom = domain_table(a.domains)
+    if a.query_superfamily:
+        sf = a.query_superfamily
+        queries = dom.filter(pl.col("superfamily") == sf)["domain_id"].to_list()
+        if not queries:
+            sys.exit(f"no domain of superfamily {sf} in {a.domains}")
+        h = label(read_hits(a.hits, a.score, a.columns.split(","), dom, a.fix_names, a.higher_first,
+                            queries), dom)
+        a.outdir.mkdir(parents=True, exist_ok=True)
+        c = counts(h, a.higher_first)
+        c.write_csv(a.outdir / f"{a.name}.{sf}.counts.tsv", separator="\t")
+        last = c.tail(1).row(0, named=True) if c.height else dict(fp=0, **{f"tp_{lv}": 0 for lv in LEVELS})
+        print(f"{a.name}: {sf}, {h['q'].n_unique()} of {len(queries)} queries have a hit; {h.height} hits: "
+              f"{last['fp']} different-fold, {last['tp_family']} same family, "
+              f"{last['tp_superfamily']} same superfamily, {last['tp_fold']} same fold", file=sys.stderr)
+        return
     h = label(read_hits(a.hits, a.score, a.columns.split(","), dom, a.fix_names, a.higher_first), dom)
     a.outdir.mkdir(parents=True, exist_ok=True)
     s = ranked(h, a.higher_first)

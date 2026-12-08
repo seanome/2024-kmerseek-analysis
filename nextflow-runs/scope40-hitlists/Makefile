@@ -5,6 +5,10 @@
 #   make lint                 nextflow lint, no run
 #   make pdbstyle             on Sherlock: fetch the SCOPe 2.08 40% domain structures (login node)
 #   make score-kmerseek       on Sherlock: list and score the existing kmerseek pair tables
+#   make curves-sbatch        on Sherlock: per-query scores and precision-recall curves (30 tasks)
+#   make true-pairs-sbatch    on Sherlock: the same plus each search's list of true pairs (55 tasks)
+#   make ploop-counts-sbatch  on Sherlock: running counts of true and different-fold hits for
+#                             the P-loop queries (superfamily c.37.1), 62 tasks
 #   make run-sbatch           on Sherlock: the searches, head job in tmux on a compute node
 #                             (NF_ARGS="--reverse true" adds the reversed queries)
 #   make true-pairs-sbatch    on Sherlock: the true pairs each search finds
@@ -46,7 +50,7 @@ NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
 .PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch \
-        tasks-true-pairs-controls true-pairs-controls-sbatch run-sbatch watch stop
+        tasks-true-pairs-controls true-pairs-controls-sbatch ploop-counts-sbatch run-sbatch watch stop
 
 # tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
 # TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
@@ -181,6 +185,27 @@ true-pairs-controls-sbatch:
 	 sbatch --array=1-$$n \
 	   --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR),CURVES_OUT=$(CONTROLS_OUT),TASKS=$(CONTROL_TASKS),EXTRA=--true-pairs-out \
 	   --output=$(CONTROLS_OUT)/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
+
+# The same job over curves/tasks_ploop_counts.tsv, keeping only the hits whose query is in
+# one superfamily (QUERY_SF, default c.37.1, the P-loop NTP hydrolases: 344 domains) and
+# writing only <name>.<QUERY_SF>.counts.tsv: how many true and different-fold hits the pooled,
+# score-sorted list has passed, every 100 hits. scripts/scope40_ploop_equal_false_hits.py
+# reads these on the laptop. 62 tasks: the 30 of curves/tasks.tsv, and the 32 kmerseek 0.4.0
+# pair tables listed by score_existing_kmerseek.sbatch (16 searches, each with the real
+# queries, kmerseek040.<setting>, and with dipeptide-shuffled queries,
+# kmerseek040_shuffled.<setting>; same columns as the 0.5.0 tables, ranked by region_evalue).
+# Same resources as curves-sbatch (8 CPUs, 96 G, 2 h): the largest input is the same file
+# (0.5.0 dayhoff6.k6.c_max, 10.6 GB; the largest 0.4.0 table is 8.6 GB), and this job keeps
+# 344 of 15,177 queries as it reads, where that run (array 55162554) loaded every row and
+# peaked at 26 GB and 74 s per task.
+QUERY_SF ?= c.37.1
+ploop-counts-sbatch:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	mkdir -p $(OUTDIR)/curves/logs
+	n=$$(wc -l < $(MAKEFILE_DIR)/curves/tasks_ploop_counts.tsv); \
+	 sbatch --array=1-$$n \
+	   --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR),TASKS=$(MAKEFILE_DIR)/curves/tasks_ploop_counts.tsv,QUERY_SF=$(QUERY_SF) \
+	   --output=$(OUTDIR)/curves/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
 
 run-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
