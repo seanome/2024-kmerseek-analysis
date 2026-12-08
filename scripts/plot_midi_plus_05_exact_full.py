@@ -51,6 +51,7 @@ def main(metrics_csv):
     assert table.group_by("variant").len()["len"].unique().to_list() == [9]
     (REPO / "tables").mkdir(exist_ok=True)
     table.write_csv(REPO / "tables" / "midi_plus_05_exact_full_fmax.csv")
+    # Tied medians are ordered by alphabet and k, so a rerun writes the same row order.
     median = (
         table.group_by("alphabet", "k", "variant")
         .agg(
@@ -58,7 +59,7 @@ def main(metrics_csv):
             pl.col("fmax").min().alias("min_fmax"),
             pl.col("fmax").max().alias("max_fmax"),
         )
-        .sort("median_fmax_nine_species", descending=True)
+        .sort(["median_fmax_nine_species", "alphabet", "k"], descending=[True, False, False])
     )
     median.write_csv(REPO / "tables" / "midi_plus_05_exact_full_median_fmax.csv")
     best = median.row(0, named=True)
