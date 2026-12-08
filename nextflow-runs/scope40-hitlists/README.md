@@ -98,6 +98,38 @@ Outputs: `$SCRATCH/scope/results-scope40-hitlists/{hits,scored,kmerseek}`. Each 
 `<tool>.<setting>.<real|shuffled_k2_seed1>.hits.tsv.gz` (query, target, bit score, E-value) and
 `scored/*.per_query.parquet` plus `*.hits_to_first_fp.parquet`.
 
+## False positives per query, and the E-value check
+
+A hit to a domain of a different fold is a false positive. Counting them at a score cut-off and
+dividing by the 5,713 queries gives an E-value measured on the benchmark, in the same unit for
+every tool and every kmerseek alphabet.
+
+```bash
+cd $SCRATCH/2024-kmerseek-scope40-fp-per-query/nextflow-runs/scope40-hitlists
+make test                     # two hand-worked cases, no Sherlock needed
+make fp-per-query-sbatch      # 92 array tasks listed in curves/tasks_fp_per_query.tsv, no search
+make merge-measured-sbatch    # the eight kmerseek searches of the Results draft as one list
+```
+
+Outputs, under `$SCRATCH/scope/results-scope40-hitlists/`:
+
+- `fp_per_query/<list>.fp_per_query.tsv`: the share of each query's family, superfamily and
+  fold relatives found (mean of the 5,713 queries) against different-fold hits per query.
+- `fp_per_query/<list>.evalue_check.tsv` (kmerseek only): for each reported E-value from
+  1e-12 to 1e4, the different-fold hits per query measured at that cut-off.
+- `merged_measured/merge_summary.tsv`: sensitivity up to the first false positive for each of
+  the eight searches, for their merge by smallest reported E-value, and for their merge by
+  smallest measured count. The measured count of a hit is read from the other half of a
+  random split of the domains, so no query is scored with a count it helped to make.
+
+`scripts/scope40_fp_per_query.py --collect --fp <fp_per_query> --merged <merged_measured>`
+turns local copies of those into `tables/scope40_fp_per_query_*.tsv`,
+`tables/scope40_evalue_check.tsv`, `tables/scope40_merge_measured_summary.tsv` and the four
+`figures/scope40_*_kmerseek_v050` figures.
+
+Measured asks (2026-12-08): the array, 92 tasks, peak 21.5 GB (ask 48 GB, 30 min); the merge,
+45.2 GB and 20 min 30 s (ask 64 GB, 1 h).
+
 ## First asks, from measured runs
 
 The closest measured task is one search of the QfO midi-plus run on Sherlock (trace
