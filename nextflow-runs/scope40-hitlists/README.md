@@ -40,7 +40,11 @@ MMseqs2 searches with `-e 10000` (`params.mmseqs_evalue`); every other tool uses
 The benchmark's own script has `-e 10000`
 (steineggerlab/foldseek-analysis, `scopbenchmark/scripts/runMMseqs.sh`). With `-e 10` the
 2026-12-04 run scored MMseqs2 at family 0.328, against 0.403 in the paper's `mmseqs.rocx`.
-Whether `-e 10000` closes that gap has not been run yet.
+The two means are over different query sets: 5,737 queries in this run and 5,713 in
+`mmseqs.rocx`. All 5,713 are among the 5,737 of `tea_all.rocx`; 24 are missing. For 38 of the
+shared queries the two paper files give different family sizes (`FAMCNT`), so the paper's
+MMseqs2 search may have used a different set of domains. Whether `-e 10000` closes the gap
+has not been run yet, and this run has not been scored on the 5,713 queries alone.
 
 The Foldseek database is built from the first NMR model of each file. With every model it
 held 39,611 entries for 15,177 files. One file, `d6a1ia1.ent`, has no coordinates, so the
