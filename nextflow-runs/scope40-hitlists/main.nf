@@ -175,6 +175,9 @@ process foldseekSearch {
     script:
     // Rows are named by structure file, with a chain suffix for the 48 domains that span
     // more than one chain ("d1w2w.1_A"; Foldseek 10.941cd33 writes no ".ent"). A SCOPe
+    // The sequence file names these domains g1w2w.1 and the structure file d1w2w.1.ent, so
+    // sid() also turns the leading d into g when character 6 is a dot (48 domains). Without
+    // that the scorer counts every hit to them as a false positive.
     // domain id is always 7 characters, so the first 7 are the id. The scorer keeps the
     // best row of a pair that then appears twice.
     """
@@ -184,7 +187,7 @@ process foldseekSearch {
         -s 9.5 -e ${params.evalue} --max-seqs ${params.max_seqs}
     foldseek convertalis ${db}/db ${db}/db result out.tsv --threads ${task.cpus} \\
         --format-output "query,target,bits,evalue"
-    awk -F'\\t' 'BEGIN{OFS="\\t"} {\$1 = substr(\$1, 1, 7); \$2 = substr(\$2, 1, 7); print}' out.tsv \\
+    awk -F'\\t' 'function sid(x) {x = substr(x, 1, 7); if (substr(x, 6, 1) == ".") x = "g" substr(x, 2); return x} BEGIN{OFS="\\t"} {\$1 = sid(\$1); \$2 = sid(\$2); print}' out.tsv \\
         | gzip -c > foldseek.default.real.hits.tsv.gz
     """
 }
@@ -216,7 +219,7 @@ process foldseekTmSearch {
         -s 9.5 -e ${params.evalue} --max-seqs ${params.max_seqs} --alignment-type 1 -a
     foldseek convertalis ${db}/db ${db}/db result out.tsv --threads ${task.cpus} \\
         --format-output "query,target,qtmscore,evalue"
-    awk -F'\\t' 'BEGIN{OFS="\\t"} {\$1 = substr(\$1, 1, 7); \$2 = substr(\$2, 1, 7); print}' out.tsv \\
+    awk -F'\\t' 'function sid(x) {x = substr(x, 1, 7); if (substr(x, 6, 1) == ".") x = "g" substr(x, 2); return x} BEGIN{OFS="\\t"} {\$1 = sid(\$1); \$2 = sid(\$2); print}' out.tsv \\
         | gzip -c > foldseek_tm.default.real.hits.tsv.gz
     """
 }
@@ -242,7 +245,7 @@ process threeDiFasta {
     cp -L ${db}/db* .
     foldseek lndb db_h db_ss_h
     foldseek convert2fasta db_ss db_ss.fasta
-    awk '/^>/{id = substr(\$1, 2, 7); if (!(id in seq)) order[++n] = id; next} {seq[id] = seq[id] \$0}
+    awk 'function sid(x) {x = substr(x, 1, 7); if (substr(x, 6, 1) == ".") x = "g" substr(x, 2); return x} /^>/{id = sid(substr(\$1, 2)); if (!(id in seq)) order[++n] = id; next} {seq[id] = seq[id] \$0}
          END {for (i = 1; i <= n; i++) print ">" order[i] "\\n" seq[order[i]]}' db_ss.fasta > real.3di.fa
     n=\$(grep -c '>' real.3di.fa)
     expected=\$(cut -f2 db.lookup | cut -c1-7 | sort -u | wc -l)

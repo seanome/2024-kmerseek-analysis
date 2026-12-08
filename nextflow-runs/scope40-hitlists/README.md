@@ -57,6 +57,24 @@ entries), so those rows are marked and the rerun with the first model only is pe
 table has no 3Di rows. Foldseek names the 48 domains that span two chains `d1w2w.1_A` and `d1w2w.1_B`;
 every Foldseek step keeps the first 7 characters, which is the domain id.
 
+The sequence file names those 48 domains with a leading g (`g1w2w.1`), the structure files
+with a d (`d1w2w.1.ent`). Until 2026-12-08 the Foldseek steps kept the d, so the scorer
+counted every hit to those domains as a false positive and gave the 48 as queries no hits.
+The steps now write the g name. The 2026-12-06 run (first NMR model only, 15,176 domains)
+was made before that fix; its hit lists were rescored on a laptop with the names corrected.
+Both sets of means are in `tables/scope40_hitlists_run_2026-12-06_mean_sensitivity.tsv`.
+The `scored/` files on Sherlock still hold the uncorrected scores until the steps are rerun.
+
+Mean of `sensitivity_foldseek_script` over 5,737 queries, names corrected, next to the
+papers' own files (5,713 queries; means only, the queries were not compared one by one):
+
+| tool | family | superfamily | fold | paper's file |
+|---|---|---|---|---|
+| Foldseek | 0.816 | 0.570 | 0.099 | 0.817 / 0.574 / 0.102 |
+| Foldseek-TM | 0.757 | 0.520 | 0.082 | none |
+| 3Di sensitive | 0.666 | 0.425 | 0.057 | 0.646 / 0.407 / 0.051 |
+| 3Di exact | 0.386 | 0.192 | 0.014 | none |
+
 Not here yet, from the Foldseek paper's Fig. 2: TM-align, Dali and CE (days of cluster time
 each), Geometricus, CLE-SW and 3D-BLAST. From the TEA paper: EBA and the exhaustive TEA + 3Di
 alignment.
