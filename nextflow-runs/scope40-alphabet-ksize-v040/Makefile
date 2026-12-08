@@ -71,6 +71,9 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 # directory, not over the committed assets/resources_measured.tsv: on 2026-10-03 the
 # rewritten copy in the Sherlock clone blocked `git pull`.
 MEASURED    = $(LAUNCH_DIR)/resources_measured.tsv
+# Where measure-resources looks for earlier runs' traces. A second clone of the repo has no
+# runs of its own: point this at the runs folder of the clone that did the earlier runs.
+TRACE_RUNS  ?= $(MAKEFILE_DIR)/runs
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile $(PROFILE) -resume \
          --fasta $(FASTA) --outdir $(OUTDIR) --resources_measured $(MEASURED) $(NF_ARGS)
 
@@ -355,7 +358,7 @@ $(FASTA):
 # from every trace this pipeline has written (laptop and Sherlock). run-sbatch runs this
 # first, so a relaunch never repeats an ask an earlier run already outgrew.
 measure-resources:
-	@traces=$$(ls $(MAKEFILE_DIR)/runs/*/scope40_v040.*.trace.txt $(MAKEFILE_DIR)/assets/traces/*.trace.txt 2>/dev/null); \
+	@traces=$$(ls $(TRACE_RUNS)/*/scope40_v040.*.trace.txt $(MAKEFILE_DIR)/assets/traces/*.trace.txt 2>/dev/null); \
 	 test -n "$$traces" || { echo "no trace files found"; exit 1; }; \
 	 mkdir -p $(LAUNCH_DIR); \
 	 $(PYTHON) $(MAKEFILE_DIR)/tools/measure_resources.py $(MEASURED) $$traces
