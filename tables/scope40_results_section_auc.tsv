@@ -1,0 +1,271 @@
+group	tool	label	alphabet	ksize	setting	k_choice	n_searches	queries	level	n_queries	n_queries_with_hits	auc	source
+other tools	Foldseek	Foldseek (structure)						real	family	5713		0.817007	data/tea_scope40_rocx_files/foldseek.rocx sha256 b47e64c15d3a
+other tools	Foldseek	Foldseek (structure)						real	superfamily	5713		0.574433	data/tea_scope40_rocx_files/foldseek.rocx sha256 b47e64c15d3a
+other tools	Foldseek	Foldseek (structure)						real	fold	5713		0.101739	data/tea_scope40_rocx_files/foldseek.rocx sha256 b47e64c15d3a
+other tools	TEA	TEA (sequence, language model)						real	family	5713		0.805494	data/tea_scope40_rocx_files/tea_all.rocx sha256 00610e7fe21c
+other tools	TEA	TEA (sequence, language model)						real	superfamily	5713		0.582565	data/tea_scope40_rocx_files/tea_all.rocx sha256 00610e7fe21c
+other tools	TEA	TEA (sequence, language model)						real	fold	5713		0.087197	data/tea_scope40_rocx_files/tea_all.rocx sha256 00610e7fe21c
+other tools	MMseqs2	MMseqs2 (sequence)						real	family	5713		0.403292	data/tea_scope40_rocx_files/mmseqs.rocx sha256 50e454721a72
+other tools	MMseqs2	MMseqs2 (sequence)						real	superfamily	5713		0.172187	data/tea_scope40_rocx_files/mmseqs.rocx sha256 50e454721a72
+other tools	MMseqs2	MMseqs2 (sequence)						real	fold	5713		0.000837	data/tea_scope40_rocx_files/mmseqs.rocx sha256 50e454721a72
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek 0.4.0, smallest
+E-value of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max		8	real	family	5713	5572	0.193121	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_auc.tsv sha256 fe92cd7993e5
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek 0.4.0, smallest
+E-value of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max		8	real	superfamily	5713	5572	0.086469	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_auc.tsv sha256 fe92cd7993e5
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek 0.4.0, smallest
+E-value of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max		8	real	fold	5713	5572	0.000108	results-scope40-alphabet-ksize-v040-combine-lowk/scope40_v040_combined_auc.tsv sha256 fe92cd7993e5
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek 0.4.0, smallest
+E-value of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max		8	shuffled, dipeptide counts kept	family	5713	5436	0.000058	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_auc.tsv sha256 ac7e12f34add
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek 0.4.0, smallest
+E-value of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max		8	shuffled, dipeptide counts kept	superfamily	5713	5436	0.000081	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_auc.tsv sha256 ac7e12f34add
+kmerseek, 8 searches	kmerseek 0.4.0	"kmerseek 0.4.0, smallest
+E-value of 8 searches"			dayhoff6.k6.c_max,hp_thomas_dill2.k16.c2,hsdm17.k4.c_max,mmseqs12.k5.c_max,protein20.k4.c_max,sdm12.k5.c_max,uniprot18.k4.c_max,wass14.k4.c_max		8	shuffled, dipeptide counts kept	fold	5713	5436	0.000039	results-scope40-alphabet-ksize-v040-combine-lowk-shuffled-k2-seed1/scope40_v040_combined_auc.tsv sha256 ac7e12f34add
+20 letters	kmerseek 0.5.1	protein20, k = 4, C = c_max	protein20	4	c_max	best on SCOPe40	1	real	family	5713	4245	0.132603	results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv sha256 f613392f57f6
+20 letters	kmerseek 0.5.1	protein20, k = 4, C = c_max	protein20	4	c_max	best on SCOPe40	1	real	superfamily	5713	4245	0.053046	results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv sha256 f613392f57f6
+20 letters	kmerseek 0.5.1	protein20, k = 4, C = c_max	protein20	4	c_max	best on SCOPe40	1	real	fold	5713	4245	0.000106	results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv sha256 f613392f57f6
+12 to 18 letters	kmerseek 0.5.0	massspec18, k = 4, C = 1.1 c_min	massspec18	4	c_min_x1.1	best on SCOPe40	1	real	family	5713	4832	0.065363	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	massspec18, k = 4, C = 1.1 c_min	massspec18	4	c_min_x1.1	best on SCOPe40	1	real	superfamily	5713	4832	0.023182	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	massspec18, k = 4, C = 1.1 c_min	massspec18	4	c_min_x1.1	best on SCOPe40	1	real	fold	5713	4832	0.000104	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	uniprot18, k = 4, C = c_max	uniprot18	4	c_max	best on SCOPe40	1	real	family	5713	4607	0.125390	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	uniprot18, k = 4, C = c_max	uniprot18	4	c_max	best on SCOPe40	1	real	superfamily	5713	4607	0.050737	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	uniprot18, k = 4, C = c_max	uniprot18	4	c_max	best on SCOPe40	1	real	fold	5713	4607	0.000066	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	hsdm17, k = 4, C = c_max	hsdm17	4	c_max	best on SCOPe40	1	real	family	5713	5271	0.167539	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	hsdm17, k = 4, C = c_max	hsdm17	4	c_max	best on SCOPe40	1	real	superfamily	5713	5271	0.071661	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	hsdm17, k = 4, C = c_max	hsdm17	4	c_max	best on SCOPe40	1	real	fold	5713	5271	0.000154	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	wass14, k = 4, C = c_max	wass14	4	c_max	best on SCOPe40	1	real	family	5713	5137	0.121149	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	wass14, k = 4, C = c_max	wass14	4	c_max	best on SCOPe40	1	real	superfamily	5713	5137	0.049156	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	wass14, k = 4, C = c_max	wass14	4	c_max	best on SCOPe40	1	real	fold	5713	5137	0.000158	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	sdm12, k = 5, C = c_max	sdm12	5	c_max	best on SCOPe40	1	real	family	5713	5123	0.171344	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	sdm12, k = 5, C = c_max	sdm12	5	c_max	best on SCOPe40	1	real	superfamily	5713	5123	0.071044	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	sdm12, k = 5, C = c_max	sdm12	5	c_max	best on SCOPe40	1	real	fold	5713	5123	0.000170	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	mmseqs12, k = 5, C = c_max	mmseqs12	5	c_max	best on SCOPe40	1	real	family	5713	4646	0.156912	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	mmseqs12, k = 5, C = c_max	mmseqs12	5	c_max	best on SCOPe40	1	real	superfamily	5713	4646	0.063305	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	mmseqs12, k = 5, C = c_max	mmseqs12	5	c_max	best on SCOPe40	1	real	fold	5713	4646	0.000157	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	funcgroups8, k = 7, C = 1.1 c_min	funcgroups8	7	c_min_x1.1	best on SCOPe40	1	real	family	5713	3668	0.063445	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	funcgroups8, k = 7, C = 1.1 c_min	funcgroups8	7	c_min_x1.1	best on SCOPe40	1	real	superfamily	5713	3668	0.017595	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	funcgroups8, k = 7, C = 1.1 c_min	funcgroups8	7	c_min_x1.1	best on SCOPe40	1	real	fold	5713	3668	0.000031	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr7, k = 11, C = 1.1 c_min	gbmr7	11	c_min_x1.1	best on SCOPe40	1	real	family	5713	3723	0.044840	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr7, k = 11, C = 1.1 c_min	gbmr7	11	c_min_x1.1	best on SCOPe40	1	real	superfamily	5713	3723	0.015535	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr7, k = 11, C = 1.1 c_min	gbmr7	11	c_min_x1.1	best on SCOPe40	1	real	fold	5713	3723	0.000055	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	dayhoff6, k = 6, C = c_max	dayhoff6	6	c_max	best on SCOPe40	1	real	family	5713	5263	0.143113	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	dayhoff6, k = 6, C = c_max	dayhoff6	6	c_max	best on SCOPe40	1	real	superfamily	5713	5263	0.056925	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	dayhoff6, k = 6, C = c_max	dayhoff6	6	c_max	best on SCOPe40	1	real	fold	5713	5263	0.000116	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	wwmj5, k = 7, C = c_max	wwmj5	7	c_max	best on SCOPe40	1	real	family	5713	4872	0.109775	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	wwmj5, k = 7, C = c_max	wwmj5	7	c_max	best on SCOPe40	1	real	superfamily	5713	4872	0.042769	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	wwmj5, k = 7, C = c_max	wwmj5	7	c_max	best on SCOPe40	1	real	fold	5713	4872	0.000096	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	aro_hyd_arg_chg_pol5, k = 8, C = 1.1 c_min	aro_hyd_arg_chg_pol5	8	c_min_x1.1	best on SCOPe40	1	real	family	5713	4432	0.058989	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	aro_hyd_arg_chg_pol5, k = 8, C = 1.1 c_min	aro_hyd_arg_chg_pol5	8	c_min_x1.1	best on SCOPe40	1	real	superfamily	5713	4432	0.018239	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	aro_hyd_arg_chg_pol5, k = 8, C = 1.1 c_min	aro_hyd_arg_chg_pol5	8	c_min_x1.1	best on SCOPe40	1	real	fold	5713	4432	0.000042	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	polarity4, k = 9, C = c_max	polarity4	9	c_max	best on SCOPe40	1	real	family	5713	4388	0.042282	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	polarity4, k = 9, C = c_max	polarity4	9	c_max	best on SCOPe40	1	real	superfamily	5713	4388	0.015241	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	polarity4, k = 9, C = c_max	polarity4	9	c_max	best on SCOPe40	1	real	fold	5713	4388	0.000032	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr4, k = 13, C = c_max	gbmr4	13	c_max	best on SCOPe40	1	real	family	5713	3755	0.076571	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr4, k = 13, C = c_max	gbmr4	13	c_max	best on SCOPe40	1	real	superfamily	5713	3755	0.026764	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr4, k = 13, C = c_max	gbmr4	13	c_max	best on SCOPe40	1	real	fold	5713	3755	0.000116	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	aro_hyd_chg_pol4, k = 8, C = 1.1 c_min	aro_hyd_chg_pol4	8	c_min_x1.1	best on SCOPe40	1	real	family	5713	4810	0.068200	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	aro_hyd_chg_pol4, k = 8, C = 1.1 c_min	aro_hyd_chg_pol4	8	c_min_x1.1	best on SCOPe40	1	real	superfamily	5713	4810	0.023128	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	aro_hyd_chg_pol4, k = 8, C = 1.1 c_min	aro_hyd_chg_pol4	8	c_min_x1.1	best on SCOPe40	1	real	fold	5713	4810	0.000089	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_hpc3, k = 15, C = 2	hp_lehninger_hpc3	15	c2	best on SCOPe40	1	real	family	5713	3996	0.034178	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_hpc3, k = 15, C = 2	hp_lehninger_hpc3	15	c2	best on SCOPe40	1	real	superfamily	5713	3996	0.010793	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_hpc3, k = 15, C = 2	hp_lehninger_hpc3	15	c2	best on SCOPe40	1	real	fold	5713	3996	0.000036	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed_hpc3, k = 15, C = 2	hp_pbotc_1st_ed_hpc3	15	c2	best on SCOPe40	1	real	family	5713	4150	0.041443	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed_hpc3, k = 15, C = 2	hp_pbotc_1st_ed_hpc3	15	c2	best on SCOPe40	1	real	superfamily	5713	4150	0.016911	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed_hpc3, k = 15, C = 2	hp_pbotc_1st_ed_hpc3	15	c2	best on SCOPe40	1	real	fold	5713	4150	0.000057	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill2, k = 16, C = 2	hp_thomas_dill2	16	c2	best on SCOPe40	1	real	family	5713	4197	0.050098	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill2, k = 16, C = 2	hp_thomas_dill2	16	c2	best on SCOPe40	1	real	superfamily	5713	4197	0.020509	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill2, k = 16, C = 2	hp_thomas_dill2	16	c2	best on SCOPe40	1	real	fold	5713	4197	0.000086	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill_no_c2, k = 16, C = 2	hp_thomas_dill_no_c2	16	c2	best on SCOPe40	1	real	family	5713	4258	0.044986	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill_no_c2, k = 16, C = 2	hp_thomas_dill_no_c2	16	c2	best on SCOPe40	1	real	superfamily	5713	4258	0.018638	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill_no_c2, k = 16, C = 2	hp_thomas_dill_no_c2	16	c2	best on SCOPe40	1	real	fold	5713	4258	0.000126	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_c_nonpolar2, k = 15, C = c_max	hp_lehninger_c_nonpolar2	15	c_max	best on SCOPe40	1	real	family	5713	4313	0.037190	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_c_nonpolar2, k = 15, C = c_max	hp_lehninger_c_nonpolar2	15	c_max	best on SCOPe40	1	real	superfamily	5713	4313	0.013493	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_c_nonpolar2, k = 15, C = c_max	hp_lehninger_c_nonpolar2	15	c_max	best on SCOPe40	1	real	fold	5713	4313	0.000042	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed2, k = 17, C = c_max	hp_pbotc_1st_ed2	17	c_max	best on SCOPe40	1	real	family	5713	3344	0.035586	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed2, k = 17, C = c_max	hp_pbotc_1st_ed2	17	c_max	best on SCOPe40	1	real	superfamily	5713	3344	0.012778	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed2, k = 17, C = c_max	hp_pbotc_1st_ed2	17	c_max	best on SCOPe40	1	real	fold	5713	3344	0.000053	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger2, k = 15, C = 2	hp_lehninger2	15	c2	best on SCOPe40	1	real	family	5713	4276	0.032103	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger2, k = 15, C = 2	hp_lehninger2	15	c2	best on SCOPe40	1	real	superfamily	5713	4276	0.011964	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger2, k = 15, C = 2	hp_lehninger2	15	c2	best on SCOPe40	1	real	fold	5713	4276	0.000033	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_kyte_doolittle2, k = 17, C = 2	hp_kyte_doolittle2	17	c2	best on SCOPe40	1	real	family	5713	3839	0.033383	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_kyte_doolittle2, k = 17, C = 2	hp_kyte_doolittle2	17	c2	best on SCOPe40	1	real	superfamily	5713	3839	0.013273	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_kyte_doolittle2, k = 17, C = 2	hp_kyte_doolittle2	17	c2	best on SCOPe40	1	real	fold	5713	3839	0.000072	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	dayhoff6, k = 12, C = c_max	dayhoff6	12	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	831	0.024906	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	dayhoff6, k = 12, C = c_max	dayhoff6	12	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	831	0.003850	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	dayhoff6, k = 12, C = c_max	dayhoff6	12	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	831	0.000006	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	funcgroups8, k = 11, C = 1.1 c_min	funcgroups8	11	c_min_x1.1	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	632	0.017394	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	funcgroups8, k = 11, C = 1.1 c_min	funcgroups8	11	c_min_x1.1	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	632	0.002469	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	funcgroups8, k = 11, C = 1.1 c_min	funcgroups8	11	c_min_x1.1	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	632	0.000008	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr4, k = 19, C = 2	gbmr4	19	c2	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	871	0.019886	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr4, k = 19, C = 2	gbmr4	19	c2	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	871	0.003349	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr4, k = 19, C = 2	gbmr4	19	c2	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	871	0.000047	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr7, k = 20, C = c_max	gbmr7	20	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	180	0.005168	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr7, k = 20, C = c_max	gbmr7	20	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	180	0.000173	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr7, k = 20, C = c_max	gbmr7	20	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	180	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_kyte_doolittle2, k = 27, C = c_opt	hp_kyte_doolittle2	27	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	319	0.005599	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_kyte_doolittle2, k = 27, C = c_opt	hp_kyte_doolittle2	27	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	319	0.000571	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_kyte_doolittle2, k = 27, C = c_opt	hp_kyte_doolittle2	27	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	319	0.000002	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger2, k = 25, C = c_opt	hp_lehninger2	25	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	288	0.005816	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger2, k = 25, C = c_opt	hp_lehninger2	25	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	288	0.000446	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger2, k = 25, C = c_opt	hp_lehninger2	25	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	288	0.000001	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_c_nonpolar2, k = 25, C = c_opt	hp_lehninger_c_nonpolar2	25	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	354	0.006510	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_c_nonpolar2, k = 25, C = c_opt	hp_lehninger_c_nonpolar2	25	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	354	0.000693	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_c_nonpolar2, k = 25, C = c_opt	hp_lehninger_c_nonpolar2	25	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	354	0.000002	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_hpc3, k = 24, C = c_max	hp_lehninger_hpc3	24	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	322	0.006990	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_hpc3, k = 24, C = c_max	hp_lehninger_hpc3	24	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	322	0.000586	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_hpc3, k = 24, C = c_max	hp_lehninger_hpc3	24	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	322	0.000003	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed2, k = 25, C = c_max	hp_pbotc_1st_ed2	25	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	489	0.010815	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed2, k = 25, C = c_max	hp_pbotc_1st_ed2	25	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	489	0.001079	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed2, k = 25, C = c_max	hp_pbotc_1st_ed2	25	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	489	0.000003	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill2, k = 26, C = c_opt	hp_thomas_dill2	26	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	490	0.010452	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill2, k = 26, C = c_opt	hp_thomas_dill2	26	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	490	0.001564	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill2, k = 26, C = c_opt	hp_thomas_dill2	26	c_opt	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	490	0.000003	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill_no_c2, k = 26, C = c_max	hp_thomas_dill_no_c2	26	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	452	0.010683	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill_no_c2, k = 26, C = c_max	hp_thomas_dill_no_c2	26	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	452	0.001605	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill_no_c2, k = 26, C = c_max	hp_thomas_dill_no_c2	26	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	452	0.000004	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	hsdm17, k = 8, C = c_max	hsdm17	8	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	1005	0.033730	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	hsdm17, k = 8, C = c_max	hsdm17	8	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	1005	0.005298	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	hsdm17, k = 8, C = c_max	hsdm17	8	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	1005	0.000052	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	mmseqs12, k = 8, C = c_max	mmseqs12	8	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	1322	0.045722	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	mmseqs12, k = 8, C = c_max	mmseqs12	8	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	1322	0.008012	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	mmseqs12, k = 8, C = c_max	mmseqs12	8	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	1322	0.000033	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	polarity4, k = 16, C = c_max	polarity4	16	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	299	0.008266	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	polarity4, k = 16, C = c_max	polarity4	16	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	299	0.000916	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	polarity4, k = 16, C = c_max	polarity4	16	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	299	0.000003	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+20 letters	kmerseek 0.5.1	protein20, k = 6, C = c_max	protein20	6	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	1302	0.044596	results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv sha256 f613392f57f6
+20 letters	kmerseek 0.5.1	protein20, k = 6, C = c_max	protein20	6	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	1302	0.007784	results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv sha256 f613392f57f6
+20 letters	kmerseek 0.5.1	protein20, k = 6, C = c_max	protein20	6	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	1302	0.000017	results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv sha256 f613392f57f6
+12 to 18 letters	kmerseek 0.5.0	sdm12, k = 9, C = c_max	sdm12	9	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	1129	0.037371	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	sdm12, k = 9, C = c_max	sdm12	9	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	1129	0.006429	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	sdm12, k = 9, C = c_max	sdm12	9	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	1129	0.000013	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	uniprot18, k = 7, C = c_max	uniprot18	7	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	741	0.023901	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	uniprot18, k = 7, C = c_max	uniprot18	7	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	741	0.003516	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	uniprot18, k = 7, C = c_max	uniprot18	7	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	741	0.000004	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	wass14, k = 8, C = c_max	wass14	8	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	491	0.015184	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	wass14, k = 8, C = c_max	wass14	8	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	491	0.001371	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	wass14, k = 8, C = c_max	wass14	8	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	491	0.000001	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	wwmj5, k = 12, C = c_max	wwmj5	12	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	family	5713	859	0.026256	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	wwmj5, k = 12, C = c_max	wwmj5	12	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	superfamily	5713	859	0.003097	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	wwmj5, k = 12, C = c_max	wwmj5	12	c_max	Botryllus proteome search, bits of protein20 k = 6	1	real	fold	5713	859	0.000004	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	dayhoff6, k = 14, C = c_max	dayhoff6	14	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	381	0.011070	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	dayhoff6, k = 14, C = c_max	dayhoff6	14	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	381	0.000850	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	dayhoff6, k = 14, C = c_max	dayhoff6	14	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	381	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	funcgroups8, k = 13, C = 1.1 c_min	funcgroups8	13	c_min_x1.1	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	256	0.007927	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	funcgroups8, k = 13, C = 1.1 c_min	funcgroups8	13	c_min_x1.1	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	256	0.000751	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	funcgroups8, k = 13, C = 1.1 c_min	funcgroups8	13	c_min_x1.1	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	256	0.000002	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr4, k = 22, C = c_max	gbmr4	22	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	369	0.008201	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr4, k = 22, C = c_max	gbmr4	22	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	369	0.000967	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr4, k = 22, C = c_max	gbmr4	22	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	369	0.000003	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr7, k = 23, C = c_opt	gbmr7	23	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	45	0.001527	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr7, k = 23, C = c_opt	gbmr7	23	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	45	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	gbmr7, k = 23, C = c_opt	gbmr7	23	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	45	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_kyte_doolittle2, k = 31, C = c_min	hp_kyte_doolittle2	31	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	91	0.001659	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_kyte_doolittle2, k = 31, C = c_min	hp_kyte_doolittle2	31	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	91	0.000070	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_kyte_doolittle2, k = 31, C = c_min	hp_kyte_doolittle2	31	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	91	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger2, k = 29, C = c_opt	hp_lehninger2	29	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	104	0.002374	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger2, k = 29, C = c_opt	hp_lehninger2	29	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	104	0.000028	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger2, k = 29, C = c_opt	hp_lehninger2	29	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	104	0.000001	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_c_nonpolar2, k = 29, C = c_min	hp_lehninger_c_nonpolar2	29	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	117	0.002790	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_c_nonpolar2, k = 29, C = c_min	hp_lehninger_c_nonpolar2	29	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	117	0.000053	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_c_nonpolar2, k = 29, C = c_min	hp_lehninger_c_nonpolar2	29	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	117	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_hpc3, k = 28, C = c_max	hp_lehninger_hpc3	28	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	114	0.003432	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_hpc3, k = 28, C = c_max	hp_lehninger_hpc3	28	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	114	0.000031	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_lehninger_hpc3, k = 28, C = c_max	hp_lehninger_hpc3	28	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	114	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed2, k = 29, exact	hp_pbotc_1st_ed2	29	exact	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	144	0.003528	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed2, k = 29, exact	hp_pbotc_1st_ed2	29	exact	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	144	0.000071	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_pbotc_1st_ed2, k = 29, exact	hp_pbotc_1st_ed2	29	exact	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	144	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill2, k = 30, C = c_min	hp_thomas_dill2	30	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	151	0.002637	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill2, k = 30, C = c_min	hp_thomas_dill2	30	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	151	0.000138	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill2, k = 30, C = c_min	hp_thomas_dill2	30	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	151	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill_no_c2, k = 30, C = c_min	hp_thomas_dill_no_c2	30	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	137	0.002281	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill_no_c2, k = 30, C = c_min	hp_thomas_dill_no_c2	30	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	137	0.000170	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+"2 or 3 letters
+(hydrophobic/polar)"	kmerseek 0.5.0	hp_thomas_dill_no_c2, k = 30, C = c_min	hp_thomas_dill_no_c2	30	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	137	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	hsdm17, k = 9, C = c_max	hsdm17	9	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	566	0.017173	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	hsdm17, k = 9, C = c_max	hsdm17	9	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	566	0.002634	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	hsdm17, k = 9, C = c_max	hsdm17	9	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	566	0.000002	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	mmseqs12, k = 10, C = c_max	mmseqs12	10	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	523	0.016564	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	mmseqs12, k = 10, C = c_max	mmseqs12	10	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	523	0.002383	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	mmseqs12, k = 10, C = c_max	mmseqs12	10	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	523	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	polarity4, k = 19, C = c_max	polarity4	19	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	92	0.002303	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	polarity4, k = 19, C = c_max	polarity4	19	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	92	0.000299	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	polarity4, k = 19, C = c_max	polarity4	19	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	92	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+20 letters	kmerseek 0.5.1	protein20, k = 7, C = c_opt	protein20	7	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	707	0.022146	results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv sha256 f613392f57f6
+20 letters	kmerseek 0.5.1	protein20, k = 7, C = c_opt	protein20	7	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	707	0.003383	results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv sha256 f613392f57f6
+20 letters	kmerseek 0.5.1	protein20, k = 7, C = c_opt	protein20	7	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	707	0.000001	results-scope40-alphabet-ksize-v051-protein20/scope40_v051_auc.tsv sha256 f613392f57f6
+12 to 18 letters	kmerseek 0.5.0	sdm12, k = 11, C = c_min	sdm12	11	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	468	0.013416	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	sdm12, k = 11, C = c_min	sdm12	11	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	468	0.001855	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	sdm12, k = 11, C = c_min	sdm12	11	c_min	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	468	0.000000	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	uniprot18, k = 8, C = 2	uniprot18	8	c2	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	398	0.011378	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	uniprot18, k = 8, C = 2	uniprot18	8	c2	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	398	0.000865	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	uniprot18, k = 8, C = 2	uniprot18	8	c2	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	398	0.000001	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	wass14, k = 9, C = c_max	wass14	9	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	271	0.007844	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	wass14, k = 9, C = c_max	wass14	9	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	271	0.000295	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+12 to 18 letters	kmerseek 0.5.0	wass14, k = 9, C = c_max	wass14	9	c_max	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	271	0.000002	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	wwmj5, k = 14, C = c_opt	wwmj5	14	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	family	5713	351	0.009788	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	wwmj5, k = 14, C = c_opt	wwmj5	14	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	superfamily	5713	351	0.000871	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
+4 to 8 letters	kmerseek 0.5.0	wwmj5, k = 14, C = c_opt	wwmj5	14	c_opt	Botryllus proteome search, bits of protein20 k = 7	1	real	fold	5713	351	0.000089	results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv sha256 3c116ea7592c
