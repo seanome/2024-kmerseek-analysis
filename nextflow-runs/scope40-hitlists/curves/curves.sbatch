@@ -2,7 +2,8 @@
 # One search per array task: per-query scores and the precision-recall curve from its full
 # hit list (bin/scope40_curves.py). Tasks: curves/tasks.tsv (name, hits, score column,
 # direction, --fix-names). Launch with `make curves-sbatch`, or `make true-pairs-sbatch`
-# for curves/tasks_true_pairs.tsv with the list of true pairs each search finds.
+# for curves/tasks_true_pairs.tsv with the list of true pairs each search finds, or
+# `make true-pairs-controls-sbatch` for the shuffled-query and reversed-query kmerseek searches.
 #SBATCH --job-name=scope40_curves
 #SBATCH --partition=hns,normal
 #SBATCH --cpus-per-task=8
@@ -13,9 +14,11 @@ ml python/3.12.1
 HERE=${HERE:?set by make curves-sbatch}
 OUT=${OUT:?set by make curves-sbatch}
 # Optional, set by `make true-pairs-sbatch`: TASKS, another task list; EXTRA, more options
-# for scope40_curves.py.
+# for scope40_curves.py. Optional, set by `make true-pairs-controls-sbatch`: CURVES_OUT, the
+# folder the results go to (default $OUT/curves).
 TASKS=${TASKS:-$HERE/curves/tasks.tsv}
 EXTRA=${EXTRA:-}
+CURVES_OUT=${CURVES_OUT:-$OUT/curves}
 line=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$TASKS")
 name=$(printf '%s' "$line" | cut -f1)
 hits=$(printf '%s' "$line" | cut -f2)
@@ -24,4 +27,4 @@ dir=$(printf '%s' "$line" | cut -f4)
 fixn=$(printf '%s' "$line" | cut -f5)
 export POLARS_MAX_THREADS=8
 "$SCRATCH/venvs/nb275/bin/python" "$HERE/bin/scope40_curves.py" --domains "$OUT/scope_domains.tsv" \
-    --hits "$hits" --score "$score" $dir $fixn --name "$name" --outdir "$OUT/curves" $EXTRA
+    --hits "$hits" --score "$score" $dir $fixn --name "$name" --outdir "$CURVES_OUT" $EXTRA

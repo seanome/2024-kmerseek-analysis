@@ -98,6 +98,25 @@ Outputs: `$SCRATCH/scope/results-scope40-hitlists/{hits,scored,kmerseek}`. Each 
 `<tool>.<setting>.<real|shuffled_k2_seed1>.hits.tsv.gz` (query, target, bit score, E-value) and
 `scored/*.per_query.parquet` plus `*.hits_to_first_fp.parquet`.
 
+Reversed queries are a second chance control, off by default:
+`make run-sbatch NF_ARGS="--reverse true"`. `bin/reverse_fasta.py` writes every query
+backwards with its header unchanged, and each sequence tool (ProstT5 + Foldseek, MMseqs2,
+phmmer, jackhmmer, HH-suite, TEA) searches that set against the real domains. The reversed
+set is a query only, never a target. Its files are named `<tool>.<setting>.reversed.*`, and
+the scored rows carry the tool name `<tool>_reversed`. It adds one more
+task to every row marked "x2" in the table below (two more TEA searches), two of them on a GPU
+(prostt5Db and teaConvert), with the same asks as the shuffled set: the reversed file has the
+same number of sequences and the same lengths.
+
+The same two controls for kmerseek 0.5.0 are separate searches, not part of this pipeline.
+Once their pair tables exist, `make true-pairs-controls-sbatch` lists the true pairs each
+finds (96 tasks from `curves/tasks_true_pairs_controls.tsv`, named
+`kmerseek_shuffled.<alphabet>.k<k>.<setting>` and `kmerseek_reversed.<same>`) into
+`$SCRATCH/scope/results-scope40-hitlists/curves-controls`. It submits nothing while any
+input table is missing, and lists the missing ones.
+`scripts/scope40_kmerseek050_only_pairs.py --controls <that folder>` then counts them next
+to the real queries, and `scripts/scope40_kmerseek050_only_pairs_figure.py` draws the table.
+
 ## First asks, from measured runs
 
 The closest measured task is one search of the QfO midi-plus run on Sherlock (trace

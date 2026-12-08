@@ -1,10 +1,14 @@
 # SCOPe40 all-against-all with kept hit lists, for the leaderboard's SCOPe40 page.
 #
-#   make test                 score_hitlist.py against Foldseek's bench.noselfhit.awk (laptop is fine)
+#   make test                 score_hitlist.py against Foldseek's bench.noselfhit.awk, reverse_fasta.py,
+#                             and the control task list against its recipe (laptop is fine)
 #   make lint                 nextflow lint, no run
 #   make pdbstyle             on Sherlock: fetch the SCOPe 2.08 40% domain structures (login node)
 #   make score-kmerseek       on Sherlock: list and score the existing kmerseek pair tables
 #   make run-sbatch           on Sherlock: the searches, head job in tmux on a compute node
+#                             (NF_ARGS="--reverse true" adds the reversed queries)
+#   make true-pairs-sbatch    on Sherlock: the true pairs each search finds
+#   make true-pairs-controls-sbatch   the same for kmerseek 0.5.0 with shuffled and reversed queries
 #   make watch / make stop    attach to the live table / stop the run cleanly
 # Never `make run-sbatch` on the laptop: the searches are Sherlock-sized.
 SHELL := /bin/bash
@@ -41,7 +45,8 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
-.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch run-sbatch watch stop
+.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch \
+        tasks-true-pairs-controls true-pairs-controls-sbatch run-sbatch watch stop
 
 # tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
 # TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
@@ -69,6 +74,10 @@ tea-env:
 	$(TEA_EXEC) $(TEA_ENV)/bin/tea_convert -h | head -3
 
 test:
+	$(PYTHON) $(MAKEFILE_DIR)/tests/test_reverse_fasta.py
+	@$(CONTROL_TASKS_CMD) | diff - $(MAKEFILE_DIR)/curves/tasks_true_pairs_controls.tsv \
+	  && echo "curves/tasks_true_pairs_controls.tsv matches its recipe" \
+	  || { echo "curves/tasks_true_pairs_controls.tsv is stale: make tasks-true-pairs-controls"; exit 1; }
 	$(PYTHON) $(MAKEFILE_DIR)/tests/test_score_hitlist.py
 
 lint:
@@ -111,6 +120,67 @@ true-pairs-sbatch:
 	 sbatch --array=1-$$n \
 	   --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR),TASKS=$(MAKEFILE_DIR)/curves/tasks_true_pairs.tsv,EXTRA=--true-pairs-out \
 	   --output=$(OUTDIR)/curves/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
+
+# Chance controls for the 48 kmerseek 0.5.0 searches of curves/tasks_true_pairs.tsv: the same
+# searches with shuffled queries (dipeptide counts kept, k = 2, seed 1) and with reversed
+# queries, each against the real targets. Those runs write pair tables with the same file
+# names as the real run, in a folder of their own:
+#   $(KMERSEEK_V050)-shuffled-k2-seed1/pairs/
+#   $(KMERSEEK_V050)-reversed/pairs/
+# curves/tasks_true_pairs_controls.tsv is made from tasks_true_pairs.tsv by
+# `make tasks-true-pairs-controls`, never by hand: its 48 kmerseek rows twice (shuffled
+# first, then reversed), with the folder swapped and the name changed from
+# kmerseek.<alphabet>.k<k>.<setting> to kmerseek_shuffled.<same> or kmerseek_reversed.<same>.
+# The query set is in the part before the first dot, where
+# scripts/scope40_kmerseek050_only_pairs.py already looks for kmerseek_shuffled. `make test`
+# fails if the committed list differs from what this recipe writes.
+KMERSEEK_V050 := /scratch/users/olgabot/scope/results-scope40-alphabet-ksize-v050
+CONTROL_TASKS ?= $(MAKEFILE_DIR)/curves/tasks_true_pairs_controls.tsv
+CONTROLS_OUT  ?= $(OUTDIR)/curves-controls
+define CONTROL_TASKS_CMD
+for c in shuffled:-shuffled-k2-seed1 reversed:-reversed; do \
+  awk -F'\t' -v OFS='\t' -v q="$${c%%:*}" -v real="$(KMERSEEK_V050)/pairs/" \
+      -v control="$(KMERSEEK_V050)$${c##*:}/pairs/" \
+    '$$1 ~ /^kmerseek\./ { \
+       if (index($$2, real) != 1) { print "not under " real ": " $$2 > "/dev/stderr"; exit 1 } \
+       sub(/^kmerseek/, "kmerseek_" q, $$1); $$2 = control substr($$2, length(real) + 1); print }' \
+    $(MAKEFILE_DIR)/curves/tasks_true_pairs.tsv || exit 1; \
+done
+endef
+
+tasks-true-pairs-controls:
+	@$(CONTROL_TASKS_CMD) > $(MAKEFILE_DIR)/curves/tasks_true_pairs_controls.tsv
+	@n=$$(wc -l < $(MAKEFILE_DIR)/curves/tasks_true_pairs_controls.tsv); \
+	 k=$$(grep -c '^kmerseek\.' $(MAKEFILE_DIR)/curves/tasks_true_pairs.tsv); \
+	 echo "$$n control tasks from $$k kmerseek searches"; test "$$n" -eq $$((2 * k))
+
+# The true-pairs job over that list: <name>.true_pairs.parquet for each control search, into
+# $(CONTROLS_OUT), a folder of its own, because scripts/scope40_roc_curves.py reads every
+# file in $(OUTDIR)/curves and stops at a name it does not know. Nothing is submitted while
+# any input pair table is missing or empty; the missing ones are listed. A table that exists
+# but is still being written is not caught, so launch only after both control runs have ended.
+# Same 96 G, 8 CPUs and 2 h as true-pairs-sbatch. That ask is sized from array 55162554
+# (peak 26 GB and 74 s on the largest table, dayhoff6.k6.c_max, 10.6 GB). A control search
+# is the same search with the same number of queries of the same lengths, and queries with
+# no real relatives should give the same number of pair rows or fewer, so the ask is not
+# raised. The sizes of the control tables are printed before submitting: if one is far
+# above 10.6 GB, cancel the array and raise the memory.
+true-pairs-controls-sbatch:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	@test -s $(CONTROL_TASKS) || { echo "no $(CONTROL_TASKS): make tasks-true-pairs-controls"; exit 1; }
+	@total=$$(wc -l < $(CONTROL_TASKS) | tr -d ' '); \
+	 missing=$$(cut -f2 $(CONTROL_TASKS) | while read -r f; do [ -s "$$f" ] || echo "  $$f"; done); \
+	 if [ -n "$$missing" ]; then \
+	   echo "not submitted: $$(printf '%s\n' "$$missing" | wc -l | tr -d ' ') of $$total input pair tables are missing or empty:"; \
+	   echo "$$missing"; \
+	   echo "wait for the shuffled-query and reversed-query kmerseek 0.5.0 runs to finish, then run this again"; \
+	   exit 1; fi
+	@echo "largest input pair tables:"; cut -f2 $(CONTROL_TASKS) | xargs ls -lS | head -3 | awk '{printf "  %.1f GB  %s\n", $$5 / 1e9, $$NF}'
+	mkdir -p $(CONTROLS_OUT)/logs
+	n=$$(wc -l < $(CONTROL_TASKS) | tr -d ' '); \
+	 sbatch --array=1-$$n \
+	   --export=ALL,HERE=$(MAKEFILE_DIR),OUT=$(OUTDIR),CURVES_OUT=$(CONTROLS_OUT),TASKS=$(CONTROL_TASKS),EXTRA=--true-pairs-out \
+	   --output=$(CONTROLS_OUT)/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
 
 run-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }

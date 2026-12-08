@@ -21,6 +21,11 @@
  * each shuffled on its own keeping its dipeptide counts (k = 2, seed 1), against the real
  * set. Foldseek on structures has no shuffled version: a shuffled sequence has no structure.
  *
+ * Reversed queries (--reverse true, off by default): the same sequence tools search every
+ * query written backwards (bin/reverse_fasta.py), against the real set. A reversed query is
+ * a query only, never a target, like a shuffled one. It is off by default so that resuming
+ * an earlier run does not start the two GPU steps (ProstT5, TEA) for a set nobody asked for.
+ *
  * Usage (see the Makefile): make run-sbatch
  */
 
@@ -38,6 +43,8 @@ params.shuffle_script = "${projectDir}/../scope40-lowcomplexity-null/bin/shuffle
 params.shuffle   = true
 params.shuffle_k = 2
 params.shuffle_seed = 1
+params.reverse   = false
+params.reverse_script = "${projectDir}/bin/reverse_fasta.py"
 
 // Settings of the Foldseek paper's SCOPe benchmark where it gives them (Methods, "Tools and
 // options"): Foldseek -s 9.5 -e 10 --max-seqs 2000; MMseqs2 -s 7.5 --max-seqs 2000. -e 10
@@ -116,6 +123,28 @@ process shuffleQueries {
     ${params.python} ${shuffle_script} --input ${fasta} \\
         --output scope40.shuffled_k${params.shuffle_k}_seed${params.shuffle_seed}.fa \\
         --seed ${params.shuffle_seed} --shuffle-k ${params.shuffle_k}
+    """
+}
+
+// Every query written backwards, header unchanged. The script reads its output back and
+// stops if the number of sequences or any length differs from the input.
+process reverseQueries {
+    publishDir params.outdir, mode: 'copy'
+    cpus 1
+    memory '4 GB'
+    time '1h'
+    beforeScript "ml ${params.python_module}"
+
+    input:
+    path fasta
+    path reverse_script
+
+    output:
+    path 'scope40.reversed.fa'
+
+    script:
+    """
+    ${params.python} ${reverse_script} --input ${fasta} --output scope40.reversed.fa
     """
 }
 
@@ -562,6 +591,32 @@ process scoreHits {
     """
 }
 
+// The same scoring for the reversed queries, named "<tool>_reversed". It is its own process
+// so that scoreHits above stays as it was, word for word: Nextflow's resume cache depends on
+// the text of a script block, and an edit there would score every finished search again.
+process scoreReversedHits {
+    tag "${tool} ${setting} ${qset}"
+    publishDir "${params.outdir}/scored", mode: 'copy'
+    cpus 2
+    memory '16 GB'
+    time '1h'
+    beforeScript "ml ${params.python_module}"
+
+    input:
+    tuple val(tool), val(setting), val(qset), path(hits), path(domains)
+
+    output:
+    path "${tool}.${setting}.${qset}.per_query.parquet"
+    path "${tool}.${setting}.${qset}.hits_to_first_fp.parquet"
+
+    script:
+    """
+    ${params.python} ${projectDir}/bin/score_hitlist.py --domains ${domains} --hits ${hits} \\
+        --columns query,target,bits,evalue --score bits --higher-first \\
+        --tool ${tool}_reversed --setting ${setting} --out-prefix ${tool}.${setting}.${qset}
+    """
+}
+
 workflow {
 
     def TOOLS = params.tools.tokenize(',') as Set
@@ -571,6 +626,12 @@ workflow {
     if (params.shuffle) {
         shuf = shuffleQueries(prep.fasta, file(params.shuffle_script, checkIfExists: true))
         qsets = real.mix(shuf.map { f -> tuple("shuffled_k${params.shuffle_k}_seed${params.shuffle_seed}", f) })
+    }
+    // Every step below takes its targets from the set named 'real' only, so the reversed set,
+    // like the shuffled one, is searched as queries and never built into a target database.
+    if (params.reverse) {
+        rev = reverseQueries(prep.fasta, file(params.reverse_script, checkIfExists: true))
+        qsets = qsets.mix(rev.map { f -> tuple('reversed', f) })
     }
     target_fa = prep.fasta.first()
     hits = channel.empty()
@@ -615,5 +676,10 @@ workflow {
         htdb = hq.filter { q, d -> q == 'real' }.map { q, d -> d }.first()
         hits = hits.mix(hhSearch(hq.combine(htdb)))
     }
-    scoreHits(hits.combine(prep.domains.first()))
+    to_score = hits.combine(prep.domains.first()).branch { _tool, _setting, q, _hits, _domains ->
+        reversed: q == 'reversed'
+        other: true
+    }
+    scoreHits(to_score.other)
+    scoreReversedHits(to_score.reversed)
 }
