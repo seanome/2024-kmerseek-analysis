@@ -46,6 +46,12 @@ Outputs
   tables/scope40_ploop_regex_matched_groups.tsv  matched domains by fold and by superfamily
   tables/scope40_ploop_regex_true_pairs.tsv      true pairs: who finds them
   figures/scope40_ploop_regex_test.{svg,png}
+  tables/scope40_ploop_regex_chance_check.tsv    kmerseek-only P-loop pairs with and without
+                                                 the PROSITE pattern, real against shuffled queries
+  tables/scope40_ploop_regex_no_pattern_pairs.tsv  the 151 pairs without the pattern in both
+  tables/scope40_ploop_regex_equal_false_hits.tsv  same-superfamily pairs and different-fold hits
+                                                 of P-loop queries, per search (and _curves.tsv)
+  figures/scope40_ploop_regex_vs_kmerseek.{svg,png}
 """
 import argparse
 import glob
@@ -281,6 +287,303 @@ def compute(scratch):
             print(p.select(["pattern"] + [c for c in p.columns[c0:c0 + 7] if c != "pattern"]))
         print(g.filter(pl.col("rank") <= N_TOP))
         print(t)
+    versus_kmerseek(S, seqs, dom, by_tools.select("query", "target"), detail, summary, tools)
+
+
+GROUP_ON, GROUP_BOTH, GROUP_MISSING = ("shared k-mer on the motif in both proteins",
+                                       "pattern in both proteins, no shared k-mer on it",
+                                       "pattern missing from one or both proteins")
+# tools whose complete ranked hit lists are on this disk: name, file under the scratch folder
+FULL_LISTS = [("Foldseek", "hits1206/fixed.foldseek.hits.tsv.gz"),
+              ("Foldseek-TM", "hits1206/fixed.foldseek_tm.hits.tsv.gz"),
+              ("3Di sensitive", "hits1206/fixed.3di_sensitive.hits.tsv.gz"),
+              ("3Di exact", "hits1206/fixed.3di_exact.hits.tsv.gz"),
+              ("MMseqs2", "scored1208/mmseqs2_seqseq.s7.5.real.hits.tsv.gz")]
+TOOL_NAMES = ["Foldseek", "Foldseek-TM", "3Di sensitive", "3Di exact", "TEA sensitive", "TEA exact", "MMseqs2"]
+
+
+def versus_kmerseek(S, seqs, dom, by_tools, detail, summary, tool_files):
+    """Two checks of kmerseek against the PROSITE pattern, for queries in the P-loop superfamily.
+
+    A. The kmerseek-only pairs the pattern cannot report (it is missing from one or both
+       proteins) against the same count from kmerseek's shuffled-query searches. The shuffled
+       set is built like the real one: true pairs of the 16 kmerseek_shuffled searches that
+       none of the 7 tools finds. A shuffled query keeps its domain id, so its label and the
+       pattern are those of the real, unshuffled sequences.
+    B. True same-superfamily pairs against different-fold hits. For a tool with a complete
+       ranked hit list, its P-loop queries' hits are pooled and sorted by score (a
+       different-fold hit goes first in a tie), and the same-superfamily pairs are counted
+       at the point where as many different-fold hits have been passed as the pattern has.
+       kmerseek's and TEA's files here stop at each query's first different-fold hit, so
+       for every search the counts at that cutoff are given instead.
+    """
+    rx = re.compile(PROSITE.lower())
+    has = {k for k, s in seqs.items() if rx.search(s)}
+    sf_of = dict(dom.select("domain", "superfamily").iter_rows())
+    in_ploop = [k for k, v in sf_of.items() if v == PLOOP]
+
+    # ---- A. real against shuffled
+    real = summary.join(detail.select("query", "target", "n_settings", "settings"), on=["query", "target"]).with_columns(
+        pl.when(pl.col("shared_kmer_on_walker_a_in_both")).then(pl.lit(GROUP_ON))
+        .when(pl.col("q_walker_a_start").is_not_null() & pl.col("t_walker_a_start").is_not_null()).then(pl.lit(GROUP_BOTH))
+        .otherwise(pl.lit(GROUP_MISSING)).alias("group"))
+    assert real.height == 844
+    real_settings = sorted({s for x in real["settings"] for s in x.split(";")})
+    out = []
+    shuf_files = sorted(glob.glob(str(S / "fp" / "kmerseek" / "kmerseek_shuffled.*.hits_to_first_fp.parquet")))
+    for f in shuf_files:
+        setting = Path(f).name.removeprefix("kmerseek_shuffled.").removesuffix(".hits_to_first_fp.parquet")
+        x = (pl.read_parquet(f).filter(pl.col("label").is_in(LEVELS)).select("query", "target", "label")
+             .unique(["query", "target"]).join(by_tools, on=["query", "target"], how="anti")
+             .filter(pl.col("query").is_in(in_ploop)))
+        out.append(x.with_columns(pl.lit(setting).alias("setting"), pl.lit(setting.split(".")[0]).alias("alphabet")))
+    shuf_long = pl.concat(out)
+    shuf_settings = sorted(Path(f).name.removeprefix("kmerseek_shuffled.").removesuffix(".hits_to_first_fp.parquet")
+                           for f in shuf_files)
+    real_files = sorted(Path(f).name.removeprefix("kmerseek.").removesuffix(".hits_to_first_fp.parquet")
+                        for f in glob.glob(str(S / "fp" / "kmerseek" / "kmerseek.*.hits_to_first_fp.parquet")))
+    assert real_files == shuf_settings, "real and shuffled searches differ"
+    print(f"\nA. real and shuffled sets come from the same {len(shuf_settings)} searches: {' '.join(shuf_settings)}")
+    print(f"   searches that find at least one of the 844 real pairs: {len(real_settings)}; "
+          f"at least one shuffled pair: {shuf_long['setting'].n_unique()}")
+    shuf = (shuf_long.group_by("query", "target", "label")
+            .agg(pl.col("alphabet").n_unique().alias("n_alphabets"), pl.col("setting").n_unique().alias("n_settings"),
+                 pl.col("setting").sort().str.join(";").alias("settings"))
+            .with_columns(pl.when(pl.col("query").is_in(list(has)) & pl.col("target").is_in(list(has)))
+                          .then(pl.lit("pattern in both proteins")).otherwise(pl.lit(GROUP_MISSING)).alias("group")))
+    print(f"   shuffled-query pairs with a P-loop query that only kmerseek finds: {shuf.height}")
+    assert shuf.height == 117, shuf.height
+
+    rows = []
+
+    def add(split, group, r, s):
+        rows.append(dict(split=split, group=group, real_pairs=r, shuffled_pairs=s))
+
+    n_real = dict(real.group_by("group").len().iter_rows())
+    n_shuf = dict(shuf.group_by("group").len().iter_rows())
+    assert (n_real[GROUP_ON], n_real[GROUP_BOTH], n_real[GROUP_MISSING]) == (625, 68, 151), n_real
+    add("all pairs", "all", real.height, shuf.height)
+    add("by pattern", "pattern in both proteins", n_real[GROUP_ON] + n_real[GROUP_BOTH], n_shuf.get("pattern in both proteins", 0))
+    add("by pattern", GROUP_ON, n_real[GROUP_ON], None)
+    add("by pattern", GROUP_BOTH, n_real[GROUP_BOTH], None)
+    add("by pattern", GROUP_MISSING, n_real[GROUP_MISSING], n_shuf.get(GROUP_MISSING, 0))
+    rm, sm = real.filter(pl.col("group") == GROUP_MISSING), shuf.filter(pl.col("group") == GROUP_MISSING)
+    for name, qin, tin in (("missing from the target only", True, False), ("missing from the query only", False, True),
+                           ("missing from both", False, False)):
+        cond = (pl.col("query").is_in(list(has)) == qin) & (pl.col("target").is_in(list(has)) == tin)
+        add("pattern missing, by which protein lacks it", name, rm.filter(cond).height, sm.filter(cond).height)
+    for lab in LEVELS:
+        add("pattern missing, by closest shared level", lab, rm.filter(pl.col("label") == lab).height,
+            sm.filter(pl.col("label") == lab).height)
+    for n in range(1, 10):
+        r, s = rm.filter(pl.col("n_alphabets") == n).height, sm.filter(pl.col("n_alphabets") == n).height
+        if r or s:
+            add("pattern missing, by number of alphabets that find the pair", str(n), r, s)
+    rb = real.filter(pl.col("group") != GROUP_MISSING)
+    sb = shuf.filter(pl.col("group") != GROUP_MISSING)
+    for n in range(1, 10):
+        r, s = rb.filter(pl.col("n_alphabets") == n).height, sb.filter(pl.col("n_alphabets") == n).height
+        if r or s:
+            add("pattern in both, by number of alphabets that find the pair", str(n), r, s)
+    for st in shuf_settings:
+        add("pattern missing, by search", st, rm.filter(pl.col("settings").str.split(";").list.contains(st)).height,
+            sm.filter(pl.col("settings").str.split(";").list.contains(st)).height)
+    chance = pl.DataFrame(rows, schema_overrides=dict(shuffled_pairs=pl.Int64))
+    chance.write_csv(TABLES / "scope40_ploop_regex_chance_check.tsv", separator="\t")
+    top = (rm.with_columns(pl.col("query").is_in(list(has)).alias("pattern_in_query"),
+                           pl.col("target").is_in(list(has)).alias("pattern_in_target"))
+           .sort(["n_alphabets", "n_settings", "query", "target"], descending=[True, True, False, False])
+           .select("query", "target", "label", "n_alphabets", "n_settings", "q_sccs", "t_sccs", "pattern_in_query",
+                   "pattern_in_target", "has_shared_kmer", "q_desc", "t_desc", "settings"))
+    top.write_csv(TABLES / "scope40_ploop_regex_no_pattern_pairs.tsv", separator="\t")
+    with pl.Config(tbl_rows=80, tbl_cols=20, fmt_str_lengths=70, tbl_width_chars=260):
+        print(chance)
+        print(top.head(10).drop("settings"))
+
+    # ---- B. same-superfamily pairs against different-fold hits
+    d2 = dom.select("domain", "family", "superfamily", "fold")
+
+    def labelled(x):
+        """Hits of P-loop queries, self pairs dropped, labelled from the SCOPe codes."""
+        return (x.filter(pl.col("query").is_in(in_ploop) & (pl.col("query") != pl.col("target")))
+                .join(d2.rename({c: "q_" + c for c in d2.columns}), left_on="query", right_on="q_domain")
+                .join(d2.rename({c: "t_" + c for c in d2.columns}), left_on="target", right_on="t_domain")
+                .with_columns(label_expr()))
+
+    def tally(x):
+        sfam = x.filter(pl.col("label").is_in(["family", "superfamily"])).height
+        fold = x.filter(pl.col("label") == "fold").height
+        diff = x.filter(pl.col("label") == "different fold").height
+        return sfam, fold, diff
+
+    n_has = sum(1 for k in in_ploop if k in has)
+    T, F = n_has * (n_has - 1), n_has * (len(has) - n_has)
+    print(f"\nB. PROSITE pattern, P-loop queries: {n_has} queries, T = {T:,} same-superfamily pairs, "
+          f"F = {F:,} different-fold pairs, 0 same-fold-only pairs (fold c.37 has one superfamily)")
+    brow = [dict(search="PROSITE pattern, every pair it reports", kind="pattern", hit_list="every hit",
+                 queries_with_a_hit=n_has, same_superfamily_pairs=T, same_fold_only_pairs=0, different_fold_hits=F,
+                 precision=round(T / (T + F), 4), same_superfamily_pairs_when_pattern_F_passed=T),
+            dict(search="PROSITE pattern, tied hits in random order, expected", kind="pattern",
+                 hit_list="up to each query's first different-fold hit", queries_with_a_hit=n_has,
+                 same_superfamily_pairs=round(n_has * (n_has - 1) / (len(has) - n_has + 1), 1), same_fold_only_pairs=0,
+                 different_fold_hits=n_has, precision=None, same_superfamily_pairs_when_pattern_F_passed=None)]
+    to_first = [(n, f) for n, f in zip(TOOL_NAMES, tool_files)]
+    to_first += [("kmerseek " + Path(f).name.removeprefix("kmerseek.").removesuffix(".hits_to_first_fp.parquet"), f)
+                 for f in sorted(glob.glob(str(S / "fp" / "kmerseek" / "kmerseek.*.hits_to_first_fp.parquet")))]
+    for name, f in to_first:
+        x = labelled(pl.read_parquet(f).select("query", "target").unique())
+        sfam, fold, diff = tally(x)
+        brow.append(dict(search=name, kind="kmerseek 0.4.0" if name.startswith("kmerseek ") else "other tool",
+                         hit_list="up to each query's first different-fold hit",
+                         queries_with_a_hit=x["query"].n_unique(), same_superfamily_pairs=sfam,
+                         same_fold_only_pairs=fold, different_fold_hits=diff,
+                         precision=round(sfam / (sfam + diff), 4) if sfam + diff else None,
+                         same_superfamily_pairs_when_pattern_F_passed=None))
+    curves = []
+    for name, f in FULL_LISTS:
+        h = pl.read_csv(S / f, separator="\t", has_header=False, new_columns=["query", "target", "score", "evalue"],
+                        infer_schema_length=10000).filter(pl.col("query").is_in(in_ploop))
+        # every score here is better when higher; a pair listed twice keeps its best score
+        x = labelled(h.group_by("query", "target").agg(pl.col("score").max()))
+        sfam, fold, diff = tally(x)
+        x = (x.with_columns((pl.col("label") == "different fold").alias("is_false"),
+                            pl.col("label").is_in(["family", "superfamily"]).alias("is_true"))
+             .sort(["score", "is_false"], descending=[True, True])
+             .with_columns(pl.col("is_false").cum_sum().alias("false_passed"), pl.col("is_true").cum_sum().alias("true_found")))
+        at_f = x.filter(pl.col("is_true") & (pl.col("false_passed") <= F)).height if diff >= F else None
+        brow.append(dict(search=name + ", every hit in its list", kind="other tool", hit_list="every hit",
+                         queries_with_a_hit=x["query"].n_unique(), same_superfamily_pairs=sfam, same_fold_only_pairs=fold,
+                         different_fold_hits=diff, precision=round(sfam / (sfam + diff), 4),
+                         same_superfamily_pairs_when_pattern_F_passed=at_f))
+        c = (x.group_by("false_passed").agg(pl.col("true_found").max()).sort("false_passed")
+             .filter(pl.col("false_passed") >= 1))
+        keep = sorted({int(round(10 ** (i / 20))) for i in range(0, 141)} | {F, diff})
+        curves.append(c.filter(pl.col("false_passed").is_in(keep)).select(
+            pl.lit(name).alias("search"), pl.col("false_passed").alias("different_fold_hits_passed"),
+            pl.col("true_found").alias("same_superfamily_pairs")))
+    b = pl.DataFrame(brow, infer_schema_length=None)
+    b.write_csv(TABLES / "scope40_ploop_regex_equal_false_hits.tsv", separator="\t")
+    pl.concat(curves).write_csv(TABLES / "scope40_ploop_regex_equal_false_hits_curves.tsv", separator="\t")
+    with pl.Config(tbl_rows=80, tbl_cols=20, fmt_str_lengths=70, tbl_width_chars=260):
+        print(b)
+    print("TEA sensitive, TEA exact and the 16 kmerseek searches: only the files that stop at each query's "
+          "first different-fold hit are on this disk, so they cannot be followed to F different-fold hits.")
+
+
+def draw_versus():
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.ticker import FuncFormatter, NullFormatter
+    import pubfig as pf
+
+    ch = pl.read_csv(TABLES / "scope40_ploop_regex_chance_check.tsv", separator="\t",
+                     schema_overrides=dict(group=pl.String))
+    b = pl.read_csv(TABLES / "scope40_ploop_regex_equal_false_hits.tsv", separator="\t", infer_schema_length=None)
+    cv = pl.read_csv(TABLES / "scope40_ploop_regex_equal_false_hits_curves.tsv", separator="\t")
+    pf.use_style()
+    blue, grey, verm = pf.OKABE_ITO["blue"], pf.GREY, pf.OKABE_ITO["vermillion"]
+    open_kw = dict(facecolors="none", edgecolors=blue, linewidths=0.6)
+    fig, (ax_a, ax_b, ax_c) = pf.figure(pf.TWO_COLUMN_MM, 88, ncols=3, gridspec_kw=dict(width_ratios=[1.15, 0.75, 1.5]))
+
+    def num(ax, x, y, text, dx=4, dy=0, **kw):
+        ax.annotate(text, (x, y), xytext=(dx, dy), textcoords="offset points", va="center", ha="left",
+                    fontsize=NUMBER_PT, **kw)
+
+    # a. with and without the pattern, real against shuffled
+    bp = {r["group"]: r for r in ch.filter(pl.col("split") == "by pattern").to_dicts()}
+    rows_a = [("PROSITE pattern in\nboth proteins", bp["pattern in both proteins"]),
+              ("PROSITE pattern missing\nfrom one or both", bp[GROUP_MISSING])]
+    dodge = 0.13
+    for yy, (_, r) in zip((1, 0), rows_a):
+        ax_a.scatter([r["shuffled_pairs"]], [yy - dodge], s=14, zorder=3, clip_on=False, **open_kw)
+        ax_a.scatter([r["real_pairs"]], [yy + dodge], s=14, c=blue, linewidths=0, zorder=4, clip_on=False)
+        num(ax_a, r["real_pairs"], yy + dodge, f"{r['real_pairs']:,}")
+        num(ax_a, r["shuffled_pairs"], yy - dodge, f"{r['shuffled_pairs']:,}")
+    ax_a.set_yticks([1, 0], [lab for lab, _ in rows_a])
+    ax_a.set_ylim(-0.6, 1.6)
+    ax_a.set_xlim(0, 844)
+    ax_a.yaxis.grid(True, color="#e3e3e3", linewidth=0.3, zorder=0)
+    ax_a.set_axisbelow(True)
+    ax_a.set_xlabel("True P-loop pairs only kmerseek finds (n)")
+    ax_a.set_ylabel("The pair's two real sequences")
+
+    # b. the pairs without the pattern, by number of alphabets
+    na = ch.filter(pl.col("split") == "pattern missing, by number of alphabets that find the pair").to_dicts()
+    for r in na:
+        n = int(r["group"])
+        if r["shuffled_pairs"]:
+            ax_b.scatter([n], [r["shuffled_pairs"]], s=14, zorder=3, **open_kw)
+            num(ax_b, n, r["shuffled_pairs"], f"{r['shuffled_pairs']:,}", dy=-5 if r["real_pairs"] else 0)
+        if r["real_pairs"]:
+            ax_b.scatter([n], [r["real_pairs"]], s=14, c=blue, linewidths=0, zorder=4)
+            num(ax_b, n, r["real_pairs"], f"{r['real_pairs']:,}", dy=5 if r["shuffled_pairs"] else 0)
+    ax_b.set_yscale("log")
+    ax_b.set_ylim(0.6, 400)
+    ax_b.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax_b.yaxis.set_minor_formatter(NullFormatter())
+    nmax = max(int(r["group"]) for r in na)
+    ax_b.set_xticks(range(1, nmax + 1))
+    ax_b.set_xlim(0.5, nmax + 0.9)
+    ax_b.set_xlabel("kmerseek alphabets that find\nthe pair, of 9 (n)")
+    ax_b.set_ylabel("Pairs without the pattern in both proteins (n)")
+
+    # c. same-superfamily pairs against different-fold hits
+    for name in cv["search"].unique(maintain_order=True):
+        c = cv.filter(pl.col("search") == name)
+        ax_c.plot(c["different_fold_hits_passed"], c["same_superfamily_pairs"], color=grey, linewidth=0.7, zorder=2)
+    ends = (cv.group_by("search", maintain_order=True).agg(pl.col("different_fold_hits_passed").last().alias("x"),
+                                                           pl.col("same_superfamily_pairs").last().alias("y"))
+            .sort("y", descending=True).to_dicts())
+    # the curves end close together: each name is set a little above or below its curve's end
+    nudge = {"3Di sensitive": 7, "Foldseek-TM": 0, "Foldseek": -8, "3Di exact": 5, "MMseqs2": -7}
+    for e in ends:
+        ax_c.annotate(e["search"], (e["x"], e["y"]), xytext=(3, nudge[e["search"]]), textcoords="offset points",
+                      va="center", ha="left", fontsize=NUMBER_PT, color="#555555")
+    cut = b.filter(pl.col("hit_list") != "every hit")
+    ot = cut.filter(pl.col("kind") == "other tool")
+    km = cut.filter(pl.col("kind") == "kmerseek 0.4.0")
+    ax_c.scatter(ot["different_fold_hits"], ot["same_superfamily_pairs"], s=12, c=grey, linewidths=0, zorder=3)
+    ax_c.scatter(km["different_fold_hits"], km["same_superfamily_pairs"], s=12, c=blue, linewidths=0, zorder=4)
+    pat = b.filter(pl.col("search") == "PROSITE pattern, every pair it reports").to_dicts()[0]
+    exp = b.filter(pl.col("search") == "PROSITE pattern, tied hits in random order, expected").to_dicts()[0]
+    ax_c.scatter([pat["different_fold_hits"]], [pat["same_superfamily_pairs"]], s=26, marker="D", c=verm, linewidths=0, zorder=5)
+    ax_c.annotate(f"{pat['same_superfamily_pairs']:,.0f} true,\n{pat['different_fold_hits']:,} false", (pat["different_fold_hits"], pat["same_superfamily_pairs"]),
+                  xytext=(-6, 4), textcoords="offset points", va="bottom", ha="right", fontsize=NUMBER_PT)
+    ax_c.scatter([exp["different_fold_hits"]], [exp["same_superfamily_pairs"]], s=26, marker="D", facecolors="none",
+                 edgecolors=verm, linewidths=0.7, zorder=5)
+    ax_c.annotate(f"{exp['same_superfamily_pairs']:,.0f}", (exp["different_fold_hits"], exp["same_superfamily_pairs"]),
+                  xytext=(0, -6), textcoords="offset points", va="top", ha="center", fontsize=NUMBER_PT)
+    best = km.sort("same_superfamily_pairs", descending=True).to_dicts()[0]
+    ax_c.annotate(f"most: {best['same_superfamily_pairs']:,.0f}\n({best['search'].removeprefix('kmerseek ')})",
+                  (best["different_fold_hits"], best["same_superfamily_pairs"]), xytext=(6, -1),
+                  textcoords="offset points", va="top", ha="left", fontsize=NUMBER_PT)
+    ax_c.set_xscale("log")
+    ax_c.set_yscale("log")
+    ax_c.set_xlim(1, 1e8)
+    ax_c.set_ylim(100, 2e5)
+    ax_c.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax_c.yaxis.set_minor_formatter(NullFormatter())
+    ax_c.xaxis.set_minor_formatter(NullFormatter())
+    ax_c.set_xlabel("Different-fold hits of P-loop queries (n)")
+    ax_c.set_ylabel("True same-superfamily pairs of P-loop queries (n)")
+
+    fig.canvas.draw()
+    for ax, letter in ((ax_a, "a"), (ax_b, "b"), (ax_c, "c")):
+        left = min(tk.get_window_extent().x0 for tk in ax.get_yticklabels() if tk.get_text())
+        pf.panel_label(ax, letter, dx_pt=(left - ax.get_window_extent().x0) * 72 / fig.dpi - 10)
+    handles = [
+        Line2D([], [], marker="o", color=blue, linestyle="", markersize=4, label="kmerseek, real queries (in c: one search, to each query's first different-fold hit)"),
+        Line2D([], [], marker="o", markerfacecolor="none", markeredgecolor=blue, markeredgewidth=0.6, linestyle="",
+               markersize=4, label="kmerseek, shuffled queries (found by chance)"),
+        Line2D([], [], marker="o", color=grey, linestyle="", markersize=4, label="Another tool, to each query's first different-fold hit"),
+        Line2D([], [], color=grey, linewidth=0.7, label="Another tool, all its hits pooled and sorted by score"),
+        Line2D([], [], marker="D", color=verm, linestyle="", markersize=4, label="PROSITE pattern, every pair it reports"),
+        Line2D([], [], marker="D", markerfacecolor="none", markeredgecolor=verm, markeredgewidth=0.7, linestyle="",
+               markersize=4, label="PROSITE pattern, tied hits in random order, to each query's first different-fold hit (expected)"),
+    ]
+    fig.legend(handles=handles, loc="outside upper center", ncol=2)
+    pf.save(fig, REPO / "figures" / "scope40_ploop_regex_vs_kmerseek")
+    plt.close(fig)
 
 
 def draw():
@@ -431,6 +734,7 @@ def main():
     if not a.figure_only:
         compute(a.scratch)
     draw()
+    draw_versus()
 
 
 if __name__ == "__main__":
