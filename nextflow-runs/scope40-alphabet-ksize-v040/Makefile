@@ -71,7 +71,9 @@ NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile $(PROFILE) -resume \
         run-below-kmin-sbatch run-best-k-identity-sbatch run-identity-sbatch \
         watch-below-kmin stop-below-kmin run-shuffled-sbatch watch-shuffled stop-shuffled \
         run-combine-sbatch run-combine-shuffled-sbatch watch-combine watch-combine-shuffled \
-        run-combine-lowk-sbatch run-combine-lowk-shuffled-sbatch watch-combine-lowk watch-combine-lowk-shuffled
+        run-combine-lowk-sbatch run-combine-lowk-shuffled-sbatch watch-combine-lowk watch-combine-lowk-shuffled \
+        run-v051-combine-lowk-sbatch run-v051-combine-lowk-shuffled-sbatch run-v051-combine-lowk-both-sbatch \
+        watch-v051-combine-lowk watch-v051-combine-lowk-shuffled
 
 # ---- follow-up of notebook 277: k below k_min, and every search split by identity --------
 # The 16 alphabets whose best family or superfamily AUC (region_evalue; jaccard for exact)
@@ -181,6 +183,133 @@ watch-below-kmin:
 
 stop-below-kmin:
 	$(MAKE) stop $(BELOW_VARS)
+
+# ---- kmerseek 0.5.0 rerun, in stages ---------------------------------------------------------
+# The same searches as the 0.4.0 runs above with the 0.5.0 image, written to their own folders
+# (results-scope40-alphabet-ksize-v050-*), so no 0.4.0 result is overwritten. 0.5.0 changed the
+# index format, so every index is built again, in each stage's own folder: an index stores a
+# fit only for the penalties of the searches it was built for.
+#   stage 1  three of the eight combined searches, the three with the smallest 0.4.0 asks
+#   stage 2  all eight, combined, with real and with shuffled queries
+V050_IMAGE := docker.io/olgabot/kmerseek:0.5.0
+# Every 0.5.0 search keeps its full hit list: <outdir>/pairs/<alphabet>.k<k>.<setting>.pairs.parquet,
+# one row per query-target pair kmerseek reported, with every score column. The 0.4.0 runs kept
+# only the scores, so a precision-recall curve or a class-level curve could not be drawn later.
+# Size, from the 0.4.0 pair counts (9.0 billion pairs over 1,048 searches, 217 of them holding
+# 89%): about 1 TB for the all-alphabets run. Not measured; check the first large search.
+V050_KEEP_HITS := --publish_pairs true
+V050_ARGS   = --kmerseek_image $(V050_IMAGE) --kmerseek_exact_flags true --results_tag v050 $(V050_KEEP_HITS) \
+              --k_below 2 --k_below_alphabets $(BELOW_KMIN_ALPHABETS) --min_seed_bits 15 \
+              --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
+V050_STAGE1_SEARCHES := protein20:4:c_max,mmseqs12:5:c_max,hp_thomas_dill2:16:c2
+V050_STAGE1_VARS = OUTDIR=$(SCOPE_DIR)/results-scope40-alphabet-ksize-v050-stage1 \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v050-stage1 HEAD_JOBNAME=nfdrv-scope40-v050-s1 HEAD_SESSION=scope40v050s1
+V050_COMB_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v050-combine-lowk
+V050_COMB_ARGS = $(V050_ARGS) --searches $(COMBINE_LOWK_SEARCHES) --combine true --combine_truncate true \
+            --combine_memory '128 GB' --index_dir $(V050_COMB_OUTDIR)/indexes
+V050_COMB_VARS = OUTDIR=$(V050_COMB_OUTDIR) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v050-combine-lowk HEAD_JOBNAME=nfdrv-scope40-v050-comb HEAD_SESSION=scope40v050comb
+V050_COMB_SHUF_VARS = OUTDIR=$(V050_COMB_OUTDIR)-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v050-combine-lowk-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            HEAD_JOBNAME=nfdrv-scope40-v050-combshuf HEAD_SESSION=scope40v050combshuf
+
+# Every search of the settings table (23 alphabets), with identity bands: the 0.5.0 counterpart
+# of run-identity-sbatch. k below k_min for the same 16 alphabets as the 0.4.0 run, plus the
+# four alphabets 0.5.0 added, whose best k is not known yet.
+V050_NEW_ALPHABETS := massspec18,aro_hyd_arg_chg_pol5,aro_hyd_chg_pol4,hp_pbotc_1st_ed_hpc3
+V050_ALL_ARGS = --kmerseek_image $(V050_IMAGE) --kmerseek_exact_flags true --results_tag v050 $(V050_KEEP_HITS) \
+            --k_below 2 --k_below_alphabets $(BELOW_KMIN_ALPHABETS),$(V050_NEW_ALPHABETS) --min_seed_bits 15 \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
+V050_ALL_VARS = OUTDIR=$(SCOPE_DIR)/results-scope40-alphabet-ksize-v050 \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v050-all HEAD_JOBNAME=nfdrv-scope40-v050 HEAD_SESSION=scope40v050 \
+            HEAD_TIME=4-00:00:00
+
+run-v050-all-sbatch:
+	$(MAKE) run-sbatch $(V050_ALL_VARS) NF_ARGS="$(V050_ALL_ARGS)"
+
+watch-v050-all:
+	$(MAKE) watch $(V050_ALL_VARS)
+
+stop-v050-all:
+	$(MAKE) stop $(V050_ALL_VARS)
+
+# ---- kmerseek 0.5.1: protein20 only -----------------------------------------------------------
+# 0.5.0 did not extend protein20 regions past their exact k-mer run (kmerseek PR 171), so no
+# protein20 index got an E-value fit and every protein20 extension search of run-v050-all-sbatch
+# was an exact search ranked by the run E-value. 0.5.1 fixes that and changes no other alphabet,
+# so only protein20 is searched again: k 4 to 8, six settings each, 5 indexes and 30 searches.
+# Own folder: the indexes are built again with 0.5.1, since the fit is stored in the index.
+V051_IMAGE := docker.io/olgabot/kmerseek:0.5.1
+V051_P20_ARGS = --kmerseek_image $(V051_IMAGE) --kmerseek_exact_flags true --results_tag v051 $(V050_KEEP_HITS) \
+            --alphabets protein20 --k_below 2 --k_below_alphabets protein20 --min_seed_bits 15 \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
+V051_P20_VARS = OUTDIR=$(SCOPE_DIR)/results-scope40-alphabet-ksize-v051-protein20 \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v051-protein20 HEAD_JOBNAME=nfdrv-scope40-v051-p20 HEAD_SESSION=scope40v051p20
+
+run-v051-protein20-sbatch:
+	$(MAKE) run-sbatch $(V051_P20_VARS) NF_ARGS="$(V051_P20_ARGS)"
+
+watch-v051-protein20:
+	$(MAKE) watch $(V051_P20_VARS)
+
+stop-v051-protein20:
+	$(MAKE) stop $(V051_P20_VARS)
+
+# ---- kmerseek 0.5.1: the eight searches combined, real and shuffled queries --------------------
+# The 0.5.1 counterpart of run-combine-lowk-sbatch and run-combine-lowk-shuffled-sbatch, for the
+# combined score, its identity bands and the chance level in the Results (PR 228). All eight
+# searches run on 0.5.1, so the combined list is one version: protein20 needs 0.5.1, and 0.5.1
+# changes no other alphabet. Each of the two runs builds its own eight indexes, so they do not
+# depend on each other and run-v051-combine-lowk-both-sbatch starts both at once.
+V051_COMB_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v051-combine-lowk
+V051_COMB_SHUF_OUTDIR := $(V051_COMB_OUTDIR)-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED)
+V051_COMB_ARGS = --kmerseek_image $(V051_IMAGE) --kmerseek_exact_flags true --results_tag v051 $(V050_KEEP_HITS) \
+            --k_below 2 --k_below_alphabets $(BELOW_KMIN_ALPHABETS) --min_seed_bits 15 \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz \
+            --searches $(COMBINE_LOWK_SEARCHES) --combine true --combine_truncate true --combine_memory '128 GB'
+V051_COMB_VARS = OUTDIR=$(V051_COMB_OUTDIR) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v051-combine-lowk HEAD_JOBNAME=nfdrv-scope40-v051-comb HEAD_SESSION=scope40v051comb
+V051_COMB_SHUF_VARS = OUTDIR=$(V051_COMB_SHUF_OUTDIR) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v051-combine-lowk-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            HEAD_JOBNAME=nfdrv-scope40-v051-combshuf HEAD_SESSION=scope40v051combshuf
+
+run-v051-combine-lowk-sbatch:
+	$(MAKE) run-sbatch $(V051_COMB_VARS) NF_ARGS="$(V051_COMB_ARGS) --index_dir $(V051_COMB_OUTDIR)/indexes"
+
+run-v051-combine-lowk-shuffled-sbatch:
+	$(MAKE) run-sbatch $(V051_COMB_SHUF_VARS) NF_ARGS="$(V051_COMB_ARGS) --index_dir $(V051_COMB_SHUF_OUTDIR)/indexes \
+	  --shuffle_queries true --shuffle_k $(SHUFFLE_K) --shuffle_seed $(SHUFFLE_SEED)"
+
+run-v051-combine-lowk-both-sbatch: run-v051-combine-lowk-sbatch run-v051-combine-lowk-shuffled-sbatch
+
+watch-v051-combine-lowk:
+	$(MAKE) watch $(V051_COMB_VARS)
+
+watch-v051-combine-lowk-shuffled:
+	$(MAKE) watch $(V051_COMB_SHUF_VARS)
+
+run-v050-stage1-sbatch:
+	$(MAKE) run-sbatch $(V050_STAGE1_VARS) NF_ARGS="$(V050_ARGS) --searches $(V050_STAGE1_SEARCHES)"
+
+watch-v050-stage1:
+	$(MAKE) watch $(V050_STAGE1_VARS)
+
+stop-v050-stage1:
+	$(MAKE) stop $(V050_STAGE1_VARS)
+
+run-v050-combine-lowk-sbatch:
+	$(MAKE) run-sbatch $(V050_COMB_VARS) NF_ARGS="$(V050_COMB_ARGS)"
+
+# After run-v050-combine-lowk-sbatch has built the eight indexes: this run reads them.
+run-v050-combine-lowk-shuffled-sbatch:
+	$(MAKE) run-sbatch $(V050_COMB_SHUF_VARS) NF_ARGS="$(V050_COMB_ARGS) --shuffle_queries true \
+	  --shuffle_k $(SHUFFLE_K) --shuffle_seed $(SHUFFLE_SEED)"
+
+watch-v050-combine-lowk:
+	$(MAKE) watch $(V050_COMB_VARS)
+
+watch-v050-combine-lowk-shuffled:
+	$(MAKE) watch $(V050_COMB_SHUF_VARS)
 
 help:
 	@sed -n '1,12p' $(MAKEFILE_DIR)/Makefile

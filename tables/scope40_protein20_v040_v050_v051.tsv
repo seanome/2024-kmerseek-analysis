@@ -1,0 +1,61 @@
+alphabet	ksize	setting	level	v040	fit_v050	fit_v051	status_v051	auc_v040	auc_v050	auc_v051	v051_minus_v040	v051_minus_v050
+protein20	4	exact	family	scored	exact search, no fit needed	exact search, no fit needed	ok	0.058302	0.058302	0.058302	0.000000	0.000000
+protein20	4	exact	superfamily	scored	exact search, no fit needed	exact search, no fit needed	ok	0.022360	0.022360	0.022360	-0.000000	-0.000000
+protein20	4	c_min	family	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.007336	0.032064	0.032671	0.025335	0.000607
+protein20	4	c_min	superfamily	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.002245	0.012260	0.012013	0.009768	-0.000247
+protein20	4	c_min_x1.1	family	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.025519	0.032064	0.032828	0.007309	0.000764
+protein20	4	c_min_x1.1	superfamily	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.008890	0.012260	0.012001	0.003111	-0.000259
+protein20	4	c_opt	family	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.118173	0.032064	0.126422	0.008249	0.094358
+protein20	4	c_opt	superfamily	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.047859	0.012260	0.049746	0.001887	0.037486
+protein20	4	c_max	family	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.127150	0.032064	0.132603	0.005453	0.100539
+protein20	4	c_max	superfamily	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.050678	0.012260	0.053046	0.002368	0.040786
+protein20	4	c2	family	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.051973	0.032064	0.063227	0.011254	0.031163
+protein20	4	c2	superfamily	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.018240	0.012260	0.021329	0.003089	0.009069
+protein20	5	exact	family	scored	exact search, no fit needed	exact search, no fit needed	ok	0.046223	0.046223	0.046223	0.000000	0.000000
+protein20	5	exact	superfamily	scored	exact search, no fit needed	exact search, no fit needed	ok	0.012488	0.012488	0.012488	0.000000	0.000000
+protein20	5	c_min	family	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.010966	0.032079	0.032685	0.021719	0.000606
+protein20	5	c_min	superfamily	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.001883	0.008767	0.008578	0.006695	-0.000189
+protein20	5	c_min_x1.1	family	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.025083	0.032079	0.032835	0.007752	0.000756
+protein20	5	c_min_x1.1	superfamily	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.006248	0.008767	0.008578	0.002330	-0.000189
+protein20	5	c_opt	family	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.074466	0.032079	0.079033	0.004567	0.046954
+protein20	5	c_opt	superfamily	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.021233	0.008767	0.021836	0.000603	0.013069
+protein20	5	c_max	family	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.077185	0.032079	0.080616	0.003431	0.048537
+protein20	5	c_max	superfamily	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.021906	0.008767	0.022673	0.000767	0.013906
+protein20	5	c2	family	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.043640	0.032079	0.047093	0.003453	0.015014
+protein20	5	c2	superfamily	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.011401	0.008767	0.012232	0.000831	0.003465
+protein20	6	exact	family	scored	exact search, no fit needed	exact search, no fit needed	ok	0.034484	0.034484	0.034484	-0.000000	-0.000000
+protein20	6	exact	superfamily	scored	exact search, no fit needed	exact search, no fit needed	ok	0.006400	0.006400	0.006400	-0.000000	-0.000000
+protein20	6	c_min	family	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.017631	0.031853	0.032246	0.014615	0.000393
+protein20	6	c_min	superfamily	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.002511	0.005767	0.005762	0.003251	-0.000005
+protein20	6	c_min_x1.1	family	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.027039	0.031853	0.032380	0.005341	0.000527
+protein20	6	c_min_x1.1	superfamily	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.004194	0.005767	0.005764	0.001570	-0.000003
+protein20	6	c_opt	family	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.042546	0.031853	0.044023	0.001477	0.012170
+protein20	6	c_opt	superfamily	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.007576	0.005767	0.007607	0.000031	0.001840
+protein20	6	c_max	family	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.043517	0.031853	0.044596	0.001079	0.012743
+protein20	6	c_max	superfamily	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.007699	0.005767	0.007784	0.000085	0.002017
+protein20	6	c2	family	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.035151	0.031853	0.037295	0.002144	0.005442
+protein20	6	c2	superfamily	scored	no fit, ranked by run E-value	fit stored in the index	ok	0.006075	0.005767	0.006386	0.000311	0.000619
+protein20	7	exact	family	scored	exact search, no fit needed	exact search, no fit needed	ok	0.021875	0.021875	0.021875	0.000000	0.000000
+protein20	7	exact	superfamily	scored	exact search, no fit needed	exact search, no fit needed	ok	0.003292	0.003292	0.003292	0.000000	0.000000
+protein20	7	c_min	family	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.021844	0.021971		0.000127
+protein20	7	c_min	superfamily	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.003372	0.003383		0.000011
+protein20	7	c_min_x1.1	family	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.022039	0.021844	0.022146	0.000107	0.000302
+protein20	7	c_min_x1.1	superfamily	scored	no fit, ranked by run E-value	no fit, ranked by run E-value	ok	0.003121	0.003372	0.003383	0.000262	0.000011
+protein20	7	c_opt	family	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.021844	0.022146		0.000302
+protein20	7	c_opt	superfamily	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.003372	0.003383		0.000011
+protein20	7	c_max	family	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.021844	0.021971		0.000127
+protein20	7	c_max	superfamily	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.003372	0.003388		0.000016
+protein20	7	c2	family	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.021844	0.022019		0.000175
+protein20	7	c2	superfamily	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.003372	0.003372		-0.000000
+protein20	8	exact	family	scored	exact search, no fit needed	exact search, no fit needed	ok	0.011330	0.011330	0.011330	-0.000000	-0.000000
+protein20	8	exact	superfamily	scored	exact search, no fit needed	exact search, no fit needed	ok	0.000792	0.000792	0.000792	-0.000000	-0.000000
+protein20	8	c_min	family	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.011370	0.011370		0.000000
+protein20	8	c_min	superfamily	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.000859	0.000859		0.000000
+protein20	8	c_min_x1.1	family	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.011370	0.011370		0.000000
+protein20	8	c_min_x1.1	superfamily	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.000859	0.000859		0.000000
+protein20	8	c_opt	family	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.011370	0.011370		0.000000
+protein20	8	c_opt	superfamily	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.000859	0.000859		0.000000
+protein20	8	c_max	family	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.011370	0.011370		0.000000
+protein20	8	c_max	superfamily	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.000859	0.000859		0.000000
+protein20	8	c2	family	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.011370	0.011370		0.000000
+protein20	8	c2	superfamily	refused: no fit	no fit, ranked by run E-value	no fit, ranked by run E-value	ok		0.000859	0.000859		0.000000

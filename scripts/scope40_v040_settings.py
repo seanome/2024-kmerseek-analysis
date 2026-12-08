@@ -23,7 +23,22 @@ The penalties, as in Figure 11 of the "Information content per alphabet" explain
            or more on average, so there is no lambda and no E-value.
   c_min_x1.1 = 1.1 x c_min, just above that floor.
   c2     = 2, kmerseek's own setting and the one every earlier extension run used.
-An alphabet without a measured kappa (funcgroups8) gets no c_opt and no c_max.
+An alphabet without a measured kappa (funcgroups8, and the four added below) gets no c_opt
+and no c_max.
+
+Alphabets kmerseek 0.5.0 added after notebook 274 (EXTRA_CLASSES below): notebook 274 has no
+row for them, because its k_min and k_max use seed counts kmerseek measured on the human
+proteome, and nobody has measured those for these alphabets. Their k range is computed here
+from letter shares alone, with notebook 274's formula k = ceil((log2 N - log2 allowed) / B),
+B = -log2(sum of squared class shares):
+  k_min = the shortest k with at most 100 chance matches in the human proteome (notebook 274's
+          "k_100 predicted"; N = 11_395_293 residues, the QfO 2020_04 human proteome as
+          notebook 274 counted it; main() checks that this gives back the 274 table's
+          k100_predicted and k_star for all 19 alphabets).
+  k_max = the shortest k with at most 1 chance match in Swiss-Prot, with B multiplied by 0.885,
+          the median ratio of measured to composition bits over the 19 measured alphabets.
+The k_source column says which rule a row used. cys2 (cysteine against everything else) is
+left out: its k_min by this rule is 422, longer than most SCOPe40 domains (median 149).
 
 Run:  python scripts/scope40_v040_settings.py
 """
@@ -47,6 +62,15 @@ SWISSPROT_PERCENT = {
     "D": 5.46, "H": 2.27, "F": 3.86, "Y": 2.92,
     "C": 1.38, "I": 5.90, "P": 4.75, "V": 6.85,
 }  # fmt: skip
+# Letter classes from kmerseek src/rust/alphabets.rs at tag v0.5.0.
+EXTRA_CLASSES = {
+    "massspec18": "A C D E F G H IL QK M N P R S T V W Y",
+    "aro_hyd_arg_chg_pol5": "FWY AILMV R DEK SCGHNPQT",
+    "aro_hyd_chg_pol4": "FWY AILMV DEKR SCGHNPQT",
+    "hp_pbotc_1st_ed_hpc3": "AFILMPVWY DEGHKNQRST C",
+}
+N_HUMAN = 11_395_293  # notebook 274, "Conclusions"
+SWISSPROT_RESIDUES = 209_017_843  # release 2026_03, as in notebook 274
 MIN_SHARE = 0.005  # Figure 11 leaves out classes below this share
 C_KMERSEEK = 2.0
 
@@ -79,33 +103,58 @@ def main() -> None:
 
     out = []
     with open(K_TABLE) as fh:
-        for r in csv.DictReader(fh):
-            classes = r["letter_classes"].split()
-            shares = [sum(share[aa] for aa in cls) for cls in classes]
-            s2 = sum(q * q for q in shares)
-            c_min = s2 / (1 - s2)
-            k = kappa.get(r["alphabet"])
-            c_opt = None if k is None else c_best(k, 1 / len(classes))
-            c_max = (
-                None
-                if k is None
-                else max(c_best(k, q) for q in shares if q > MIN_SHARE)
-            )
-            out.append(
-                {
-                    "alphabet": r["alphabet"],
-                    "k_min": int(r["k_min"]),
-                    "k_max": int(r["k_max"]),
-                    "n_ksizes": int(r["n_ksizes"]),
-                    "kappa": "" if k is None else k,
-                    "s2": f"{s2:.4f}",
-                    "c_min": fmt(c_min),
-                    "c_min_x1.1": fmt(1.1 * c_min),
-                    "c_opt": fmt(c_opt),
-                    "c_max": fmt(c_max),
-                    "c2": fmt(C_KMERSEEK),
-                }
-            )
+        table = list(csv.DictReader(fh))
+
+    def bits(classes):
+        return -math.log2(sum(sum(share[aa] for aa in c) ** 2 for c in classes))
+
+    def k_for(n_residues, allowed, b):
+        return math.ceil((math.log2(n_residues) - math.log2(allowed)) / b)
+
+    # The formula and N_HUMAN must give back notebook 274's own composition-based columns.
+    for r in table:
+        b = bits(r["letter_classes"].split())
+        assert abs(b - float(r["B_comp"])) < 5e-4, (r["alphabet"], b)
+        assert k_for(N_HUMAN, 100, b) == int(r["k100_predicted"]), r["alphabet"]
+        assert k_for(SWISSPROT_RESIDUES, 1, b) == int(r["k_star"]), r["alphabet"]
+    ratios = sorted(float(r["B_human"]) / float(r["B_comp"]) for r in table)
+    ratio = ratios[len(ratios) // 2]
+    for name, classes in EXTRA_CLASSES.items():
+        b = bits(classes.split())
+        k_min = k_for(N_HUMAN, 100, b)
+        k_max = k_for(SWISSPROT_RESIDUES, 1, b * ratio)
+        table.append({"alphabet": name, "letter_classes": classes, "k_min": k_min, "k_max": k_max,
+                      "n_ksizes": k_max - k_min + 1, "k_source": "letter shares"})
+    print(f"median measured/composition bits over {len(ratios)} alphabets: {ratio:.3f}")
+
+    for r in table:
+        classes = r["letter_classes"].split()
+        shares = [sum(share[aa] for aa in cls) for cls in classes]
+        s2 = sum(q * q for q in shares)
+        c_min = s2 / (1 - s2)
+        k = kappa.get(r["alphabet"])
+        c_opt = None if k is None else c_best(k, 1 / len(classes))
+        c_max = (
+            None
+            if k is None
+            else max(c_best(k, q) for q in shares if q > MIN_SHARE)
+        )
+        out.append(
+            {
+                "alphabet": r["alphabet"],
+                "k_min": int(r["k_min"]),
+                "k_max": int(r["k_max"]),
+                "n_ksizes": int(r["n_ksizes"]),
+                "kappa": "" if k is None else k,
+                "s2": f"{s2:.4f}",
+                "c_min": fmt(c_min),
+                "c_min_x1.1": fmt(1.1 * c_min),
+                "c_opt": fmt(c_opt),
+                "c_max": fmt(c_max),
+                "c2": fmt(C_KMERSEEK),
+                "k_source": r.get("k_source", "notebook 274"),
+            }
+        )
 
     for row in out:
         if row["alphabet"] in EXPECTED:
@@ -116,8 +165,8 @@ def main() -> None:
 
     with open(OUT, "w", newline="") as fh:
         fh.write(
-            "# Settings of the SCOPe40 kmerseek 0.4 sweep, written by scripts/scope40_v040_settings.py.\n"
-            "# k_min..k_max from notebook 274; c_* are mismatch penalties for the extension settings\n"
+            "# Settings of the SCOPe40 kmerseek sweeps (0.4.0 and 0.5.0), written by scripts/scope40_v040_settings.py.\n"
+            "# k_min..k_max from notebook 274, or from letter shares for alphabets added later (k_source); c_* are mismatch penalties for the extension settings\n"
             "# (see the script's docstring for each one). Every alphabet also gets an exact setting.\n"
         )
         w = csv.DictWriter(fh, fieldnames=list(out[0]), delimiter="\t", lineterminator="\n")
