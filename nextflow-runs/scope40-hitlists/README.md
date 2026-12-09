@@ -198,8 +198,8 @@ What was ruled out: the search filters. With `--min-shared-kmers 1 --max-query-p
 --min-region-score 0` (jobs with `OPEN=1`) hp_thomas_dill2 and protein20 give the same
 counts at every cut-off up to 10 (3,288 and 523 at a fitted E-value of 1, both ways).
 
-What is not explained: hsdm17 and protein20 sit 2.6 and 3.6 times below the whole-number
-average at a cut-off of 1, with or without the fit.
+What is not explained: at a cut-off of 1, hsdm17 and protein20 sit 2.8 and 2.9 times below
+the whole-number average without the fit, and 2.6 and 3.6 times below it with the fit.
 
 The hsdm17 search returned the same 113,801,909 pairs and 603,160,564 rows as the 0.5.0
 run. Peak memory was 26.8 GB for hsdm17 (110 GB asked), 10.7 GB for hp_thomas_dill2 and
