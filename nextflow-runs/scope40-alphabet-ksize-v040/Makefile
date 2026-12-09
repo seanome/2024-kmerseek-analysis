@@ -71,8 +71,9 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 # directory, not over the committed assets/resources_measured.tsv: on 2026-10-03 the
 # rewritten copy in the Sherlock clone blocked `git pull`.
 MEASURED    = $(LAUNCH_DIR)/resources_measured.tsv
-# Where measure-resources looks for earlier runs' traces. A second clone of the repo has no
-# runs of its own: point this at the runs folder of the clone that did the earlier runs.
+# Where measure-resources looks for earlier runs' traces, as well as in this clone's own runs
+# folder. A second clone of the repo has few runs of its own: point this at the runs folder of
+# the clone that did the earlier runs. If it is set and holds no trace, measure-resources stops.
 TRACE_RUNS  ?= $(MAKEFILE_DIR)/runs
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile $(PROFILE) -resume \
          --fasta $(FASTA) --outdir $(OUTDIR) --resources_measured $(MEASURED) $(NF_ARGS)
@@ -358,7 +359,13 @@ $(FASTA):
 # from every trace this pipeline has written (laptop and Sherlock). run-sbatch runs this
 # first, so a relaunch never repeats an ask an earlier run already outgrew.
 measure-resources:
-	@traces=$$(ls $(TRACE_RUNS)/*/scope40_v040.*.trace.txt $(MAKEFILE_DIR)/assets/traces/*.trace.txt 2>/dev/null); \
+	@given=$$(ls $(TRACE_RUNS)/*/scope40_v040.*.trace.txt 2>/dev/null); \
+	 if test -z "$$given" && test "$(abspath $(TRACE_RUNS))" != "$(MAKEFILE_DIR)/runs"; then \
+	   echo "no trace files in TRACE_RUNS=$(TRACE_RUNS): check the path"; exit 1; fi; \
+	 if test -z "$$given"; then \
+	   echo "WARNING: no trace files in $(TRACE_RUNS). The first asks come only from the laptop traces in assets/traces. In a second clone, set TRACE_RUNS to the runs folder of the clone that did the earlier runs." >&2; fi; \
+	 traces=$$(ls $(abspath $(TRACE_RUNS))/*/scope40_v040.*.trace.txt $(MAKEFILE_DIR)/runs/*/scope40_v040.*.trace.txt \
+	             $(MAKEFILE_DIR)/assets/traces/*.trace.txt 2>/dev/null | sort -u); \
 	 test -n "$$traces" || { echo "no trace files found"; exit 1; }; \
 	 mkdir -p $(LAUNCH_DIR); \
 	 $(PYTHON) $(MAKEFILE_DIR)/tools/measure_resources.py $(MEASURED) $$traces
