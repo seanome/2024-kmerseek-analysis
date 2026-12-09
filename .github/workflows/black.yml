@@ -31,8 +31,10 @@ jobs:
         with:
           python-version: '3.13'
       - run: pip install pre-commit pytest
-      - name: Tests for the notebook checker
-        run: python -m pytest scripts/tests -v
+      # The second folder holds the tests for bin/reverse_fasta.py; they need only the
+      # standard library.
+      - name: Tests for the notebook checker and for reverse_fasta.py
+        run: python -m pytest scripts/tests nextflow-runs/scope40-alphabet-ksize-v040/tests -v
       # black already runs over every notebook in the job above.
       - name: Notebook checks on changed notebooks
         env:
