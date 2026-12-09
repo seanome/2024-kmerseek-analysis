@@ -2488,9 +2488,11 @@ run-midi-plus-hp-k35-k40: prefetch-images
 #   * Its default settings are the 16 that the Botryllus against Swiss-Prot run of
 #     2026-10-28 used for this benchmark's eight alphabets (Olga, 2026-12-08): two k per
 #     alphabet, chosen there to carry about as many bits per k-mer as protein20 at k = 6
-#     and k = 7 (about 25 and 29 bits). For the two-letter alphabets that is k 25 to 31,
-#     where their median Fmax peaks in the extended 998-protein run
-#     (tables/midi_plus_05_extend_full_median_fmax.csv). Four of the 16 were not in the
+#     and k = 7 (about 25 and 29 bits). For the two-letter alphabets that is k 25 to 31.
+#     Their median Fmax peaks at k 27 to 31 in the extended 998-protein run
+#     (tables/midi_plus_05_extend_full_median_fmax.csv). The upper k of each alphabet is
+#     at the peak or within 3% of it. The lower k is 7% to 13% under the peak in the four
+#     alphabets where it was run (k26 was not run). Four of the 16 were not in the
 #     998-protein runs and have no score, index, memory or time record yet: dayhoff6 k12
 #     and k14, hp_thomas_dill2 k26 and hp_thomas_dill_no_c2 k26. Pass M05_COMBOS to run
 #     other settings. The query load is about 21 times the 998-protein run.
