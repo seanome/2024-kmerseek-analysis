@@ -206,3 +206,6 @@ run. Peak memory was 26.8 GB for hsdm17 (110 GB asked), 10.7 GB for hp_thomas_di
 6.5 GB for protein20; tables in `tables/scope40_run_fitted_pilot.tsv`, figure
 `figures/scope40_run_fitted_pilot_kmerseek_pr173.png`
 (`scripts/scope40_run_fitted_pilot_figure.py`).
+The script reads the `*.evalue_check.tsv` files that `search.sbatch` writes on Sherlock, in
+`$SCRATCH/scope/results-scope40-hitlists/run_fitted_pilot/evalue_check`; copy that folder
+and pass it as `--collect DIR`.
