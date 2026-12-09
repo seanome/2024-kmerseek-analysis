@@ -175,7 +175,7 @@ different-fold hits per query at each cut-off of both run E-values.
 
 ```bash
 sbatch --chdir=$SCRATCH/kmerseek-run-evalue-fit pilot_run_fitted/build_kmerseek.sbatch
-sbatch --mem=<memory> --time=<time> --export=ALL,LINE=<n>,HERE=$PWD/pilot_run_fitted,BIN=<kmerseek> pilot_run_fitted/search.sbatch
+mkdir -p logs && sbatch --mem=<memory> --time=<time> --export=ALL,LINE=<n>,HERE=$PWD/pilot_run_fitted,BIN=<kmerseek> pilot_run_fitted/search.sbatch
 ```
 
 Decision rule, set before the run: all three searches give 0.5 to 2 different-fold hits per
