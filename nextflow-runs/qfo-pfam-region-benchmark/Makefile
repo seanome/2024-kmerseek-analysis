@@ -344,7 +344,7 @@ PREFETCH_CONTAINERS ?= $(ALL_CONTAINERS)
         midi-plus-testset-sherlock run-midi-plus pull-report-midi-plus \
         rescore-midi-plus-projected \
         stage-iupred run-no-search-baselines no-search-baselines-usage \
-        run-midi-plus-all-qfo run-midi-plus-hp-k35-k40 queue-empty reduce-delimitation reduce-delimitation-list \
+        run-midi-plus-all-qfo run-midi-plus-hp-k35-k40 run-midi-plus-0.5 watch-midi-plus-0.5 attach-midi-plus-0.5 stop-midi-plus-0.5 queue-empty reduce-delimitation reduce-delimitation-list \
         watch attach stop \
         fetch-structures-mac \
         run-mini run-mini-local pull-mini \
@@ -2456,6 +2456,160 @@ run-midi-plus-hp-k35-k40: prefetch-images
 	    --pfamn_dir       $(HPLONG_DATA)/pfamn \
 	    $(QUERY_SET_NF_ARG) \
 	    $(NF_ARGS)
+
+# ---- midi-plus under kmerseek 0.5.0 -----------------------------------------
+#
+# The 998-protein human query against the nine QfO targets, kmerseek only, with the
+# released 0.5.0 (image built from tag v0.5.0, commit 0643254f). Every kmerseek score in
+# data/midi-plus/results comes from the 2026-08-24 build; this is the same benchmark for
+# the version a paper can cite. Plan agreed 2026-11-30.
+#
+# Settings (79): protein20 k5-10; dayhoff6 k9-21 odd; the six two-letter H/P alphabets at
+# k19-33 odd plus 30, 35 and 40. hp_lehninger_hpc3 is left out, as in run-midi-plus-hp-k35-k40.
+# 79 x 9 targets = 711 indexes and 711 searches per mode.
+#
+# Two modes, each with its own launch folder and outdir, because the pipeline refuses to
+# mix exact and extended results in one outdir (lib/FitCache.groovy):
+#   M05_MODE=exact   --kmerseek_exact_flags true. 0.5.0 fits a Karlin-Altschul line at
+#                    penalty 2 whenever it builds an index, and a search with no penalty
+#                    flag then extends at it. So "exact" has to be asked for: the index
+#                    gets --ka-queries 0 and the search --extend-mismatch-penalty 0.
+#   M05_MODE=extend  --kmerseek_extend true: each alphabet's own mismatch penalty from
+#                    assets/kappa_by_alphabet...tsv (1.63 for hp_thomas_dill2, 0.14 for
+#                    protein20), with the fit stored in the index.
+# M05_SET=pilot runs four settings (protein20 k5, dayhoff6 k9, hp_thomas_dill2 k19 and k30)
+# against mouse and zebrafish: 8 indexes and 8 searches per mode. Run it first. It shows
+# that the pipeline's flags work on 0.5.0 and gives the first 0.5.0 memory and time records.
+#
+# M05_SET=genome searches every human protein in the QfO proteome (20600, from all
+# chromosomes) in place of the 998, against the same nine targets. The query FASTA, Pfam
+# answer key and structures come from $(M05_DATA)/qfo, /annotations and /structures, the
+# folders `make run` reads. Three things differ from the other two sets:
+#   * Its default settings are the 16 that the Botryllus against Swiss-Prot run of
+#     2026-10-28 used for this benchmark's eight alphabets (Olga, 2026-12-08): two k per
+#     alphabet, chosen there to carry about as many bits per k-mer as protein20 at k = 6
+#     and k = 7 (about 25 and 29 bits). For the two-letter alphabets that is k 25 to 31.
+#     Their median Fmax peaks at k 27 to 31 in the extended 998-protein run
+#     (tables/midi_plus_05_extend_full_median_fmax.csv). The upper k of each alphabet is
+#     at the peak or within 3% of it. The lower k is 7% to 13% under the peak in the four
+#     alphabets where it was run (k26 was not run). Four of the 16 were not in the
+#     998-protein runs and have no score, index, memory or time record yet: dayhoff6 k12
+#     and k14, hp_thomas_dill2 k26 and hp_thomas_dill_no_c2 k26. Pass M05_COMBOS to run
+#     other settings. The query load is about 21 times the 998-protein run.
+#   * Its own outdir, results-0.5-<mode>-genome beside results/. kmerseekSearch stores
+#     human_vs_<species>...regions.parquet under the outdir with no record of the query
+#     set in the name, so sharing an outdir with a 998-protein run would hand back that
+#     run's searches as if they covered all 20600 proteins.
+#   * No memory or time record exists for 20600 queries on 0.5.0. Before launching, read
+#     the search rows of the 998-protein run's trace and set the asks from them. HEAD_TIME
+#     (12 h) can be raised on the command line.
+# The target indexes in kmerseek_index_0.5 hold one species each and are reused as they are.
+#
+# Its own index store, kmerseek_index_0.5: 0.5.0 cannot read an index built by an earlier
+# version (index format 8), and the names in results/kmerseek_index do not say who built
+# them. --db_cache is run-midi-plus's, so the human query staging and proteome disorder
+# are store hits. Every other tool is skipped: run-midi-plus already searched them.
+#
+# Scores are ranked by region_enrichment, the scorer's default and what the August scores
+# used. The scorer has no E-value ranking.
+#
+# The two builds are NOT scored under one domain placement rule by default. This target
+# passes no --transfer_mode, so 0.5.0 is scored `projected` (the default since 2026-11-10;
+# see params.transfer_mode in main.nf). Every August score made before 2026-11-10, the ones
+# in data/midi-plus/results, is `span`. Compare under one rule: either against the August
+# `projected` scores that rescore-midi-plus-projected writes to
+# data/midi-plus/results/transfer-projected, or score this run with span as well:
+#   make run-midi-plus-0.5 NF_ARGS="--transfer_mode span --scoring_subdir transfer-span"
+#
+# Known from run-midi-plus-hp-k35-k40: aggregateMetrics refuses to build the combined
+# table because ciona has 23 Swiss-Prot annotated proteins. Read the per-search files in
+# <outdir>/metrics/ instead.
+#
+# Past records for these settings (August build, traces 2026-09-01 to 2026-11-10, nine
+# targets): index peak 5.4-7.8 GB, at most 50 s (ask 16 GB); search peak 64 GB for H/P k19,
+# 32 GB k21, 24 GB dayhoff6 k9, 14 GB or less for the rest, at most 11 min (asks 10-100 GB).
+# No first attempt failed. 0.5.0 has no record here yet: that is what the pilot is for.
+M05_IMAGE   ?= docker.io/olgabot/kmerseek:0.5.0
+M05_MAIN    ?= $(SCRATCH)/2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark
+M05_DATA    ?= $(M05_MAIN)/data
+M05_INDEX   ?= $(M05_MAIN)/results/kmerseek_index_0.5
+M05_MODE    ?= exact
+M05_SET     ?= full
+M05_HP      := $(HPLONG_HP)
+M05_HP_K    := 19 21 23 25 27 29 30 31 33 35 40
+M05_FULL_COMBOS := $(subst $(hplong_space),$(comma),$(strip \
+                   $(foreach k,5 6 7 8 9 10,protein20:$(k)) \
+                   $(foreach k,9 11 13 15 17 19 21,dayhoff6:$(k)) \
+                   $(foreach a,$(M05_HP),$(foreach k,$(M05_HP_K),$(a):$(k)))))
+M05_GENOME_COMBOS := $(subst $(hplong_space),$(comma),$(strip \
+                     protein20:6 protein20:7 dayhoff6:12 dayhoff6:14 \
+                     hp_pbotc_1st_ed2:25 hp_pbotc_1st_ed2:29 \
+                     hp_thomas_dill2:26 hp_thomas_dill2:30 \
+                     hp_thomas_dill_no_c2:26 hp_thomas_dill_no_c2:30 \
+                     hp_lehninger2:25 hp_lehninger2:29 \
+                     hp_lehninger_c_nonpolar2:25 hp_lehninger_c_nonpolar2:29 \
+                     hp_kyte_doolittle2:27 hp_kyte_doolittle2:31))
+M05_PILOT_COMBOS := protein20:5,dayhoff6:9,hp_thomas_dill2:19,hp_thomas_dill2:30
+m05_pilot    = $(filter pilot,$(M05_SET))
+m05_genome   = $(filter genome,$(M05_SET))
+M05_COMBOS  ?= $(if $(m05_pilot),$(M05_PILOT_COMBOS),$(if $(m05_genome),$(M05_GENOME_COMBOS),$(M05_FULL_COMBOS)))
+M05_TARGETS ?= $(if $(m05_pilot),mouse$(comma)zebrafish,$(MIDI_TARGETS))
+M05_NAME     = midi-plus-0.5-$(M05_MODE)$(if $(m05_pilot),-pilot,)$(if $(m05_genome),-genome,)
+# Folder that holds the query's qfo/, annotations/ and structures/.
+M05_QUERY_DATA = $(M05_DATA)$(if $(m05_genome),,/midi-plus)
+M05_OUTDIR  ?= $(if $(m05_genome),$(M05_MAIN)/results-0.5-$(M05_MODE)-genome,$(M05_DATA)/midi-plus/results-0.5-$(M05_MODE)$(if $(m05_pilot),-pilot,))
+M05_MODE_ARG = $(if $(filter extend,$(M05_MODE)),--kmerseek_extend true,--kmerseek_exact_flags true)
+
+run-midi-plus-0.5: QUERY_SET_LABEL = $(if $(m05_genome),,$(MIDI_PLUS_QUERY_SET))
+run-midi-plus-0.5: PREFETCH_CONTAINERS := $(M05_IMAGE)
+run-midi-plus-0.5: HEAD_TIME    := 12:00:00
+run-midi-plus-0.5: HEAD_JOBNAME  = nf-$(M05_NAME)
+run-midi-plus-0.5: HEAD_SESSION  = m05$(M05_MODE)
+run-midi-plus-0.5: prefetch-images
+	$(call require_cluster)
+	@case "$(M05_MODE)" in exact|extend) ;; *) echo "  M05_MODE must be exact or extend, not '$(M05_MODE)'"; exit 1;; esac
+	@case "$(M05_SET)" in full|pilot|genome) ;; *) echo "  M05_SET must be full, pilot or genome, not '$(M05_SET)'"; exit 1;; esac
+	@test -n "$(M05_COMBOS)" || \
+	  { echo "  M05_COMBOS is empty: pass M05_COMBOS=<alphabet:k,...>"; exit 1; }
+	@test -d "$(M05_QUERY_DATA)/qfo" || \
+	  { echo "  no $(M05_QUERY_DATA)/qfo; set M05_MAIN to the clone that ran run-midi-plus"; exit 1; }
+	mkdir -p run-$(M05_NAME)
+	cd run-$(M05_NAME) && \
+	  ml load biology nextflow && \
+	  $(HEAD_SUBMIT) nextflow run ../main.nf -profile $(PROFILE) -resume \
+	    --kmerseek_image  $(M05_IMAGE) \
+	    --kmerseek_combos $(M05_COMBOS) \
+	    $(M05_MODE_ARG) \
+	    --skip_baselines  true \
+	    --skip_foldseek   true \
+	    --skip_folddisco  true \
+	    --skip_reseek     true \
+	    --skip_prostt5    true \
+	    --skip_multiqc    true \
+	    --run_hmmscan     false \
+	    --qfo_dir         $(M05_QUERY_DATA)/qfo \
+	    --annotations     $(M05_QUERY_DATA)/annotations \
+	    --structures      $(M05_QUERY_DATA)/structures \
+	    --outdir          $(M05_OUTDIR) \
+	    --db_cache        $(M05_MAIN)/results \
+	    --kmerseek_index_cache $(M05_INDEX) \
+	    --target_species  $(M05_TARGETS) \
+	    --hgnc_file       $(M05_DATA)/covariates/hgnc_complete_set.txt \
+	    --omega_file      $(M05_DATA)/covariates/omega_results.tsv \
+	    --swissprot_dat   $(M05_DATA)/uniprot_sprot.dat.gz \
+	    --pfamn_dir       $(M05_DATA)/pfamn \
+	    $(QUERY_SET_NF_ARG) \
+	    $(NF_ARGS)
+
+## Watch, attach to or stop a run-midi-plus-0.5 run. Plain `make watch` looks for a head job
+## named nf-head in tmux session qfo, and these runs use neither name. Pass the same
+## M05_MODE and M05_SET as the run:
+##   make watch-midi-plus-0.5 M05_MODE=extend M05_SET=pilot
+watch-midi-plus-0.5 attach-midi-plus-0.5 stop-midi-plus-0.5: HEAD_JOBNAME = nf-$(M05_NAME)
+watch-midi-plus-0.5 attach-midi-plus-0.5 stop-midi-plus-0.5: HEAD_SESSION = m05$(M05_MODE)
+watch-midi-plus-0.5:  watch
+attach-midi-plus-0.5: attach
+stop-midi-plus-0.5:   stop
 
 # Same code path as the real run, scoped down. Do this before `make run`.
 # The smoke test takes the same route to the compute node as the real runs -- that is
