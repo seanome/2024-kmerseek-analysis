@@ -1,0 +1,61 @@
+kmerseek_version	queries	alphabet	k	setting	bits_per_kmer_upper_limit	true_pairs_before_first_different_fold_hit	true_pairs_at_1000_different_fold_hits	true_pairs_at_10000_different_fold_hits	true_pairs_at_end	different_fold_hits_at_end	share_of_hits_true_at_end	all_true_pairs
+0.5.0	real	hp_kyte_doolittle2	17	c2	17.0	164	524	1029	24053	750377	0.0311	117992
+0.5.0	real	hp_kyte_doolittle2	20	c2	20.0	108	325	776	4116	111830	0.0355	117992
+0.5.0	real	hp_kyte_doolittle2	22	c2	22.0	74	256	669	1314	30103	0.0418	117992
+0.5.0	real	hp_kyte_doolittle2	24	c2	24.0	65	203		434	8063	0.0511	117992
+0.5.0	real	hp_kyte_doolittle2	26	c2	26.0	44	158		202	2196	0.0842	117992
+0.5.0	real	hp_kyte_doolittle2	28	c2	28.0	26			86	548	0.1356	117992
+0.5.0	real	hp_kyte_doolittle2	30	c2	30.0	0			42	154	0.2143	117992
+0.5.0	real	hp_lehninger2	15	c2	15.0	192	486	979	46610	1438391	0.0314	117992
+0.5.0	real	hp_lehninger2	20	c2	20.0	98	245	661	1968	51191	0.037	117992
+0.5.0	real	hp_lehninger2	22	c2	22.0	68	186	525	606	12923	0.0448	117992
+0.5.0	real	hp_lehninger2	24	c2	24.0	48	141		222	3149	0.0659	117992
+0.5.0	real	hp_lehninger2	26	c2	26.0	42			88	719	0.109	117992
+0.5.0	real	hp_lehninger2	28	c2	28.0	8			48	178	0.2124	117992
+0.5.0	real	hp_lehninger2	30	c2	30.0	8			24	47	0.338	117992
+0.5.0	real	hp_lehninger_c_nonpolar2	15	c_max	15.0	154	533	1020	47388	1473779	0.0312	117992
+0.5.0	real	hp_lehninger_c_nonpolar2	20	c2	20.0	111	259	667	1976	54125	0.0352	117992
+0.5.0	real	hp_lehninger_c_nonpolar2	22	c2	22.0	90	201	530	624	13736	0.0435	117992
+0.5.0	real	hp_lehninger_c_nonpolar2	24	c2	24.0	68	162		262	3382	0.0719	117992
+0.5.0	real	hp_lehninger_c_nonpolar2	26	c2	26.0	52			116	842	0.1211	117992
+0.5.0	real	hp_lehninger_c_nonpolar2	28	c2	28.0	10			66	214	0.2357	117992
+0.5.0	real	hp_lehninger_c_nonpolar2	30	c2	30.0	10			42	43	0.4941	117992
+0.5.0	real	hp_lehninger_hpc3	15	c2	23.77	132	470	945	37290	1108773	0.0325	117992
+0.5.0	real	hp_lehninger_hpc3	20	c2	31.7	66	233	611	1382	34194	0.0388	117992
+0.5.0	real	hp_lehninger_hpc3	22	c2	34.87	46	170		412	8353	0.047	117992
+0.5.0	real	hp_lehninger_hpc3	24	c2	38.04	44	130		164	1951	0.0775	117992
+0.5.0	real	hp_lehninger_hpc3	26	c2	41.21	40			78	435	0.152	117992
+0.5.0	real	hp_lehninger_hpc3	28	c2	44.38	28			38	114	0.25	117992
+0.5.0	real	hp_pbotc_1st_ed2	17	c_opt	17.0	208	510	969	14506	413039	0.0339	117992
+0.5.0	real	hp_pbotc_1st_ed2	20	c2	20.0	141	330	718	2186	52309	0.0401	117992
+0.5.0	real	hp_pbotc_1st_ed2	22	c2	22.0	107	254	615	706	13010	0.0515	117992
+0.5.0	real	hp_pbotc_1st_ed2	24	c2	24.0	88	204		296	3259	0.0833	117992
+0.5.0	real	hp_pbotc_1st_ed2	26	c2	26.0	62			164	878	0.1574	117992
+0.5.0	real	hp_pbotc_1st_ed2	28	c2	28.0	4			66	216	0.234	117992
+0.5.0	real	hp_pbotc_1st_ed2	30	c2	30.0	4			34	48	0.4146	117992
+0.5.0	real	hp_pbotc_1st_ed_hpc3	15	c2	23.77	149	522	1057	39219	1127637	0.0336	117992
+0.5.0	real	hp_pbotc_1st_ed_hpc3	20	c2	31.7	92	280	675	1556	34799	0.0428	117992
+0.5.0	real	hp_pbotc_1st_ed_hpc3	22	c2	34.87	74	223		502	8221	0.0575	117992
+0.5.0	real	hp_pbotc_1st_ed_hpc3	24	c2	38.04	51	163		208	2011	0.0937	117992
+0.5.0	real	hp_pbotc_1st_ed_hpc3	26	c2	41.21	33			112	517	0.1781	117992
+0.5.0	real	hp_pbotc_1st_ed_hpc3	28	c2	44.38	20			42	113	0.271	117992
+0.5.0	real	hp_pbotc_1st_ed_hpc3	30	c2	47.55	2			18	24	0.4286	117992
+0.5.0	real	hp_thomas_dill2	16	c2	16.0	284	627	1187	33259	978781	0.0329	117992
+0.5.0	real	hp_thomas_dill2	20	c2	20.0	171	379	870	3038	70046	0.0416	117992
+0.5.0	real	hp_thomas_dill2	22	c2	22.0	128	290	743	1016	17941	0.0536	117992
+0.5.0	real	hp_thomas_dill2	24	c2	24.0	97	225		390	4630	0.0777	117992
+0.5.0	real	hp_thomas_dill2	26	c2	26.0	72	179		188	1227	0.1329	117992
+0.5.0	real	hp_thomas_dill2	28	c2	28.0	4			88	347	0.2023	117992
+0.5.0	real	hp_thomas_dill2	30	c2	30.0	4			54	94	0.3649	117992
+0.5.0	real	hp_thomas_dill_no_c2	16	c2	16.0	227	603	1154	34976	1050509	0.0322	117992
+0.5.0	real	hp_thomas_dill_no_c2	20	c2	20.0	175	372	778	3152	77528	0.0391	117992
+0.5.0	real	hp_thomas_dill_no_c2	22	c2	22.0	132	283	691	1042	20136	0.0492	117992
+0.5.0	real	hp_thomas_dill_no_c2	24	c2	24.0	92	207		388	5290	0.0683	117992
+0.5.0	real	hp_thomas_dill_no_c2	26	c2	26.0	66	157		172	1420	0.108	117992
+0.5.0	real	hp_thomas_dill_no_c2	28	c2	28.0	6			74	389	0.1598	117992
+0.5.0	real	hp_thomas_dill_no_c2	30	c2	30.0	6			46	117	0.2822	117992
+0.5.0	shuffled	hp_kyte_doolittle2	20	c2	20.0	0	24	339	3260	114197	0.0278	117992
+0.4.0	real	hp_thomas_dill2	16	c2	16.0	290	610	1170	33259	978750	0.0329	117992
+0.4.0	real	hp_thomas_dill2	18	c2	18.0	239	524	1021	10026	270153	0.0358	117992
+0.4.0	shuffled	hp_thomas_dill2	16	c2	16.0	0	31	342	28866	914831	0.0306	117992
+0.4.0	shuffled	hp_thomas_dill2	18	c2	18.0	0	34	374	7965	246056	0.0314	117992

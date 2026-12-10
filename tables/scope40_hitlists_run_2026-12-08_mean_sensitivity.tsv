@@ -1,0 +1,7 @@
+tool	setting	queries	level	n_queries	mean_sensitivity_foldseek_script	note
+mmseqs2_seqseq	s7.5	real	family	5737	0.328	searched with -e 10000
+mmseqs2_seqseq	s7.5	real	fold	5737	0.0005	searched with -e 10000
+mmseqs2_seqseq	s7.5	real	superfamily	5737	0.1296	searched with -e 10000
+mmseqs2_seqseq	s7.5	shuffled_k2_seed1	family	5737	0.0004	searched with -e 10000
+mmseqs2_seqseq	s7.5	shuffled_k2_seed1	fold	5737	0.0001	searched with -e 10000
+mmseqs2_seqseq	s7.5	shuffled_k2_seed1	superfamily	5737	0.0003	searched with -e 10000

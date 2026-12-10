@@ -1,0 +1,1541 @@
+program	tool	alphabet	k	setting	is_alphabet_best_at_superfamily	shown_for_alphabet	level	class	n_found	n_possible	share_found	share_of_program	share_of_possible	enrichment
+foldseek	foldseek						family	a	19959	27214	0.733409	0.093450	0.094110	0.992984
+foldseek	foldseek						superfamily	a	38295	99282	0.385719	0.124969	0.146251	0.854482
+foldseek	foldseek						fold	a	6183	159134	0.038854	0.053528	0.143452	0.373142
+foldseek	foldseek						all	a	64437	285630	0.225596	0.101391	0.137498	0.737404
+foldseek	foldseek						family	b	42828	55028	0.778295	0.200524	0.190295	1.053755
+foldseek	foldseek						superfamily	b	66464	116362	0.571183	0.216893	0.171411	1.265338
+foldseek	foldseek						fold	b	31806	358588	0.088698	0.275353	0.323250	0.851827
+foldseek	foldseek						all	b	141098	529978	0.266234	0.222017	0.255123	0.870236
+foldseek	foldseek						family	c	108765	157518	0.690493	0.509247	0.544721	0.934877
+foldseek	foldseek						superfamily	c	139991	372484	0.375831	0.456835	0.548700	0.832576
+foldseek	foldseek						fold	c	63040	330420	0.190787	0.545754	0.297858	1.832263
+foldseek	foldseek						all	c	311796	860422	0.362376	0.490610	0.414194	1.184494
+foldseek	foldseek						family	d	36379	39434	0.922529	0.170330	0.136369	1.249038
+foldseek	foldseek						superfamily	d	56075	76456	0.733428	0.182990	0.112626	1.624759
+foldseek	foldseek						fold	d	13746	237644	0.057843	0.119003	0.214225	0.555504
+foldseek	foldseek						all	d	106200	353534	0.300395	0.167105	0.170186	0.981900
+foldseek	foldseek						family	e	2240	2294	0.976460	0.010488	0.007933	1.322057
+foldseek	foldseek						superfamily	e	2499	3118	0.801475	0.008155	0.004593	1.775503
+foldseek	foldseek						fold	e	0	0		0.000000	0.000000	
+foldseek	foldseek						all	e	4739	5412	0.875647	0.007457	0.002605	2.862219
+foldseek	foldseek						family	f	492	678	0.725664	0.002304	0.002345	0.982497
+foldseek	foldseek						superfamily	f	721	1014	0.711045	0.002353	0.001494	1.575174
+foldseek	foldseek						fold	f	504	4310	0.116937	0.004363	0.003885	1.123030
+foldseek	foldseek						all	f	1717	6002	0.286071	0.002702	0.002889	0.935079
+foldseek	foldseek						family	g	2917	7006	0.416357	0.013658	0.024228	0.563718
+foldseek	foldseek						superfamily	g	2392	10132	0.236084	0.007806	0.014925	0.522995
+foldseek	foldseek						fold	g	231	19226	0.012015	0.002000	0.017331	0.115388
+foldseek	foldseek						all	g	5540	36364	0.152348	0.008717	0.017505	0.497980
+foldseek_tm	foldseek_tm						family	a	17734	27214	0.651650	0.088990	0.094110	0.945594
+foldseek_tm	foldseek_tm						superfamily	a	26322	99282	0.265124	0.095233	0.146251	0.651162
+foldseek_tm	foldseek_tm						fold	a	5008	159134	0.031470	0.068956	0.143452	0.480692
+foldseek_tm	foldseek_tm						all	a	49064	285630	0.171775	0.089483	0.137498	0.650798
+foldseek_tm	foldseek_tm						family	b	37500	55028	0.681471	0.188176	0.190295	0.988867
+foldseek_tm	foldseek_tm						superfamily	b	58586	116362	0.503481	0.211964	0.171411	1.236584
+foldseek_tm	foldseek_tm						fold	b	17697	358588	0.049352	0.243673	0.323250	0.753823
+foldseek_tm	foldseek_tm						all	b	113783	529978	0.214694	0.207518	0.255123	0.813405
+foldseek_tm	foldseek_tm						family	c	104493	157518	0.663372	0.524350	0.544721	0.962603
+foldseek_tm	foldseek_tm						superfamily	c	132849	372484	0.356657	0.480647	0.548700	0.875974
+foldseek_tm	foldseek_tm						fold	c	41914	330420	0.126851	0.577121	0.297858	1.937574
+foldseek_tm	foldseek_tm						all	c	279256	860422	0.324557	0.509310	0.414194	1.229641
+foldseek_tm	foldseek_tm						family	d	34724	39434	0.880560	0.174246	0.136369	1.277760
+foldseek_tm	foldseek_tm						superfamily	d	53618	76456	0.701292	0.193990	0.112626	1.722423
+foldseek_tm	foldseek_tm						fold	d	7581	237644	0.031901	0.104384	0.214225	0.487265
+foldseek_tm	foldseek_tm						all	d	95923	353534	0.271326	0.174945	0.170186	1.027966
+foldseek_tm	foldseek_tm						family	e	2257	2294	0.983871	0.011326	0.007933	1.427672
+foldseek_tm	foldseek_tm						superfamily	e	2630	3118	0.843489	0.009515	0.004593	2.071669
+foldseek_tm	foldseek_tm						fold	e	0	0		0.000000	0.000000	
+foldseek_tm	foldseek_tm						all	e	4887	5412	0.902993	0.008913	0.002605	3.421149
+foldseek_tm	foldseek_tm						family	f	495	678	0.730088	0.002484	0.002345	1.059414
+foldseek_tm	foldseek_tm						superfamily	f	706	1014	0.696252	0.002554	0.001494	1.710045
+foldseek_tm	foldseek_tm						fold	f	313	4310	0.072622	0.004310	0.003885	1.109258
+foldseek_tm	foldseek_tm						all	f	1514	6002	0.252249	0.002761	0.002889	0.955690
+foldseek_tm	foldseek_tm						family	g	2078	7006	0.296603	0.010427	0.024228	0.430394
+foldseek_tm	foldseek_tm						superfamily	g	1685	10132	0.166305	0.006096	0.014925	0.408456
+foldseek_tm	foldseek_tm						fold	g	113	19226	0.005877	0.001556	0.017331	0.089775
+foldseek_tm	foldseek_tm						all	g	3876	36364	0.106589	0.007069	0.017505	0.403831
+3di_sensitive	3di_sensitive						family	a	11543	27214	0.424157	0.064851	0.094110	0.689096
+3di_sensitive	3di_sensitive						superfamily	a	12404	99282	0.124937	0.055306	0.146251	0.378158
+3di_sensitive	3di_sensitive						fold	a	1687	159134	0.010601	0.024914	0.143452	0.173673
+3di_sensitive	3di_sensitive						all	a	25634	285630	0.089745	0.054542	0.137498	0.396675
+3di_sensitive	3di_sensitive						family	b	34380	55028	0.624773	0.193154	0.190295	1.015022
+3di_sensitive	3di_sensitive						superfamily	b	48502	116362	0.416820	0.216256	0.171411	1.261626
+3di_sensitive	3di_sensitive						fold	b	18945	358588	0.052832	0.279780	0.323250	0.865522
+3di_sensitive	3di_sensitive						all	b	101827	529978	0.192134	0.216659	0.255123	0.849234
+3di_sensitive	3di_sensitive						family	c	95983	157518	0.609346	0.539252	0.544721	0.989960
+3di_sensitive	3di_sensitive						superfamily	c	111850	372484	0.300281	0.498707	0.548700	0.908888
+3di_sensitive	3di_sensitive						fold	c	36273	330420	0.109778	0.535679	0.297858	1.798441
+3di_sensitive	3di_sensitive						all	c	244106	860422	0.283705	0.519389	0.414194	1.253976
+3di_sensitive	3di_sensitive						family	d	32565	39434	0.825810	0.182957	0.136369	1.341632
+3di_sensitive	3di_sensitive						superfamily	d	47846	76456	0.625798	0.213332	0.112626	1.894157
+3di_sensitive	3di_sensitive						fold	d	10237	237644	0.043077	0.151180	0.214225	0.705708
+3di_sensitive	3di_sensitive						all	d	90648	353534	0.256405	0.192873	0.170186	1.133311
+3di_sensitive	3di_sensitive						family	e	2200	2294	0.959024	0.012360	0.007933	1.558054
+3di_sensitive	3di_sensitive						superfamily	e	2362	3118	0.757537	0.010531	0.004593	2.292904
+3di_sensitive	3di_sensitive						fold	e	0	0		0.000000	0.000000	
+3di_sensitive	3di_sensitive						all	e	4562	5412	0.842942	0.009707	0.002605	3.725801
+3di_sensitive	3di_sensitive						family	f	400	678	0.589971	0.002247	0.002345	0.958481
+3di_sensitive	3di_sensitive						superfamily	f	602	1014	0.593688	0.002684	0.001494	1.796969
+3di_sensitive	3di_sensitive						fold	f	539	4310	0.125058	0.007960	0.003885	2.048758
+3di_sensitive	3di_sensitive						all	f	1541	6002	0.256748	0.003279	0.002889	1.134825
+3di_sensitive	3di_sensitive						family	g	922	7006	0.131601	0.005180	0.024228	0.213803
+3di_sensitive	3di_sensitive						superfamily	g	714	10132	0.070470	0.003184	0.014925	0.213297
+3di_sensitive	3di_sensitive						fold	g	33	19226	0.001716	0.000487	0.017331	0.028119
+3di_sensitive	3di_sensitive						all	g	1669	36364	0.045897	0.003551	0.017505	0.202865
+3di_exact	3di_exact						family	a	12246	27214	0.449989	0.135191	0.094110	1.436519
+3di_exact	3di_exact						superfamily	a	16729	99282	0.168500	0.183233	0.146251	1.252870
+3di_exact	3di_exact						fold	a	1764	159134	0.011085	0.090573	0.143452	0.631384
+3di_exact	3di_exact						all	a	30739	285630	0.107618	0.152658	0.137498	1.110261
+3di_exact	3di_exact						family	b	9416	55028	0.171113	0.103949	0.190295	0.546251
+3di_exact	3di_exact						superfamily	b	9944	116362	0.085457	0.108917	0.171411	0.635414
+3di_exact	3di_exact						fold	b	2039	358588	0.005686	0.104693	0.323250	0.323876
+3di_exact	3di_exact						all	b	21399	529978	0.040377	0.106273	0.255123	0.416557
+3di_exact	3di_exact						family	c	51310	157518	0.325741	0.566442	0.544721	1.039876
+3di_exact	3di_exact						superfamily	c	45019	372484	0.120862	0.493094	0.548700	0.898659
+3di_exact	3di_exact						fold	c	12440	330420	0.037649	0.638735	0.297858	2.144430
+3di_exact	3di_exact						all	c	108769	860422	0.126414	0.540177	0.414194	1.304166
+3di_exact	3di_exact						family	d	15419	39434	0.391008	0.170220	0.136369	1.248231
+3di_exact	3di_exact						superfamily	d	17704	76456	0.231558	0.193912	0.112626	1.721735
+3di_exact	3di_exact						fold	d	2842	237644	0.011959	0.145923	0.214225	0.681169
+3di_exact	3di_exact						all	d	35965	353534	0.101730	0.178612	0.170186	1.049513
+3di_exact	3di_exact						family	e	1328	2294	0.578901	0.014661	0.007933	1.848052
+3di_exact	3di_exact						superfamily	e	1098	3118	0.352149	0.012026	0.004593	2.618380
+3di_exact	3di_exact						fold	e	0	0		0.000000	0.000000	
+3di_exact	3di_exact						all	e	2426	5412	0.448263	0.012048	0.002605	4.624578
+3di_exact	3di_exact						family	f	414	678	0.610619	0.004570	0.002345	1.949307
+3di_exact	3di_exact						superfamily	f	563	1014	0.555227	0.006167	0.001494	4.128354
+3di_exact	3di_exact						fold	f	384	4310	0.089095	0.019717	0.003885	5.074717
+3di_exact	3di_exact						all	f	1361	6002	0.226758	0.006759	0.002889	2.339383
+3di_exact	3di_exact						family	g	450	7006	0.064231	0.004968	0.024228	0.205046
+3di_exact	3di_exact						superfamily	g	242	10132	0.023885	0.002651	0.014925	0.177593
+3di_exact	3di_exact						fold	g	7	19226	0.000364	0.000359	0.017331	0.020738
+3di_exact	3di_exact						all	g	699	36364	0.019222	0.003471	0.017505	0.198310
+tea_sensitive	tea_sensitive						family	a	21470	27214	0.788932	0.095470	0.094110	1.014452
+tea_sensitive	tea_sensitive						superfamily	a	42489	99282	0.427963	0.128636	0.146251	0.879556
+tea_sensitive	tea_sensitive						fold	a	4647	159134	0.029202	0.028276	0.143452	0.197109
+tea_sensitive	tea_sensitive						all	a	68606	285630	0.240192	0.095347	0.137498	0.693445
+tea_sensitive	tea_sensitive						family	b	48346	55028	0.878571	0.214979	0.190295	1.129715
+tea_sensitive	tea_sensitive						superfamily	b	76201	116362	0.654862	0.230699	0.171411	1.345882
+tea_sensitive	tea_sensitive						fold	b	26565	358588	0.074082	0.161640	0.323250	0.500046
+tea_sensitive	tea_sensitive						all	b	151112	529978	0.285129	0.210012	0.255123	0.823180
+tea_sensitive	tea_sensitive						family	c	111525	157518	0.708014	0.495916	0.544721	0.910404
+tea_sensitive	tea_sensitive						superfamily	c	149528	372484	0.401435	0.452697	0.548700	0.825035
+tea_sensitive	tea_sensitive						fold	c	125918	330420	0.381085	0.766172	0.297858	2.572275
+tea_sensitive	tea_sensitive						all	c	386971	860422	0.449746	0.537804	0.414194	1.298436
+tea_sensitive	tea_sensitive						family	d	36228	39434	0.918700	0.161094	0.136369	1.181314
+tea_sensitive	tea_sensitive						superfamily	d	55481	76456	0.725659	0.167969	0.112626	1.491386
+tea_sensitive	tea_sensitive						fold	d	6030	237644	0.025374	0.036691	0.214225	0.171272
+tea_sensitive	tea_sensitive						all	d	97739	353534	0.276463	0.135836	0.170186	0.798161
+tea_sensitive	tea_sensitive						family	e	2241	2294	0.976896	0.009965	0.007933	1.256147
+tea_sensitive	tea_sensitive						superfamily	e	2532	3118	0.812059	0.007666	0.004593	1.668956
+tea_sensitive	tea_sensitive						fold	e	0	0		0.000000	0.000000	
+tea_sensitive	tea_sensitive						all	e	4773	5412	0.881929	0.006633	0.002605	2.546169
+tea_sensitive	tea_sensitive						family	f	507	678	0.747788	0.002254	0.002345	0.961546
+tea_sensitive	tea_sensitive						superfamily	f	700	1014	0.690335	0.002119	0.001494	1.418788
+tea_sensitive	tea_sensitive						fold	f	701	4310	0.162645	0.004265	0.003885	1.097834
+tea_sensitive	tea_sensitive						all	f	1908	6002	0.317894	0.002652	0.002889	0.917775
+tea_sensitive	tea_sensitive						family	g	4570	7006	0.652298	0.020321	0.024228	0.838760
+tea_sensitive	tea_sensitive						superfamily	g	3374	10132	0.333004	0.010215	0.014925	0.684396
+tea_sensitive	tea_sensitive						fold	g	486	19226	0.025278	0.002957	0.017331	0.170625
+tea_sensitive	tea_sensitive						all	g	8430	36364	0.231823	0.011716	0.017505	0.669283
+tea_exact	tea_exact						family	a	21395	27214	0.786176	0.095377	0.094110	1.013464
+tea_exact	tea_exact						superfamily	a	42451	99282	0.427580	0.128817	0.146251	0.880796
+tea_exact	tea_exact						fold	a	4389	159134	0.027581	0.027327	0.143452	0.190493
+tea_exact	tea_exact						all	a	68235	285630	0.238893	0.095503	0.137498	0.694580
+tea_exact	tea_exact						family	b	48139	55028	0.874809	0.214600	0.190295	1.127721
+tea_exact	tea_exact						superfamily	b	75827	116362	0.651647	0.230096	0.171411	1.342365
+tea_exact	tea_exact						fold	b	23382	358588	0.065206	0.145580	0.323250	0.450363
+tea_exact	tea_exact						all	b	147348	529978	0.278027	0.206232	0.255123	0.808361
+tea_exact	tea_exact						family	c	111519	157518	0.707976	0.497142	0.544721	0.912656
+tea_exact	tea_exact						superfamily	c	149704	372484	0.401907	0.454275	0.548700	0.827911
+tea_exact	tea_exact						fold	c	126031	330420	0.381427	0.784687	0.297858	2.634438
+tea_exact	tea_exact						all	c	387254	860422	0.450074	0.542010	0.414194	1.308590
+tea_exact	tea_exact						family	d	36166	39434	0.917127	0.161225	0.136369	1.182273
+tea_exact	tea_exact						superfamily	d	55183	76456	0.721762	0.167452	0.112626	1.486797
+tea_exact	tea_exact						fold	d	5756	237644	0.024221	0.035838	0.214225	0.167290
+tea_exact	tea_exact						all	d	97105	353534	0.274669	0.135910	0.170186	0.798600
+tea_exact	tea_exact						family	e	2243	2294	0.977768	0.009999	0.007933	1.260446
+tea_exact	tea_exact						superfamily	e	2535	3118	0.813021	0.007692	0.004593	1.674787
+tea_exact	tea_exact						fold	e	0	0		0.000000	0.000000	
+tea_exact	tea_exact						all	e	4778	5412	0.882853	0.006687	0.002605	2.566891
+tea_exact	tea_exact						family	f	497	678	0.733038	0.002216	0.002345	0.944963
+tea_exact	tea_exact						superfamily	f	694	1014	0.684418	0.002106	0.001494	1.409871
+tea_exact	tea_exact						fold	f	700	4310	0.162413	0.004358	0.003885	1.121754
+tea_exact	tea_exact						all	f	1891	6002	0.315062	0.002647	0.002889	0.916041
+tea_exact	tea_exact						family	g	4361	7006	0.622466	0.019441	0.024228	0.802425
+tea_exact	tea_exact						superfamily	g	3151	10132	0.310995	0.009562	0.014925	0.640636
+tea_exact	tea_exact						fold	g	355	19226	0.018465	0.002210	0.017331	0.127531
+tea_exact	tea_exact						all	g	7867	36364	0.216340	0.011011	0.017505	0.629009
+mmseqs2	mmseqs2						family	a	7612	27214	0.279709	0.113112	0.094110	1.201914
+mmseqs2	mmseqs2						superfamily	a	4550	99282	0.045829	0.092551	0.146251	0.632825
+mmseqs2	mmseqs2						fold	a	34	159134	0.000214	0.116041	0.143452	0.808921
+mmseqs2	mmseqs2						all	a	12196	285630	0.042699	0.104462	0.137498	0.759733
+mmseqs2	mmseqs2						family	b	8927	55028	0.162227	0.132653	0.190295	0.697090
+mmseqs2	mmseqs2						superfamily	b	7585	116362	0.065185	0.154286	0.171411	0.900093
+mmseqs2	mmseqs2						fold	b	50	358588	0.000139	0.170648	0.323250	0.527915
+mmseqs2	mmseqs2						all	b	16562	529978	0.031250	0.141857	0.255123	0.556035
+mmseqs2	mmseqs2						family	c	33724	157518	0.214096	0.501129	0.544721	0.919975
+mmseqs2	mmseqs2						superfamily	c	23373	372484	0.062749	0.475428	0.548700	0.866463
+mmseqs2	mmseqs2						fold	c	165	330420	0.000499	0.563140	0.297858	1.890635
+mmseqs2	mmseqs2						all	c	57262	860422	0.066551	0.490463	0.414194	1.184138
+mmseqs2	mmseqs2						family	d	14335	39434	0.363519	0.213014	0.136369	1.562046
+mmseqs2	mmseqs2						superfamily	d	11793	76456	0.154246	0.239880	0.112626	2.129883
+mmseqs2	mmseqs2						fold	d	14	237644	0.000059	0.047782	0.214225	0.223044
+mmseqs2	mmseqs2						all	d	26142	353534	0.073945	0.223912	0.170186	1.315694
+mmseqs2	mmseqs2						family	e	1265	2294	0.551439	0.018798	0.007933	2.369540
+mmseqs2	mmseqs2						superfamily	e	912	3118	0.292495	0.018551	0.004593	4.038887
+mmseqs2	mmseqs2						fold	e	0	0		0.000000	0.000000	
+mmseqs2	mmseqs2						all	e	2177	5412	0.402254	0.018647	0.002605	7.157280
+mmseqs2	mmseqs2						family	f	380	678	0.560472	0.005647	0.002345	2.408357
+mmseqs2	mmseqs2						superfamily	f	319	1014	0.314596	0.006489	0.001494	4.344059
+mmseqs2	mmseqs2						fold	f	3	4310	0.000696	0.010239	0.003885	2.635324
+mmseqs2	mmseqs2						all	f	702	6002	0.116961	0.006013	0.002889	2.081079
+mmseqs2	mmseqs2						family	g	1053	7006	0.150300	0.015647	0.024228	0.645840
+mmseqs2	mmseqs2						superfamily	g	630	10132	0.062179	0.012815	0.014925	0.858595
+mmseqs2	mmseqs2						fold	g	27	19226	0.001404	0.092150	0.017331	5.316978
+mmseqs2	mmseqs2						all	g	1710	36364	0.047025	0.014647	0.017505	0.836704
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	family	a	1519	27214	0.055817	0.177765	0.094110	1.888903
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	superfamily	a	682	99282	0.006869	0.124430	0.146251	0.850798
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	fold	a	2	159134	0.000013	0.025000	0.143452	0.174275
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	all	a	2203	285630	0.007713	0.156175	0.137498	1.135834
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	family	b	609	55028	0.011067	0.071270	0.190295	0.374522
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	superfamily	b	490	116362	0.004211	0.089400	0.171411	0.521552
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	fold	b	14	358588	0.000039	0.175000	0.323250	0.541377
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	all	b	1113	529978	0.002100	0.078903	0.255123	0.309273
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	family	c	4199	157518	0.026657	0.491398	0.544721	0.902111
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	superfamily	c	2687	372484	0.007214	0.490239	0.548700	0.893455
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	fold	c	51	330420	0.000154	0.637500	0.297858	2.140284
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	all	c	6937	860422	0.008062	0.491777	0.414194	1.187311
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	family	d	1845	39434	0.046787	0.215916	0.136369	1.583324
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	superfamily	d	1339	76456	0.017513	0.244298	0.112626	2.169111
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	fold	d	13	237644	0.000055	0.162500	0.214225	0.758550
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	all	d	3197	353534	0.009043	0.226641	0.170186	1.331728
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	family	e	256	2294	0.111595	0.029959	0.007933	3.776511
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	superfamily	e	216	3118	0.069275	0.039409	0.004593	8.580061
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	all	e	472	5412	0.087214	0.033461	0.002605	12.843646
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	family	f	91	678	0.134218	0.010650	0.002345	4.542091
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	superfamily	f	58	1014	0.057199	0.010582	0.001494	7.084395
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	all	f	149	6002	0.024825	0.010563	0.002889	3.655901
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	family	g	26	7006	0.003711	0.003043	0.024228	0.125588
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	superfamily	g	9	10132	0.000888	0.001642	0.014925	0.110017
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	kmerseek	aro_hyd_arg_chg_pol5	8	c_min_x1.1	true	true	all	g	35	36364	0.000962	0.002481	0.017505	0.141743
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	family	a	1550	27214	0.056956	0.162610	0.094110	1.727872
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	superfamily	a	726	99282	0.007313	0.115974	0.146251	0.792984
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	fold	a	12	159134	0.000075	0.123711	0.143452	0.862391
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	all	a	2288	285630	0.008010	0.143999	0.137498	1.047282
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	family	b	771	55028	0.014011	0.080885	0.190295	0.425053
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	superfamily	b	577	116362	0.004959	0.092173	0.171411	0.537728
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	fold	b	12	358588	0.000033	0.123711	0.323250	0.382711
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	all	b	1360	529978	0.002566	0.085594	0.255123	0.335500
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	family	c	4624	157518	0.029355	0.485103	0.544721	0.890553
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	superfamily	c	2990	372484	0.008027	0.477636	0.548700	0.870486
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	fold	c	64	330420	0.000194	0.659794	0.297858	2.215132
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	all	c	7678	860422	0.008924	0.483227	0.414194	1.166670
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	family	d	2091	39434	0.053025	0.219366	0.136369	1.608627
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	superfamily	d	1598	76456	0.020901	0.255272	0.112626	2.266540
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	fold	d	8	237644	0.000034	0.082474	0.214225	0.384990
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	all	d	3697	353534	0.010457	0.232677	0.170186	1.367193
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	family	e	354	2294	0.154316	0.037138	0.007933	4.681468
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	superfamily	e	277	3118	0.088839	0.044249	0.004593	9.633894
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	all	e	631	5412	0.116593	0.039713	0.002605	15.243441
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	family	f	101	678	0.148968	0.010596	0.002345	4.519224
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	superfamily	f	73	1014	0.071992	0.011661	0.001494	7.806981
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	all	f	174	6002	0.028990	0.010951	0.002889	3.790222
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	family	g	41	7006	0.005852	0.004301	0.024228	0.177536
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	superfamily	g	19	10132	0.001875	0.003035	0.014925	0.203356
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	fold	g	1	19226	0.000052	0.010309	0.017331	0.594836
+kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	kmerseek	aro_hyd_chg_pol4	8	c_min_x1.1	true	true	all	g	61	36364	0.001677	0.003839	0.017505	0.219316
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	family	a	3246	27214	0.119277	0.128973	0.094110	1.370451
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	superfamily	a	1633	99282	0.016448	0.098368	0.146251	0.672596
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	fold	a	22	159134	0.000138	0.213592	0.143452	1.488950
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	all	a	4901	285630	0.017159	0.117047	0.137498	0.851266
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	family	b	2211	55028	0.040180	0.087850	0.190295	0.461650
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	superfamily	b	1808	116362	0.015538	0.108909	0.171411	0.635368
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	fold	b	13	358588	0.000036	0.126214	0.323250	0.390452
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	all	b	4032	529978	0.007608	0.096293	0.255123	0.377439
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	family	c	13398	157518	0.085057	0.532343	0.544721	0.977276
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	superfamily	c	8296	372484	0.022272	0.499729	0.548700	0.910750
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	fold	c	54	330420	0.000163	0.524272	0.297858	1.760143
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	all	c	21748	860422	0.025276	0.519392	0.414194	1.253984
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	family	d	5267	39434	0.133565	0.209274	0.136369	1.534617
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	superfamily	d	4077	76456	0.053325	0.245588	0.112626	2.180557
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	fold	d	11	237644	0.000046	0.106796	0.214225	0.498524
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	all	d	9355	353534	0.026461	0.223419	0.170186	1.312795
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	family	e	644	2294	0.280732	0.025588	0.007933	3.225522
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	superfamily	e	499	3118	0.160038	0.030058	0.004593	6.544293
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	all	e	1143	5412	0.211197	0.027297	0.002605	10.477864
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	family	f	204	678	0.300885	0.008106	0.002345	3.457069
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	superfamily	f	168	1014	0.165680	0.010120	0.001494	6.775005
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	all	f	372	6002	0.061979	0.008884	0.002889	3.074902
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	family	g	198	7006	0.028261	0.007867	0.024228	0.324715
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	superfamily	g	120	10132	0.011844	0.007228	0.014925	0.484311
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	fold	g	3	19226	0.000156	0.029126	0.017331	1.680555
+kmerseek.dayhoff6.k6.c_max	kmerseek	dayhoff6	6	c_max	true	true	all	g	321	36364	0.008827	0.007666	0.017505	0.437943
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	family	a	1209	27214	0.044426	0.138742	0.094110	1.474255
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	superfamily	a	547	99282	0.005510	0.092602	0.146251	0.633173
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	fold	a	9	159134	0.000057	0.126761	0.143452	0.883647
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	all	a	1765	285630	0.006179	0.120133	0.137498	0.873711
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	family	b	821	55028	0.014920	0.094216	0.190295	0.495106
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	superfamily	b	627	116362	0.005388	0.106145	0.171411	0.619244
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	fold	b	14	358588	0.000039	0.197183	0.323250	0.610002
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	all	b	1462	529978	0.002759	0.099510	0.255123	0.390047
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	family	c	3951	157518	0.025083	0.453408	0.544721	0.832368
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	superfamily	c	2744	372484	0.007367	0.464534	0.548700	0.846607
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	fold	c	36	330420	0.000109	0.507042	0.297858	1.702297
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	all	c	6731	860422	0.007823	0.458140	0.414194	1.106102
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	family	d	2309	39434	0.058554	0.264976	0.136369	1.943085
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	superfamily	d	1656	76456	0.021660	0.280345	0.112626	2.489169
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	fold	d	11	237644	0.000046	0.154930	0.214225	0.723211
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	all	d	3976	353534	0.011246	0.270623	0.170186	1.590165
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	family	e	284	2294	0.123801	0.032591	0.007933	4.108314
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	superfamily	e	235	3118	0.075369	0.039783	0.004593	8.661584
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	all	e	519	5412	0.095898	0.035325	0.002605	13.559281
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	family	f	81	678	0.119469	0.009295	0.002345	3.964551
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	superfamily	f	58	1014	0.057199	0.009819	0.001494	6.573484
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	all	f	139	6002	0.023159	0.009461	0.002889	3.274507
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	family	g	59	7006	0.008421	0.006771	0.024228	0.279461
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	superfamily	g	40	10132	0.003948	0.006772	0.014925	0.453702
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	fold	g	1	19226	0.000052	0.014085	0.017331	0.812663
+kmerseek.funcgroups8.k7.c_min_x1.1	kmerseek	funcgroups8	7	c_min_x1.1	true	true	all	g	100	36364	0.002750	0.006806	0.017505	0.388826
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	family	a	1745	27214	0.064121	0.133054	0.094110	1.413810
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	superfamily	a	947	99282	0.009538	0.107431	0.146251	0.734564
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	fold	a	23	159134	0.000145	0.153333	0.143452	1.068886
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	all	a	2715	285630	0.009505	0.122962	0.137498	0.894283
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	family	b	1123	55028	0.020408	0.085627	0.190295	0.449970
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	superfamily	b	938	116362	0.008061	0.106410	0.171411	0.620786
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	fold	b	35	358588	0.000098	0.233333	0.323250	0.721836
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	all	b	2096	529978	0.003955	0.094928	0.255123	0.372085
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	family	c	6848	157518	0.043474	0.522150	0.544721	0.958565
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	superfamily	c	4259	372484	0.011434	0.483154	0.548700	0.880542
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	fold	c	65	330420	0.000197	0.433333	0.297858	1.454834
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	all	c	11172	860422	0.012984	0.505978	0.414194	1.221598
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	family	d	2809	39434	0.071233	0.214182	0.136369	1.570612
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	superfamily	d	2304	76456	0.030135	0.261373	0.112626	2.320711
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	fold	d	26	237644	0.000109	0.173333	0.214225	0.809120
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	all	d	5139	353534	0.014536	0.232745	0.170186	1.367591
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	family	e	430	2294	0.187446	0.032787	0.007933	4.132977
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	superfamily	e	266	3118	0.085311	0.030176	0.004593	6.569855
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	all	e	696	5412	0.128603	0.031522	0.002605	12.099304
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	family	f	106	678	0.156342	0.008082	0.002345	3.447181
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	superfamily	f	80	1014	0.078895	0.009075	0.001494	6.075783
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	fold	f	1	4310	0.000232	0.006667	0.003885	1.715889
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	all	f	187	6002	0.031156	0.008469	0.002889	2.931261
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	family	g	54	7006	0.007708	0.004117	0.024228	0.169946
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	superfamily	g	21	10132	0.002073	0.002382	0.014925	0.159615
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.gbmr4.k13.c_max	kmerseek	gbmr4	13	c_max	true	true	all	g	75	36364	0.002062	0.003397	0.017505	0.194043
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	family	a	789	27214	0.028992	0.116303	0.094110	1.235819
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	superfamily	a	370	99282	0.003727	0.078556	0.146251	0.537134
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	fold	a	7	159134	0.000044	0.073684	0.143452	0.513652
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	all	a	1166	285630	0.004082	0.100613	0.137498	0.731740
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	family	b	622	55028	0.011303	0.091686	0.190295	0.481811
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	superfamily	b	575	116362	0.004941	0.122081	0.171411	0.712210
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	fold	b	14	358588	0.000039	0.147368	0.323250	0.455897
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	all	b	1211	529978	0.002285	0.104496	0.255123	0.409589
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	family	c	3817	157518	0.024232	0.562647	0.544721	1.032910
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	superfamily	c	2509	372484	0.006736	0.532696	0.548700	0.970833
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	fold	c	64	330420	0.000194	0.673684	0.297858	2.261766
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	all	c	6390	860422	0.007427	0.551385	0.414194	1.331225
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	family	d	1208	39434	0.030633	0.178066	0.136369	1.305769
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	superfamily	d	986	76456	0.012896	0.209342	0.112626	1.858733
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	fold	d	10	237644	0.000042	0.105263	0.214225	0.491368
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	all	d	2204	353534	0.006234	0.190180	0.170186	1.117487
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	family	e	239	2294	0.104185	0.035230	0.007933	4.440940
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	superfamily	e	195	3118	0.062540	0.041401	0.004593	9.013846
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	all	e	434	5412	0.080192	0.037449	0.002605	14.374541
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	family	f	75	678	0.110619	0.011055	0.002345	4.715220
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	superfamily	f	55	1014	0.054241	0.011677	0.001494	7.817653
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	all	f	130	6002	0.021659	0.011218	0.002889	3.882482
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	family	g	34	7006	0.004853	0.005012	0.024228	0.206861
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	superfamily	g	20	10132	0.001974	0.004246	0.014925	0.284503
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.gbmr7.k11.c_min_x1.1	kmerseek	gbmr7	11	c_min_x1.1	true	true	all	g	54	36364	0.001485	0.004660	0.017505	0.266185
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	family	a	790	27214	0.029029	0.152480	0.094110	1.620233
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	superfamily	a	500	99282	0.005036	0.137250	0.146251	0.938454
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	fold	a	13	159134	0.000082	0.120370	0.143452	0.839101
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	all	a	1303	285630	0.004562	0.145880	0.137498	1.060962
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	family	b	460	55028	0.008359	0.088786	0.190295	0.466570
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	superfamily	b	409	116362	0.003515	0.112270	0.171411	0.654976
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	fold	b	21	358588	0.000059	0.194444	0.323250	0.601530
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	all	b	890	529978	0.001679	0.099642	0.255123	0.390563
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	family	c	2553	157518	0.016208	0.492762	0.544721	0.904614
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	superfamily	c	1753	372484	0.004706	0.481197	0.548700	0.876976
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	fold	c	61	330420	0.000185	0.564815	0.297858	1.896258
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	all	c	4367	860422	0.005075	0.488916	0.414194	1.180405
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	family	d	1137	39434	0.028833	0.219456	0.136369	1.609282
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	superfamily	d	808	76456	0.010568	0.221795	0.112626	1.969306
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	fold	d	12	237644	0.000050	0.111111	0.214225	0.518667
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	all	d	1957	353534	0.005536	0.219100	0.170186	1.287416
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	family	e	181	2294	0.078901	0.034935	0.007933	4.403802
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	superfamily	e	141	3118	0.045221	0.038704	0.004593	8.426678
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	all	e	322	5412	0.059497	0.036050	0.002605	13.837492
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	family	f	50	678	0.073746	0.009651	0.002345	4.116072
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	superfamily	f	27	1014	0.026627	0.007411	0.001494	4.961799
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	all	f	77	6002	0.012829	0.008621	0.002889	2.983692
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	family	g	10	7006	0.001427	0.001930	0.024228	0.079666
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	superfamily	g	5	10132	0.000493	0.001372	0.014925	0.091958
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	fold	g	1	19226	0.000052	0.009259	0.017331	0.534250
+kmerseek.hp_kyte_doolittle2.k17.c2	kmerseek	hp_kyte_doolittle2	17	c2	true	true	all	g	16	36364	0.000440	0.001791	0.017505	0.102331
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	family	a	687	27214	0.025244	0.150295	0.094110	1.597016
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	superfamily	a	433	99282	0.004361	0.138030	0.146251	0.943790
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	fold	a	15	159134	0.000094	0.131579	0.143452	0.917236
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	all	a	1135	285630	0.003974	0.145104	0.137498	1.055315
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	family	b	421	55028	0.007651	0.092102	0.190295	0.483998
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	superfamily	b	367	116362	0.003154	0.116991	0.171411	0.682516
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	fold	b	25	358588	0.000070	0.219298	0.323250	0.678417
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	all	b	813	529978	0.001534	0.103938	0.255123	0.407402
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	family	c	2213	157518	0.014049	0.484139	0.544721	0.888784
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	superfamily	c	1498	372484	0.004022	0.477526	0.548700	0.870286
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	fold	c	62	330420	0.000188	0.543860	0.297858	1.825905
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	all	c	3773	860422	0.004385	0.482357	0.414194	1.164570
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	family	d	1050	39434	0.026627	0.229709	0.136369	1.684471
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	superfamily	d	693	76456	0.009064	0.220912	0.112626	1.961461
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	fold	d	11	237644	0.000046	0.096491	0.214225	0.450421
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	all	d	1754	353534	0.004961	0.224239	0.170186	1.317615
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	family	e	150	2294	0.065388	0.032816	0.007933	4.136594
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	superfamily	e	121	3118	0.038807	0.038572	0.004593	8.397834
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	all	e	271	5412	0.050074	0.034646	0.002605	13.298470
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	family	f	40	678	0.058997	0.008751	0.002345	3.732289
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	superfamily	f	22	1014	0.021696	0.007013	0.001494	4.695077
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	all	f	62	6002	0.010330	0.007926	0.002889	2.743379
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	family	g	10	7006	0.001427	0.002188	0.024228	0.090297
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	superfamily	g	3	10132	0.000296	0.000956	0.014925	0.064074
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	fold	g	1	19226	0.000052	0.008772	0.017331	0.506132
+kmerseek.hp_kyte_doolittle2.k18.c2	kmerseek	hp_kyte_doolittle2	18	c2	false	false	all	g	14	36364	0.000385	0.001790	0.017505	0.102246
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	family	a	593	27214	0.021790	0.152364	0.094110	1.618996
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	superfamily	a	366	99282	0.003686	0.137079	0.146251	0.937285
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	fold	a	17	159134	0.000107	0.149123	0.143452	1.039534
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	all	a	976	285630	0.003417	0.146195	0.137498	1.063256
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	family	b	349	55028	0.006342	0.089671	0.190295	0.471222
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	superfamily	b	321	116362	0.002759	0.120225	0.171411	0.701383
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	fold	b	28	358588	0.000078	0.245614	0.323250	0.759828
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	all	b	698	529978	0.001317	0.104554	0.255123	0.409816
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	family	c	1877	157518	0.011916	0.482271	0.544721	0.885355
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	superfamily	c	1268	372484	0.003404	0.474906	0.548700	0.865512
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	fold	c	55	330420	0.000166	0.482456	0.297858	1.619754
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	all	c	3200	860422	0.003719	0.479329	0.414194	1.157258
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	family	d	904	39434	0.022924	0.232271	0.136369	1.703260
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	superfamily	d	589	76456	0.007704	0.220599	0.112626	1.958687
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	fold	d	13	237644	0.000055	0.114035	0.214225	0.532316
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	all	d	1506	353534	0.004260	0.225584	0.170186	1.325517
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	family	e	128	2294	0.055798	0.032888	0.007933	4.145720
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	superfamily	e	106	3118	0.033996	0.039700	0.004593	8.643528
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	all	e	234	5412	0.043237	0.035051	0.002605	13.453948
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	family	f	31	678	0.045723	0.007965	0.002345	3.397155
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	superfamily	f	18	1014	0.017751	0.006742	0.001494	4.513317
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	all	f	49	6002	0.008164	0.007340	0.002889	2.540340
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	family	g	10	7006	0.001427	0.002569	0.024228	0.106051
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	superfamily	g	2	10132	0.000197	0.000749	0.014925	0.050188
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	fold	g	1	19226	0.000052	0.008772	0.017331	0.506132
+kmerseek.hp_kyte_doolittle2.k19.c2	kmerseek	hp_kyte_doolittle2	19	c2	false	false	all	g	13	36364	0.000357	0.001947	0.017505	0.111241
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	family	a	500	27214	0.018373	0.152486	0.094110	1.620289
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	superfamily	a	311	99282	0.003132	0.137733	0.146251	0.941756
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	fold	a	16	159134	0.000101	0.150943	0.143452	1.052225
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	all	a	827	285630	0.002895	0.146553	0.137498	1.065859
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	family	b	299	55028	0.005434	0.091186	0.190295	0.479184
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	superfamily	b	270	116362	0.002320	0.119575	0.171411	0.697592
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	fold	b	25	358588	0.000070	0.235849	0.323250	0.729619
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	all	b	594	529978	0.001121	0.105263	0.255123	0.412597
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	family	c	1561	157518	0.009910	0.476060	0.544721	0.873952
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	superfamily	c	1040	372484	0.002792	0.460585	0.548700	0.839410
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	fold	c	50	330420	0.000151	0.471698	0.297858	1.583636
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	all	c	2651	860422	0.003081	0.469786	0.414194	1.134217
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	family	d	762	39434	0.019323	0.232388	0.136369	1.704115
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	superfamily	d	538	76456	0.007037	0.238264	0.112626	2.115531
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	fold	d	14	237644	0.000059	0.132075	0.214225	0.616528
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	all	d	1314	353534	0.003717	0.232855	0.170186	1.368240
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	family	e	123	2294	0.053618	0.037511	0.007933	4.728534
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	superfamily	e	81	3118	0.025978	0.035872	0.004593	7.810117
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	all	e	204	5412	0.037694	0.036151	0.002605	13.876193
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	family	f	27	678	0.039823	0.008234	0.002345	3.511955
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	superfamily	f	16	1014	0.015779	0.007086	0.001494	4.743847
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	all	f	43	6002	0.007164	0.007620	0.002889	2.637366
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	family	g	7	7006	0.000999	0.002135	0.024228	0.088114
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	superfamily	g	2	10132	0.000197	0.000886	0.014925	0.059345
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	fold	g	1	19226	0.000052	0.009434	0.017331	0.544331
+kmerseek.hp_kyte_doolittle2.k20.c2	kmerseek	hp_kyte_doolittle2	20	c2	false	false	all	g	10	36364	0.000275	0.001772	0.017505	0.101234
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	family	a	697	27214	0.025612	0.160083	0.094110	1.701015
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	superfamily	a	340	99282	0.003425	0.117688	0.146251	0.804699
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	fold	a	11	159134	0.000069	0.105769	0.143452	0.737317
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	all	a	1048	285630	0.003669	0.142643	0.137498	1.037422
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	family	b	286	55028	0.005197	0.065687	0.190295	0.345184
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	superfamily	b	279	116362	0.002398	0.096573	0.171411	0.563402
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	fold	b	19	358588	0.000053	0.182692	0.323250	0.565174
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	all	b	584	529978	0.001102	0.079488	0.255123	0.311568
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	family	c	2231	157518	0.014163	0.512402	0.544721	0.940670
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	superfamily	c	1497	372484	0.004019	0.518172	0.548700	0.944363
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	fold	c	64	330420	0.000194	0.615385	0.297858	2.066036
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	all	c	3792	860422	0.004407	0.516129	0.414194	1.246105
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	family	d	884	39434	0.022417	0.203032	0.136369	1.488844
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	superfamily	d	604	76456	0.007900	0.209069	0.112626	1.856309
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	fold	d	10	237644	0.000042	0.096154	0.214225	0.448846
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	all	d	1498	353534	0.004237	0.203893	0.170186	1.198060
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	family	e	175	2294	0.076286	0.040193	0.007933	5.066551
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	superfamily	e	114	3118	0.036562	0.039460	0.004593	8.591198
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	all	e	289	5412	0.053400	0.039336	0.002605	15.098646
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	family	f	66	678	0.097345	0.015158	0.002345	6.465201
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	superfamily	f	51	1014	0.050296	0.017653	0.001494	11.818360
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	all	f	117	6002	0.019494	0.015925	0.002889	5.511729
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	family	g	15	7006	0.002141	0.003445	0.024228	0.142197
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	superfamily	g	4	10132	0.000395	0.001385	0.014925	0.092766
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger2.k15.c2	kmerseek	hp_lehninger2	15	c2	true	true	all	g	19	36364	0.000522	0.002586	0.017505	0.147734
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	family	a	588	27214	0.021607	0.152135	0.094110	1.616559
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	superfamily	a	320	99282	0.003223	0.121581	0.146251	0.831316
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	fold	a	16	159134	0.000101	0.145455	0.143452	1.013963
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	all	a	924	285630	0.003235	0.139852	0.137498	1.017119
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	family	b	236	55028	0.004289	0.061061	0.190295	0.320874
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	superfamily	b	256	116362	0.002200	0.097264	0.171411	0.567434
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	fold	b	28	358588	0.000078	0.254545	0.323250	0.787458
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	all	b	520	529978	0.000981	0.078704	0.255123	0.308496
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	family	c	2021	157518	0.012830	0.522898	0.544721	0.959937
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	superfamily	c	1365	372484	0.003665	0.518617	0.548700	0.945174
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	fold	c	55	330420	0.000166	0.500000	0.297858	1.678654
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	all	c	3441	860422	0.003999	0.520811	0.414194	1.257410
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	family	d	795	39434	0.020160	0.205692	0.136369	1.508353
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	superfamily	d	535	76456	0.006997	0.203267	0.112626	1.804799
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	fold	d	11	237644	0.000046	0.100000	0.214225	0.466800
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	all	d	1341	353534	0.003793	0.202967	0.170186	1.192618
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	family	e	155	2294	0.067568	0.040103	0.007933	5.055278
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	superfamily	e	114	3118	0.036562	0.043313	0.004593	9.430080
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	all	e	269	5412	0.049704	0.040714	0.002605	15.627812
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	family	f	56	678	0.082596	0.014489	0.002345	6.179667
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	superfamily	f	39	1014	0.038462	0.014818	0.001494	9.920037
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	all	f	95	6002	0.015828	0.014379	0.002889	4.976584
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	family	g	14	7006	0.001998	0.003622	0.024228	0.149508
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	superfamily	g	3	10132	0.000296	0.001140	0.014925	0.076368
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger2.k16.c_max	kmerseek	hp_lehninger2	16	c_max	false	false	all	g	17	36364	0.000467	0.002573	0.017505	0.146988
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	family	a	504	27214	0.018520	0.151034	0.094110	1.604864
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	superfamily	a	284	99282	0.002861	0.123371	0.146251	0.843558
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	fold	a	15	159134	0.000094	0.130435	0.143452	0.909260
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	all	a	803	285630	0.002811	0.139555	0.137498	1.014962
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	family	b	217	55028	0.003943	0.065028	0.190295	0.341724
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	superfamily	b	226	116362	0.001942	0.098175	0.171411	0.572749
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	fold	b	36	358588	0.000100	0.313043	0.323250	0.968426
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	all	b	479	529978	0.000904	0.083246	0.255123	0.326299
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	family	c	1751	157518	0.011116	0.524723	0.544721	0.963288
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	superfamily	c	1173	372484	0.003149	0.509557	0.548700	0.928662
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	fold	c	54	330420	0.000163	0.469565	0.297858	1.576475
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	all	c	2978	860422	0.003461	0.517553	0.414194	1.249543
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	family	d	671	39434	0.017016	0.201079	0.136369	1.474524
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	superfamily	d	485	76456	0.006344	0.210686	0.112626	1.870671
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	fold	d	10	237644	0.000042	0.086957	0.214225	0.405913
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	all	d	1166	353534	0.003298	0.202642	0.170186	1.190709
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	family	e	129	2294	0.056234	0.038657	0.007933	4.872999
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	superfamily	e	96	3118	0.030789	0.041703	0.004593	9.079509
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	all	e	225	5412	0.041574	0.039103	0.002605	15.009384
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	family	f	53	678	0.078171	0.015883	0.002345	6.774016
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	superfamily	f	36	1014	0.035503	0.015639	0.001494	10.469640
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	all	f	89	6002	0.014828	0.015468	0.002889	5.353430
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	family	g	12	7006	0.001713	0.003596	0.024228	0.148426
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	superfamily	g	2	10132	0.000197	0.000869	0.014925	0.058211
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger2.k17.c_max	kmerseek	hp_lehninger2	17	c_max	false	false	all	g	14	36364	0.000385	0.002433	0.017505	0.138994
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	family	a	414	27214	0.015213	0.148760	0.094110	1.580706
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	superfamily	a	235	99282	0.002367	0.120389	0.146251	0.823171
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	fold	a	11	159134	0.000069	0.118280	0.143452	0.824526
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	all	a	660	285630	0.002311	0.136703	0.137498	0.994216
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	family	b	214	55028	0.003889	0.076895	0.190295	0.404085
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	superfamily	b	201	116362	0.001727	0.102971	0.171411	0.600728
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	fold	b	26	358588	0.000073	0.279570	0.323250	0.864873
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	all	b	441	529978	0.000832	0.091342	0.255123	0.358032
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	family	c	1427	157518	0.009059	0.512756	0.544721	0.941319
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	superfamily	c	983	372484	0.002639	0.503586	0.548700	0.917780
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	fold	c	48	330420	0.000145	0.516129	0.297858	1.732805
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	all	c	2458	860422	0.002857	0.509114	0.414194	1.229168
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	family	d	551	39434	0.013973	0.197988	0.136369	1.451857
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	superfamily	d	414	76456	0.005415	0.212090	0.112626	1.883135
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	fold	d	8	237644	0.000034	0.086022	0.214225	0.401548
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	all	d	973	353534	0.002752	0.201533	0.170186	1.184193
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	family	e	119	2294	0.051874	0.042760	0.007933	5.390097
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	superfamily	e	78	3118	0.025016	0.039959	0.004593	8.699839
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	all	e	197	5412	0.036401	0.040804	0.002605	15.662071
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	family	f	51	678	0.075221	0.018326	0.002345	7.815981
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	superfamily	f	39	1014	0.038462	0.019980	0.001494	13.375788
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	all	f	90	6002	0.014995	0.018641	0.002889	6.451895
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	family	g	7	7006	0.000999	0.002515	0.024228	0.103818
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	superfamily	g	2	10132	0.000197	0.001025	0.014925	0.068648
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger2.k18.c2	kmerseek	hp_lehninger2	18	c2	false	false	all	g	9	36364	0.000247	0.001864	0.017505	0.106491
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	family	a	753	27214	0.027670	0.147099	0.094110	1.563053
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	superfamily	a	397	99282	0.003999	0.114906	0.146251	0.785678
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	fold	a	13	159134	0.000082	0.130000	0.143452	0.906229
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	all	a	1163	285630	0.004072	0.134079	0.137498	0.975134
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	family	b	297	55028	0.005397	0.058019	0.190295	0.304890
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	superfamily	b	266	116362	0.002286	0.076990	0.171411	0.449154
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	fold	b	26	358588	0.000073	0.260000	0.323250	0.804332
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	all	b	589	529978	0.001111	0.067904	0.255123	0.266162
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	family	c	2698	157518	0.017128	0.527056	0.544721	0.967571
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	superfamily	c	1823	372484	0.004894	0.527641	0.548700	0.961620
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	fold	c	54	330420	0.000163	0.540000	0.297858	1.812947
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	all	c	4575	860422	0.005317	0.527438	0.414194	1.273410
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	family	d	1078	39434	0.027337	0.210588	0.136369	1.544255
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	superfamily	d	776	76456	0.010150	0.224602	0.112626	1.994227
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	fold	d	7	237644	0.000029	0.070000	0.214225	0.326760
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	all	d	1861	353534	0.005264	0.214549	0.170186	1.260677
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	family	e	207	2294	0.090235	0.040438	0.007933	5.097392
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	superfamily	e	145	3118	0.046504	0.041968	0.004593	9.137268
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	all	e	352	5412	0.065041	0.040581	0.002605	15.576628
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	family	f	70	678	0.103245	0.013675	0.002345	5.832295
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	superfamily	f	44	1014	0.043393	0.012735	0.001494	8.525880
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	all	f	114	6002	0.018994	0.013143	0.002889	4.548806
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	family	g	16	7006	0.002284	0.003126	0.024228	0.129009
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	superfamily	g	4	10132	0.000395	0.001158	0.014925	0.077569
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger_c_nonpolar2.k15.c_max	kmerseek	hp_lehninger_c_nonpolar2	15	c_max	true	true	all	g	20	36364	0.000550	0.002306	0.017505	0.131719
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	family	a	651	27214	0.023922	0.139610	0.094110	1.483472
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	superfamily	a	360	99282	0.003626	0.116656	0.146251	0.797643
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	fold	a	14	159134	0.000088	0.138614	0.143452	0.966276
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	all	a	1025	285630	0.003589	0.130573	0.137498	0.949639
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	family	b	273	55028	0.004961	0.058546	0.190295	0.307659
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	superfamily	b	247	116362	0.002123	0.080039	0.171411	0.466941
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	fold	b	30	358588	0.000084	0.297030	0.323250	0.918886
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	all	b	550	529978	0.001038	0.070064	0.255123	0.274627
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	family	c	2468	157518	0.015668	0.529273	0.544721	0.971641
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	superfamily	c	1629	372484	0.004373	0.527868	0.548700	0.962033
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	fold	c	49	330420	0.000148	0.485149	0.297858	1.628793
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	all	c	4146	860422	0.004819	0.528153	0.414194	1.275135
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	family	d	1009	39434	0.025587	0.216384	0.136369	1.586760
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	superfamily	d	679	76456	0.008881	0.220026	0.112626	1.953596
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	fold	d	8	237644	0.000034	0.079208	0.214225	0.369743
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	all	d	1696	353534	0.004797	0.216051	0.170186	1.269501
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	family	e	176	2294	0.076722	0.037744	0.007933	4.757843
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	superfamily	e	129	3118	0.041373	0.041802	0.004593	9.101023
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	all	e	305	5412	0.056356	0.038854	0.002605	14.913528
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	family	f	68	678	0.100295	0.014583	0.002345	6.219709
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	superfamily	f	40	1014	0.039448	0.012962	0.001494	8.677581
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	all	f	108	6002	0.017994	0.013758	0.002889	4.761745
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	family	g	18	7006	0.002569	0.003860	0.024228	0.159328
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	superfamily	g	2	10132	0.000197	0.000648	0.014925	0.043422
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger_c_nonpolar2.k16.c_max	kmerseek	hp_lehninger_c_nonpolar2	16	c_max	false	false	all	g	20	36364	0.000550	0.002548	0.017505	0.145545
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	family	a	586	27214	0.021533	0.142510	0.094110	1.514288
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	superfamily	a	323	99282	0.003253	0.118489	0.146251	0.810175
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	fold	a	14	159134	0.000088	0.128440	0.143452	0.895357
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	all	a	923	285630	0.003231	0.132863	0.137498	0.966292
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	family	b	249	55028	0.004525	0.060554	0.190295	0.318214
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	superfamily	b	223	116362	0.001916	0.081805	0.171411	0.477244
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	fold	b	33	358588	0.000092	0.302752	0.323250	0.936590
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	all	b	505	529978	0.000953	0.072693	0.255123	0.284934
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	family	c	2170	157518	0.013776	0.527724	0.544721	0.968797
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	superfamily	c	1419	372484	0.003810	0.520543	0.548700	0.948684
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	fold	c	50	330420	0.000151	0.458716	0.297858	1.540050
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	all	c	3639	860422	0.004229	0.523823	0.414194	1.264682
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	family	d	875	39434	0.022189	0.212792	0.136369	1.560416
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	superfamily	d	618	76456	0.008083	0.226706	0.112626	2.012906
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	fold	d	12	237644	0.000050	0.110092	0.214225	0.513908
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	all	d	1505	353534	0.004257	0.216640	0.170186	1.272964
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	family	e	152	2294	0.066260	0.036965	0.007933	4.659650
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	superfamily	e	105	3118	0.033675	0.038518	0.004593	8.386097
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	all	e	257	5412	0.047487	0.036994	0.002605	14.199925
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	family	f	65	678	0.095870	0.015807	0.002345	6.741970
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	superfamily	f	36	1014	0.035503	0.013206	0.001494	8.841200
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	all	f	101	6002	0.016828	0.014539	0.002889	5.031947
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	family	g	15	7006	0.002141	0.003648	0.024228	0.150565
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	superfamily	g	2	10132	0.000197	0.000734	0.014925	0.049157
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger_c_nonpolar2.k17.c_max	kmerseek	hp_lehninger_c_nonpolar2	17	c_max	false	false	all	g	17	36364	0.000467	0.002447	0.017505	0.139794
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	family	a	490	27214	0.018005	0.139601	0.094110	1.483381
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	superfamily	a	282	99282	0.002840	0.120771	0.146251	0.825780
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	fold	a	12	159134	0.000075	0.116505	0.143452	0.812155
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	all	a	784	285630	0.002745	0.131809	0.137498	0.958626
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	family	b	230	55028	0.004180	0.065527	0.190295	0.344345
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	superfamily	b	197	116362	0.001693	0.084368	0.171411	0.492199
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	fold	b	29	358588	0.000081	0.281553	0.323250	0.871009
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	all	b	456	529978	0.000860	0.076664	0.255123	0.300500
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	family	c	1835	157518	0.011649	0.522792	0.544721	0.959743
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	superfamily	c	1214	372484	0.003259	0.519914	0.548700	0.947538
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	fold	c	51	330420	0.000154	0.495146	0.297858	1.662357
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	all	c	3100	860422	0.003603	0.521184	0.414194	1.258309
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	family	d	752	39434	0.019070	0.214245	0.136369	1.571072
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	superfamily	d	516	76456	0.006749	0.220985	0.112626	1.962112
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	fold	d	11	237644	0.000046	0.106796	0.214225	0.498524
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	all	d	1279	353534	0.003618	0.215030	0.170186	1.263503
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	family	e	135	2294	0.058849	0.038462	0.007933	4.848300
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	superfamily	e	96	3118	0.030789	0.041113	0.004593	8.951190
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	all	e	231	5412	0.042683	0.038837	0.002605	14.907034
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	family	f	55	678	0.081121	0.015670	0.002345	6.683164
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	superfamily	f	28	1014	0.027613	0.011991	0.001494	8.027970
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	all	f	83	6002	0.013829	0.013954	0.002889	4.829689
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	family	g	13	7006	0.001856	0.003704	0.024228	0.152870
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	superfamily	g	2	10132	0.000197	0.000857	0.014925	0.057388
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger_c_nonpolar2.k18.c_max	kmerseek	hp_lehninger_c_nonpolar2	18	c_max	false	false	all	g	15	36364	0.000412	0.002522	0.017505	0.144064
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	family	a	791	27214	0.029066	0.169670	0.094110	1.802885
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	superfamily	a	376	99282	0.003787	0.123360	0.146251	0.843480
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	fold	a	12	159134	0.000075	0.129032	0.143452	0.899483
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	all	a	1179	285630	0.004128	0.151096	0.137498	1.098895
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	family	b	385	55028	0.006996	0.082583	0.190295	0.433971
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	superfamily	b	364	116362	0.003128	0.119423	0.171411	0.696703
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	fold	b	21	358588	0.000059	0.225806	0.323250	0.698551
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	all	b	770	529978	0.001453	0.098680	0.255123	0.386794
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	family	c	2279	157518	0.014468	0.488846	0.544721	0.897425
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	superfamily	c	1530	372484	0.004108	0.501969	0.548700	0.914832
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	fold	c	49	330420	0.000148	0.526882	0.297858	1.768905
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	all	c	3858	860422	0.004484	0.494425	0.414194	1.193705
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	family	d	939	39434	0.023812	0.201416	0.136369	1.476994
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	superfamily	d	616	76456	0.008057	0.202100	0.112626	1.794431
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	fold	d	10	237644	0.000042	0.107527	0.214225	0.501935
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	all	d	1565	353534	0.004427	0.200564	0.170186	1.178500
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	family	e	154	2294	0.067132	0.033033	0.007933	4.164005
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	superfamily	e	107	3118	0.034317	0.035105	0.004593	7.643024
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	all	e	261	5412	0.048226	0.033449	0.002605	12.838938
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	family	f	53	678	0.078171	0.011369	0.002345	4.848754
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	superfamily	f	40	1014	0.039448	0.013123	0.001494	8.785766
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	all	f	93	6002	0.015495	0.011918	0.002889	4.125089
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	family	g	61	7006	0.008707	0.013085	0.024228	0.540062
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	superfamily	g	15	10132	0.001480	0.004921	0.014925	0.329726
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	fold	g	1	19226	0.000052	0.010753	0.017331	0.620420
+kmerseek.hp_lehninger_hpc3.k15.c2	kmerseek	hp_lehninger_hpc3	15	c2	true	true	all	g	77	36364	0.002117	0.009868	0.017505	0.563723
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	family	a	696	27214	0.025575	0.169014	0.094110	1.795919
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	superfamily	a	345	99282	0.003475	0.128396	0.146251	0.877917
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	fold	a	16	159134	0.000101	0.161616	0.143452	1.126625
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	all	a	1057	285630	0.003701	0.153100	0.137498	1.113470
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	family	b	333	55028	0.006051	0.080864	0.190295	0.424943
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	superfamily	b	321	116362	0.002759	0.119464	0.171411	0.696945
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	fold	b	25	358588	0.000070	0.252525	0.323250	0.781208
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	all	b	679	529978	0.001281	0.098349	0.255123	0.385495
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	family	c	2008	157518	0.012748	0.487615	0.544721	0.895166
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	superfamily	c	1342	372484	0.003603	0.499442	0.548700	0.910227
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	fold	c	48	330420	0.000145	0.484848	0.297858	1.627786
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	all	c	3398	860422	0.003949	0.492178	0.414194	1.188281
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	family	d	840	39434	0.021301	0.203983	0.136369	1.495817
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	superfamily	d	539	76456	0.007050	0.200595	0.112626	1.781074
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	fold	d	9	237644	0.000038	0.090909	0.214225	0.424364
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	all	d	1388	353534	0.003926	0.201043	0.170186	1.181314
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	family	e	145	2294	0.063208	0.035211	0.007933	4.438584
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	superfamily	e	100	3118	0.032072	0.037216	0.004593	8.102681
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	all	e	245	5412	0.045270	0.035487	0.002605	13.621205
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	family	f	49	678	0.072271	0.011899	0.002345	5.075003
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	superfamily	f	36	1014	0.035503	0.013398	0.001494	8.969525
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	fold	f	1	4310	0.000232	0.010101	0.003885	2.599831
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	all	f	86	6002	0.014329	0.012457	0.002889	4.311314
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	family	g	47	7006	0.006709	0.011413	0.024228	0.471083
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	superfamily	g	4	10132	0.000395	0.001489	0.014925	0.099740
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger_hpc3.k16.c2	kmerseek	hp_lehninger_hpc3	16	c2	false	false	all	g	51	36364	0.001402	0.007387	0.017505	0.421993
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	family	a	604	27214	0.022194	0.173165	0.094110	1.840028
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	superfamily	a	301	99282	0.003032	0.128413	0.146251	0.878033
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	fold	a	12	159134	0.000075	0.126316	0.143452	0.880546
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	all	a	917	285630	0.003210	0.154716	0.137498	1.125223
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	family	b	291	55028	0.005288	0.083429	0.190295	0.438419
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	superfamily	b	305	116362	0.002621	0.130119	0.171411	0.759108
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	fold	b	25	358588	0.000070	0.263158	0.323250	0.814101
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	all	b	621	529978	0.001172	0.104775	0.255123	0.410683
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	family	c	1677	157518	0.010646	0.480791	0.544721	0.882638
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	superfamily	c	1135	372484	0.003047	0.484215	0.548700	0.882477
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	fold	c	49	330420	0.000148	0.515789	0.297858	1.731665
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	all	c	2861	860422	0.003325	0.482706	0.414194	1.165412
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	family	d	713	39434	0.018081	0.204415	0.136369	1.498989
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	superfamily	d	484	76456	0.006330	0.206485	0.112626	1.833364
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	fold	d	9	237644	0.000038	0.094737	0.214225	0.442232
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	all	d	1206	353534	0.003411	0.203476	0.170186	1.195609
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	family	e	118	2294	0.051439	0.033830	0.007933	4.264502
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	superfamily	e	80	3118	0.025657	0.034130	0.004593	7.430684
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	all	e	198	5412	0.036585	0.033406	0.002605	12.822729
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	family	f	46	678	0.067847	0.013188	0.002345	5.624811
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	superfamily	f	35	1014	0.034517	0.014932	0.001494	9.996432
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	all	f	81	6002	0.013496	0.013666	0.002889	4.730010
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	family	g	39	7006	0.005567	0.011181	0.024228	0.461503
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	superfamily	g	4	10132	0.000395	0.001706	0.014925	0.114335
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger_hpc3.k17.c2	kmerseek	hp_lehninger_hpc3	17	c2	false	false	all	g	43	36364	0.001182	0.007255	0.017505	0.414448
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	family	a	517	27214	0.018998	0.175492	0.094110	1.864754
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	superfamily	a	250	99282	0.002518	0.124626	0.146251	0.852140
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	fold	a	14	159134	0.000088	0.145833	0.143452	1.016603
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	all	a	781	285630	0.002734	0.154715	0.137498	1.125216
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	family	b	281	55028	0.005106	0.095384	0.190295	0.501240
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	superfamily	b	269	116362	0.002312	0.134098	0.171411	0.782317
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	fold	b	23	358588	0.000064	0.239583	0.323250	0.741171
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	all	b	573	529978	0.001081	0.113510	0.255123	0.444924
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	family	c	1385	157518	0.008793	0.470129	0.544721	0.863064
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	superfamily	c	963	372484	0.002585	0.480060	0.548700	0.874904
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	fold	c	45	330420	0.000136	0.468750	0.297858	1.573739
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	all	c	2393	860422	0.002781	0.474049	0.414194	1.144511
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	family	d	581	39434	0.014733	0.197217	0.136369	1.446201
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	superfamily	d	407	76456	0.005323	0.202891	0.112626	1.801459
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	fold	d	13	237644	0.000055	0.135417	0.214225	0.632125
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	all	d	1001	353534	0.002831	0.198296	0.170186	1.165176
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	family	e	111	2294	0.048387	0.037678	0.007933	4.749557
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	superfamily	e	79	3118	0.025337	0.039382	0.004593	8.574180
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	all	e	190	5412	0.035107	0.037639	0.002605	14.447226
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	family	f	42	678	0.061947	0.014257	0.002345	6.080553
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	superfamily	f	35	1014	0.034517	0.017448	0.001494	11.680776
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	fold	f	1	4310	0.000232	0.010417	0.003885	2.681076
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	all	f	78	6002	0.012996	0.015452	0.002889	5.347949
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	family	g	29	7006	0.004139	0.009844	0.024228	0.406304
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	superfamily	g	3	10132	0.000296	0.001496	0.014925	0.100200
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_lehninger_hpc3.k18.c2	kmerseek	hp_lehninger_hpc3	18	c2	false	false	all	g	32	36364	0.000880	0.006339	0.017505	0.362132
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	family	a	753	27214	0.027670	0.136216	0.094110	1.447407
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	superfamily	a	463	99282	0.004663	0.120667	0.146251	0.825071
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	fold	a	10	159134	0.000063	0.098039	0.143452	0.683431
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	all	a	1226	285630	0.004292	0.129502	0.137498	0.941851
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	family	b	478	55028	0.008686	0.086469	0.190295	0.454394
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	superfamily	b	399	116362	0.003429	0.103987	0.171411	0.606656
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	fold	b	20	358588	0.000056	0.196078	0.323250	0.606585
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	all	b	897	529978	0.001693	0.094750	0.255123	0.371390
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	family	c	2767	157518	0.017566	0.500543	0.544721	0.918898
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	superfamily	c	1931	372484	0.005184	0.503258	0.548700	0.917182
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	fold	c	61	330420	0.000185	0.598039	0.297858	2.007802
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	all	c	4759	860422	0.005531	0.502694	0.414194	1.213668
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	family	d	1263	39434	0.032028	0.228473	0.136369	1.675409
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	superfamily	d	868	76456	0.011353	0.226218	0.112626	2.008579
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	fold	d	10	237644	0.000042	0.098039	0.214225	0.457647
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	all	d	2141	353534	0.006056	0.226154	0.170186	1.328866
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	family	e	187	2294	0.081517	0.033828	0.007933	4.264189
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	superfamily	e	131	3118	0.042014	0.034141	0.004593	7.433202
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	all	e	318	5412	0.058758	0.033590	0.002605	12.893326
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	family	f	65	678	0.095870	0.011758	0.002345	5.015011
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	superfamily	f	41	1014	0.040434	0.010685	0.001494	7.153633
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	fold	f	1	4310	0.000232	0.009804	0.003885	2.523366
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	all	f	107	6002	0.017827	0.011302	0.002889	3.911861
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	family	g	15	7006	0.002141	0.002713	0.024228	0.111998
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	superfamily	g	4	10132	0.000395	0.001042	0.014925	0.069847
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_pbotc_1st_ed2.k17.c_max	kmerseek	hp_pbotc_1st_ed2	17	c_max	false	false	all	g	19	36364	0.000522	0.002007	0.017505	0.114651
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	family	a	754	27214	0.027706	0.139037	0.094110	1.477392
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	superfamily	a	474	99282	0.004774	0.124671	0.146251	0.852449
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	fold	a	12	159134	0.000075	0.127660	0.143452	0.889914
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	all	a	1240	285630	0.004341	0.133061	0.137498	0.967735
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	family	b	467	55028	0.008487	0.086115	0.190295	0.452533
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	superfamily	b	390	116362	0.003352	0.102578	0.171411	0.598431
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	fold	b	23	358588	0.000064	0.244681	0.323250	0.756941
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	all	b	880	529978	0.001660	0.094431	0.255123	0.370138
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	family	c	2724	157518	0.017293	0.502305	0.544721	0.922133
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	superfamily	c	1915	372484	0.005141	0.503682	0.548700	0.917955
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	fold	c	49	330420	0.000148	0.521277	0.297858	1.750087
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	all	c	4688	860422	0.005448	0.503058	0.414194	1.214548
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	family	d	1223	39434	0.031014	0.225521	0.136369	1.653759
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	superfamily	d	848	76456	0.011091	0.223041	0.112626	1.980363
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	fold	d	8	237644	0.000034	0.085106	0.214225	0.397277
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	all	d	2079	353534	0.005881	0.223093	0.170186	1.310877
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	family	e	184	2294	0.080209	0.033930	0.007933	4.277018
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	superfamily	e	130	3118	0.041693	0.034193	0.004593	7.444365
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	all	e	314	5412	0.058019	0.033695	0.002605	12.933336
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	family	f	58	678	0.085546	0.010695	0.002345	4.561576
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	superfamily	f	40	1014	0.039448	0.010521	0.001494	7.043402
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	fold	f	2	4310	0.000464	0.021277	0.003885	5.476240
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	all	f	100	6002	0.016661	0.010731	0.002889	3.714007
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	family	g	13	7006	0.001856	0.002397	0.024228	0.098944
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	superfamily	g	5	10132	0.000493	0.001315	0.014925	0.088112
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_pbotc_1st_ed2.k17.c_opt	kmerseek	hp_pbotc_1st_ed2	17	c_opt	true	true	all	g	18	36364	0.000495	0.001932	0.017505	0.110342
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	family	a	667	27214	0.024509	0.139744	0.094110	1.484904
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	superfamily	a	411	99282	0.004140	0.126112	0.146251	0.862302
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	fold	a	18	159134	0.000113	0.180000	0.143452	1.254779
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	all	a	1096	285630	0.003837	0.134776	0.137498	0.980206
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	family	b	394	55028	0.007160	0.082548	0.190295	0.433788
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	superfamily	b	340	116362	0.002922	0.104326	0.171411	0.608634
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	fold	b	20	358588	0.000056	0.200000	0.323250	0.618717
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	all	b	754	529978	0.001423	0.092720	0.255123	0.363433
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	family	c	2366	157518	0.015021	0.495705	0.544721	0.910017
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	superfamily	c	1631	372484	0.004379	0.500460	0.548700	0.912083
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	fold	c	51	330420	0.000154	0.510000	0.297858	1.712228
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	all	c	4048	860422	0.004705	0.497787	0.414194	1.201821
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	family	d	1124	39434	0.028503	0.235491	0.136369	1.726873
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	superfamily	d	725	76456	0.009483	0.222461	0.112626	1.975216
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	fold	d	9	237644	0.000038	0.090000	0.214225	0.420120
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	all	d	1858	353534	0.005256	0.228480	0.170186	1.342534
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	family	e	159	2294	0.069311	0.033312	0.007933	4.199219
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	superfamily	e	112	3118	0.035920	0.034366	0.004593	7.482213
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	all	e	271	5412	0.050074	0.033325	0.002605	12.791519
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	family	f	50	678	0.073746	0.010476	0.002345	4.467917
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	superfamily	f	37	1014	0.036489	0.011353	0.001494	7.600671
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	fold	f	2	4310	0.000464	0.020000	0.003885	5.147666
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	all	f	89	6002	0.014828	0.010944	0.002889	3.787954
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	family	g	13	7006	0.001856	0.002724	0.024228	0.112419
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	superfamily	g	3	10132	0.000296	0.000921	0.014925	0.061676
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_pbotc_1st_ed2.k18.c_opt	kmerseek	hp_pbotc_1st_ed2	18	c_opt	false	false	all	g	16	36364	0.000440	0.001968	0.017505	0.112398
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	family	a	547	27214	0.020100	0.134530	0.094110	1.429499
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	superfamily	a	342	99282	0.003445	0.122318	0.146251	0.836356
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	fold	a	21	159134	0.000132	0.185841	0.143452	1.295494
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	all	a	910	285630	0.003186	0.130466	0.137498	0.948858
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	family	b	342	55028	0.006215	0.084112	0.190295	0.442009
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	superfamily	b	288	116362	0.002475	0.103004	0.171411	0.600920
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	fold	b	27	358588	0.000075	0.238938	0.323250	0.739175
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	all	b	657	529978	0.001240	0.094194	0.255123	0.369208
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	family	c	2038	157518	0.012938	0.501230	0.544721	0.920159
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	superfamily	c	1419	372484	0.003810	0.507511	0.548700	0.924933
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	fold	c	58	330420	0.000176	0.513274	0.297858	1.723220
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	all	c	3515	860422	0.004085	0.503943	0.414194	1.216683
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	family	d	955	39434	0.024218	0.234875	0.136369	1.722350
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	superfamily	d	613	76456	0.008018	0.219242	0.112626	1.946634
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	fold	d	7	237644	0.000029	0.061947	0.214225	0.289168
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	all	d	1575	353534	0.004455	0.225806	0.170186	1.326824
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	family	e	129	2294	0.056234	0.031727	0.007933	3.999311
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	superfamily	e	94	3118	0.030148	0.033619	0.004593	7.319596
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	all	e	223	5412	0.041205	0.031971	0.002605	12.271873
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	family	f	43	678	0.063422	0.010576	0.002345	4.510531
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	superfamily	f	37	1014	0.036489	0.013233	0.001494	8.859295
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	all	f	80	6002	0.013329	0.011470	0.002889	3.969701
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	family	g	12	7006	0.001713	0.002951	0.024228	0.121815
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	superfamily	g	3	10132	0.000296	0.001073	0.014925	0.071889
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_pbotc_1st_ed2.k19.c_opt	kmerseek	hp_pbotc_1st_ed2	19	c_opt	false	false	all	g	15	36364	0.000412	0.002151	0.017505	0.122852
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	family	a	457	27214	0.016793	0.128083	0.094110	1.360991
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	superfamily	a	285	99282	0.002871	0.118355	0.146251	0.809264
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	fold	a	18	159134	0.000113	0.159292	0.143452	1.110424
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	all	a	760	285630	0.002661	0.124815	0.137498	0.907762
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	family	b	298	55028	0.005415	0.083520	0.190295	0.438898
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	superfamily	b	233	116362	0.002002	0.096761	0.171411	0.564496
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	fold	b	25	358588	0.000070	0.221239	0.323250	0.684421
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	all	b	556	529978	0.001049	0.091312	0.255123	0.357914
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	family	c	1785	157518	0.011332	0.500280	0.544721	0.918416
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	superfamily	c	1210	372484	0.003248	0.502492	0.548700	0.915786
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	fold	c	62	330420	0.000188	0.548673	0.297858	1.842063
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	all	c	3057	860422	0.003553	0.502053	0.414194	1.212121
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	family	d	857	39434	0.021733	0.240191	0.136369	1.761333
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	superfamily	d	565	76456	0.007390	0.234635	0.112626	2.083305
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	fold	d	8	237644	0.000034	0.070796	0.214225	0.330478
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	all	d	1430	353534	0.004045	0.234850	0.170186	1.379961
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	family	e	116	2294	0.050567	0.032511	0.007933	4.098227
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	superfamily	e	85	3118	0.027261	0.035299	0.004593	7.685265
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	all	e	201	5412	0.037140	0.033010	0.002605	12.670691
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	family	f	44	678	0.064897	0.012332	0.002345	5.259620
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	superfamily	f	27	1014	0.026627	0.011213	0.001494	7.506576
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	all	f	71	6002	0.011829	0.011660	0.002889	4.035751
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	family	g	11	7006	0.001570	0.003083	0.024228	0.127249
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	superfamily	g	3	10132	0.000296	0.001246	0.014925	0.083472
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_pbotc_1st_ed2.k20.c_max	kmerseek	hp_pbotc_1st_ed2	20	c_max	false	false	all	g	14	36364	0.000385	0.002299	0.017505	0.131346
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	family	a	927	27214	0.034063	0.150781	0.094110	1.602174
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	superfamily	a	564	99282	0.005681	0.130707	0.146251	0.893718
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	fold	a	13	159134	0.000082	0.119266	0.143452	0.831403
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	all	a	1504	285630	0.005266	0.142263	0.137498	1.034653
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	family	b	649	55028	0.011794	0.105563	0.190295	0.554732
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	superfamily	b	649	116362	0.005577	0.150406	0.171411	0.877456
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	fold	b	28	358588	0.000078	0.256881	0.323250	0.794682
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	all	b	1326	529978	0.002502	0.125426	0.255123	0.491628
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	family	c	2997	157518	0.019026	0.487476	0.544721	0.894909
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	superfamily	c	1999	372484	0.005367	0.463268	0.548700	0.844300
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	fold	c	50	330420	0.000151	0.458716	0.297858	1.540050
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	all	c	5046	860422	0.005865	0.477299	0.414194	1.152356
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	family	d	1247	39434	0.031622	0.202830	0.136369	1.487367
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	superfamily	d	878	76456	0.011484	0.203476	0.112626	1.806653
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	fold	d	15	237644	0.000063	0.137615	0.214225	0.642385
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	all	d	2140	353534	0.006053	0.202421	0.170186	1.189415
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	family	e	183	2294	0.079773	0.029766	0.007933	3.752149
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	superfamily	e	146	3118	0.046825	0.033835	0.004593	7.366624
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	all	e	329	5412	0.060791	0.031120	0.002605	11.945077
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	family	f	65	678	0.095870	0.010573	0.002345	4.509268
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	superfamily	f	49	1014	0.048323	0.011356	0.001494	7.602385
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	fold	f	1	4310	0.000232	0.009174	0.003885	2.361315
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	all	f	115	6002	0.019160	0.010878	0.002889	3.764894
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	family	g	80	7006	0.011419	0.013012	0.024228	0.537084
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	superfamily	g	30	10132	0.002961	0.006952	0.014925	0.465820
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	fold	g	2	19226	0.000104	0.018349	0.017331	1.058698
+kmerseek.hp_pbotc_1st_ed_hpc3.k15.c2	kmerseek	hp_pbotc_1st_ed_hpc3	15	c2	true	true	all	g	112	36364	0.003080	0.010594	0.017505	0.605198
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	family	a	817	27214	0.030021	0.151296	0.094110	1.607652
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	superfamily	a	495	99282	0.004986	0.131230	0.146251	0.897296
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	fold	a	14	159134	0.000088	0.123894	0.143452	0.863663
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	all	a	1326	285630	0.004642	0.142811	0.137498	1.038642
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	family	b	566	55028	0.010286	0.104815	0.190295	0.550802
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	superfamily	b	549	116362	0.004718	0.145546	0.171411	0.849106
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	fold	b	34	358588	0.000095	0.300885	0.323250	0.930813
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	all	b	1149	529978	0.002168	0.123748	0.255123	0.485052
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	family	c	2623	157518	0.016652	0.485741	0.544721	0.891724
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	superfamily	c	1779	372484	0.004776	0.471633	0.548700	0.859546
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	fold	c	52	330420	0.000157	0.460177	0.297858	1.544956
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	all	c	4454	860422	0.005177	0.479698	0.414194	1.158150
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	family	d	1100	39434	0.027895	0.203704	0.136369	1.493772
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	superfamily	d	759	76456	0.009927	0.201220	0.112626	1.786615
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	fold	d	10	237644	0.000042	0.088496	0.214225	0.413097
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	all	d	1869	353534	0.005287	0.201292	0.170186	1.182781
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	family	e	174	2294	0.075850	0.032222	0.007933	4.061798
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	superfamily	e	129	3118	0.041373	0.034199	0.004593	7.445853
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	all	e	303	5412	0.055987	0.032633	0.002605	12.525958
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	family	f	60	678	0.088496	0.011111	0.002345	4.738971
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	superfamily	f	44	1014	0.043393	0.011665	0.001494	7.809362
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	fold	f	1	4310	0.000232	0.008850	0.003885	2.277728
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	all	f	105	6002	0.017494	0.011309	0.002889	3.913987
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	family	g	60	7006	0.008564	0.011111	0.024228	0.458610
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	superfamily	g	17	10132	0.001678	0.004507	0.014925	0.301964
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	fold	g	2	19226	0.000104	0.017699	0.017331	1.021222
+kmerseek.hp_pbotc_1st_ed_hpc3.k16.c2	kmerseek	hp_pbotc_1st_ed_hpc3	16	c2	false	false	all	g	79	36364	0.002172	0.008508	0.017505	0.486051
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	family	a	695	27214	0.025538	0.150205	0.094110	1.596060
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	superfamily	a	422	99282	0.004251	0.128816	0.146251	0.880786
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	fold	a	14	159134	0.000088	0.127273	0.143452	0.887217
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	all	a	1131	285630	0.003960	0.141146	0.137498	1.026530
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	family	b	502	55028	0.009123	0.108494	0.190295	0.570134
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	superfamily	b	491	116362	0.004220	0.149878	0.171411	0.874377
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	fold	b	31	358588	0.000086	0.281818	0.323250	0.871828
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	all	b	1024	529978	0.001932	0.127792	0.255123	0.500905
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	family	c	2193	157518	0.013922	0.473957	0.544721	0.870092
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	superfamily	c	1504	372484	0.004038	0.459096	0.548700	0.836698
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	fold	c	55	330420	0.000166	0.500000	0.297858	1.678654
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	all	c	3752	860422	0.004361	0.468239	0.414194	1.130483
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	family	d	977	39434	0.024776	0.211152	0.136369	1.548390
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	superfamily	d	686	76456	0.008972	0.209402	0.112626	1.859265
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	fold	d	7	237644	0.000029	0.063636	0.214225	0.297054
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	all	d	1670	353534	0.004724	0.208411	0.170186	1.224611
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	family	e	161	2294	0.070183	0.034796	0.007933	4.386208
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	superfamily	e	123	3118	0.039448	0.037546	0.004593	8.174433
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	all	e	284	5412	0.052476	0.035442	0.002605	13.604213
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	family	f	49	678	0.072271	0.010590	0.002345	4.516720
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	superfamily	f	38	1014	0.037475	0.011600	0.001494	7.765587
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	fold	f	1	4310	0.000232	0.009091	0.003885	2.339848
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	all	f	88	6002	0.014662	0.010982	0.002889	3.801015
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	family	g	50	7006	0.007137	0.010806	0.024228	0.446022
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	superfamily	g	12	10132	0.001184	0.003663	0.014925	0.245423
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	fold	g	2	19226	0.000104	0.018182	0.017331	1.049074
+kmerseek.hp_pbotc_1st_ed_hpc3.k17.c2	kmerseek	hp_pbotc_1st_ed_hpc3	17	c2	false	false	all	g	64	36364	0.001760	0.007987	0.017505	0.456269
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	family	a	608	27214	0.022341	0.154197	0.094110	1.638478
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	superfamily	a	371	99282	0.003737	0.131420	0.146251	0.898597
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	fold	a	16	159134	0.000101	0.134454	0.143452	0.937276
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	all	a	995	285630	0.003484	0.144517	0.137498	1.051050
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	family	b	437	55028	0.007941	0.110829	0.190295	0.582408
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	superfamily	b	443	116362	0.003807	0.156925	0.171411	0.915491
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	fold	b	31	358588	0.000086	0.260504	0.323250	0.805892
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	all	b	911	529978	0.001719	0.132317	0.255123	0.518638
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	family	c	1848	157518	0.011732	0.468679	0.544721	0.860402
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	superfamily	c	1259	372484	0.003380	0.445979	0.548700	0.812793
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	fold	c	59	330420	0.000179	0.495798	0.297858	1.664548
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	all	c	3166	860422	0.003680	0.459840	0.414194	1.110206
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	family	d	824	39434	0.020896	0.208978	0.136369	1.532448
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	superfamily	d	596	76456	0.007795	0.211123	0.112626	1.874547
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	fold	d	11	237644	0.000046	0.092437	0.214225	0.431496
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	all	d	1431	353534	0.004048	0.207843	0.170186	1.221272
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	family	e	140	2294	0.061029	0.035506	0.007933	4.475732
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	superfamily	e	108	3118	0.034638	0.038257	0.004593	8.329315
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	all	e	248	5412	0.045824	0.036020	0.002605	13.826044
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	family	f	49	678	0.072271	0.012427	0.002345	5.300244
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	superfamily	f	33	1014	0.032544	0.011690	0.001494	7.825960
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	all	f	82	6002	0.013662	0.011910	0.002889	4.122132
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	family	g	37	7006	0.005281	0.009384	0.024228	0.387312
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	superfamily	g	13	10132	0.001283	0.004605	0.014925	0.308539
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	fold	g	2	19226	0.000104	0.016807	0.017331	0.969732
+kmerseek.hp_pbotc_1st_ed_hpc3.k18.c2	kmerseek	hp_pbotc_1st_ed_hpc3	18	c2	false	false	all	g	52	36364	0.001430	0.007553	0.017505	0.431455
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	family	a	1170	27214	0.042993	0.147225	0.094110	1.564395
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	superfamily	a	705	99282	0.007101	0.130242	0.146251	0.890539
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	fold	a	20	159134	0.000126	0.169492	0.143452	1.181524
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	all	a	1895	285630	0.006634	0.140599	0.137498	1.022558
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	family	b	682	55028	0.012394	0.085819	0.190295	0.450976
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	superfamily	b	627	116362	0.005388	0.115832	0.171411	0.675758
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	fold	b	37	358588	0.000103	0.313559	0.323250	0.970022
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	all	b	1346	529978	0.002540	0.099866	0.255123	0.391444
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	family	c	3960	157518	0.025140	0.498301	0.544721	0.914783
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	superfamily	c	2576	372484	0.006916	0.475891	0.548700	0.867307
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	fold	c	47	330420	0.000142	0.398305	0.297858	1.337233
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	all	c	6583	860422	0.007651	0.488426	0.414194	1.179220
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	family	d	1770	39434	0.044885	0.222726	0.136369	1.633261
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	superfamily	d	1220	76456	0.015957	0.225383	0.112626	2.001164
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	fold	d	12	237644	0.000050	0.101695	0.214225	0.474712
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	all	d	3002	353534	0.008491	0.222733	0.170186	1.308766
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	family	e	259	2294	0.112903	0.032591	0.007933	4.108274
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	superfamily	e	208	3118	0.066709	0.038426	0.004593	8.366075
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	all	e	467	5412	0.086290	0.034649	0.002605	13.299694
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	family	f	85	678	0.125369	0.010696	0.002345	4.561863
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	superfamily	f	70	1014	0.069034	0.012932	0.001494	8.657542
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	fold	f	2	4310	0.000464	0.016949	0.003885	4.362429
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	all	f	157	6002	0.026158	0.011649	0.002889	4.031681
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	family	g	21	7006	0.002997	0.002643	0.024228	0.109069
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	superfamily	g	7	10132	0.000691	0.001293	0.014925	0.086644
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_thomas_dill2.k16.c2	kmerseek	hp_thomas_dill2	16	c2	true	true	all	g	28	36364	0.000770	0.002077	0.017505	0.118678
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	family	a	1030	27214	0.037848	0.147059	0.094110	1.562626
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	superfamily	a	616	99282	0.006205	0.130980	0.146251	0.895587
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	fold	a	22	159134	0.000138	0.169231	0.143452	1.179707
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	all	a	1668	285630	0.005840	0.140914	0.137498	1.024846
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	family	b	626	55028	0.011376	0.089377	0.190295	0.469679
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	superfamily	b	561	116362	0.004821	0.119286	0.171411	0.695904
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	fold	b	36	358588	0.000100	0.276923	0.323250	0.856685
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	all	b	1223	529978	0.002308	0.103320	0.255123	0.404981
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	family	c	3408	157518	0.021636	0.486579	0.544721	0.893263
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	superfamily	c	2226	372484	0.005976	0.473315	0.548700	0.862611
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	fold	c	56	330420	0.000169	0.430769	0.297858	1.446225
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	all	c	5690	860422	0.006613	0.480696	0.414194	1.160559
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	family	d	1603	39434	0.040650	0.228869	0.136369	1.678312
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	superfamily	d	1061	76456	0.013877	0.225601	0.112626	2.003094
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	fold	d	14	237644	0.000059	0.107692	0.214225	0.502708
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	all	d	2678	353534	0.007575	0.226240	0.170186	1.329370
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	family	e	243	2294	0.105929	0.034694	0.007933	4.373438
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	superfamily	e	176	3118	0.056446	0.037423	0.004593	8.147683
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	all	e	419	5412	0.077421	0.035397	0.002605	13.586969
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	family	f	75	678	0.110619	0.010708	0.002345	4.567112
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	superfamily	f	58	1014	0.057199	0.012333	0.001494	8.256341
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	fold	f	2	4310	0.000464	0.015385	0.003885	3.959743
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	all	f	135	6002	0.022493	0.011405	0.002889	3.947336
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	family	g	19	7006	0.002712	0.002713	0.024228	0.111968
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	superfamily	g	5	10132	0.000493	0.001063	0.014925	0.071232
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_thomas_dill2.k17.c2	kmerseek	hp_thomas_dill2	17	c2	false	false	all	g	24	36364	0.000660	0.002028	0.017505	0.115826
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	family	a	895	27214	0.032887	0.148844	0.094110	1.581596
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	superfamily	a	545	99282	0.005489	0.135336	0.146251	0.925373
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	fold	a	22	159134	0.000138	0.181818	0.143452	1.267453
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	all	a	1462	285630	0.005119	0.143883	0.137498	1.046442
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	family	b	516	55028	0.009377	0.085814	0.190295	0.450953
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	superfamily	b	442	116362	0.003798	0.109759	0.171411	0.640327
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	fold	b	27	358588	0.000075	0.223140	0.323250	0.690304
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	all	b	985	529978	0.001859	0.096939	0.255123	0.379971
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	family	c	2978	157518	0.018906	0.495260	0.544721	0.909200
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	superfamily	c	1929	372484	0.005179	0.479017	0.548700	0.873003
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	fold	c	60	330420	0.000182	0.495868	0.297858	1.664781
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	all	c	4967	860422	0.005773	0.488830	0.414194	1.180196
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	family	d	1351	39434	0.034260	0.224680	0.136369	1.647592
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	superfamily	d	907	76456	0.011863	0.225230	0.112626	1.999800
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	fold	d	11	237644	0.000046	0.090909	0.214225	0.424364
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	all	d	2269	353534	0.006418	0.223305	0.170186	1.312124
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	family	e	199	2294	0.086748	0.033095	0.007933	4.171812
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	superfamily	e	154	3118	0.049391	0.038242	0.004593	8.325983
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	all	e	353	5412	0.065225	0.034741	0.002605	13.334860
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	family	f	59	678	0.087021	0.009812	0.002345	4.184922
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	superfamily	f	46	1014	0.045365	0.011423	0.001494	7.647347
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	fold	f	1	4310	0.000232	0.008264	0.003885	2.127135
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	all	f	106	6002	0.017661	0.010432	0.002889	3.610617
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	family	g	15	7006	0.002141	0.002495	0.024228	0.102964
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	superfamily	g	4	10132	0.000395	0.000993	0.014925	0.066551
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_thomas_dill2.k18.c_opt	kmerseek	hp_thomas_dill2	18	c_opt	false	false	all	g	19	36364	0.000522	0.001870	0.017505	0.106820
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	family	a	753	27214	0.027670	0.144557	0.094110	1.536047
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	superfamily	a	466	99282	0.004694	0.133067	0.146251	0.909854
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	fold	a	17	159134	0.000107	0.150442	0.143452	1.048733
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	all	a	1236	285630	0.004327	0.140073	0.137498	1.018725
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	family	b	471	55028	0.008559	0.090420	0.190295	0.475159
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	superfamily	b	402	116362	0.003455	0.114792	0.171411	0.669686
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	fold	b	31	358588	0.000086	0.274336	0.323250	0.848682
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	all	b	904	529978	0.001706	0.102448	0.255123	0.401562
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	family	c	2511	157518	0.015941	0.482050	0.544721	0.884949
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	superfamily	c	1670	372484	0.004483	0.476870	0.548700	0.869091
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	fold	c	50	330420	0.000151	0.442478	0.297858	1.485535
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	all	c	4231	860422	0.004917	0.479488	0.414194	1.157641
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	family	d	1222	39434	0.030988	0.234594	0.136369	1.720292
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	superfamily	d	783	76456	0.010241	0.223587	0.112626	1.985211
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	fold	d	11	237644	0.000046	0.097345	0.214225	0.454407
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	all	d	2016	353534	0.005702	0.228468	0.170186	1.342462
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	family	e	184	2294	0.080209	0.035323	0.007933	4.452729
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	superfamily	e	137	3118	0.043938	0.039121	0.004593	8.517279
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	all	e	321	5412	0.059313	0.036378	0.002605	13.963354
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	family	f	52	678	0.076696	0.009983	0.002345	4.257705
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	superfamily	f	42	1014	0.041420	0.011993	0.001494	8.029116
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	fold	f	3	4310	0.000696	0.026549	0.003885	6.833185
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	all	f	97	6002	0.016161	0.010993	0.002889	3.804681
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	family	g	16	7006	0.002284	0.003072	0.024228	0.126780
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	superfamily	g	2	10132	0.000197	0.000571	0.014925	0.038264
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	fold	g	1	19226	0.000052	0.008850	0.017331	0.510611
+kmerseek.hp_thomas_dill2.k19.c2	kmerseek	hp_thomas_dill2	19	c2	false	false	all	g	19	36364	0.000522	0.002153	0.017505	0.123005
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	family	a	1032	27214	0.037922	0.154053	0.094110	1.636943
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	superfamily	a	650	99282	0.006547	0.136555	0.146251	0.933702
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	fold	a	19	159134	0.000119	0.168142	0.143452	1.172114
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	all	a	1701	285630	0.005955	0.146993	0.137498	1.069055
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	family	b	600	55028	0.010904	0.089566	0.190295	0.470667
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	superfamily	b	592	116362	0.005088	0.124370	0.171411	0.725565
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	fold	b	29	358588	0.000081	0.256637	0.323250	0.793929
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	all	b	1221	529978	0.002304	0.105513	0.255123	0.413578
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	family	c	3313	157518	0.021033	0.494551	0.544721	0.907899
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	superfamily	c	2230	372484	0.005987	0.468487	0.548700	0.853813
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	fold	c	49	330420	0.000148	0.433628	0.297858	1.455824
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	all	c	5592	860422	0.006499	0.483235	0.414194	1.166689
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	family	d	1423	39434	0.036086	0.212420	0.136369	1.557687
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	superfamily	d	1024	76456	0.013393	0.215126	0.112626	1.910091
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	fold	d	13	237644	0.000055	0.115044	0.214225	0.537026
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	all	d	2460	353534	0.006958	0.212582	0.170186	1.249118
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	family	e	248	2294	0.108108	0.037020	0.007933	4.666642
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	superfamily	e	194	3118	0.062219	0.040756	0.004593	8.873423
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	all	e	442	5412	0.081670	0.038196	0.002605	14.661016
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	family	f	71	678	0.104720	0.010599	0.002345	4.520380
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	superfamily	f	64	1014	0.063116	0.013445	0.001494	9.001349
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	fold	f	3	4310	0.000696	0.026549	0.003885	6.833185
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	all	f	138	6002	0.022992	0.011925	0.002889	4.127458
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	family	g	12	7006	0.001713	0.001791	0.024228	0.073936
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	superfamily	g	6	10132	0.000592	0.001261	0.014925	0.084454
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_thomas_dill_no_c2.k16.c2	kmerseek	hp_thomas_dill_no_c2	16	c2	true	true	all	g	18	36364	0.000495	0.001555	0.017505	0.088859
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	family	a	907	27214	0.033328	0.153443	0.094110	1.630460
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	superfamily	a	577	99282	0.005812	0.137840	0.146251	0.942494
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	fold	a	18	159134	0.000113	0.153846	0.143452	1.072460
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	all	a	1502	285630	0.005259	0.147053	0.137498	1.069494
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	family	b	544	55028	0.009886	0.092032	0.190295	0.483627
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	superfamily	b	534	116362	0.004589	0.127568	0.171411	0.744224
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	fold	b	34	358588	0.000095	0.290598	0.323250	0.898990
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	all	b	1112	529978	0.002098	0.108870	0.255123	0.426736
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	family	c	2872	157518	0.018233	0.485874	0.544721	0.891969
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	superfamily	c	1937	372484	0.005200	0.462733	0.548700	0.843326
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	fold	c	49	330420	0.000148	0.418803	0.297858	1.406052
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	all	c	4858	860422	0.005646	0.475622	0.414194	1.148307
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	family	d	1294	39434	0.032814	0.218914	0.136369	1.605309
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	superfamily	d	906	76456	0.011850	0.216436	0.112626	1.921719
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	fold	d	13	237644	0.000055	0.111111	0.214225	0.518667
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	all	d	2213	353534	0.006260	0.216663	0.170186	1.273100
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	family	e	226	2294	0.098518	0.038234	0.007933	4.819592
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	superfamily	e	169	3118	0.054201	0.040373	0.004593	8.789900
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	all	e	395	5412	0.072986	0.038672	0.002605	14.844017
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	family	f	57	678	0.084071	0.009643	0.002345	4.112827
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	superfamily	f	58	1014	0.057199	0.013856	0.001494	9.276056
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	fold	f	3	4310	0.000696	0.025641	0.003885	6.599572
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	all	f	118	6002	0.019660	0.011553	0.002889	3.998510
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	family	g	11	7006	0.001570	0.001861	0.024228	0.076810
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	superfamily	g	5	10132	0.000493	0.001194	0.014925	0.080029
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_thomas_dill_no_c2.k17.c2	kmerseek	hp_thomas_dill_no_c2	17	c2	false	false	all	g	16	36364	0.000440	0.001566	0.017505	0.089487
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	family	a	800	27214	0.029397	0.157048	0.094110	1.668764
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	superfamily	a	511	99282	0.005147	0.140694	0.146251	0.962004
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	fold	a	16	159134	0.000101	0.140351	0.143452	0.978385
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	all	a	1327	285630	0.004646	0.150113	0.137498	1.091749
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	family	b	458	55028	0.008323	0.089910	0.190295	0.472475
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	superfamily	b	452	116362	0.003884	0.124449	0.171411	0.726029
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	fold	b	40	358588	0.000112	0.350877	0.323250	1.085468
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	all	b	950	529978	0.001793	0.107466	0.255123	0.421232
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	family	c	2443	157518	0.015509	0.479584	0.544721	0.880421
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	superfamily	c	1663	372484	0.004465	0.457874	0.548700	0.834471
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	fold	c	44	330420	0.000133	0.385965	0.297858	1.295803
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	all	c	4150	860422	0.004823	0.469457	0.414194	1.133424
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	family	d	1133	39434	0.028732	0.222419	0.136369	1.631009
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	superfamily	d	800	76456	0.010464	0.220264	0.112626	1.955713
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	fold	d	12	237644	0.000050	0.105263	0.214225	0.491368
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	all	d	1945	353534	0.005502	0.220023	0.170186	1.292838
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	family	e	198	2294	0.086312	0.038869	0.007933	4.899695
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	superfamily	e	154	3118	0.049391	0.042401	0.004593	9.231480
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	all	e	352	5412	0.065041	0.039819	0.002605	15.284126
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	family	f	52	678	0.076696	0.010208	0.002345	4.353825
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	superfamily	f	46	1014	0.045365	0.012665	0.001494	8.479038
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	fold	f	2	4310	0.000464	0.017544	0.003885	4.515496
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	all	f	100	6002	0.016661	0.011312	0.002889	3.915252
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	family	g	10	7006	0.001427	0.001963	0.024228	0.081027
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	superfamily	g	6	10132	0.000592	0.001652	0.014925	0.110683
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_thomas_dill_no_c2.k18.c2	kmerseek	hp_thomas_dill_no_c2	18	c2	false	false	all	g	16	36364	0.000440	0.001810	0.017505	0.103396
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	family	a	684	27214	0.025134	0.154611	0.094110	1.642876
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	superfamily	a	424	99282	0.004271	0.134390	0.146251	0.918901
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	fold	a	16	159134	0.000101	0.149533	0.143452	1.042391
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	all	a	1124	285630	0.003935	0.146240	0.137498	1.063580
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	family	b	410	55028	0.007451	0.092676	0.190295	0.487014
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	superfamily	b	425	116362	0.003652	0.134707	0.171411	0.785870
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	fold	b	37	358588	0.000103	0.345794	0.323250	1.069744
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	all	b	872	529978	0.001645	0.113453	0.255123	0.444699
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	family	c	2125	157518	0.013491	0.480335	0.544721	0.881800
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	superfamily	c	1441	372484	0.003869	0.456735	0.548700	0.832395
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	fold	c	38	330420	0.000115	0.355140	0.297858	1.192315
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	all	c	3604	860422	0.004189	0.468905	0.414194	1.132090
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	family	d	981	39434	0.024877	0.221745	0.136369	1.626070
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	superfamily	d	685	76456	0.008959	0.217116	0.112626	1.927757
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	fold	d	14	237644	0.000059	0.130841	0.214225	0.610766
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	all	d	1680	353534	0.004752	0.218579	0.170186	1.284357
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	family	e	171	2294	0.074542	0.038653	0.007933	4.872410
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	superfamily	e	138	3118	0.044259	0.043740	0.004593	9.523052
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	fold	e	0	0		0.000000	0.000000	
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	all	e	309	5412	0.057095	0.040203	0.002605	15.431506
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	family	f	45	678	0.066372	0.010172	0.002345	4.338344
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	superfamily	f	38	1014	0.037475	0.012044	0.001494	8.063411
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	fold	f	2	4310	0.000464	0.018692	0.003885	4.810903
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	all	f	85	6002	0.014162	0.011059	0.002889	3.827635
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	family	g	8	7006	0.001142	0.001808	0.024228	0.074638
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	superfamily	g	4	10132	0.000395	0.001268	0.014925	0.084945
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.hp_thomas_dill_no_c2.k19.c2	kmerseek	hp_thomas_dill_no_c2	19	c2	false	false	all	g	12	36364	0.000330	0.001561	0.017505	0.089190
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	family	a	3360	27214	0.123466	0.104448	0.094110	1.109853
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	superfamily	a	1724	99282	0.017365	0.076456	0.146251	0.522772
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	fold	a	14	159134	0.000088	0.067961	0.143452	0.473757
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	all	a	5098	285630	0.017848	0.092819	0.137498	0.675059
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	family	b	3310	55028	0.060151	0.102894	0.190295	0.540708
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	superfamily	b	2794	116362	0.024011	0.123908	0.171411	0.722870
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	fold	b	37	358588	0.000103	0.179612	0.323250	0.555644
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	all	b	6141	529978	0.011587	0.111809	0.255123	0.438255
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	family	c	17274	157518	0.109664	0.536977	0.544721	0.985783
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	superfamily	c	11828	372484	0.031754	0.524547	0.548700	0.955980
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	fold	c	139	330420	0.000421	0.674757	0.297858	2.265369
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	all	c	29241	860422	0.033984	0.532390	0.414194	1.285365
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	family	d	6985	39434	0.177131	0.217135	0.136369	1.592261
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	superfamily	d	5243	76456	0.068575	0.232516	0.112626	2.064494
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	fold	d	13	237644	0.000055	0.063107	0.214225	0.294582
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	all	d	12241	353534	0.034625	0.222872	0.170186	1.309579
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	family	e	801	2294	0.349172	0.024900	0.007933	3.138758
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	superfamily	e	613	3118	0.196600	0.027185	0.004593	5.918745
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	all	e	1414	5412	0.261271	0.025745	0.002605	9.881832
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	family	f	233	678	0.343658	0.007243	0.002345	3.089192
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	superfamily	f	192	1014	0.189349	0.008515	0.001494	5.700442
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	fold	f	2	4310	0.000464	0.009709	0.003885	2.498867
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	all	f	427	6002	0.071143	0.007774	0.002889	2.690777
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	family	g	206	7006	0.029403	0.006404	0.024228	0.264311
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	superfamily	g	155	10132	0.015298	0.006874	0.014925	0.460555
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	fold	g	1	19226	0.000052	0.004854	0.017331	0.280092
+kmerseek.hsdm17.k4.c_max	kmerseek	hsdm17	4	c_max	true	true	all	g	362	36364	0.009955	0.006591	0.017505	0.376515
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	family	a	1226	27214	0.045050	0.133058	0.094110	1.413859
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	superfamily	a	551	99282	0.005550	0.084613	0.146251	0.578548
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	fold	a	3	159134	0.000019	0.031250	0.143452	0.217844
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	all	a	1780	285630	0.006232	0.112502	0.137498	0.818206
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	family	b	1327	55028	0.024115	0.144020	0.190295	0.756825
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	superfamily	b	1092	116362	0.009385	0.167690	0.171411	0.978295
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	fold	b	29	358588	0.000081	0.302083	0.323250	0.934520
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	all	b	2448	529978	0.004619	0.154721	0.255123	0.606457
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	family	c	4147	157518	0.026327	0.450076	0.544721	0.826251
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	superfamily	c	2835	372484	0.007611	0.435350	0.548700	0.793421
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	fold	c	56	330420	0.000169	0.583333	0.297858	1.958430
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	all	c	7038	860422	0.008180	0.444824	0.414194	1.073951
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	family	d	2027	39434	0.051402	0.219991	0.136369	1.613210
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	superfamily	d	1676	76456	0.021921	0.257371	0.112626	2.285181
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	fold	d	6	237644	0.000025	0.062500	0.214225	0.291750
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	all	d	3709	353534	0.010491	0.234420	0.170186	1.377439
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	family	e	342	2294	0.149085	0.037117	0.007933	4.678867
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	superfamily	e	256	3118	0.082104	0.039312	0.004593	8.558980
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	all	e	598	5412	0.110495	0.037795	0.002605	14.507414
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	family	f	75	678	0.110619	0.008140	0.002345	3.471679
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	superfamily	f	58	1014	0.057199	0.008907	0.001494	5.962772
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	fold	f	1	4310	0.000232	0.010417	0.003885	2.681076
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	all	f	134	6002	0.022326	0.008469	0.002889	2.931267
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	family	g	70	7006	0.009991	0.007597	0.024228	0.313571
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	superfamily	g	44	10132	0.004343	0.006757	0.014925	0.452705
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	fold	g	1	19226	0.000052	0.010417	0.017331	0.601032
+kmerseek.massspec18.k4.c_min_x1.1	kmerseek	massspec18	4	c_min_x1.1	true	true	all	g	115	36364	0.003162	0.007268	0.017505	0.415215
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	family	a	3040	27214	0.111707	0.105894	0.094110	1.125212
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	superfamily	a	1571	99282	0.015824	0.079722	0.146251	0.545104
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	fold	a	17	159134	0.000107	0.101190	0.143452	0.705398
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	all	a	4628	285630	0.016203	0.095262	0.137498	0.692823
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	family	b	2984	55028	0.054227	0.103943	0.190295	0.546221
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	superfamily	b	2423	116362	0.020823	0.122957	0.171411	0.717326
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	fold	b	33	358588	0.000092	0.196429	0.323250	0.607668
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	all	b	5440	529978	0.010265	0.111976	0.255123	0.438908
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	family	c	15588	157518	0.098960	0.542985	0.544721	0.996813
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	superfamily	c	10229	372484	0.027462	0.519080	0.548700	0.946018
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	fold	c	102	330420	0.000309	0.607143	0.297858	2.038366
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	all	c	25919	860422	0.030124	0.533510	0.414194	1.288070
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	family	d	5939	39434	0.150606	0.206876	0.136369	1.517036
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	superfamily	d	4616	76456	0.060375	0.234243	0.112626	2.079832
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	fold	d	9	237644	0.000038	0.053571	0.214225	0.250071
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	all	d	10564	353534	0.029881	0.217447	0.170186	1.277703
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	family	e	779	2294	0.339582	0.027135	0.007933	3.420561
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	superfamily	e	556	3118	0.178319	0.028215	0.004593	6.142890
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	all	e	1335	5412	0.246674	0.027479	0.002605	10.547659
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	family	f	184	678	0.271386	0.006409	0.002345	2.733641
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	superfamily	f	173	1014	0.170611	0.008779	0.001494	5.877359
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	fold	f	2	4310	0.000464	0.011905	0.003885	3.064087
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	all	f	359	6002	0.059813	0.007390	0.002889	2.557591
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	family	g	194	7006	0.027691	0.006758	0.024228	0.278923
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	superfamily	g	138	10132	0.013620	0.007003	0.014925	0.469200
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	fold	g	5	19226	0.000260	0.029762	0.017331	1.717234
+kmerseek.mmseqs12.k5.c_max	kmerseek	mmseqs12	5	c_max	true	true	all	g	337	36364	0.009267	0.006937	0.017505	0.396270
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	family	a	847	27214	0.031124	0.129828	0.094110	1.379537
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	superfamily	a	451	99282	0.004543	0.106948	0.146251	0.731265
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	fold	a	10	159134	0.000063	0.128205	0.143452	0.893717
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	all	a	1308	285630	0.004579	0.120898	0.137498	0.879275
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	family	b	383	55028	0.006960	0.058706	0.190295	0.308502
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	superfamily	b	310	116362	0.002664	0.073512	0.171411	0.428864
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	fold	b	22	358588	0.000061	0.282051	0.323250	0.872549
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	all	b	715	529978	0.001349	0.066087	0.255123	0.259041
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	family	c	3751	157518	0.023813	0.574954	0.544721	1.055502
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	superfamily	c	2428	372484	0.006518	0.575765	0.548700	1.049325
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	fold	c	31	330420	0.000094	0.397436	0.297858	1.334315
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	all	c	6210	860422	0.007217	0.573990	0.414194	1.385801
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	family	d	1239	39434	0.031420	0.189914	0.136369	1.392652
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	superfamily	d	841	76456	0.011000	0.199431	0.112626	1.770734
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	fold	d	15	237644	0.000063	0.192308	0.214225	0.897692
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	all	d	2095	353534	0.005926	0.193641	0.170186	1.137820
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	family	e	185	2294	0.080645	0.028357	0.007933	3.574544
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	superfamily	e	122	3118	0.039128	0.028931	0.004593	6.298725
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	all	e	307	5412	0.056726	0.028376	0.002605	10.891845
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	family	f	100	678	0.147493	0.015328	0.002345	6.537513
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	superfamily	f	57	1014	0.056213	0.013517	0.001494	9.049109
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	fold	f	0	4310	0.000000	0.000000	0.003885	0.000000
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	all	f	157	6002	0.026158	0.014512	0.002889	5.022553
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	family	g	19	7006	0.002712	0.002912	0.024228	0.120206
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	superfamily	g	8	10132	0.000790	0.001897	0.014925	0.127105
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.polarity4.k9.c_max	kmerseek	polarity4	9	c_max	true	true	all	g	27	36364	0.000742	0.002496	0.017505	0.142565
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	family	a	789	27214	0.028992	0.101531	0.094110	1.078857
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	superfamily	a	484	99282	0.004875	0.088499	0.146251	0.605117
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	fold	a	42	159134	0.000264	0.168000	0.143452	1.171127
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	all	a	1315	285630	0.004604	0.097480	0.137498	0.708954
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	family	b	1199	55028	0.021789	0.154292	0.190295	0.810802
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	superfamily	b	951	116362	0.008173	0.173889	0.171411	1.014458
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	fold	b	71	358588	0.000198	0.284000	0.323250	0.878578
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	all	b	2221	529978	0.004191	0.164640	0.255123	0.645337
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	family	c	3804	157518	0.024150	0.489512	0.544721	0.898648
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	superfamily	c	2495	372484	0.006698	0.456208	0.548700	0.831434
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	fold	c	55	330420	0.000166	0.220000	0.297858	0.738608
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	all	c	6354	860422	0.007385	0.471016	0.414194	1.137187
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	family	d	1563	39434	0.039636	0.201132	0.136369	1.474917
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	superfamily	d	1181	76456	0.015447	0.215944	0.112626	1.917357
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	fold	d	20	237644	0.000084	0.080000	0.214225	0.373440
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	all	d	2764	353534	0.007818	0.204893	0.170186	1.203935
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	family	e	177	2294	0.077158	0.022777	0.007933	2.871172
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	superfamily	e	142	3118	0.045542	0.025965	0.004593	5.652972
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	all	e	319	5412	0.058943	0.023647	0.002605	9.076720
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	family	f	80	678	0.117994	0.010295	0.002345	4.390759
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	superfamily	f	80	1014	0.078895	0.014628	0.001494	9.793020
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	fold	f	11	4310	0.002552	0.044000	0.003885	11.324865
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	all	f	171	6002	0.028491	0.012676	0.002889	4.387288
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	family	g	159	7006	0.022695	0.020461	0.024228	0.844513
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	superfamily	g	136	10132	0.013423	0.024867	0.014925	1.666128
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	fold	g	51	19226	0.002653	0.204000	0.017331	11.770607
+kmerseek.protein20.k4.exact	kmerseek	protein20	4	exact	true	true	all	g	346	36364	0.009515	0.025649	0.017505	1.465212
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	family	a	3555	27214	0.130631	0.110236	0.094110	1.171351
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	superfamily	a	1794	99282	0.018070	0.080771	0.146251	0.552276
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	fold	a	17	159134	0.000107	0.093923	0.143452	0.654734
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	all	a	5366	285630	0.018787	0.098205	0.137498	0.714227
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	family	b	3572	55028	0.064912	0.110763	0.190295	0.582060
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	superfamily	b	2922	116362	0.025111	0.131556	0.171411	0.767491
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	fold	b	36	358588	0.000100	0.198895	0.323250	0.615298
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	all	b	6530	529978	0.012321	0.119507	0.255123	0.468430
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	family	c	16965	157518	0.107702	0.526063	0.544721	0.965748
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	superfamily	c	11303	372484	0.030345	0.508892	0.548700	0.927450
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	fold	c	110	330420	0.000333	0.607735	0.297858	2.040353
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	all	c	28378	860422	0.032981	0.519354	0.414194	1.253891
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	family	d	6872	39434	0.174266	0.213092	0.136369	1.562616
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	superfamily	d	5258	76456	0.068772	0.236730	0.112626	2.101907
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	fold	d	11	237644	0.000046	0.060773	0.214225	0.283691
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	all	d	12141	353534	0.034342	0.222196	0.170186	1.305607
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	family	e	837	2294	0.364865	0.025954	0.007933	3.271689
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	superfamily	e	603	3118	0.193393	0.027149	0.004593	5.910791
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	all	e	1440	5412	0.266075	0.026354	0.002605	10.115656
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	family	f	213	678	0.314159	0.006605	0.002345	2.817020
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	superfamily	f	181	1014	0.178501	0.008149	0.001494	5.455632
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	fold	f	1	4310	0.000232	0.005525	0.003885	1.422007
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	all	f	395	6002	0.065811	0.007229	0.002889	2.502018
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	family	g	235	7006	0.033543	0.007287	0.024228	0.300772
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	superfamily	g	150	10132	0.014805	0.006753	0.014925	0.452481
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	fold	g	6	19226	0.000312	0.033149	0.017331	1.912676
+kmerseek.sdm12.k5.c_max	kmerseek	sdm12	5	c_max	true	true	all	g	391	36364	0.010752	0.007156	0.017505	0.408785
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	family	a	2407	27214	0.088447	0.108360	0.094110	1.151417
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	superfamily	a	1194	99282	0.012026	0.078321	0.146251	0.535524
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	fold	a	4	159134	0.000025	0.034188	0.143452	0.238325
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	all	a	3605	285630	0.012621	0.095941	0.137498	0.697767
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	family	b	2251	55028	0.040906	0.101337	0.190295	0.532526
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	superfamily	b	1889	116362	0.016234	0.123909	0.171411	0.722879
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	fold	b	18	358588	0.000050	0.153846	0.323250	0.475936
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	all	b	4158	529978	0.007846	0.110659	0.255123	0.433746
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	family	c	12330	157518	0.078277	0.555080	0.544721	1.019018
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	superfamily	c	8178	372484	0.021955	0.536438	0.548700	0.977653
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	fold	c	86	330420	0.000260	0.735043	0.297858	2.467766
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	all	c	20594	860422	0.023935	0.548077	0.414194	1.323239
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	family	d	4313	39434	0.109373	0.194166	0.136369	1.423828
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	superfamily	d	3326	76456	0.043502	0.218170	0.112626	1.937117
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	fold	d	7	237644	0.000029	0.059829	0.214225	0.279282
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	all	d	7646	353534	0.021627	0.203486	0.170186	1.195672
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	family	e	627	2294	0.273322	0.028227	0.007933	3.558141
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	superfamily	e	423	3118	0.135664	0.027747	0.004593	6.041007
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	all	e	1050	5412	0.194013	0.027944	0.002605	10.726067
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	family	f	151	678	0.222714	0.006798	0.002345	2.899321
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	superfamily	f	124	1014	0.122288	0.008134	0.001494	5.445388
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	fold	f	2	4310	0.000464	0.017094	0.003885	4.399714
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	all	f	277	6002	0.046151	0.007372	0.002889	2.551484
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	family	g	134	7006	0.019126	0.006033	0.024228	0.248991
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	superfamily	g	111	10132	0.010955	0.007281	0.014925	0.487835
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	fold	g	0	19226	0.000000	0.000000	0.017331	0.000000
+kmerseek.uniprot18.k4.c_max	kmerseek	uniprot18	4	c_max	true	true	all	g	245	36364	0.006737	0.006520	0.017505	0.372480
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	family	a	2456	27214	0.090248	0.122782	0.094110	1.304659
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	superfamily	a	1154	99282	0.011623	0.083885	0.146251	0.573567
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	fold	a	13	159134	0.000082	0.120370	0.143452	0.839101
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	all	a	3623	285630	0.012684	0.106974	0.137498	0.778006
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	family	b	2153	55028	0.039126	0.107634	0.190295	0.565616
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	superfamily	b	1762	116362	0.015142	0.128080	0.171411	0.747211
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	fold	b	17	358588	0.000047	0.157407	0.323250	0.486953
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	all	b	3932	529978	0.007419	0.116098	0.255123	0.455066
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	family	c	10617	157518	0.067402	0.530770	0.544721	0.974390
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	superfamily	c	7144	372484	0.019179	0.519299	0.548700	0.946417
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	fold	c	63	330420	0.000191	0.583333	0.297858	1.958430
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	all	c	17824	860422	0.020715	0.526278	0.414194	1.270610
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	family	d	3887	39434	0.098570	0.194321	0.136369	1.424967
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	superfamily	d	3029	76456	0.039618	0.220179	0.112626	1.954954
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	fold	d	10	237644	0.000042	0.092593	0.214225	0.432222
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	all	d	6926	353534	0.019591	0.204500	0.170186	1.201627
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	family	e	579	2294	0.252398	0.028946	0.007933	3.648768
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	superfamily	e	435	3118	0.139513	0.031620	0.004593	6.884334
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	all	e	1014	5412	0.187361	0.029940	0.002605	11.492079
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	family	f	135	678	0.199115	0.006749	0.002345	2.878493
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	superfamily	f	111	1014	0.109467	0.008069	0.001494	5.401742
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	fold	f	1	4310	0.000232	0.009259	0.003885	2.383179
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	all	f	247	6002	0.041153	0.007293	0.002889	2.524175
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	family	g	176	7006	0.025121	0.008799	0.024228	0.363165
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	superfamily	g	122	10132	0.012041	0.008868	0.014925	0.594174
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	fold	g	4	19226	0.000208	0.037037	0.017331	2.137002
+kmerseek.wass14.k4.c_max	kmerseek	wass14	4	c_max	true	true	all	g	302	36364	0.008305	0.008917	0.017505	0.509394
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	family	a	2270	27214	0.083413	0.112661	0.094110	1.197116
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	superfamily	a	1176	99282	0.011845	0.087657	0.146251	0.599358
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	fold	a	23	159134	0.000145	0.178295	0.143452	1.242890
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	all	a	3469	285630	0.012145	0.102956	0.137498	0.748783
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	family	b	1613	55028	0.029312	0.080054	0.190295	0.420681
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	superfamily	b	1309	116362	0.011249	0.097570	0.171411	0.569217
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	fold	b	19	358588	0.000053	0.147287	0.323250	0.455644
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	all	b	2941	529978	0.005549	0.087286	0.255123	0.342131
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	family	c	11188	157518	0.071027	0.555263	0.544721	1.019354
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	superfamily	c	7171	372484	0.019252	0.534511	0.548700	0.974140
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	fold	c	76	330420	0.000230	0.589147	0.297858	1.977949
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	all	c	18435	860422	0.021426	0.547130	0.414194	1.320952
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	family	d	4328	39434	0.109753	0.214800	0.136369	1.575140
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	superfamily	d	3192	76456	0.041750	0.237925	0.112626	2.112520
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	fold	d	9	237644	0.000038	0.069767	0.214225	0.325674
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	all	d	7529	353534	0.021296	0.223452	0.170186	1.312990
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	family	e	541	2294	0.235833	0.026850	0.007933	3.384594
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	superfamily	e	421	3118	0.135022	0.031380	0.004593	6.832120
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	fold	e	0	0		0.000000	0.000000	
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	all	e	962	5412	0.177753	0.028551	0.002605	10.959045
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	family	f	143	678	0.210914	0.007097	0.002345	3.026977
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	superfamily	f	122	1014	0.120316	0.009094	0.001494	6.087954
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	fold	f	1	4310	0.000232	0.007752	0.003885	1.995219
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	all	f	266	6002	0.044319	0.007895	0.002889	2.732380
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	family	g	66	7006	0.009420	0.003276	0.024228	0.135200
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	superfamily	g	25	10132	0.002467	0.001863	0.014925	0.124852
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	fold	g	1	19226	0.000052	0.007752	0.017331	0.447279
+kmerseek.wwmj5.k7.c_max	kmerseek	wwmj5	7	c_max	true	true	all	g	92	36364	0.002530	0.002730	0.017505	0.155981

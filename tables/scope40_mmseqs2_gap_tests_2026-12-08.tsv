@@ -1,0 +1,13 @@
+search	command	level	n_queries	mean_sensitivity_foldseek_script
+MMseqs2 18.8cc5c, pipeline command	mmseqs search -s 7.5 --max-seqs 2000 -e 10000	family	5737	0.328
+MMseqs2 18.8cc5c, pipeline command	mmseqs search -s 7.5 --max-seqs 2000 -e 10000	fold	5737	0.0005
+MMseqs2 18.8cc5c, pipeline command	mmseqs search -s 7.5 --max-seqs 2000 -e 10000	superfamily	5737	0.1296
+MMseqs2 13.45111, the benchmark script's command	mmseqs search -a -s 7.5 -e 10000 --max-seqs 2000	family	5737	0.3276
+MMseqs2 13.45111, the benchmark script's command	mmseqs search -a -s 7.5 -e 10000 --max-seqs 2000	fold	5737	0.0005
+MMseqs2 13.45111, the benchmark script's command	mmseqs search -a -s 7.5 -e 10000 --max-seqs 2000	superfamily	5737	0.1294
+MMseqs2 18.8cc5c, prefilter off (every pair aligned)	mmseqs search -s 7.5 --max-seqs 2000 -e 10000 --prefilter-mode 2	family	5737	0.4109
+MMseqs2 18.8cc5c, prefilter off (every pair aligned)	mmseqs search -s 7.5 --max-seqs 2000 -e 10000 --prefilter-mode 2	fold	5737	0.0008
+MMseqs2 18.8cc5c, prefilter off (every pair aligned)	mmseqs search -s 7.5 --max-seqs 2000 -e 10000 --prefilter-mode 2	superfamily	5737	0.1714
+paper's own file, mmseqs.rocx	not known	family	5713	0.4033
+paper's own file, mmseqs.rocx	not known	fold	5713	0.0008
+paper's own file, mmseqs.rocx	not known	superfamily	5713	0.1722

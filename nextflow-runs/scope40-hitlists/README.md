@@ -16,6 +16,69 @@ What runs where:
 | `make score-kmerseek` | kmerseek, 16 settings, real and shuffled queries | the pair tables the scope40-alphabet-ksize-v040 combination runs kept on Sherlock (no search) |
 | `make run-sbatch` | Foldseek | the domain structures, `pdbstyle-2.08` (experimental, from the PDB) |
 | | ProstT5 + Foldseek, MMseqs2 (one round and three), phmmer, jackhmmer (3 rounds), HH-suite (hhsearch, single-sequence profiles) | the domain sequences, and the same queries shuffled with their dipeptide counts kept (k = 2, seed 1) |
+| | TEA, sensitive and exact (Pantolini et al. 2026, Methods 6.5): `tea_convert` rewrites each sequence in TEA's 20 letters with ESM-2 on a GPU, then MMseqs2 18.8cc5c searches with TEA's matrix, `--comp-bias-corr 0 --mask 0 --gap-open 18 --gap-extend 3` | the same two sequence sets |
+| | Foldseek-TM: Foldseek's prefilter, then its TM-align mode (`--alignment-type 1 -a`), hits ranked by the TM-score normalised by query length | the domain structures |
+| | 3Di, sensitive and exact (the TEA paper's 3Di rows): Foldseek writes each structure as 3Di text, then MMseqs2 18.8cc5c searches it with Foldseek's `mat3di.out`, `--comp-bias-corr 0 --mask 0 --gap-open 12 --gap-extend 1` | the domain structures |
+
+TEA has no published container, and Sherlock's glibc (2.17) is too old for one of its requirements, so `make tea-env` once installs it inside the official PyTorch image, into a virtual environment under `$SCRATCH/venvs/tea` that works only inside that image.
+The search command was run on a laptop with MMseqs2 18.8cc5c and is accepted. The 2026-12-04
+run on Sherlock gave TEA rows for the real and the shuffled queries, 5,737 queries each. They
+are in `tables/scope40_hitlists_run_2026-12-04_mean_sensitivity.tsv`, which holds the mean of
+`sensitivity_foldseek_script`.
+
+`tea_sensitive.default.real` next to the paper's own file,
+`data/tea_scope40_rocx_files/tea_all.rocx` (5,737 queries, Foldseek's denominators), means
+only; the queries have not been compared one by one:
+
+| level | this run | paper's file |
+|---|---|---|
+| family | 0.819 | 0.802 |
+| superfamily | 0.591 | 0.580 |
+| fold | 0.092 | 0.087 |
+
+MMseqs2 searches with `-e 10000` (`params.mmseqs_evalue`); every other tool uses `-e 10`.
+The benchmark's own script has `-e 10000`
+(steineggerlab/foldseek-analysis, `scopbenchmark/scripts/runMMseqs.sh`). With `-e 10` the
+2026-12-04 run scored MMseqs2 at family 0.328, against 0.403 in the paper's `mmseqs.rocx`.
+The two means are over different query sets: 5,737 queries in this run and 5,713 in
+`mmseqs.rocx`. All 5,713 are among the 5,737 of `tea_all.rocx`; 24 are missing. For 38 of the
+shared queries the two paper files give different family sizes (`FAMCNT`), so the paper's
+MMseqs2 search may have used a different set of domains. The 2026-12-08 run with `-e 10000` scored 0.328 / 0.130 / 0.000 again (`tables/scope40_hitlists_run_2026-12-08_mean_sensitivity.tsv`), so the E-value cutoff is not the cause. Of the 5,713 queries in the paper's file, 2,358 score higher there, 3,040 the same and 315 higher here; on those 5,713 queries alone this run scores family 0.326. Example: from `d2f23a1` the paper's file finds its one family member; here `d1grja1` is not among the top hits.
+
+The cause is MMseqs2's prefilter, the fast first pass that picks which pairs get aligned (tested 2026-12-08, `tables/scope40_mmseqs2_gap_tests_2026-12-08.tsv`). At `-s 7.5` it passes about 236 targets per query. With the prefilter off (`--prefilter-mode 2`, every pair aligned) the same MMseqs2 scores 0.411 / 0.171 / 0.001, against 0.403 / 0.172 / 0.001 in the paper's file, and the `d2f23a1`-`d1grja1` pair is found at 22 bits. MMseqs2 13.45111 with the benchmark script's exact command scores 0.328 / 0.129 / 0.001, so the version is not the cause. How the paper's file was made is not known; the pipeline still runs the `-s 7.5` search.
+
+The Foldseek database is built from the first NMR model of each file. With every model it
+held 39,611 entries for 15,177 files. One file, `d6a1ia1.ent`, has no coordinates, so the
+structure tools search 15,176 domains.
+
+Foldseek's TM mode, the 3Di text export and both 3Di searches were run on Sherlock on 40
+structures (2026-12-04) with the same images. The 2026-12-04 run has full-size rows for
+Foldseek and Foldseek-TM in the same table, but its database held every NMR model (39,611
+entries), so those rows are marked and the rerun with the first model only is pending. The
+table has no 3Di rows. Foldseek names the 48 domains that span two chains `d1w2w.1_A` and `d1w2w.1_B`;
+every Foldseek step keeps the first 7 characters, which is the domain id.
+
+The sequence file names those 48 domains with a leading g (`g1w2w.1`), the structure files
+with a d (`d1w2w.1.ent`). Until 2026-12-08 the Foldseek steps kept the d, so the scorer
+counted every hit to those domains as a false positive and gave the 48 as queries no hits.
+The steps now write the g name. The 2026-12-06 run (first NMR model only, 15,176 domains)
+was made before that fix; its hit lists were rescored on a laptop with the names corrected.
+Both sets of means are in `tables/scope40_hitlists_run_2026-12-06_mean_sensitivity.tsv`.
+The `scored/` files on Sherlock still hold the uncorrected scores until the steps are rerun.
+
+Mean of `sensitivity_foldseek_script` over 5,737 queries, names corrected, next to the
+papers' own files (5,713 queries; means only, the queries were not compared one by one):
+
+| tool | family | superfamily | fold | paper's file |
+|---|---|---|---|---|
+| Foldseek | 0.816 | 0.570 | 0.099 | 0.817 / 0.574 / 0.102 |
+| Foldseek-TM | 0.757 | 0.520 | 0.082 | none |
+| 3Di sensitive | 0.666 | 0.425 | 0.057 | 0.646 / 0.407 / 0.051 |
+| 3Di exact | 0.386 | 0.192 | 0.014 | 0.382 / 0.189 / 0.014 |
+
+Not here yet, from the Foldseek paper's Fig. 2: TM-align, Dali and CE (days of cluster time
+each), Geometricus, CLE-SW and 3D-BLAST. From the TEA paper: EBA and the exhaustive TEA + 3Di
+alignment.
 
 Not here: hmmscan (it scores a sequence against Pfam models, not one domain against another)
 and the Kyte-Doolittle composition scan of notebook 231 (its ranking of targets is not defined
@@ -26,6 +89,7 @@ yet).
 ```bash
 cd $SCRATCH/2024-kmerseek-scope40-hitlists/nextflow-runs/scope40-hitlists
 make pdbstyle          # once, on the login node: 15,177 structures into $SCRATCH/scope/pdbstyle-2.08
+make tea-env           # once: tea_convert, installed inside the PyTorch image
 make score-kmerseek    # 32 short array tasks, no search
 make run-sbatch        # the searches; make watch to see the task table
 ```
@@ -33,6 +97,25 @@ make run-sbatch        # the searches; make watch to see the task table
 Outputs: `$SCRATCH/scope/results-scope40-hitlists/{hits,scored,kmerseek}`. Each search gives
 `<tool>.<setting>.<real|shuffled_k2_seed1>.hits.tsv.gz` (query, target, bit score, E-value) and
 `scored/*.per_query.parquet` plus `*.hits_to_first_fp.parquet`.
+
+Reversed queries are a second chance control, off by default:
+`make run-sbatch NF_ARGS="--reverse true"`. `bin/reverse_fasta.py` writes every query
+backwards with its header unchanged, and each sequence tool (ProstT5 + Foldseek, MMseqs2,
+phmmer, jackhmmer, HH-suite, TEA) searches that set against the real domains. The reversed
+set is a query only, never a target. Its files are named `<tool>.<setting>.reversed.*`, and
+the scored rows carry the tool name `<tool>_reversed`. It adds one more
+task to every row marked "x2" in the table below (two more TEA searches), two of them on a GPU
+(prostt5Db and teaConvert), with the same asks as the shuffled set: the reversed file has the
+same number of sequences and the same lengths.
+
+The same two controls for kmerseek 0.5.0 are separate searches, not part of this pipeline.
+Once their pair tables exist, `make true-pairs-controls-sbatch` lists the true pairs each
+finds (96 tasks from `curves/tasks_true_pairs_controls.tsv`, named
+`kmerseek_shuffled.<alphabet>.k<k>.<setting>` and `kmerseek_reversed.<same>`) into
+`$SCRATCH/scope/results-scope40-hitlists/curves-controls`. It submits nothing while any
+input table is missing, and lists the missing ones.
+`scripts/scope40_kmerseek050_only_pairs.py --controls <that folder>` then counts them next
+to the real queries, and `scripts/scope40_kmerseek050_only_pairs_figure.py` draws the table.
 
 ## First asks, from measured runs
 
@@ -56,7 +139,12 @@ prediction column is that range; the ask adds room above the top of it.
 | hmmerSearch jackhmmer -N 3 (x2) | 24 min 32 s on 8 cores, peak 5.2 GB | 25 to 76 min | 8 cores, 8 GB, 6 h |
 | hhDb (x2) | hhblitsBuildDB, 7 builds: 30.9 core-hours at 8 cores, about 33 min each, peak 1.8 GB | about 10 min | 8 cores, 8 GB, 2 h |
 | hhSearch (x2) | 1 h 49 min on 16 cores, peak 23.4 GB | 1.8 to 5.6 h | 16 cores, 48 GB, 12 h |
-| scoreHits (x13) | not measured (new); largest hit list about 15,177 x 2,000 = 30 M rows | under 10 min | 2 cores, 16 GB, 1 h |
+| teaConvert (x2: real, shuffled) | not measured (new); ESM-2 650M over 2.8 M residues, about the size of prostt5Db's job | under 0.5 GPU-hours each | 4 cores, 1 GPU, 32 GB, 2 h |
+| matrixSearch, TEA (x4) | the sensitive command on 8 laptop cores: 8 min 34 s for 30.3 M hits (on a failed conversion, so real text may differ) | 5 to 20 min | 16 cores, 16 GB, 4 h |
+| foldseekTmSearch | not measured (new); the Foldseek paper's figure puts Foldseek-TM near 2,000 s for 11,211 domains | 1 to 3 h | 32 cores, 32 GB, 12 h |
+| threeDiFasta | not measured (new); reads the database foldseekStructureDb built | under 5 min | 2 cores, 4 GB, 30 min |
+| matrixSearch, 3Di (x2) | not measured at full size; 40 structures ran in seconds | 5 to 20 min | 16 cores, 16 GB, 4 h |
+| scoreHits (x20) | not measured (new); largest hit list about 15,177 x 2,000 = 30 M rows | under 10 min | 2 cores, 16 GB, 1 h |
 | score_existing_kmerseek (x32) | not measured (new); largest table 8.6 GB of parquet (dayhoff6 k6) | under 30 min | 4 cores, 128 GB, 2 h |
 
 First usable result: the kmerseek rows, within about an hour of `make score-kmerseek`. The
