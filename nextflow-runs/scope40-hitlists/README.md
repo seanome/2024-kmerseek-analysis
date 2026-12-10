@@ -209,3 +209,52 @@ run. Peak memory was 26.8 GB for hsdm17 (110 GB asked), 10.7 GB for hp_thomas_di
 The script reads the `*.evalue_check.tsv` files that `search.sbatch` writes on Sherlock, in
 `$SCRATCH/scope/results-scope40-hitlists/run_fitted_pilot/evalue_check`; copy that folder
 and pass it as `--collect DIR`.
+
+### Why the pilot's counts are low: controls with shuffled queries
+
+`pilot_run_fitted/controls.sbatch` searches the 15,177 SCOPe40 domains, each shuffled
+keeping its dipeptide counts, against the real domains, so every hit is chance. Counts are
+in `tables/scope40_run_fitted_controls/`, the summary in
+`tables/scope40_run_fitted_controls.tsv`, and
+`scripts/scope40_run_fitted_controls_figure.py` draws the figure. Run for protein20 k=4 and
+hp_thomas_dill2 k=16; the hsdm17 k=4 control (Sherlock job 55423246) had not finished when
+this was written.
+
+![Chance hits per query divided by the cut-off, shuffled queries](../../figures/scope40_run_fitted_controls_kmerseek_pr173.png)
+
+Chance hits per query at a run E-value (formula, no fit) of 1:
+
+| search | default | Pr(same) from the whole proteins | expected |
+|---|---|---|---|
+| protein20 k=4 | 0.092 | 0.31 | 0.31 |
+| hp_thomas_dill2 k=16 | 0.49 | 0.43 | 0.52 |
+
+Runs occur about as often as chance predicts: protein20 has 21,096 runs of 7 or more
+positions where independent positions give 23,780, and hp_thomas_dill2 has 4.20 million
+runs of 20 or more where they give 4.61 million. Three things in how the E-value is
+assigned to a run lower the count of hits below the cut-off:
+
+1. A run length is a whole number (already in the pilot section): a factor of 0.34 for
+   protein20 and 0.73 for hp_thomas_dill2.
+2. By default kmerseek counts Pr(same), the chance that two positions match, from the
+   run's own matching residues (`--pr-same-from region`). A run of 7 residues cannot show
+   20 amino acids, so its Pr(same) averages 0.070 where the two whole proteins give 0.062,
+   and (0.070 / 0.062)^7 = 2.3 times larger E-values. Counting Pr(same) from the whole
+   proteins raises protein20 from 0.092 to 0.31. With two classes a run of 29 positions
+   shows both, and the default changes little (0.512 against 0.511).
+3. The formula counts every pair of positions as a possible start of a run, but a run of L
+   positions cannot start in the last L - 1 positions of a domain. SCOPe40 domains average
+   185 residues: 93% of start pairs leave room for 7 positions and 71% for the 29 positions
+   that an E-value of 1 needs under hp_thomas_dill2.
+
+The expected column is 1 times 3. Ruled out: the benchmark's fold labels (shuffled queries
+give the same low count, 0.075 against 0.092 for the fitted value), extension (1,133 pairs
+at a fitted E-value of 1 with it and 1,139 without), counting pairs or regions (equal to
+within 3), and the search filters (pilot section). Fitting on shuffled sequences in place
+of database sequences raises protein20's fitted count from 0.075 to 0.124, so the fit made
+on database sequences also sets K_run too high, but that is the smaller part.
+
+What this means for kmerseek PR 173: fitting two constants cannot repair this, because the
+shortfall depends on the length of the run and of each protein, not on the database alone.
+Not tested: hsdm17, and whether a fit made with Pr(same) from the whole proteins meets the
+rule (the stored fits were made with the default).
