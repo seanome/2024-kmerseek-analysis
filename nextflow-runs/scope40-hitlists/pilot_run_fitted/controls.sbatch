@@ -12,6 +12,10 @@
 #   EXACT     1 searches without extension, the setting the run fit is made in; default 0
 #   KA_NULL   database (default, the pilot's index) or shuffled-dipeptide: what the
 #             calibration queries are; another null gets its own index
+#   PR_SAME   region (default) or protein: where the search counts Pr(same), the chance
+#             that two positions match, from: the run's own matching residues, or the two
+#             whole proteins. The stored fit was made with region, so with protein read
+#             only the run column.
 #   sbatch --mem=<memory> --time=<time> --export=ALL,LINE=<n>,QUERY_SET=shuffled,HERE=<this folder>,BIN=<kmerseek> controls.sbatch
 # Memory and time: the pilot's searches peaked at 26.8 GB (hsdm17), 10.7 GB (hp_thomas_dill2)
 # and 6.5 GB (protein20) and took 2 h 15 min, 22 min and 14 min.
@@ -29,6 +33,7 @@ LINE=${LINE:?line of tasks.tsv}
 QUERY_SET=${QUERY_SET:-real}
 EXACT=${EXACT:-0}
 KA_NULL=${KA_NULL:-database}
+PR_SAME=${PR_SAME:-region}
 SCOPE=${SCOPE:-$SCRATCH/scope/results-scope40-alphabet-ksize-v050}
 HITLISTS=${HITLISTS:-$SCRATCH/scope/results-scope40-hitlists}
 OUT=${OUT:-$HITLISTS/run_fitted_pilot}
@@ -52,6 +57,7 @@ fi
 idx=$OUT/indexes/scope40.$alphabet.k$ksize.kmerseek.rocksdb
 [ "$KA_NULL" = database ] || idx=$OUT/indexes/scope40.$alphabet.k$ksize.null_$KA_NULL.kmerseek.rocksdb
 out=$OUT/controls/$name.$QUERY_SET.$mode.null_$KA_NULL
+[ "$PR_SAME" = region ] || out=$out.pr_same_$PR_SAME
 echo "$(date -Is) $out: $("$BIN" --version)"
 
 if [ ! -f "$idx/index.log" ]; then
@@ -66,7 +72,7 @@ grep -A3 "Fitting r_run" "$idx/index.log" || echo "no run fit lines in $idx/inde
 n_queries=$(grep -c '>' "$queries")
 # shellcheck disable=SC2086
 "$BIN" search --alphabet "$alphabet" --ksize "$ksize" --query "$queries" --target "$idx" $extension \
-    --threshold 0.0 --min-shared-kmers 2 --max-query-pvalue 0.05 --min-region-score 1.3 \
+    --pr-same-from "$PR_SAME" --threshold 0.0 --min-shared-kmers 2 --max-query-pvalue 0.05 --min-region-score 1.3 \
     2> "$out.search.log" \
   | awk -F, -v OFS='\t' -v counts="$out.counts.tsv" -v n_queries="$n_queries" '
       function smaller(a, b) { return (b == "" || (a != "" && a + 0 <= b + 0)) ? a : b }
@@ -83,9 +89,13 @@ n_queries=$(grep -c '>' "$queries")
                 next }
       { p = $col["query_name"] SUBSEP $col["target_name"]
         if (p != pair) { flush(); pair = p; q = $col["query_name"]; t = $col["target_name"]; run = ""; fitted = "" }
-        if (q != t) { tally("regions", "run", $col["region_run_evalue"]); tally("regions", "fitted", $col["region_run_fitted_evalue"]) }
+        if (q != t) { tally("regions", "run", $col["region_run_evalue"]); tally("regions", "fitted", $col["region_run_fitted_evalue"])
+                      if ("region_pr_same" in col && "region_run_length" in col && $col["region_run_length"] != "")
+                        runs[$col["region_run_length"] OFS sprintf("%.2f", $col["region_pr_same"])]++ }
         run = smaller(run, $col["region_run_evalue"]); fitted = smaller(fitted, $col["region_run_fitted_evalue"]) }
       END { flush()
+            print "run_length", "pr_same", "n_regions" > (counts ".runs.tsv")
+            for (key in runs) print key, runs[key] > (counts ".runs.tsv")
             print "counted", "column", "cutoff", "n", "per_query" > counts
             for (k = 1; k <= 2; k++) for (c = 1; c <= 2; c++) for (i = 1; i <= n_cut; i++) {
               kind = (k == 1) ? "regions" : "pairs"; column = (c == 1) ? "run" : "fitted"
