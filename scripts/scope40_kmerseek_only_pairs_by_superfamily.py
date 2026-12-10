@@ -43,6 +43,7 @@ t = t.join(tools_found, on="superfamily", how="left").fill_null(0)
 t = t.with_columns((100 * pl.col("pairs_possible") / tot).round(1).alias("pct_of_possible"), (100 * pl.col("real_only") / pl.col("real_only").sum()).round(1).alias("pct_of_real_only"),
                    (100 * pl.col("shuffled_only") / pl.col("shuffled_only").sum()).round(1).alias("pct_of_shuffled_only"),
                    (100 * pl.col("other_tools_found") / pl.col("pairs_possible")).round(1).alias("pct_possible_found_by_other_tools"))
-t = t.sort("real_only", descending=True)
+# superfamily breaks ties, so the rows come out in the same order on every run
+t = t.sort(["real_only", "superfamily"], descending=[True, False])
 t.write_csv(TABLE, separator="\t")
 with pl.Config(tbl_rows=15, tbl_cols=20, tbl_width_chars=250): print(t.head(12)); print(t.select(pl.col("real_only").sum(), pl.col("shuffled_only").sum(), pl.col("pairs_possible").sum(), pl.col("other_tools_found").sum(), pl.col("real_found").sum()))

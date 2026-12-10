@@ -97,6 +97,8 @@ pr = pr.join(fs.select("query", "target", "fs_rank", pl.col("bits").alias("fs_bi
 print("pairs absent from Foldseek's hit list:", pr["fs_rank"].null_count(), "of", pr.height)
 print(pr.group_by("label").agg(pl.len(), pl.col("fs_rank").is_null().sum().alias("not_in_foldseek_list"),
                                pl.col("fs_rank").median().alias("median_fs_rank_when_listed"), pl.col("fs_first_fp_rank").median()))
-pr.sort(["n_alphabets", "n_settings"], descending=True).write_csv(TABLE, separator="\t")
+# query and target break ties, so the rows come out in the same order on every run
+pr = pr.sort(["n_alphabets", "n_settings", "query", "target"], descending=[True, True, False, False])
+pr.write_csv(TABLE, separator="\t")
 with pl.Config(tbl_rows=30, fmt_str_lengths=70, tbl_width_chars=260, tbl_cols=20):
-    print(pr.sort(["n_alphabets", "n_settings"], descending=True).select("query", "target", "label", "q_sccs", "t_sccs", "n_alphabets", "n_settings", "q_len", "t_len", "fs_rank", "fs_first_fp_rank", "q_desc").head(30))
+    print(pr.select("query", "target", "label", "q_sccs", "t_sccs", "n_alphabets", "n_settings", "q_len", "t_len", "fs_rank", "fs_first_fp_rank", "q_desc").head(30))
