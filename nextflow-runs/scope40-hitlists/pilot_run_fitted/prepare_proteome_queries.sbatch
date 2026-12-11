@@ -29,7 +29,8 @@ for line in open(path):
     if line.startswith(">"):
         if header is not None:
             records.append((header, "".join(lines)))
-        header, lines = line.rstrip("\n"), []
+        # first word only: a UniProt description can hold a comma, which breaks the CSV
+        header, lines = line.split()[0], []
     else:
         lines.append(line.strip())
 records.append((header, "".join(lines)))

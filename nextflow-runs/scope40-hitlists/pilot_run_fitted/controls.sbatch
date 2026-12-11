@@ -23,6 +23,8 @@
 #             database FASTA, the query FASTA (QUERY_SET is then only a label) and the
 #             task list. Used for whole proteomes (tasks_proteome.tsv, queries from
 #             prepare_proteome_queries.sbatch). Defaults give the SCOPe40 files as before.
+#             Names must hold no comma: the search output is read as plain CSV. Cut each
+#             FASTA header to its first word first (UniProt headers have commas).
 # Four values are counted: run (region_run_evalue), midp (region_run_evalue_midp), fitted
 # (region_run_fitted_evalue) and fitted_midp, fitted x (1 + Pr(same)^r_run) / 2: the fitted
 # value moved halfway along the step that whole-number run lengths make.
@@ -117,8 +119,12 @@ n_queries=$(grep -c '>' "$queries")
         value[4] = (f == "" || p == "") ? "" : f * (1 + p ^ r_run) / 2 }
       BEGIN { n_cut = split("0.01 0.1 1 10 100", cut, " "); split("run midp fitted fitted_midp", name, " ") }
       NR == 1 { for (i = 1; i <= NF; i++) col[$i] = i
+                n_fields = NF
                 if (!("region_run_fitted_evalue" in col)) { print "no region_run_fitted_evalue column" > "/dev/stderr"; bad = 1; exit 1 }
                 next }
+      # A comma inside a protein name would shift every column of its rows (the first
+      # proteome run, 2026-12-11, counted such rows as hits): stop instead.
+      NF != n_fields { print "row " NR " has " NF " fields, the header " n_fields ": a name with a comma?" > "/dev/stderr"; bad = 1; exit 1 }
       { p = $col["query_name"] SUBSEP $col["target_name"]
         if (p != pair) { flush(); pair = p; q = $col["query_name"]; t = $col["target_name"]; split("", best) }
         read_row()
