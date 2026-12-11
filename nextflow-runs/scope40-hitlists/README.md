@@ -241,7 +241,9 @@ assigned to a run lower the count of hits below the cut-off:
    20 amino acids, so its Pr(same) averages 0.070 where the two whole proteins give 0.062,
    and (0.070 / 0.062)^7 = 2.3 times larger E-values. Counting Pr(same) from the whole
    proteins raises protein20 from 0.092 to 0.31. With two classes a run of 29 positions
-   shows both, and the default changes little (0.512 against 0.511).
+   shows both, and the default changes Pr(same) little (0.512 against 0.511). But the
+   hp_thomas_dill2 count falls with the whole proteins, from 0.49 to 0.43 (7,463 to 6,550
+   pairs), away from the expected 0.52. This is not explained yet.
 3. The formula counts every pair of positions as a possible start of a run, but a run of L
    positions cannot start in the last L - 1 positions of a domain. SCOPe40 domains average
    185 residues: 93% of start pairs leave room for 7 positions and 71% for the 29 positions
