@@ -360,6 +360,19 @@ Reading, with hsdm17 k=4 still running (Sherlock jobs 55528287 and 55528288):
   with the database composition: Pr(same)^0.829 = 0.100 against 0.062, so 0.550 against
   0.531); the other fits change it by about 1%. The pattern is fixed; the searches were not
   rerun. The formula, mid-p and fitted columns do not use it.
+- Fit made on shuffled sequences (`KA_NULL=shuffled-dipeptide`) with the proteins' overlap,
+  read with the corrected r_run: protein20 r_run 1.005, K_run 1.0264, rms 0.001;
+  hp_thomas_dill2 r_run 1.004, K_run 0.4451, rms 0.054. The formula's own constants are
+  r_run 1 and K_run 1 - Pr(same): 0.94 and 0.49. Different-fold hits per query at 1:
+
+  | search | formula | formula, mid-p | fitted | fitted, mid-p |
+  |---|---|---|---|---|
+  | protein20 k=4 | 0.36 | 0.74 | 0.38 | 0.76 |
+  | hp_thomas_dill2 k=16 | 0.63 | 0.83 | 0.76 | 1.03 |
+
+  On shuffled sequences the fit returns the formula for protein20 (0.38 against 0.36) and
+  a count 1.2 times higher for hp_thomas_dill2. Shuffled queries, same order: protein20
+  0.27, 0.61, 0.28, 0.63; hp_thomas_dill2 0.53, 0.71, 0.65, 0.87.
 - hsdm17 k=4 with the database composition is running too (Sherlock jobs 55534010 and
   55534012).
 - Not tested: a fit on shuffled sequences with either setting, and any search other than
