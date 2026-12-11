@@ -1,0 +1,13 @@
+search	score	pr_same_from	n_fp	different_fold_hits_per_query	meets_rule
+hp_thomas_dill2.k16.c2	fitted	run's own residues (default)	3288	0.5755	true
+hp_thomas_dill2.k16.c2	run	run's own residues (default)	3354	0.5871	true
+protein20.k4.c_max	fitted	run's own residues (default)	523	0.0915	false
+protein20.k4.c_max	run	run's own residues (default)	661	0.1157	false
+protein20.k4.c_max	run	run's own residues × the proteins' overlap	2080	0.3641	false
+protein20.k4.c_max	midp	run's own residues × the proteins' overlap	4232	0.7408	true
+protein20.k4.c_max	fitted	run's own residues × the proteins' overlap	1084	0.1897	false
+protein20.k4.c_max	fitted_midp	run's own residues × the proteins' overlap	2627	0.4598	false
+hp_thomas_dill2.k16.c2	run	run's own residues × the proteins' overlap	3584	0.6273	true
+hp_thomas_dill2.k16.c2	midp	run's own residues × the proteins' overlap	4728	0.8276	true
+hp_thomas_dill2.k16.c2	fitted	run's own residues × the proteins' overlap	3317	0.5806	true
+hp_thomas_dill2.k16.c2	fitted_midp	run's own residues × the proteins' overlap	4386	0.7677	true

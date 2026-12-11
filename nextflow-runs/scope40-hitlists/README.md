@@ -217,8 +217,10 @@ keeping its dipeptide counts, against the real domains, so every hit is chance. 
 in `tables/scope40_run_fitted_controls/`, the summary in
 `tables/scope40_run_fitted_controls.tsv`, and
 `scripts/scope40_run_fitted_controls_figure.py` draws the figure. Run for protein20 k=4 and
-hp_thomas_dill2 k=16; the hsdm17 k=4 control (Sherlock job 55423246) had not finished when
-this was written.
+hp_thomas_dill2 k=16. The hsdm17 k=4 control (Sherlock job 55423246) finished later, with
+Pr(same) from the whole proteins only: 0.26 chance hits per query at a run E-value of 1
+(3,946 pairs), where whole-number run lengths and domain ends give about 0.36. It is not in
+the figure.
 
 ![Chance hits per query divided by the cut-off, shuffled queries](../../figures/scope40_run_fitted_controls_kmerseek_pr173.png)
 
@@ -264,3 +266,51 @@ What this means for kmerseek PR 173: fitting two constants cannot repair this, b
 shortfall depends on the length of the run and of each protein, not on the database alone.
 Not tested: hsdm17, and whether a fit made with Pr(same) from the whole proteins meets the
 rule (the stored fits were made with the default).
+
+### The repair on trial: the run's Pr(same) times the two proteins' overlap
+
+kmerseek PR 173 gained `--pr-same-from region-scaled` (commit 543ecb4). Pr(same) is still
+counted from the run's own matching residues. The default formula assumes the query and
+the target have the same amino-acid composition, which sets Pr(same) above the whole
+proteins' value even for an ordinary run. The new setting multiplies the run's value by
+the overlap of the two proteins' compositions, (sum over classes of sqrt(p_class x
+q_class))^2, so an ordinary run gets the whole proteins' value and a low-complexity run
+still gets a higher one. `controls.sbatch` with `PR_SAME=region-scaled` builds a new index
+with this setting (so the fit uses it too) and searches with it. It also counts each
+E-value at mid-p: moved halfway toward the E-value of a run one position longer. For the
+formula that is kmerseek's `region_run_evalue_midp`; for the fitted value the script
+multiplies by (1 + Pr(same)^r_run) / 2.
+
+![Different-fold hits per query at an E-value of 1, default and repaired Pr(same)](../../figures/scope40_run_fitted_repair_kmerseek_pr173.png)
+
+Different-fold hits per query at an E-value cut-off of 1, real SCOPe40 queries (5,713
+queries; the rule is 0.5 to 2). Table: `tables/scope40_run_fitted_repair.tsv`, drawn by
+`scripts/scope40_run_fitted_repair_figure.py`.
+
+| search | Pr(same) | formula | formula, mid-p | fitted | fitted, mid-p |
+|---|---|---|---|---|---|
+| protein20 k=4 | default | 0.12 | not counted | 0.09 | not counted |
+| protein20 k=4 | repaired | 0.36 | 0.74 | 0.19 | 0.46 |
+| hp_thomas_dill2 k=16 | default | 0.59 | not counted | 0.58 | not counted |
+| hp_thomas_dill2 k=16 | repaired | 0.63 | 0.83 | 0.58 | 0.77 |
+
+Chance hits per query at a cut-off of 1 with shuffled queries (15,177 queries, every hit
+is chance), repaired Pr(same):
+
+| search | formula | formula, mid-p | fitted | fitted, mid-p |
+|---|---|---|---|---|
+| protein20 k=4 | 0.27 | 0.61 | 0.15 | 0.35 |
+| hp_thomas_dill2 k=16 | 0.53 | 0.71 | 0.49 | 0.65 |
+
+Reading, with hsdm17 k=4 still running (Sherlock jobs 55528287 and 55528288):
+
+- The formula with the repaired Pr(same), read at mid-p, meets the rule in both finished
+  searches: 0.74 and 0.83 on real queries, 0.61 and 0.71 on shuffled queries.
+- The fitted value does not meet it for protein20 (0.19, and 0.46 at mid-p). The fit
+  lowers the count below the formula's in both searches. Fits made with the repaired
+  Pr(same) on 500 database sequences: protein20 r_run 0.932, K_run 0.3936;
+  hp_thomas_dill2 r_run 0.969, K_run 0.3055. Database sequences include real relatives of
+  each other, and the controls section already found that fitting on them sets the fitted
+  E-value too high.
+- Not tested: a fit on shuffled sequences with the repaired Pr(same), and any search other
+  than these two.
