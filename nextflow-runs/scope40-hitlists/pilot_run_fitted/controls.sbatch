@@ -12,7 +12,8 @@
 #   EXACT     1 searches without extension, the setting the run fit is made in; default 0
 #   KA_NULL   database (default, the pilot's index) or shuffled-dipeptide: what the
 #             calibration queries are; another null gets its own index
-#   PR_SAME   region (default), region-scaled or protein: where the search counts
+#   PR_SAME   region (default), region-scaled, region-database or protein: where the search counts
+#             (region-database: the region's counts with the database's composition; own index, as region-scaled)
 #             Pr(same), the chance that two positions match, from: the run's own matching
 #             residues, the same scaled by the overlap of the two proteins' compositions
 #             (kmerseek PR 173), or the two whole proteins. region-scaled gets its own
@@ -62,10 +63,11 @@ fi
 idx=$OUT/indexes/scope40.$alphabet.k$ksize.kmerseek.rocksdb
 [ "$KA_NULL" = database ] || idx=$OUT/indexes/scope40.$alphabet.k$ksize.null_$KA_NULL.kmerseek.rocksdb
 index_pr_same=region
-if [ "$PR_SAME" = region-scaled ]; then
-  index_pr_same=region-scaled
-  idx=${idx%.kmerseek.rocksdb}.pr_same_region-scaled.kmerseek.rocksdb
-fi
+case "$PR_SAME" in
+  region-scaled|region-database)
+    index_pr_same=$PR_SAME
+    idx=${idx%.kmerseek.rocksdb}.pr_same_$PR_SAME.kmerseek.rocksdb ;;
+esac
 out=$OUT/controls/$name.$QUERY_SET.$mode.null_$KA_NULL
 [ "$PR_SAME" = region ] || out=$out.pr_same_$PR_SAME
 echo "$(date -Is) $out: $("$BIN" --version)"
