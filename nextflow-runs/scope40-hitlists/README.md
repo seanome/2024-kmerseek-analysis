@@ -317,6 +317,26 @@ The same with the database composition:
 | protein20 k=4 | 0.31 | 0.75 | 0.09 | 0.20 |
 | hp_thomas_dill2 k=16 | 0.50 | 0.66 | 0.47 | 0.63 |
 
+The spread behind those averages, for the formula at mid-p: how many of the 5,713 queries
+have 0, 1, 2, ... different-fold hits at an E-value of 1 or below
+(`bin/scope40_wrong_hits_per_query.py`, table `tables/scope40_wrong_hits_per_query.tsv`,
+figure by `scripts/scope40_wrong_hits_per_query_figure.py`). Its totals equal the counts
+above (4,232, 5,077, 4,728 and 4,466 pairs).
+
+![Queries by their number of different-fold hits at a mid-p run E-value of 1](../../figures/scope40_wrong_hits_per_query_kmerseek_pr173.png)
+
+| different-fold hits of one query | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| an E-value of 1 that keeps its promise | 2,102 | 2,102 | 1,051 | 350 | 88 | 18 | 3 | 0 | 0 |
+| protein20 k=4, proteins' overlap | 2,841 | 1,863 | 738 | 207 | 49 | 14 | 1 | 0 | 0 |
+| protein20 k=4, database composition | 2,724 | 1,704 | 753 | 352 | 117 | 40 | 19 | 3 | 1 |
+| hp_thomas_dill2 k=16, proteins' overlap | 2,563 | 1,983 | 855 | 236 | 60 | 10 | 5 | 1 | 0 |
+| hp_thomas_dill2 k=16, database composition | 2,682 | 1,962 | 786 | 219 | 50 | 10 | 3 | 1 | 0 |
+
+No query has more than 8, so the averages are not carried by a few queries. With the
+database composition protein20 has more queries with 5 or more different-fold hits than
+chance gives (63 against 21); with the proteins' overlap it has fewer (15).
+
 Reading, with hsdm17 k=4 still running (Sherlock jobs 55528287 and 55528288):
 
 - The formula with the repaired Pr(same), read at mid-p, meets the rule in both finished
