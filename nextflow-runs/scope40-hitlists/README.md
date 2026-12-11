@@ -293,6 +293,14 @@ queries; the rule is 0.5 to 2). Table: `tables/scope40_run_fitted_repair.tsv`, d
 | protein20 k=4 | repaired | 0.36 | 0.74 | 0.19 | 0.46 |
 | hp_thomas_dill2 k=16 | default | 0.59 | not counted | 0.58 | not counted |
 | hp_thomas_dill2 k=16 | repaired | 0.63 | 0.83 | 0.58 | 0.77 |
+| protein20 k=4 | database composition | 0.44 | 0.89 | 0.10 | 0.27 |
+| hp_thomas_dill2 k=16 | database composition | 0.59 | 0.78 | 0.57 | 0.76 |
+
+"repaired" is `region-scaled`. "database composition" is `--pr-same-from region-database`
+(kmerseek commit a9fd2d7): the run's own matching residues are counted as before, with the
+database's class composition as the background in place of the two proteins'. An ordinary
+run then gets the database's Pr(same), the same for every pair. `PR_SAME=region-database`
+builds its own index, which stores the composition and is fitted with this setting.
 
 Chance hits per query at a cut-off of 1 with shuffled queries (15,177 queries, every hit
 is chance), repaired Pr(same):
@@ -301,6 +309,13 @@ is chance), repaired Pr(same):
 |---|---|---|---|---|
 | protein20 k=4 | 0.27 | 0.61 | 0.15 | 0.35 |
 | hp_thomas_dill2 k=16 | 0.53 | 0.71 | 0.49 | 0.65 |
+
+The same with the database composition:
+
+| search | formula | formula, mid-p | fitted | fitted, mid-p |
+|---|---|---|---|---|
+| protein20 k=4 | 0.31 | 0.75 | 0.09 | 0.20 |
+| hp_thomas_dill2 k=16 | 0.50 | 0.66 | 0.47 | 0.63 |
 
 Reading, with hsdm17 k=4 still running (Sherlock jobs 55528287 and 55528288):
 
@@ -312,5 +327,20 @@ Reading, with hsdm17 k=4 still running (Sherlock jobs 55528287 and 55528288):
   hp_thomas_dill2 r_run 0.969, K_run 0.3055. Database sequences include real relatives of
   each other, and the controls section already found that fitting on them sets the fitted
   E-value too high.
-- Not tested: a fit on shuffled sequences with the repaired Pr(same), and any search other
-  than these two.
+- The database composition does the same job as the overlap repair. The formula at mid-p
+  meets the rule in both searches with either: 0.89 and 0.78 with the database
+  composition, 0.74 and 0.83 with the overlap.
+- With the database composition the fit is worse for protein20: r_run 0.829, K_run 0.0804,
+  rms 0.237 (hp_thomas_dill2: r_run 0.955, K_run 0.2242, rms 0.112), and the fitted count
+  falls to 0.10.
+- Correction, 2026-12-11: every "fitted, mid-p" number above was computed with r_run = 1
+  in the factor (1 + Pr(same)^r_run) / 2, not the fitted r_run. `controls.sbatch` read
+  r_run from the index log with a pattern that matched the line "Fitting r_run and K_run"
+  first and got no number. With the fitted r_run the factor differs by at most 3% (protein20
+  with the database composition: Pr(same)^0.829 = 0.100 against 0.062, so 0.550 against
+  0.531); the other fits change it by about 1%. The pattern is fixed; the searches were not
+  rerun. The formula, mid-p and fitted columns do not use it.
+- hsdm17 k=4 with the database composition is running too (Sherlock jobs 55534010 and
+  55534012).
+- Not tested: a fit on shuffled sequences with either setting, and any search other than
+  these.

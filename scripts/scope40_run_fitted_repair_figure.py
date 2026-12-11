@@ -14,6 +14,9 @@ Inputs
       (formula), midp (formula, moved halfway toward the value of a run one position
       longer), fitted, fitted_midp.
 
+The same files with pr_same_region-database hold `--pr-same-from region-database`: the
+run's own residues with the database's composition as the background.
+
 A search whose region-scaled files are missing (not finished) is left out.
 
 Writes figures/scope40_run_fitted_repair_kmerseek_pr173.{svg,png} and
@@ -45,11 +48,14 @@ SCORES = {
 }
 DEFAULT = "run's own residues (default)"
 SCALED = "run's own residues × the proteins' overlap"
+DATABASE = "run's own residues, database composition as background"
+# --pr-same-from value: legend name
+SETTINGS = {"region-scaled": SCALED, "region-database": DATABASE}
 RULE = (0.5, 2.0)
 
 
-def scaled_path(search: str, score: str) -> Path:
-    stem = f"{search}.real.extended.null_database.pr_same_region-scaled"
+def scaled_path(search: str, score: str, setting: str) -> Path:
+    stem = f"{search}.real.extended.null_database.pr_same_{setting}"
     return CONTROLS / f"{stem}.{score}.evalue_check.tsv"
 
 
@@ -70,23 +76,23 @@ def default_rows() -> pl.DataFrame:
 def scaled_rows() -> pl.DataFrame:
     frames = []
     for search in SEARCHES:
-        for score in SCORES:
-            path = scaled_path(search, score)
-            if not path.exists():
-                continue
-            row = pl.read_csv(path, separator="\t").filter(
-                (pl.col("reported_evalue") - 1.0).abs() < 1e-9
-            )
-            frames.append(
-                row.select(
-                    pl.lit(search).alias("search"),
-                    pl.lit(score).alias("score"),
-                    pl.lit(SCALED).alias("pr_same_from"),
-                    "n_fp",
-                    pl.col("measured_fp_per_query").alias("different_fold_hits_per_query"),
-                )
-            )
+        for setting, name in SETTINGS.items():
+            for score in SCORES:
+                path = scaled_path(search, score, setting)
+                if path.exists():
+                    frames.append(rule_row(path, search, score, name))
     return pl.concat(frames)
+
+
+def rule_row(path: Path, search: str, score: str, name: str) -> pl.DataFrame:
+    row = pl.read_csv(path, separator="\t").filter((pl.col("reported_evalue") - 1.0).abs() < 1e-9)
+    return row.select(
+        pl.lit(search).alias("search"),
+        pl.lit(score).alias("score"),
+        pl.lit(name).alias("pr_same_from"),
+        "n_fp",
+        pl.col("measured_fp_per_query").alias("different_fold_hits_per_query"),
+    )
 
 
 def load() -> pl.DataFrame:
@@ -103,27 +109,28 @@ def draw_panel(ax, rows: pl.DataFrame, title: str) -> None:
     ax.axvspan(*RULE, color=pf.OKABE_ITO["bluish_green"], alpha=0.18, lw=0,
                label="the rule: 0.5 to 2 different-fold hits per query")
     order = list(SCORES)
-    for name, colour, marker, label_dy in (
-        (DEFAULT, pf.GREY, "s", -9),
-        (SCALED, pf.OKABE_ITO["blue"], "o", 4),
+    for name, colour, marker, dy in (
+        (DEFAULT, pf.GREY, "s", -0.27),
+        (SCALED, pf.OKABE_ITO["blue"], "o", 0.0),
+        (DATABASE, pf.OKABE_ITO["vermillion"], "D", 0.27),
     ):
         part = rows.filter(pl.col("pr_same_from") == name)
-        ys = [order.index(s) for s in part["score"]]
-        ax.plot(part["different_fold_hits_per_query"], ys, ls="", marker=marker, ms=4,
+        ys = [order.index(s) + dy for s in part["score"]]
+        ax.plot(part["different_fold_hits_per_query"], ys, ls="", marker=marker, ms=3.5,
                 color=colour, label=f"Pr(same) from the {name}")
         for x, y in zip(part["different_fold_hits_per_query"], ys):
-            ax.annotate(f"{x:.2f}", (x, y), xytext=(0, label_dy), textcoords="offset points",
-                        ha="center", fontsize=5, color=colour)
+            ax.annotate(f"{x:.2f}", (x, y), xytext=(4, 0), textcoords="offset points",
+                        ha="left", va="center", fontsize=5, color=colour)
     ax.set_xscale("log")
     ax.set_xlim(0.06, 3)
     ax.set_xticks([0.1, 0.2, 0.5, 1, 2], ["0.1", "0.2", "0.5", "1", "2"])
     ax.minorticks_off()
-    ax.set_ylim(len(order) - 0.5, -0.6)
+    ax.set_ylim(len(order) - 0.5, -0.75)
     ax.set_yticks(range(len(order)), [SCORES[s] for s in order])
     ax.grid(axis="y", lw=0.3, color="#dddddd")
     ax.set_axisbelow(True)
     ax.set_xlabel("Different-fold hits per query\nat an E-value cut-off of 1")
-    ax.text(0.03, 0.02, f"kmerseek {title}", transform=ax.transAxes, va="bottom")
+    ax.text(0.98, 0.99, f"kmerseek {title}", transform=ax.transAxes, va="top", ha="right")
 
 
 def main() -> None:
@@ -131,7 +138,7 @@ def main() -> None:
     table.write_csv(TABLE, separator="\t", float_precision=4)
     searches = [s for s in SEARCHES if s in table["search"].unique().to_list()]
     pf.use_style()
-    fig, axs = pf.figure(pf.TWO_COLUMN_MM, 55, ncols=len(searches), sharey=True)
+    fig, axs = pf.figure(pf.TWO_COLUMN_MM, 70, ncols=len(searches), sharey=True)
     for ax, search in zip(axs, searches):
         draw_panel(ax, table.filter(pl.col("search") == search), SEARCHES[search])
     axs[0].set_ylabel("Run E-value")

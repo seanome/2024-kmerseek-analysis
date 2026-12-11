@@ -80,7 +80,9 @@ if [ ! -f "$idx/index.log" ]; then
   mv "$idx.index.log" "$idx/index.log"
 fi
 grep -A3 "Fitting r_run" "$idx/index.log" || echo "no run fit lines in $idx/index.log"
-r_run=$(grep -o 'r_run [0-9.]*' "$idx/index.log" | head -1 | cut -d' ' -f2)
+# The pattern needs a digit: "Fitting r_run and K_run" also holds "r_run ". Runs before
+# 2026-12-11 matched that line, got nothing, and used r_run = 1 in the mid-p factor.
+r_run=$(grep -o 'r_run [0-9][0-9.]*' "$idx/index.log" | head -1 | cut -d' ' -f2)
 echo "r_run for fitted_midp: ${r_run:-none}"
 
 n_queries=$(grep -c '>' "$queries")
