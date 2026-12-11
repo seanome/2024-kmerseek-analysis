@@ -85,7 +85,7 @@ n_queries=$(grep -c '>' "$queries")
         tally("pairs", "run", run); tally("pairs", "fitted", fitted) }
       BEGIN { n_cut = split("0.01 0.1 1 10 100", cut, " ") }
       NR == 1 { for (i = 1; i <= NF; i++) col[$i] = i
-                if (!("region_run_fitted_evalue" in col)) { print "no region_run_fitted_evalue column" > "/dev/stderr"; exit 1 }
+                if (!("region_run_fitted_evalue" in col)) { print "no region_run_fitted_evalue column" > "/dev/stderr"; bad = 1; exit 1 }
                 next }
       { p = $col["query_name"] SUBSEP $col["target_name"]
         if (p != pair) { flush(); pair = p; q = $col["query_name"]; t = $col["target_name"]; run = ""; fitted = "" }
@@ -93,7 +93,9 @@ n_queries=$(grep -c '>' "$queries")
                       if ("region_pr_same" in col && "region_run_length" in col && $col["region_run_length"] != "")
                         runs[$col["region_run_length"] OFS sprintf("%.2f", $col["region_pr_same"])]++ }
         run = smaller(run, $col["region_run_evalue"]); fitted = smaller(fitted, $col["region_run_fitted_evalue"]) }
-      END { flush()
+      # exit in a rule still runs END: stop here so a failed search writes no counts file.
+      END { if (bad) exit 1
+            flush()
             print "run_length", "pr_same", "n_regions" > (counts ".runs.tsv")
             for (key in runs) print key, runs[key] > (counts ".runs.tsv")
             print "counted", "column", "cutoff", "n", "per_query" > counts
