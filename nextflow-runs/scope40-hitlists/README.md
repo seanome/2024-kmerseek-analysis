@@ -336,7 +336,7 @@ Reading, with hsdm17 k=4 still running (Sherlock jobs 55528287 and 55528288):
 - Correction, 2026-12-11: every "fitted, mid-p" number above was computed with r_run = 1
   in the factor (1 + Pr(same)^r_run) / 2, not the fitted r_run. `controls.sbatch` read
   r_run from the index log with a pattern that matched the line "Fitting r_run and K_run"
-  first and got no number. With the fitted r_run the factor differs by at most 3% (protein20
+  first and got no number. With the fitted r_run the factor differs by at most 4% (protein20
   with the database composition: Pr(same)^0.829 = 0.100 against 0.062, so 0.550 against
   0.531); the other fits change it by about 1%. The pattern is fixed; the searches were not
   rerun. The formula, mid-p and fitted columns do not use it.
