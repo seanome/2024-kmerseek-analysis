@@ -19,6 +19,10 @@
 #             (kmerseek PR 173), or the two whole proteins. region-scaled gets its own
 #             index, fitted with it. protein uses the default index, whose fit was made
 #             with region, so with protein read only the run and midp columns.
+#   DATASET, DB, QUERIES, TASKS   another database than SCOPe40: a name for the files, the
+#             database FASTA, the query FASTA (QUERY_SET is then only a label) and the
+#             task list. Used for whole proteomes (tasks_proteome.tsv, queries from
+#             prepare_proteome_queries.sbatch). Defaults give the SCOPe40 files as before.
 # Four values are counted: run (region_run_evalue), midp (region_run_evalue_midp), fitted
 # (region_run_fitted_evalue) and fitted_midp, fitted x (1 + Pr(same)^r_run) / 2: the fitted
 # value moved halfway along the step that whole-number run lengths make.
@@ -44,24 +48,31 @@ SCOPE=${SCOPE:-$SCRATCH/scope/results-scope40-alphabet-ksize-v050}
 HITLISTS=${HITLISTS:-$SCRATCH/scope/results-scope40-hitlists}
 OUT=${OUT:-$HITLISTS/run_fitted_pilot}
 PY=${PY:-$SCRATCH/venvs/nb275/bin/python}
-IFS=$'\t' read -r name alphabet ksize penalty _mem _time < <(sed -n "${LINE}p" "$HERE/tasks.tsv")
+DATASET=${DATASET:-scope40}
+DB=${DB:-$SCOPE/scope40.ids.fa}
+TASKS=${TASKS:-$HERE/tasks.tsv}
+IFS=$'\t' read -r name alphabet ksize penalty _mem _time < <(sed -n "${LINE}p" "$TASKS")
 xdrop=$(awk -v c="$penalty" 'BEGIN { printf "%.3f", 4 * c }')
 export RAYON_NUM_THREADS=$SLURM_CPUS_PER_TASK POLARS_MAX_THREADS=$SLURM_CPUS_PER_TASK
 mkdir -p "$OUT/indexes" "$OUT/controls"
 
-case "$QUERY_SET" in
-  real) queries=$SCOPE/scope40.ids.fa ;;
-  shuffled) queries=$HITLISTS/scope40.shuffled_k2_seed1.fa ;;
-  *) echo "QUERY_SET must be real or shuffled" >&2; exit 1 ;;
-esac
+if [ -n "${QUERIES:-}" ]; then
+  queries=$QUERIES
+else
+  case "$QUERY_SET" in
+    real) queries=$SCOPE/scope40.ids.fa ;;
+    shuffled) queries=$HITLISTS/scope40.shuffled_k2_seed1.fa ;;
+    *) echo "QUERY_SET must be real or shuffled, or give QUERIES" >&2; exit 1 ;;
+  esac
+fi
 if [ "$EXACT" = 1 ]; then
   extension="--extend-mismatch-penalty 0"; mode=exact
 else
   extension="--extend-mismatch-penalty $penalty --extend-xdrop $xdrop --ka-queries 0 --chain-max-gap 30 --chain-max-shift 10"
   mode=extended
 fi
-idx=$OUT/indexes/scope40.$alphabet.k$ksize.kmerseek.rocksdb
-[ "$KA_NULL" = database ] || idx=$OUT/indexes/scope40.$alphabet.k$ksize.null_$KA_NULL.kmerseek.rocksdb
+idx=$OUT/indexes/$DATASET.$alphabet.k$ksize.kmerseek.rocksdb
+[ "$KA_NULL" = database ] || idx=$OUT/indexes/$DATASET.$alphabet.k$ksize.null_$KA_NULL.kmerseek.rocksdb
 index_pr_same=region
 case "$PR_SAME" in
   region-scaled|region-database)
@@ -69,12 +80,13 @@ case "$PR_SAME" in
     idx=${idx%.kmerseek.rocksdb}.pr_same_$PR_SAME.kmerseek.rocksdb ;;
 esac
 out=$OUT/controls/$name.$QUERY_SET.$mode.null_$KA_NULL
+[ "$DATASET" = scope40 ] || out=$OUT/controls/$DATASET.$name.$QUERY_SET.$mode.null_$KA_NULL
 [ "$PR_SAME" = region ] || out=$out.pr_same_$PR_SAME
 echo "$(date -Is) $out: $("$BIN" --version)"
 
 if [ ! -f "$idx/index.log" ]; then
   command rm -rf "$idx"
-  "$BIN" index --alphabet "$alphabet" --ksize "$ksize" --scaled 1 --input "$SCOPE/scope40.ids.fa" \
+  "$BIN" index --alphabet "$alphabet" --ksize "$ksize" --scaled 1 --input "$DB" \
       --output "$idx" --extend-mismatch-penalty "$penalty" --extend-xdrop "$xdrop" --ka-queries 500 \
       --ka-null "$KA_NULL" --pr-same-from "$index_pr_same" > "$idx.index.log" 2>&1
   mv "$idx.index.log" "$idx/index.log"
@@ -128,6 +140,17 @@ n_queries=$(grep -c '>' "$queries")
 mv "$out.pairs.tsv.gz.tmp" "$out.pairs.tsv.gz"
 tail -3 "$out.search.log"
 cat "$out.counts.tsv"
+
+# The spread behind per_query: how many queries have 0, 1, 2, ... pairs at or below 1.
+zcat "$out.pairs.tsv.gz" | awk -F'\t' -v OFS='\t' -v n_queries="$n_queries" '
+    BEGIN { split("run fitted midp fitted_midp", name, " ") }
+    { for (c = 1; c <= 4; c++) if ($(c + 2) != "" && $(c + 2) + 0 <= 1) hits[c, $1]++ }
+    END { print "score", "cutoff", "n_hits", "n_queries_with_that_many", "n_queries"
+          for (key in hits) { split(key, part, SUBSEP); with[part[1]]++; hist[part[1], hits[key]]++
+                              if (hits[key] > most[part[1]]) most[part[1]] = hits[key] }
+          for (c = 1; c <= 4; c++) { print name[c], 1, 0, n_queries - with[c], n_queries
+            for (h = 1; h <= most[c]; h++) if ((c, h) in hist) print name[c], 1, h, hist[c, h], n_queries } }' \
+  > "$out.hits_per_query.tsv"
 
 if [ "$QUERY_SET" = real ]; then
   for score in run midp fitted fitted_midp; do
