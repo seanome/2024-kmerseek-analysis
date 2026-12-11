@@ -240,7 +240,9 @@ assigned to a run lower the count of hits below the cut-off:
    run's own matching residues (`--pr-same-from region`). A run of 7 residues cannot show
    20 amino acids, so its Pr(same) averages 0.070 where the two whole proteins give 0.062,
    and (0.070 / 0.062)^7 = 2.3 times larger E-values. Counting Pr(same) from the whole
-   proteins raises protein20 from 0.092 to 0.31. With two classes a run of 29 positions
+   proteins raises protein20 from 0.092 to 0.31. The 2.3 is for a run of exactly 7
+   positions; the measured rise is larger, a factor of 3.4 (0.3095 / 0.0916 in the summary
+   table). With two classes a run of 29 positions
    shows both, and the default changes Pr(same) little (0.512 against 0.511). But the
    hp_thomas_dill2 count falls with the whole proteins, from 0.49 to 0.43 (7,463 to 6,550
    pairs), away from the expected 0.52. This is not explained yet.
