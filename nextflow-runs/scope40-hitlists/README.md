@@ -252,9 +252,11 @@ assigned to a run lower the count of hits below the cut-off:
    that an E-value of 1 needs under hp_thomas_dill2.
 
 The expected column is 1 times 3. Ruled out: the benchmark's fold labels (shuffled queries
-give the same low count, 0.075 against 0.092 for the fitted value), extension (1,133 pairs
+also give a low count, 0.075 for the fitted value where the pilot's real queries gave
+0.092), extension (1,133 pairs
 at a fitted E-value of 1 with it and 1,139 without), counting pairs or regions (equal to
-within 3), and the search filters (pilot section). Fitting on shuffled sequences in place
+within 3 at a cut-off of 1; at 100 the run value has 437 more regions than pairs for
+protein20 and 2,544 more for hp_thomas_dill2), and the search filters (pilot section). Fitting on shuffled sequences in place
 of database sequences raises protein20's fitted count from 0.075 to 0.124, so the fit made
 on database sequences also sets K_run too high, but that is the smaller part.
 
