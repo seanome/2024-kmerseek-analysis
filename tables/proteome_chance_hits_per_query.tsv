@@ -1,0 +1,73 @@
+database	alphabet	k	letters	pr_same_from	score	status	n_pairs	chance_hits_per_query	standard_error
+yeast	hp_thomas_dill2	16	2	region	run	done	1356	0.6780	0.0358
+yeast	hp_thomas_dill2	16	2	region	midp	done	1717	0.8585	0.0375
+yeast	hp_thomas_dill2	16	2	region-scaled	run	done	1739	0.8695	0.0514
+yeast	hp_thomas_dill2	16	2	region-scaled	midp	done	2201	1.1005	0.0555
+yeast	hp_thomas_dill2	16	2	region-database	run	done	1456	0.7280	0.0375
+yeast	hp_thomas_dill2	16	2	region-database	midp	done	1837	0.9185	0.0398
+yeast	gbmr4	14	4	region	run	done	1864	0.9320	0.0408
+yeast	gbmr4	14	4	region	midp	done	2618	1.3090	0.0464
+yeast	gbmr4	14	4	region-scaled	run	done	2637	1.3185	0.0496
+yeast	gbmr4	14	4	region-scaled	midp	done	3691	1.8455	0.0575
+yeast	gbmr4	14	4	region-database	run	done	2135	1.0675	0.0577
+yeast	gbmr4	14	4	region-database	midp	done	2993	1.4965	0.0700
+yeast	dayhoff6	9	6	region	run	done	590	0.2950	0.0140
+yeast	dayhoff6	9	6	region	midp	done	1012	0.5060	0.0212
+yeast	dayhoff6	9	6	region-scaled	run	done	966	0.4830	0.0213
+yeast	dayhoff6	9	6	region-scaled	midp	done	1591	0.7955	0.0330
+yeast	dayhoff6	9	6	region-database	run	done	1824	0.9120	0.0868
+yeast	dayhoff6	9	6	region-database	midp	done	2732	1.3660	0.1087
+yeast	sdm12	6	12	region	run	done	395	0.1975	0.0135
+yeast	sdm12	6	12	region	midp	done	703	0.3515	0.0215
+yeast	sdm12	6	12	region-scaled	run	done	755	0.3775	0.0225
+yeast	sdm12	6	12	region-scaled	midp	done	1269	0.6345	0.0271
+yeast	sdm12	6	12	region-database	run	done	836	0.4180	0.0431
+yeast	sdm12	6	12	region-database	midp	done	1326	0.6630	0.0474
+yeast	hsdm17	4	17	region	run	done	335	0.1675	0.0113
+yeast	hsdm17	4	17	region	midp	done	647	0.3235	0.0160
+yeast	hsdm17	4	17	region-scaled	run	done	710	0.3550	0.0188
+yeast	hsdm17	4	17	region-scaled	midp	done	1257	0.6285	0.0277
+yeast	hsdm17	4	17	region-database	run	done	617	0.3085	0.0187
+yeast	hsdm17	4	17	region-database	midp	done	1144	0.5720	0.0256
+yeast	protein20	4	20	region	run	done	380	0.1900	0.0203
+yeast	protein20	4	20	region	midp	done	630	0.3150	0.0366
+yeast	protein20	4	20	region-scaled	run	done	687	0.3435	0.0371
+yeast	protein20	4	20	region-scaled	midp	done	1253	0.6265	0.0402
+yeast	protein20	4	20	region-database	run	done	642	0.3210	0.0392
+yeast	protein20	4	20	region-database	midp	done	1051	0.5255	0.0416
+mouse	hp_thomas_dill2	16	2	region	run	done	1343	0.6715	0.0232
+mouse	hp_thomas_dill2	16	2	region	midp	done	1741	0.8705	0.0262
+mouse	hp_thomas_dill2	16	2	region-scaled	run	done, no standard error yet	1857	0.9285	
+mouse	hp_thomas_dill2	16	2	region-scaled	midp	done, no standard error yet	2404	1.2020	
+mouse	hp_thomas_dill2	16	2	region-database	run	done	1637	0.8185	0.0561
+mouse	hp_thomas_dill2	16	2	region-database	midp	done	2103	1.0515	0.0598
+mouse	gbmr4	14	4	region	run	done	2093	1.0465	0.0279
+mouse	gbmr4	14	4	region	midp	done	2980	1.4900	0.0337
+mouse	gbmr4	14	4	region-scaled	run	done	3178	1.5890	0.0373
+mouse	gbmr4	14	4	region-scaled	midp	done	4462	2.2310	0.0520
+mouse	gbmr4	14	4	region-database	run	done	2794	1.3970	0.0716
+mouse	gbmr4	14	4	region-database	midp	done	3878	1.9390	0.0812
+mouse	dayhoff6	9	6	region	run	done	662	0.3310	0.0208
+mouse	dayhoff6	9	6	region	midp	done	1091	0.5455	0.0276
+mouse	dayhoff6	9	6	region-scaled	run	done	1113	0.5565	0.0337
+mouse	dayhoff6	9	6	region-scaled	midp	done	1817	0.9085	0.0457
+mouse	dayhoff6	9	6	region-database	run	done	3750	1.8750	0.3154
+mouse	dayhoff6	9	6	region-database	midp	done	5193	2.5965	0.3742
+mouse	sdm12	6	12	region	run	done	456	0.2280	0.0145
+mouse	sdm12	6	12	region	midp	done	799	0.3995	0.0209
+mouse	sdm12	6	12	region-scaled	run	done	884	0.4420	0.0247
+mouse	sdm12	6	12	region-scaled	midp	done	1548	0.7740	0.0355
+mouse	sdm12	6	12	region-database	run	done	1268	0.6340	0.0488
+mouse	sdm12	6	12	region-database	midp	done	2179	1.0895	0.0825
+mouse	hsdm17	4	17	region	run	not finished			
+mouse	hsdm17	4	17	region	midp	not finished			
+mouse	hsdm17	4	17	region-scaled	run	not finished			
+mouse	hsdm17	4	17	region-scaled	midp	not finished			
+mouse	hsdm17	4	17	region-database	run	not finished			
+mouse	hsdm17	4	17	region-database	midp	not finished			
+mouse	protein20	4	20	region	run	not finished			
+mouse	protein20	4	20	region	midp	not finished			
+mouse	protein20	4	20	region-scaled	run	done	1491	0.7455	0.0972
+mouse	protein20	4	20	region-scaled	midp	done	2470	1.2350	0.1377
+mouse	protein20	4	20	region-database	run	done	2536	1.2680	0.2032
+mouse	protein20	4	20	region-database	midp	done	3708	1.8540	0.2338

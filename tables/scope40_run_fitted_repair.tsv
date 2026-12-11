@@ -1,21 +1,31 @@
 search	score	pr_same_from	n_fp	different_fold_hits_per_query	meets_rule
 hp_thomas_dill2.k16.c2	fitted	run's own residues (default)	3288	0.5755	true
 hp_thomas_dill2.k16.c2	run	run's own residues (default)	3354	0.5871	true
+hsdm17.k4.c_max	fitted	run's own residues (default)	859	0.1504	false
+hsdm17.k4.c_max	run	run's own residues (default)	787	0.1378	false
 protein20.k4.c_max	fitted	run's own residues (default)	523	0.0915	false
 protein20.k4.c_max	run	run's own residues (default)	661	0.1157	false
 protein20.k4.c_max	run	run's own residues × the proteins' overlap	2080	0.3641	false
 protein20.k4.c_max	midp	run's own residues × the proteins' overlap	4232	0.7408	true
 protein20.k4.c_max	fitted	run's own residues × the proteins' overlap	1084	0.1897	false
-protein20.k4.c_max	fitted_midp	run's own residues × the proteins' overlap	2627	0.4598	false
-protein20.k4.c_max	run	run's own residues, database composition as background	2523	0.4416	false
-protein20.k4.c_max	midp	run's own residues, database composition as background	5077	0.8887	true
-protein20.k4.c_max	fitted	run's own residues, database composition as background	594	0.1040	false
-protein20.k4.c_max	fitted_midp	run's own residues, database composition as background	1566	0.2741	false
+protein20.k4.c_max	fitted_midp	run's own residues × the proteins' overlap	2593	0.4539	false
+protein20.k4.c_max	run	run's own residues, database composition as background	2597	0.4546	false
+protein20.k4.c_max	midp	run's own residues, database composition as background	5123	0.8967	true
+protein20.k4.c_max	fitted	run's own residues, database composition as background	600	0.1050	false
+protein20.k4.c_max	fitted_midp	run's own residues, database composition as background	1485	0.2599	false
+hsdm17.k4.c_max	run	run's own residues × the proteins' overlap	1763	0.3086	false
+hsdm17.k4.c_max	midp	run's own residues × the proteins' overlap	3088	0.5405	true
+hsdm17.k4.c_max	fitted	run's own residues × the proteins' overlap	1244	0.2177	false
+hsdm17.k4.c_max	fitted_midp	run's own residues × the proteins' overlap	2258	0.3952	false
+hsdm17.k4.c_max	run	run's own residues, database composition as background	2625	0.4595	false
+hsdm17.k4.c_max	midp	run's own residues, database composition as background	3860	0.6757	true
+hsdm17.k4.c_max	fitted	run's own residues, database composition as background	1726	0.3021	false
+hsdm17.k4.c_max	fitted_midp	run's own residues, database composition as background	2655	0.4647	false
 hp_thomas_dill2.k16.c2	run	run's own residues × the proteins' overlap	3584	0.6273	true
 hp_thomas_dill2.k16.c2	midp	run's own residues × the proteins' overlap	4728	0.8276	true
 hp_thomas_dill2.k16.c2	fitted	run's own residues × the proteins' overlap	3317	0.5806	true
-hp_thomas_dill2.k16.c2	fitted_midp	run's own residues × the proteins' overlap	4386	0.7677	true
-hp_thomas_dill2.k16.c2	run	run's own residues, database composition as background	3395	0.5943	true
-hp_thomas_dill2.k16.c2	midp	run's own residues, database composition as background	4466	0.7817	true
-hp_thomas_dill2.k16.c2	fitted	run's own residues, database composition as background	3253	0.5694	true
-hp_thomas_dill2.k16.c2	fitted_midp	run's own residues, database composition as background	4320	0.7562	true
+hp_thomas_dill2.k16.c2	fitted_midp	run's own residues × the proteins' overlap	4356	0.7625	true
+hp_thomas_dill2.k16.c2	run	run's own residues, database composition as background	3398	0.5948	true
+hp_thomas_dill2.k16.c2	midp	run's own residues, database composition as background	4474	0.7831	true
+hp_thomas_dill2.k16.c2	fitted	run's own residues, database composition as background	3256	0.5699	true
+hp_thomas_dill2.k16.c2	fitted_midp	run's own residues, database composition as background	4267	0.7469	true

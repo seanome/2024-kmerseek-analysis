@@ -15,10 +15,10 @@ regions	fitted	1	7422	0.489029
 regions	fitted	10	80749	5.32048
 regions	fitted	100	895625	59.012
 regions	fitted_midp	0.01	87	0.00573236
-regions	fitted_midp	0.1	914	0.0602227
-regions	fitted_midp	1	9880	0.650985
-regions	fitted_midp	10	108929	7.17724
-regions	fitted_midp	100	1200115	79.0746
+regions	fitted_midp	0.1	906	0.0596956
+regions	fitted_midp	1	9814	0.646636
+regions	fitted_midp	10	108091	7.12203
+regions	fitted_midp	100	1191274	78.4921
 pairs	run	0.01	78	0.00513936
 pairs	run	0.1	793	0.0522501
 pairs	run	1	8069	0.53166
@@ -35,7 +35,7 @@ pairs	fitted	1	7419	0.488832
 pairs	fitted	10	80700	5.31726
 pairs	fitted	100	892514	58.807
 pairs	fitted_midp	0.01	86	0.00566647
-pairs	fitted_midp	0.1	911	0.060025
-pairs	fitted_midp	1	9876	0.650721
-pairs	fitted_midp	10	108846	7.17177
-pairs	fitted_midp	100	1194807	78.7248
+pairs	fitted_midp	0.1	903	0.0594979
+pairs	fitted_midp	1	9810	0.646373
+pairs	fitted_midp	10	108008	7.11656
+pairs	fitted_midp	100	1186042	78.1473
