@@ -165,7 +165,8 @@ zcat "$out.pairs.tsv.gz" | awk -F'\t' -v OFS='\t' -v n_queries="$n_queries" '
             for (h = 1; h <= most[c]; h++) if ((c, h) in hist) print name[c], 1, h, hist[c, h], n_queries } }' \
   > "$out.hits_per_query.tsv"
 
-if [ "$QUERY_SET" = real ]; then
+# Only the SCOPe40 benchmark queries have fold labels: not another database, not QUERIES.
+if [ "$DATASET" = scope40 ] && [ -z "${QUERIES:-}" ] && [ "$QUERY_SET" = real ]; then
   for score in run midp fitted fitted_midp; do
     "$PY" "$HERE/../bin/scope40_curves.py" --domains "$HITLISTS/scope_domains.tsv" \
         --queries "$HERE/../../../data/tea_scope40_rocx_files/foldseek.rocx" \
