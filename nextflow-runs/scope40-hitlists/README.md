@@ -454,11 +454,12 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
 | mouse | protein20, 4 | running | 1.24 ± 0.14 | 1.85 ± 0.23 |
 
 - Yeast: with the overlap or the database composition, all six alphabets are inside 0.5 to
-  2 at mid-p. The default leaves three of six below 0.5 (dayhoff6 is at 0.51 ± 0.02). The
-  largest value is 2.9 times the smallest with the overlap (1.85 against 0.63) and 2.8
-  times with the database composition (1.50 against 0.53), against 4.1 times for the
-  default: the second half of the rule (largest at most twice the smallest) fails for all
-  three.
+  2 at mid-p. protein20 with the database composition is at the lower edge: 0.53 ± 0.04,
+  and 0.49 without the one query that holds 67 of its 1,051 hits. The default leaves three
+  of six below 0.5 (dayhoff6 is at 0.51 ± 0.02). The largest value is 2.9 times the
+  smallest with the overlap (1.85 against 0.63) and 2.8 times with the database
+  composition (1.50 against 0.53), against 4.1 times for the default: the second half of
+  the rule (largest at most twice the smallest) fails for all three.
 - Mouse: two values are above 2. gbmr4 with the overlap is 2.23. dayhoff6 with the
   database composition is 2.60, and that value comes from a few queries: six shuffled
   queries have 199 to 349 chance hits each at mid-p, where the default's largest is 36.
