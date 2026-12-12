@@ -407,7 +407,8 @@ Fit made on shuffled sequences (`KA_NULL=shuffled-dipeptide`):
 
 - The formula at mid-p meets the rule (0.5 to 2) on real queries in all three searches
   with either setting. hsdm17 with the overlap is at 0.54, and the shuffled-query
-  controls for hsdm17 have not finished. No other column does.
+  controls for hsdm17 have not finished. With the fit on database proteins no other
+  column does.
 - The fit made on database proteins lowers the count in every search and fails the rule
   for protein20 and hsdm17. The fit made on shuffled sequences passes at mid-p in all six
   rows, and returns the formula's count for protein20.
