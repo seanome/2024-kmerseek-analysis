@@ -111,7 +111,9 @@ n_queries=$(grep -c '>' "$queries")
         for (i = 1; i <= n_cut; i++) if (value + 0 <= cut[i]) n[kind, column, i]++ }
       function flush() {
         if (pair == "" || q == t) return
-        print q, t, run, fitted, midp, fitted_midp
+        # fitted_midp is computed here, so print would round it to 6 digits (OFMT) and a
+        # pair just above a cut-off could fall under it in the files made from the pairs.
+        print q, t, run, fitted, midp, (fitted_midp == "" ? "" : sprintf("%.17g", fitted_midp))
         for (c = 1; c <= 4; c++) tally("pairs", name[c], best[c]) }
       function read_row(    f, p) {
         f = $col["region_run_fitted_evalue"]; p = $col["region_pr_same"]
