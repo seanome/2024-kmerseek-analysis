@@ -96,15 +96,16 @@ fi
 grep -A3 "Fitting r_run" "$idx/index.log" || echo "no run fit lines in $idx/index.log"
 # The pattern needs a digit: "Fitting r_run and K_run" also holds "r_run ". Runs before
 # 2026-12-11 matched that line, got nothing, and used r_run = 1 in the mid-p factor.
-r_run=$(grep -o 'r_run [0-9][0-9.]*' "$idx/index.log" | head -1 | cut -d' ' -f2)
-echo "r_run for fitted_midp: ${r_run:-none}"
+r_run=$(grep -o 'r_run [0-9][0-9.]*' "$idx/index.log" | head -1 | cut -d' ' -f2 || true)
+[ -n "$r_run" ] || { echo "no fitted r_run in $idx/index.log" >&2; exit 1; }
+echo "r_run for fitted_midp: $r_run"
 
 n_queries=$(grep -c '>' "$queries")
 # shellcheck disable=SC2086
 "$BIN" search --alphabet "$alphabet" --ksize "$ksize" --query "$queries" --target "$idx" $extension \
     --pr-same-from "$PR_SAME" --threshold 0.0 --min-shared-kmers 2 --max-query-pvalue 0.05 --min-region-score 1.3 \
     2> "$out.search.log" \
-  | awk -F, -v OFS='\t' -v counts="$out.counts.tsv" -v n_queries="$n_queries" -v r_run="${r_run:-1}" '
+  | awk -F, -v OFS='\t' -v counts="$out.counts.tsv" -v n_queries="$n_queries" -v r_run="$r_run" '
       function smaller(a, b) { return (b == "" || (a != "" && a + 0 <= b + 0)) ? a : b }
       function tally(kind, column, value,    i) {
         if (value == "") return
