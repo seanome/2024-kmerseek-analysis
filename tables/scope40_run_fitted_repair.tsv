@@ -16,7 +16,7 @@ protein20.k4.c_max	fitted_midp	run's own residues, database composition as backg
 hsdm17.k4.c_max	run	run's own residues × the proteins' overlap	1763	0.3086	false
 hsdm17.k4.c_max	midp	run's own residues × the proteins' overlap	3088	0.5405	true
 hsdm17.k4.c_max	fitted	run's own residues × the proteins' overlap	1244	0.2177	false
-hsdm17.k4.c_max	fitted_midp	run's own residues × the proteins' overlap	2258	0.3952	false
+hsdm17.k4.c_max	fitted_midp	run's own residues × the proteins' overlap	2237	0.3916	false
 hsdm17.k4.c_max	run	run's own residues, database composition as background	2625	0.4595	false
 hsdm17.k4.c_max	midp	run's own residues, database composition as background	3860	0.6757	true
 hsdm17.k4.c_max	fitted	run's own residues, database composition as background	1726	0.3021	false

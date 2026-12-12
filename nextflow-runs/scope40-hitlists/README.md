@@ -389,7 +389,7 @@ Different-fold hits per query at an E-value of 1, fit made on database proteins:
 |---|---|---|---|---|---|
 | protein20 k=4 | overlap | 0.36 | 0.74 | 0.19 | 0.45 |
 | protein20 k=4 | database composition | 0.45 | 0.90 | 0.11 | 0.26 |
-| hsdm17 k=4 | overlap | 0.31 | 0.54 | 0.22 | 0.40 |
+| hsdm17 k=4 | overlap | 0.31 | 0.54 | 0.22 | 0.39 |
 | hsdm17 k=4 | database composition | 0.46 | 0.68 | 0.30 | 0.46 |
 | hp_thomas_dill2 k=16 | overlap | 0.63 | 0.83 | 0.58 | 0.76 |
 | hp_thomas_dill2 k=16 | database composition | 0.59 | 0.78 | 0.57 | 0.75 |
@@ -406,8 +406,9 @@ Fit made on shuffled sequences (`KA_NULL=shuffled-dipeptide`):
 | hp_thomas_dill2 k=16 | database composition | 0.59 | 0.78 | 1.18 | 1.56 |
 
 - The formula at mid-p meets the rule (0.5 to 2) on real queries in all three searches
-  with either setting. hsdm17 with the overlap is at 0.54, and the shuffled-query
-  controls for hsdm17 have not finished. With the fit on database proteins no other
+  with either setting. hsdm17 with the overlap is at 0.54. On shuffled
+  queries hsdm17 is lower: 0.43 with the overlap, under the rule, and 0.55 with the
+  database composition (table below). With the fit on database proteins no other
   column does.
 - The fit made on database proteins lowers the count in every search and fails the rule
   for protein20 and hsdm17. The fit made on shuffled sequences passes at mid-p in all six
@@ -421,7 +422,23 @@ Fit made on shuffled sequences (`KA_NULL=shuffled-dipeptide`):
   regions, Pr(same) 0.06098, run E-value 0.161. The longest run is 8 in both. This moved
   one pair across the cut-off of 1 (5,123 against 5,124 pairs). Each index gives identical
   output when searched twice (Sherlock job 55558432).
-- Still running: the shuffled-query versions of the hsdm17 searches.
+- The shuffled-query hsdm17 searches finished on 2026-12-11 (Sherlock jobs 55544149,
+  55544162 and 55544172 completed; the fourth search, the overlap with the fit on shuffled
+  sequences, wrote its counts but not its spread over queries). Chance hits per query at an E-value of 1,
+  15,177 shuffled queries, where every hit is chance:
+
+  | hsdm17 k=4, Pr(same) from | fit made on | formula | formula, mid-p | fitted | fitted, mid-p |
+  |---|---|---|---|---|---|
+  | overlap | database proteins | 0.24 | 0.43 | 0.16 | 0.31 |
+  | overlap | shuffled sequences | 0.24 | 0.43 | 0.32 | 0.58 |
+  | database composition | database proteins | 0.38 | 0.55 | 0.22 | 0.39 |
+  | database composition | shuffled sequences | 0.38 | 0.55 | 0.40 | 0.58 |
+
+  Only the database composition puts the formula at mid-p inside 0.5 to 2 for hsdm17 on
+  shuffled queries (0.55; the overlap gives 0.43).
+- One number changed on 2026-12-12: hsdm17 with the overlap, fitted at mid-p, is 0.39
+  (2,237 pairs), not 0.40 (2,258). The file committed before came from the run made with
+  r_run = 1; the rerun with the fitted r_run ended seven minutes after that commit.
 
 ### Shuffled human queries against whole proteomes (2026-12-11)
 
@@ -448,12 +465,12 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
 | yeast | sdm12, 6 | 0.35 ± 0.02 | 0.63 ± 0.03 | 0.66 ± 0.05 |
 | yeast | hsdm17, 4 | 0.32 ± 0.02 | 0.63 ± 0.03 | 0.57 ± 0.03 |
 | yeast | protein20, 4 | 0.32 ± 0.04 | 0.63 ± 0.04 | 0.53 ± 0.04 |
-| mouse | hp_thomas_dill2, 16 | 0.87 ± 0.03 | 1.20 (spread not written yet) | 1.05 ± 0.06 |
+| mouse | hp_thomas_dill2, 16 | 0.87 ± 0.03 | 1.20 ± 0.07 | 1.05 ± 0.06 |
 | mouse | gbmr4, 14 | 1.49 ± 0.03 | 2.23 ± 0.05 | 1.94 ± 0.08 |
 | mouse | dayhoff6, 9 | 0.55 ± 0.03 | 0.91 ± 0.05 | 2.60 ± 0.37 |
 | mouse | sdm12, 6 | 0.40 ± 0.02 | 0.77 ± 0.04 | 1.09 ± 0.08 |
-| mouse | hsdm17, 4 | running | running | running |
-| mouse | protein20, 4 | running | 1.24 ± 0.14 | 1.85 ± 0.23 |
+| mouse | hsdm17, 4 | 0.52 ± 0.04 | 1.06 ± 0.09 | 1.30 ± 0.09 |
+| mouse | protein20, 4 | 0.76 ± 0.10 | 1.24 ± 0.14 | 1.85 ± 0.23 |
 
 - Yeast: with the overlap or the database composition, all six alphabets are inside 0.5 to
   2 at mid-p. protein20 with the database composition is at the lower edge: 0.53 ± 0.04,
@@ -472,7 +489,14 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
 - The fitted columns (fit on database proteins) are 0 to 0.25 chance hits per query for
   every alphabet but hp_thomas_dill2 (0.51 to 0.88): the fit made on real proteins sets
   the E-value far too high.
-- Still running: hsdm17 against mouse (first tries ran out of memory at 160 GB; rerun with
-  512 GB) and protein20 against mouse with the default.
+- The last mouse searches finished on 2026-12-11 (hsdm17 with 512 GB, Sherlock jobs
+  55549799, 55549800 and 55549803; protein20 with the default, job 55549806). hsdm17 is
+  inside 0.5 to 2 at mid-p with all three settings, and so is protein20 with the default.
+  The count of values above 2 stays at two. The largest mouse value is 2.9 times the
+  smallest with the overlap (2.23 against 0.77), 2.5 times with the database composition
+  (2.60 against 1.05) and 3.7 times with the default (1.49 against 0.40), so the second
+  half of the rule fails on mouse too. hsdm17 does not rest on a few queries: its six
+  largest queries hold 374 of 2,113 pairs with the overlap and 295 of 2,590 with the
+  database composition.
 - Not done: all 20,600 human proteins as queries; a fit on shuffled sequences for the
   proteome databases.

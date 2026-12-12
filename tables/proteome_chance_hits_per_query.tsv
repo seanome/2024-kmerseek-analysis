@@ -37,8 +37,8 @@ yeast	protein20	4	20	region-database	run	done	642	0.3210	0.0392
 yeast	protein20	4	20	region-database	midp	done	1051	0.5255	0.0416
 mouse	hp_thomas_dill2	16	2	region	run	done	1343	0.6715	0.0232
 mouse	hp_thomas_dill2	16	2	region	midp	done	1741	0.8705	0.0262
-mouse	hp_thomas_dill2	16	2	region-scaled	run	done, no standard error yet	1857	0.9285	
-mouse	hp_thomas_dill2	16	2	region-scaled	midp	done, no standard error yet	2404	1.2020	
+mouse	hp_thomas_dill2	16	2	region-scaled	run	done	1857	0.9285	0.0671
+mouse	hp_thomas_dill2	16	2	region-scaled	midp	done	2404	1.2020	0.0744
 mouse	hp_thomas_dill2	16	2	region-database	run	done	1637	0.8185	0.0561
 mouse	hp_thomas_dill2	16	2	region-database	midp	done	2103	1.0515	0.0598
 mouse	gbmr4	14	4	region	run	done	2093	1.0465	0.0279
@@ -59,14 +59,14 @@ mouse	sdm12	6	12	region-scaled	run	done	884	0.4420	0.0247
 mouse	sdm12	6	12	region-scaled	midp	done	1548	0.7740	0.0355
 mouse	sdm12	6	12	region-database	run	done	1268	0.6340	0.0488
 mouse	sdm12	6	12	region-database	midp	done	2179	1.0895	0.0825
-mouse	hsdm17	4	17	region	run	not finished			
-mouse	hsdm17	4	17	region	midp	not finished			
-mouse	hsdm17	4	17	region-scaled	run	not finished			
-mouse	hsdm17	4	17	region-scaled	midp	not finished			
-mouse	hsdm17	4	17	region-database	run	not finished			
-mouse	hsdm17	4	17	region-database	midp	not finished			
-mouse	protein20	4	20	region	run	not finished			
-mouse	protein20	4	20	region	midp	not finished			
+mouse	hsdm17	4	17	region	run	done	599	0.2995	0.0290
+mouse	hsdm17	4	17	region	midp	done	1039	0.5195	0.0411
+mouse	hsdm17	4	17	region-scaled	run	done	1195	0.5975	0.0590
+mouse	hsdm17	4	17	region-scaled	midp	done	2113	1.0565	0.0934
+mouse	hsdm17	4	17	region-database	run	done	1665	0.8325	0.0647
+mouse	hsdm17	4	17	region-database	midp	done	2590	1.2950	0.0852
+mouse	protein20	4	20	region	run	done	804	0.4020	0.0742
+mouse	protein20	4	20	region	midp	done	1528	0.7640	0.0983
 mouse	protein20	4	20	region-scaled	run	done	1491	0.7455	0.0972
 mouse	protein20	4	20	region-scaled	midp	done	2470	1.2350	0.1377
 mouse	protein20	4	20	region-database	run	done	2536	1.2680	0.2032
