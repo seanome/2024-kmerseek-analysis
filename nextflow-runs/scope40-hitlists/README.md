@@ -461,7 +461,8 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
 - Mouse: two values are above 2. gbmr4 with the overlap is 2.23. dayhoff6 with the
   database composition is 2.60, and that value comes from a few queries: six shuffled
   queries have 199 to 349 chance hits each at mid-p, where the default's largest is 36.
-- gbmr4 is the highest alphabet in every column and both databases.
+- gbmr4 is the highest alphabet in five of the six columns above. On mouse with the
+  database composition dayhoff6 is higher (2.60 against 1.94).
 - The fitted columns (fit on database proteins) are 0 to 0.25 chance hits per query for
   every alphabet but hp_thomas_dill2 (0.51 to 0.88): the fit made on real proteins sets
   the E-value far too high.
