@@ -120,7 +120,9 @@ n_queries=$(grep -c '>' "$queries")
       BEGIN { n_cut = split("0.01 0.1 1 10 100", cut, " "); split("run midp fitted fitted_midp", name, " ") }
       NR == 1 { for (i = 1; i <= NF; i++) col[$i] = i
                 n_fields = NF
-                if (!("region_run_fitted_evalue" in col)) { print "no region_run_fitted_evalue column" > "/dev/stderr"; bad = 1; exit 1 }
+                # Every column read below: a missing name would give $"" , the whole row.
+                n_need = split("query_name target_name region_run_evalue region_run_evalue_midp region_run_fitted_evalue region_pr_same", need, " ")
+                for (i = 1; i <= n_need; i++) if (!(need[i] in col)) { print "no " need[i] " column" > "/dev/stderr"; bad = 1; exit 1 }
                 next }
       # A comma inside a protein name would shift every column of its rows (the first
       # proteome run, 2026-12-11, counted such rows as hits): stop instead.
