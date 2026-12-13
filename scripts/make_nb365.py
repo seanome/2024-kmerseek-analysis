@@ -295,8 +295,8 @@ md(r"""
 For each query and tool: how many of the top 10 hits are toxins (0 to 10). Higher is
 better. The grey line is chance: 10 entries drawn at random from that reference.
 
-**Ties.** Many targets share one kmerseek score, and under `cys2` a tied group can hold
-thousands of targets. Cutting a tied group by accession would pick an arbitrary part of it,
+**Ties.** Many targets share one kmerseek score. The largest tied group reaching into a
+query's top 10 anywhere in this run holds 1,302 targets. Cutting a tied group by accession would pick an arbitrary part of it,
 so when a tied group crosses the 10th place it adds the number of toxins expected if the
 tie were broken at random: the places left times the toxin share of the group. The regex
 gives an unranked set, which is one big tie, and the same rule applies to it. Ties for
@@ -609,10 +609,10 @@ md(r"""
 ## 5. One query's top 10, with names and residues
 
 The query below is the one where the best `cys2` setting (highest mean over all queries in
-section 2) puts the most toxins in its top 10 beyond what the slack-2 regex does, among
-queries whose top-10 score groups hold at most 10,000 targets each (larger tied groups are
-counted in section 2 but their pairs were not copied from Sherlock). Ties go to the longer
-peptide. Its top 10 is listed with each target's Swiss-Prot name and the residues of the
+section 2) puts the most toxins in its top 10 beyond what the slack-2 regex does. Ties go
+to the longer peptide. The reduce step was allowed to leave out the pairs of any tied group
+over 10,000 targets, but no group in this run came close (the largest is 1,302), so every
+query's top-10 pairs are here. Its top 10 is listed with each target's Swiss-Prot name and the residues of the
 best matching region, query above target, with the region's two-letter reading (`c`
 cysteine, `x` any other residue) under the query. kmerseek regions here are ungapped.
 """)
@@ -729,7 +729,7 @@ test.
    against 0.97 for `cys_hp3` k11, and on Arthropoda 2.37 against 1.16.** Notebook 297
    concluded from `cys_hp3` alone that a cysteine alphabet adds nothing beyond the
    spacing; that conclusion does not carry to `cys2`, which pooled is level with phmmer
-   (1.60 against 1.59, difference +0.012, interval -0.077 to 0.100) and on Arthropoda
+   (1.60 against 1.59, difference +0.012, interval -0.073 to 0.100) and on Arthropoda
    ahead of it by 1.09.
 5. **The pilot's estimate at the full toxin share was usable for `cys2`, unlike for
    `cys_hp3`.** On the same 59 Cnidaria queries the full run divided by the estimate is
@@ -740,11 +740,27 @@ test.
    top and all 13 are toxins, while the slack-2 regex and phmmer put none in their top
    10.** The 13 are lycotoxins from a wolf spider: the shared region reads
    `xxxxxxcxxxxxxxcxxxxxxxxccxx` in the two-letter alphabet, the same cysteine spacing
-   over 27 residues, with 5 of 27 residues identical. This is one query chosen as the
+   over 27 residues. The top hit B6DCY1 shares 6 of those 27 residues with the query;
+   over the 13 targets the count runs 5 to 7. This is one query chosen as the
    largest single gap, not a typical one: on Cnidaria at k16 `cys2` is below the regex on
    average (0.46 against 1.06).
 
-**What the numbers do not show.** The truth is UniProt's Toxin keyword, which marks any
+**What the numbers do not show.** The three phyla are not the same kind of query set.
+Every Arthropoda and Cnidaria query is a Swiss-Prot entry, but 2,633 of the 3,655 Mollusca
+queries come from ConoServer and only 1,022 from Swiss-Prot. The phylum split reported here
+therefore also separates two query sources, and nothing in this notebook tells the two
+apart. On Mollusca a profile HMM reaches the regex's level as well (phmmer 1.76 against
+1.77), so what is at the ceiling on cone snails is not the cysteine spacing in particular.
+
+The regex's number and kmerseek's are not quite the same measurement. kmerseek returns a
+nearly ranked list, where the group straddling place 10 holds 11 to 16 targets at the
+median, while the slack-2 regex returns one undifferentiated pile averaging about 2,700
+targets per Mollusca query, so its score is 10 times the toxin share of that whole pile.
+The expected-value rule is applied to both in the same way, but the regex has no ranking
+with which to answer the question, which makes it a floor for what the spacing alone can
+do, not a retrieval tool anyone would run.
+
+The truth is UniProt's Toxin keyword, which marks any
 toxin, not a homolog with the same fold, so a toxin of an unrelated family counts as
 correct. The intervals resample individual queries, and related peptides are not
 independent, so they do not measure uncertainty across protein families; the Arthropoda
@@ -762,6 +778,9 @@ for Cnidaria) were not reduced, so k12 is not scored.
   toxins in the top 10 over the regex, on 1,231 queries. Before it can be claimed it needs
   resampling by protein family rather than by query, because the lead may rest on a few
   large families.
+- Whether cone snails lose because they are cone snails or because 72% of their queries are
+  ConoServer entries rather than Swiss-Prot ones is open. Scoring the 1,022 Swiss-Prot
+  Mollusca queries on their own would separate the two.
 - Cone snails behave as the published work predicts: the cysteine spacing alone is at the
   ceiling there, which is why Conus is a control with a known answer in any follow-up and
   not the place to look for a win.
