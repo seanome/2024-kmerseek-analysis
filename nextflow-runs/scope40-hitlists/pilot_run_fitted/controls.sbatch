@@ -12,7 +12,8 @@
 #   EXACT     1 searches without extension, the setting the run fit is made in; default 0
 #   KA_NULL   database (default, the pilot's index) or shuffled-dipeptide: what the
 #             calibration queries are; another null gets its own index
-#   PR_SAME   region (default), region-scaled, region-database or protein: where the search counts
+#   PR_SAME   region (default), region-scaled, region-part-scaled, region-database or protein: where the search counts
+#             (region-part-scaled: kmerseek PR 175; uses the default index, so only its formula columns count)
 #             (region-database: the region's counts with the database's composition; own index, as region-scaled)
 #             Pr(same), the chance that two positions match, from: the run's own matching
 #             residues, the same scaled by the overlap of the two proteins' compositions

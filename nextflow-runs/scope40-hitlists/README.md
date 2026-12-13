@@ -505,3 +505,63 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
   with the overlap and 295 of 2,590 with the database composition.
 - Not done: all 20,600 human proteins as queries; a fit on shuffled sequences for the
   proteome databases.
+
+#### Overlap on the proteins' share of the count only (`region-part-scaled`, 2026-12-13)
+
+The overlap fixes ordinary regions but calls a low-complexity chance match significant:
+the DSPP decoy against TBC1D10B goes from a run E-value of 7.5 to 1.7e-4 (kmerseek
+PR 174). `--pr-same-from region-part-scaled` (kmerseek PR 175) applies the overlap only
+to the part of a region's count that comes from the two whole proteins. A region with A
+agreeing positions and alpha pseudo-counts gets the overlap raised to alpha / (A + alpha).
+That leaves the DSPP decoy at 3.9. The rule was set before these runs: 0.5 to 2 chance
+hits per query at mid-p.
+
+These searches ran with kmerseek at the pilot's source (seanome/kmerseek commit bb66e4f)
+plus `pilot_run_fitted/region_part_scaled.patch`. The patch holds the non-test lines of
+kmerseek commit ec8bb66, and the binary was built on Sherlock in job 55732080. They read
+the default index, whose fit was made with `region`. So only the formula columns (run and
+mid-p) are this setting's own. Its fitted columns are left out of the tables.
+
+Chance hits per query at an E-value of 1, formula at mid-p, ± one standard error:
+
+| database | alphabet, k | default | overlap | overlap on the proteins' share |
+|---|---|---|---|---|
+| yeast | hp_thomas_dill2, 16 | 0.86 ± 0.04 | 1.10 ± 0.06 | 0.87 ± 0.04 |
+| yeast | gbmr4, 14 | 1.31 ± 0.05 | 1.85 ± 0.06 | 1.43 ± 0.05 |
+| yeast | dayhoff6, 9 | 0.51 ± 0.02 | 0.80 ± 0.03 | 0.61 ± 0.03 |
+| yeast | sdm12, 6 | 0.35 ± 0.02 | 0.63 ± 0.03 | 0.51 ± 0.02 |
+| yeast | hsdm17, 4 | 0.32 ± 0.02 | 0.63 ± 0.03 | 0.55 ± 0.02 |
+| yeast | protein20, 4 | 0.32 ± 0.04 | 0.63 ± 0.04 | 0.55 ± 0.04 |
+| mouse | hp_thomas_dill2, 16 | 0.87 ± 0.03 | 1.20 ± 0.07 | 0.89 ± 0.03 |
+| mouse | gbmr4, 14 | 1.49 ± 0.03 | 2.23 ± 0.05 | 1.63 ± 0.03 |
+| mouse | dayhoff6, 9 | 0.55 ± 0.03 | 0.91 ± 0.05 | 0.65 ± 0.03 |
+| mouse | sdm12, 6 | 0.40 ± 0.02 | 0.77 ± 0.04 | 0.60 ± 0.03 |
+| mouse | hsdm17, 4 | 0.52 ± 0.04 | 1.06 ± 0.09 | still running (job 55733443) |
+| mouse | protein20, 4 | 0.76 ± 0.10 | 1.24 ± 0.14 | 1.09 ± 0.12 |
+
+SCOPe40, different-fold hits per query at an E-value of 1, mid-p
+(`tables/scope40_run_fitted_repair.tsv` and the `.shuffled.` counts files):
+
+| queries | alphabet, k | overlap | overlap on the proteins' share |
+|---|---|---|---|
+| 5,713 real | protein20, 4 | 0.74 | 0.65 |
+| 5,713 real | hsdm17, 4 | 0.54 | 0.45 |
+| 5,713 real | hp_thomas_dill2, 16 | 0.83 | 0.77 |
+| 15,177 shuffled | protein20, 4 | 0.61 | 0.52 |
+| 15,177 shuffled | hsdm17, 4 | 0.43 | 0.36 |
+| 15,177 shuffled | hp_thomas_dill2, 16 | 0.71 | 0.65 |
+
+- Proteomes: all 11 finished searches are inside 0.5 to 2. Mouse gbmr4, which the
+  overlap put at 2.23, is 1.63. The lowest values are yeast sdm12 at 0.51 and yeast
+  hsdm17 and protein20 at 0.55.
+- SCOPe40: hsdm17 misses on both query sets (0.45 real, 0.36 shuffled). The overlap
+  missed only on shuffled (0.43). The other four are inside 0.5 to 2. So 15 of the 17
+  finished searches meet the rule, against 16 of 18 for the overlap.
+- The largest value is 2.8 times the smallest on yeast (1.43 against 0.51) and 2.7 times
+  on the five finished mouse searches (1.63 against 0.60). As with every setting, the
+  second half of the rule (largest at most twice the smallest) fails.
+- The chance hits are not piled on a few queries. Queries with 20 or more chance hits at
+  mid-p hold 0 to 6% of all chance hits in every proteome search except mouse protein20.
+  There, 10 queries hold 28%, against 11 queries and 30% with the overlap and 22 queries
+  and 41% with the database composition.
+

@@ -1,0 +1,87 @@
+diff --git a/src/rust/search.rs b/src/rust/search.rs
+index a20639b..2df26cc 100644
+--- a/src/rust/search.rs
++++ b/src/rust/search.rs
+@@ -359,6 +359,12 @@ pub enum PrSameScope {
+     /// overlap (`region_pr_same_scaled`), so a region whose classes come in the shares the
+     /// proteins predict gets the whole proteins' value exactly.
+     RegionScaled,
++    /// `RegionScaled`, with the overlap applied only as far as the count rests on the two
++    /// whole proteins and not on the region's own agreeing positions
++    /// (`region_pr_same_part_scaled`). A short region in an alphabet of many classes gets
++    /// nearly `RegionScaled`'s value; a long region of few classes, the case low-complexity
++    /// matches are, gets nearly `Region`'s.
++    RegionPartScaled,
+     /// The positions inside each region, with the database's class composition in place
+     /// of the two proteins' (`database_classes`): a region whose classes come in the shares
+     /// the database predicts gets the database's Pr(same), the same for every pair. Needs
+@@ -464,6 +470,18 @@ fn database_classes(composition: &ClassComposition) -> Option<PairClasses> {
+ /// shift diagonal the later members' positions are paired off by the shift. None when the
+ /// region lies outside either stored sequence.
+ fn region_pr_same(q: &[u8], t: &[u8], region: &MatchedRegion, pair: &PairClasses) -> Option<f64> {
++    region_pr_same_and_protein_share(q, t, region, pair).map(|(pr_same, _)| pr_same)
++}
++
++/// `region_pr_same`, and the share of its counts that come from the two whole proteins and
++/// not from the region: alpha / (A + alpha) in `region_pr_same`'s letters. 1 for a region
++/// with no agreeing position, and toward 0 as the region grows.
++fn region_pr_same_and_protein_share(
++    q: &[u8],
++    t: &[u8],
++    region: &MatchedRegion,
++    pair: &PairClasses,
++) -> Option<(f64, f64)> {
+     let q_span = q.get(region.start as usize..region.end as usize)?;
+     let t_span = t.get(region.target_start as usize..)?;
+     let mut counts = [0u32; 256];
+@@ -484,7 +502,7 @@ fn region_pr_same(q: &[u8], t: &[u8], region: &MatchedRegion, pair: &PairClasses
+         .zip(&pair.agree_shares)
+         .map(|(&a, &s)| ((a as f64 + alpha * s) / total).sqrt())
+         .sum();
+-    Some((1.0 / (root_sum * root_sum)).min(1.0))
++    Some(((1.0 / (root_sum * root_sum)).min(1.0), alpha / total))
+ }
+ 
+ /// `region_pr_same` times `PairClasses::overlap`:
+@@ -509,6 +527,33 @@ fn region_pr_same_scaled(
+     region_pr_same(q, t, region, pair).map(|p| (p * pair.overlap).min(1.0))
+ }
+ 
++/// `region_pr_same` times `PairClasses::overlap` raised to the share of the counts that
++/// come from the two whole proteins:
++///
++/// ```text
++/// pr_same = region_pr_same x overlap^w        w = alpha / (A + alpha)
++/// ```
++///
++/// with A the region's agreeing positions and alpha the pseudo-counts, as in
++/// `region_pr_same`. `region_pr_same_scaled` multiplies by the whole overlap however long
++/// the region is. That is right for the part of the count that is the whole proteins'
++/// prediction (it is what makes f_c = s_c give the whole proteins' value) and wrong for the
++/// part the region itself shows: a region of 60 polar positions between a protein that is
++/// 15% hydrophobic and one that is 53% has the same composition on both sides, whatever
++/// the whole proteins have. For that region w is 4 / 64 and the overlap of 0.832 becomes
++/// 0.989; for a run of 7 under protein20 w is 40 / 47 and nearly the whole overlap stays.
++/// With no agreeing position w is 1 and the value is the whole proteins', as for
++/// `region_pr_same_scaled`. The exponent is a choice, not derived.
++fn region_pr_same_part_scaled(
++    q: &[u8],
++    t: &[u8],
++    region: &MatchedRegion,
++    pair: &PairClasses,
++) -> Option<f64> {
++    region_pr_same_and_protein_share(q, t, region, pair)
++        .map(|(pr_same, protein_share)| (pr_same * pair.overlap.powf(protein_share)).min(1.0))
++}
++
+ /// Set once the first out-of-range region has been reported (see `measure_runs`).
+ static WARNED_REGION_OUTSIDE_SEQUENCE: AtomicBool = AtomicBool::new(false);
+ 
+@@ -2545,6 +2590,7 @@ impl ProteinSearcher {
+                 PrSameScope::Protein => Some(classes.pr_same),
+                 PrSameScope::Region => region_pr_same(q, t, region, classes),
+                 PrSameScope::RegionScaled => region_pr_same_scaled(q, t, region, classes),
++                PrSameScope::RegionPartScaled => region_pr_same_part_scaled(q, t, region, classes),
+                 PrSameScope::RegionDatabase => self
+                     .database_classes
+                     .as_ref()

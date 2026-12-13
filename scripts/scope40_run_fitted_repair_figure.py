@@ -15,7 +15,10 @@ Inputs
       longer), fitted, fitted_midp.
 
 The same files with pr_same_region-database hold `--pr-same-from region-database`: the
-run's own residues with the database's composition as the background.
+run's own residues with the database's composition as the background. Those with
+pr_same_region-part-scaled hold `--pr-same-from region-part-scaled` (kmerseek PR 175):
+the overlap raised to the proteins' share of the count. Only their formula scores are
+used, since they searched the default index, whose fit was made with `region`.
 
 A search whose region-scaled files are missing (not finished) is left out.
 
@@ -49,8 +52,13 @@ SCORES = {
 DEFAULT = "run's own residues (default)"
 SCALED = "run's own residues × the proteins' overlap"
 DATABASE = "run's own residues, database composition as background"
+PART_SCALED = "run's own residues × the overlap, only on the proteins' share"
 # --pr-same-from value: legend name
-SETTINGS = {"region-scaled": SCALED, "region-database": DATABASE}
+SETTINGS = {"region-scaled": SCALED, "region-part-scaled": PART_SCALED,
+            "region-database": DATABASE}
+# region-part-scaled searches read the default index, whose fit was made with `region`,
+# so only its formula scores are its own (kmerseek PR 175).
+FORMULA_ONLY = {"region-part-scaled"}
 RULE = (0.5, 2.0)
 
 
@@ -78,6 +86,8 @@ def scaled_rows() -> pl.DataFrame:
     for search in SEARCHES:
         for setting, name in SETTINGS.items():
             for score in SCORES:
+                if setting in FORMULA_ONLY and score.startswith("fitted"):
+                    continue
                 path = scaled_path(search, score, setting)
                 if path.exists():
                     frames.append(rule_row(path, search, score, name))
@@ -110,9 +120,10 @@ def draw_panel(ax, rows: pl.DataFrame, title: str) -> None:
                label="the rule: 0.5 to 2 different-fold hits per query")
     order = list(SCORES)
     for name, colour, marker, dy in (
-        (DEFAULT, pf.GREY, "s", -0.27),
-        (SCALED, pf.OKABE_ITO["blue"], "o", 0.0),
-        (DATABASE, pf.OKABE_ITO["vermillion"], "D", 0.27),
+        (DEFAULT, pf.GREY, "s", -0.3),
+        (SCALED, pf.OKABE_ITO["blue"], "o", -0.1),
+        (PART_SCALED, pf.OKABE_ITO["reddish_purple"], "^", 0.1),
+        (DATABASE, pf.OKABE_ITO["vermillion"], "D", 0.3),
     ):
         part = rows.filter(pl.col("pr_same_from") == name)
         ys = [order.index(s) + dy for s in part["score"]]
