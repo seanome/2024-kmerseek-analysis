@@ -142,8 +142,10 @@ KM = [f"kmerseek {a} k{k}" for a, k in SETTINGS]
 CYS2 = [f"kmerseek cys2 k{k}" for k in KSIZES]
 
 COLOUR = {"cys2": pf.OKABE_ITO["vermillion"], "cys_hp3": pf.OKABE_ITO["reddish_purple"],
-          "phmmer": pf.OKABE_ITO["black"], "regex slack 0": pf.OKABE_ITO["bluish_green"],
-          "regex slack 2": pf.OKABE_ITO["orange"], "chance": pf.GREY}
+          "phmmer": pf.OKABE_ITO["black"], "regex slack 0": pf.OKABE_ITO["sky_blue"],
+          # The comparison this notebook is about is cys2 against the slack-2 regex, so
+          # that regex is blue: the two marks the reader compares are never both warm.
+          "regex slack 2": pf.OKABE_ITO["blue"], "chance": pf.GREY}
 METHODS = KM + [f"phmmer E<={PHMMER_MAX_EVALUE}", "regex slack 0", "regex slack 2"]
 LABEL = {**{m: m for m in KM},
          f"phmmer E<={PHMMER_MAX_EVALUE}": f"phmmer, E-value ≤ {PHMMER_MAX_EVALUE}",
@@ -383,7 +385,7 @@ summary
 """)
 
 code(r"""
-fig, axs = pf.figure(pf.TWO_COLUMN_MM, 74, ncols=4, sharey=True)
+fig, axs = pf.figure(pf.TWO_COLUMN_MM, 74, ncols=4, sharey=True, sharex=True)
 y = method_rows(METHODS)
 for ax, g in zip(axs, GROUPS):
     s = summary.filter(pl.col("queries") == g)
@@ -397,9 +399,10 @@ for ax, g in zip(axs, GROUPS):
                     textcoords="offset points", ha="left", va="center", fontsize=5)
     n = s["n_queries"][0]
     ax.set_title(f"{g} ({n:,} queries)" if g == ALL else f"{g} queries ({n:,})", fontsize=6)
-    ax.set_xlim(0, None)
-    ax.set_xlim(0, ax.get_xlim()[1] * 1.15)
     ax.set_xlabel(f"Toxins in top {TOP_N} hits per query\n(mean, 95% CI over queries)")
+# One x axis across the four panels: the claim is that the phyla disagree, so the panels
+# have to be comparable by eye.
+axs[0].set_xlim(0, float(summary["ci95_high"].max()) * 1.12)
 axs[0].set_yticks(y, [LABEL[m] for m in METHODS])
 pf.shared_legend(fig, frameon=False)
 pf.save(fig, FIG / "365_toxins_in_top10_by_tool_and_phylum_cys2_phylum_run_swissprot", formats=("pdf", "png"))
@@ -410,8 +413,9 @@ md(r"""
 **How to read it.** Each row is one tool; the dot is the mean over that panel's queries and
 the line its 95% interval. A dot further right puts more toxins in a query's top 10. The
 question of this notebook is whether any red row (kmerseek `cys2`) sits to the right of
-the orange row (the regex that allows each gap to differ by 2), clear of its interval. The
-purple row is the best `cys_hp3` setting of notebook 297.
+the blue row (the regex that allows each gap to differ by 2), clear of its interval. The
+pink row is the best `cys_hp3` setting of notebook 297. It does on Arthropoda queries and
+does not on Mollusca queries.
 """)
 
 md(r"""
@@ -483,7 +487,75 @@ for name in CYS2:
                          "verdict": "beats the slack-2 regex" if beats
                          else "below the slack-2 regex" if below else "undecided"})
 verdict = pl.DataFrame(verdict_rows)
-verdict
+display(verdict)
+
+# The same comparison per phylum. NOT part of the rule above, which is pooled: this is
+# read after the fact, and is reported as such.
+per_phylum_rows = []
+for name in CYS2:
+    for c in CLADES:
+        d = diffs.filter((pl.col("queries") == c) & (pl.col("kmerseek") == name)
+                         & (pl.col("against") == "regex slack 2")).row(0, named=True)
+        per_phylum_rows.append({"setting": name, "phylum": c,
+                                "kmerseek_mean": summary.filter((pl.col("queries") == c) & (pl.col("method") == name))["mean_toxins_in_top10"][0],
+                                "regex_slack2_mean": regex_mean[c],
+                                "difference": d["mean_difference"],
+                                "ci95": f"{d['ci95_low']:.3f} to {d['ci95_high']:.3f}",
+                                "interval_above_0": d["ci95_low"] > 0})
+per_phylum = pl.DataFrame(per_phylum_rows)
+per_phylum
+""")
+
+md(r"""
+## 3b. Is the Mollusca result an effect of short peptides?
+
+A query shorter than k has no k-mers, so kmerseek returns nothing for it and it counts as
+0 toxins, while the regex still scores it. Half of the Mollusca queries are shorter than
+28 residues. This section repeats the comparison on the queries at least k residues long,
+to see whether that alone puts `cys2` behind on Mollusca. It was written after the per-
+phylum numbers above were read, so it is a check on them, not part of the decision rule.
+""")
+
+code(r"""
+short_rows = []
+for name, (a, k) in zip(KM, SETTINGS):
+    if a != "cys2":
+        continue
+    for c in CLADES:
+        q = clade[c]["queries"]
+        long_ids = set(q.filter(pl.col("peptide_length") >= k)["query_id"])
+        km = np.array([per_query[c][name][x] for x in clade[c]["qids"] if x in long_ids])
+        rx = np.array([per_query[c]["regex slack 2"][x] for x in clade[c]["qids"] if x in long_ids])
+        mean, lo, hi = cfu.bootstrap_mean_ci(km - rx)
+        short_rows.append({"setting": name, "phylum": c, "n_queries_at_least_k": len(km),
+                           "n_queries": q.height, "kmerseek_mean": round(float(km.mean()), 3),
+                           "regex_slack2_mean": round(float(rx.mean()), 3),
+                           "difference": round(mean, 3), "ci95": f"{lo:.3f} to {hi:.3f}",
+                           "interval_above_0": lo > 0})
+short_check = pl.DataFrame(short_rows)
+
+fig, axs = pf.figure(pf.TWO_COLUMN_MM, 52, ncols=3, sharey=True, sharex=True)
+y = -np.arange(len(KSIZES), dtype=float)
+for ax, c in zip(axs, CLADES):
+    ax.axvline(0, color=COLOUR["chance"], lw=1, label="no difference")
+    allq = diffs.filter((pl.col("queries") == c) & (pl.col("against") == "regex slack 2")).sort("kmerseek")
+    sub = short_check.filter(pl.col("phylum") == c).sort("setting")
+    for yi in y:
+        ax.axhline(yi, color="#dddddd", lw=0.3, zorder=0)
+    ax.plot(allq["mean_difference"], y + 0.13, "o", color=COLOUR["cys2"], ms=3,
+            label="every query of the phylum")
+    ax.plot(sub["difference"], y - 0.13, "o", mfc="white", color=COLOUR["cys2"], ms=3,
+            label="only queries at least k residues long")
+    for yi, r in zip(y, sub.iter_rows(named=True)):
+        ax.annotate(f"{r['n_queries_at_least_k']:,}/{r['n_queries']:,}", (1.0, yi - 0.13),
+                    xycoords=("axes fraction", "data"), ha="right", va="center", fontsize=5)
+    ax.set_title(f"{c} queries", fontsize=6)
+axs[0].set_yticks(y, [f"cys2 k{k}" for k in KSIZES])
+fig.supxlabel(f"kmerseek's toxins in its top {TOP_N} minus the slack-2 regex's, per query (mean); "
+              "above 0: kmerseek puts more toxins in the top 10", fontsize=7)
+pf.shared_legend(fig, frameon=False)
+pf.save(fig, FIG / "365_short_query_check_cys2_vs_regex_slack2_phylum_run_swissprot", formats=("pdf", "png"))
+short_check
 """)
 
 md(r"""
@@ -619,9 +691,82 @@ top.select("rank", "target_accession", "toxin", "name", "best_region_poisson_sco
 md(r"""
 ## Summary and conclusions
 
-**Not scored yet.** The reduce jobs for the `cys2` hit files had not run when this notebook
-was committed (2026-12-13). The decision rule above is fixed. This section is written once
-the tables above hold the run's numbers.
+**Verdict under the rule: `cys2` is below the cysteine regex.** On all 5,121 queries
+pooled, every `cys2` setting puts fewer toxins in a query's top 10 than a regular
+expression built from the query's own cysteine spacing with each gap allowed to differ by
+2 residues, and every interval of the per-query difference lies below 0. The rule asked
+for an interval above 0; none is. By the rule written before the run was scored, the
+k-mers add nothing the cysteine spacing does not.
+
+**The pooled number hides a split between the phyla, and the split is the result worth
+carrying forward.** On Arthropoda queries (spiders, scorpions) `cys2` beats the regex at
+three of the four k, clear of the interval. On Mollusca queries (cone snails) it loses at
+every k. Mollusca is 71% of the queries, so it decides the pooled number. This per-phylum
+reading was made after the pooled rule was applied; it is a finding to test, not a passed
+test.
+
+**Claims, each with its number.**
+
+1. **Pooled over 5,121 queries from three phyla, each searched against Swiss-Prot without
+   its own phylum (561,674 to 575,042 entries, 0.87 to 1.32% toxins), the slack-2 cysteine
+   regex puts 1.72 toxins in a query's top 10 (95% CI 1.67 to 1.77) and the best `cys2`
+   setting, k16, puts 1.60 (1.52 to 1.67).** Chance is 0.11; higher is better. The
+   per-query difference is -0.120 (-0.190 to -0.049). The other k: 1.58 at k20, 1.37 at
+   k24, 0.81 at k28.
+2. **On the 1,231 Arthropoda queries, `cys2` k20 puts 2.37 toxins in the top 10 (2.20 to
+   2.54) against 1.68 for the slack-2 regex and 1.28 for phmmer; the per-query difference
+   against the regex is +0.689 (0.585 to 0.795), kmerseek ahead on 571 queries, level on
+   158 and behind on 502.** k16 is +0.479 (0.349 to 0.613) and k24 +0.312 (0.206 to
+   0.425), both intervals above 0; k28 is -0.407. This is the only phylum where any
+   setting is clearly ahead of the regex at more than one k.
+3. **On the 3,655 Mollusca queries, every `cys2` setting is behind the slack-2 regex:
+   -0.291, -0.437, -0.582 and -1.163 at k 16, 20, 24 and 28, every interval below 0.**
+   Short peptides do not explain it. Half of the Mollusca queries are shorter than 28
+   residues and so give kmerseek no k-mers at all, but restricted to the queries at least
+   k residues long the gap stays: -0.214 at k16 (3,086 queries), -0.293 at k20 (2,492),
+   -0.480 at k24 (2,304) and -1.064 at k28 (1,832).
+4. **`cys2` is far stronger than the other cysteine alphabet at every phylum: pooled 1.60
+   against 0.97 for `cys_hp3` k11, and on Arthropoda 2.37 against 1.16.** Notebook 297
+   concluded from `cys_hp3` alone that a cysteine alphabet adds nothing beyond the
+   spacing; that conclusion does not carry to `cys2`, which pooled is level with phmmer
+   (1.60 against 1.59, difference +0.012, interval -0.077 to 0.100) and on Arthropoda
+   ahead of it by 1.09.
+5. **The pilot's estimate at the full toxin share was usable for `cys2`, unlike for
+   `cys_hp3`.** On the same 59 Cnidaria queries the full run divided by the estimate is
+   0.53, 1.07, 1.21 and 1.93 at k 16, 20, 24 and 28: every one within a factor of 2, where
+   `cys_hp3` was off by 3 to 7 times (notebook 297).
+6. **One query, drawn residue by residue in section 5: the sea anemone peptide P0DPE5
+   (framework C-C-C-C-CC, 46 residues), where `cys2` k16 returns 13 targets tied at the
+   top and all 13 are toxins, while the slack-2 regex and phmmer put none in their top
+   10.** The 13 are lycotoxins from a wolf spider: the shared region reads
+   `xxxxxxcxxxxxxxcxxxxxxxxccxx` in the two-letter alphabet, the same cysteine spacing
+   over 27 residues, with 5 of 27 residues identical. This is one query chosen as the
+   largest single gap, not a typical one: on Cnidaria at k16 `cys2` is below the regex on
+   average (0.46 against 1.06).
+
+**What the numbers do not show.** The truth is UniProt's Toxin keyword, which marks any
+toxin, not a homolog with the same fold, so a toxin of an unrelated family counts as
+correct. The intervals resample individual queries, and related peptides are not
+independent, so they do not measure uncertainty across protein families; the Arthropoda
+lead would need family-level resampling before it could be called general. `cys2` here has
+no region extension, so it ranks by the Poisson score of the best region and reports no
+E-value. The three k12 hit files (800 GB and 982 GB for Arthropoda and Mollusca, 254 GB
+for Cnidaria) were not reduced, so k12 is not scored.
+
+**Decisions.**
+
+- Under the pre-registered rule, `cys2` does not beat the cysteine spacing pooled, and the
+  claim "a cysteine alphabet retrieves venom peptides better than their spacing does"
+  is not supported as stated.
+- The Arthropoda result is the one thing worth another experiment: `cys2` k20 at +0.69
+  toxins in the top 10 over the regex, on 1,231 queries. Before it can be claimed it needs
+  resampling by protein family rather than by query, because the lead may rest on a few
+  large families.
+- Cone snails behave as the published work predicts: the cysteine spacing alone is at the
+  ceiling there, which is why Conus is a control with a known answer in any follow-up and
+  not the place to look for a win.
+- For the toxin-precursor kill test, this fixes the C-or-not-C setting at `cys2` k20 and
+  says to expect a kill in Mollusca and the best chance in the arthropod lineages.
 """)
 
 
