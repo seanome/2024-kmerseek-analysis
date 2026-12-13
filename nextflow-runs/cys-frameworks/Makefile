@@ -45,7 +45,7 @@ SHERLOCK_DATA ?= /scratch/users/olgabot/data/cys-frameworks
 SWISSPROT ?= $(DATA)/uniprot_sprot.fasta.gz
 TABLES    := $(abspath $(dir $(firstword $(MAKEFILE_LIST))))/../../tables/cys_frameworks
 
-.PHONY: reduce-cys2 sync-reduced help check-kmerseek build-image push-image data sync-data stub pilot run-phylum run-genus running require-sherlock require-cys2-memory watch stop
+.PHONY: pilot-alphabets run-phylum-alphabets reduce-cys2 sync-reduced help check-kmerseek build-image push-image data sync-data stub pilot run-phylum run-genus running require-sherlock require-cys2-memory watch stop
 
 # --- The Nextflow head runs as a SLURM job -------------------------------------------------
 # Sherlock kills any login-node process after ten CPU-minutes, and a login node that
@@ -108,6 +108,10 @@ help:
 	@echo "                    reference; proves the pipeline and measures memory"
 	@echo "  make run-phylum CYS2_MEMORY_GB=<from the pilot>"
 	@echo "                    ON SHERLOCK: 3 held-out references (one per phylum)"
+	@echo "  make pilot-alphabets   ON SHERLOCK: the same pilot with six other alphabets,"
+	@echo "                    each at the k that carries the same bits per k-mer as cys2"
+	@echo "  make run-phylum-alphabets CYS2_MEMORY_GB=<..> REFERENCE_SCALE=<..>"
+	@echo "                    ON SHERLOCK: those alphabets over the 3 held-out references"
 	@echo "  make run-genus CYS2_MEMORY_GB=<from the pilot>"
 	@echo "                    ON SHERLOCK: one per genus with >= 20 queries"
 	@echo "  make watch RUN=pilot   ON SHERLOCK: attach to a run's live task table"
@@ -201,6 +205,59 @@ pilot: require-sherlock
 	    --sample_non_toxins 20000 \
 	    --queries_per_framework 10 \
 	    --outdir $(CURDIR)/pilot/results \
+	    $(NF_ARGS)
+
+# --- The other alphabets at the same bits per k-mer ----------------------------------------
+# Notebook 365 left one question open: is cys2's lead on Arthropoda queries about cysteine,
+# or would any two-letter alphabet at k20 do as well? These two targets answer it by
+# searching the same queries against the same held-out references with six other
+# alphabets, each at the k that carries the same bits per k-mer as the cys2 k it stands
+# for (tables/cys_frameworks/settings_matched_bits.csv, written by `make data`; the
+# derivation and the two measures it sets aside are in scripts/cys_matched_bits_settings.py).
+#
+# 23 settings over 6 alphabets, so 69 index and 69 search tasks over the three held-out
+# references. cys2 itself is not in the file: run-phylum already searched its four
+# settings against these references, and re-indexing them is days on bigmem. Notebook 365
+# joins the two runs' tables.
+#
+# Run the pilot first and read its peak_rss: main.nf sizes an index from the k-size alone,
+# and that table was fitted to cys2 and cys_hp3. A two-letter alphabet at k16 with no
+# low-complexity mask has 65_536 possible k-mers over 209 million reference positions, the
+# same shape as the unmasked cys2 index that was killed at 1.4 TB, so do not launch
+# run-phylum-alphabets on a guess.
+MATCHED_SETTINGS := $(TABLES)/settings_matched_bits.csv
+
+pilot-alphabets: require-sherlock
+	mkdir -p pilot-alphabets
+	cd pilot-alphabets && \
+	  ml load biology nextflow && \
+	  $(call HEAD_SUBMIT,pilot-alphabets) nextflow run ../main.nf -profile sherlock -resume \
+	    --pipeline_image $(PIPELINE_IMAGE_REMOTE) \
+	    --kmerseek_image $(IMAGE_REMOTE) \
+	    --settings $(MATCHED_SETTINGS) \
+	    --swissprot_fasta $(SWISSPROT) \
+	    --reference_entries $(DATA)/reference_entries.csv \
+	    --level phylum \
+	    --only Cnidaria \
+	    --sample_non_toxins 20000 \
+	    --queries_per_framework 10 \
+	    --outdir $(CURDIR)/pilot-alphabets/results \
+	    $(NF_ARGS)
+
+run-phylum-alphabets: require-sherlock require-cys2-memory
+	mkdir -p run-phylum-alphabets
+	cd run-phylum-alphabets && \
+	  ml load biology nextflow && \
+	  $(call HEAD_SUBMIT,run-phylum-alphabets) nextflow run ../main.nf -profile sherlock -resume \
+	    --pipeline_image $(PIPELINE_IMAGE_REMOTE) \
+	    --kmerseek_image $(IMAGE_REMOTE) \
+	    --settings $(MATCHED_SETTINGS) \
+	    --cys2_memory_gb $(CYS2_MEMORY_GB) \
+	    --reference_scale $(REFERENCE_SCALE) \
+	    --swissprot_fasta $(SWISSPROT) \
+	    --reference_entries $(DATA)/reference_entries.csv \
+	    --level phylum \
+	    --outdir $(CURDIR)/run-phylum-alphabets/results \
 	    $(NF_ARGS)
 
 # The full runs index Swiss-Prot with one clade removed, about 575_700 entries, 21 times
