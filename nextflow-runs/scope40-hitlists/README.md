@@ -492,11 +492,13 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
 - The last mouse searches finished on 2026-12-11 (hsdm17 with 512 GB, Sherlock jobs
   55549799, 55549800 and 55549803; protein20 with the default, job 55549806). hsdm17 is
   inside 0.5 to 2 at mid-p with all three settings, and so is protein20 with the default.
+  hsdm17 with the default is at the lower edge: 0.52 ± 0.04, and 0.499 without the one
+  query that holds 42 of its 1,039 hits.
   The count of values above 2 stays at two. The largest mouse value is 2.9 times the
   smallest with the overlap (2.23 against 0.77), 2.5 times with the database composition
   (2.60 against 1.05) and 3.7 times with the default (1.49 against 0.40), so the second
-  half of the rule fails on mouse too. hsdm17 does not rest on a few queries: its six
-  largest queries hold 374 of 2,113 pairs with the overlap and 295 of 2,590 with the
-  database composition.
+  half of the rule fails on mouse too. With the overlap and the database composition,
+  hsdm17 does not rest on a few queries: its six largest queries hold 374 of 2,113 pairs
+  with the overlap and 295 of 2,590 with the database composition.
 - Not done: all 20,600 human proteins as queries; a fit on shuffled sequences for the
   proteome databases.
