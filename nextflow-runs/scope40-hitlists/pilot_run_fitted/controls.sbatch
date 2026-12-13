@@ -103,6 +103,7 @@ echo "r_run for fitted_midp: $r_run"
 n_queries=$(grep -c '>' "$queries")
 # A rerun that stops must not leave the earlier run's files under the same names.
 command rm -f "$out.counts.tsv" "$out.counts.tsv.runs.tsv" "$out.hits_per_query.tsv" "$out.pairs.tsv.gz"
+for score in run midp fitted fitted_midp; do command rm -f "$out.$score.evalue_check.tsv"; done
 # shellcheck disable=SC2086
 "$BIN" search --alphabet "$alphabet" --ksize "$ksize" --query "$queries" --target "$idx" $extension \
     --pr-same-from "$PR_SAME" --threshold 0.0 --min-shared-kmers 2 --max-query-pvalue 0.05 --min-region-score 1.3 \
