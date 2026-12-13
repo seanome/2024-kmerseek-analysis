@@ -12,6 +12,9 @@
 # peaked at 92.6 GB in 5 min 12 s, Arthropoda k11 61 GB in 3 min 22 s, Cnidaria k11 45 GB
 # in 2 min 13 s; every k13 and k15 file under 15 GB and 1 min.
 #
+# The cys2 run (finished 2026-10-18) is submitted by scripts/submit_cys_reduce.py, which
+# reads each file's size and asks 2x the file in memory (`make reduce-cys2`).
+#
 # Submit from a Sherlock login node, one job per file, e.g.:
 #   sbatch --mem=256G --export=ALL,HITS_FILE=phylum.Mollusca.cys_hp3.k11.hits.csv \
 #       nextflow-runs/cys-frameworks/reduce_phylum_hits.sbatch
@@ -31,6 +34,8 @@ mkdir -p "$RUN/reduced"
 
 if [ -n "${HITS_FILE:-}" ]; then
     mode=(--hits-file "$HITS_FILE" --top-n 10)
+    # cys2 score groups can hold tens of thousands of tied targets; see the reducer.
+    if [ -n "${MAX_TIED_PAIRS:-}" ]; then mode+=(--max-tied-pairs "$MAX_TIED_PAIRS"); fi
 else
     mode=(--references-only)
 fi

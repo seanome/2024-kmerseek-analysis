@@ -45,7 +45,7 @@ SHERLOCK_DATA ?= /scratch/users/olgabot/data/cys-frameworks
 SWISSPROT ?= $(DATA)/uniprot_sprot.fasta.gz
 TABLES    := $(abspath $(dir $(firstword $(MAKEFILE_LIST))))/../../tables/cys_frameworks
 
-.PHONY: help check-kmerseek build-image push-image data sync-data stub pilot run-phylum run-genus running require-sherlock require-cys2-memory watch stop
+.PHONY: reduce-cys2 sync-reduced help check-kmerseek build-image push-image data sync-data stub pilot run-phylum run-genus running require-sherlock require-cys2-memory watch stop
 
 # --- The Nextflow head runs as a SLURM job -------------------------------------------------
 # Sherlock kills any login-node process after ten CPU-minutes, and a login node that
@@ -276,6 +276,23 @@ stop: require-sherlock
 	@jid=$$(squeue -u $$USER -h -n $(call HEAD_NAME,$(RUN)) -o "%i %T" | awk '$$2=="RUNNING"{print $$1; exit}'); \
 	 [ -n "$$jid" ] || { echo "no $(call HEAD_NAME,$(RUN)) job is running"; exit 1; }; \
 	 scancel --signal=TERM --batch $$jid && echo "asked job $$jid to shut down"
+
+# --- Reduce a finished run's hit files, and bring the small tables to the Mac -------------
+# The cys2 phylum run (finished 2026-10-18) left 15 hit files of 2.6 GB to 1 TB. One Slurm
+# job per file cuts it to the tables notebook 365 reads; memory and time come from each
+# file's size (scripts/submit_cys_reduce.py). `make reduce-cys2 DRY=1` prints the table and
+# submits nothing. Finished files are skipped, so it is safe to run again.
+REDUCE_KSIZES ?=
+reduce-cys2: require-sherlock
+	python3 $(MAKEFILE_DIR)/../../scripts/submit_cys_reduce.py --alphabet cys2 \
+	  $(if $(REDUCE_KSIZES),--ksizes $(REDUCE_KSIZES)) $(if $(DRY),--dry-run)
+
+# On the Mac: the reduced tables, without the per-pair files (hundreds of MB to GB each).
+SHERLOCK_REDUCED ?= /scratch/users/olgabot/2024-kmerseek-analysis-cys-frameworks/nextflow-runs/cys-frameworks/run-phylum/reduced
+sync-reduced:
+	mkdir -p $(HOME)/data/cys-frameworks/phylum
+	rsync -av --partial --exclude='*.pairs.parquet' --exclude='*.log' --exclude='*.py' --exclude='*.sbatch' \
+	  sherlock-dtn:$(SHERLOCK_REDUCED)/ $(HOME)/data/cys-frameworks/phylum/
 
 # --- What is running --------------------------------------------------------------------
 ## Every Nextflow run with jobs in the SLURM queue, then one row per job of the runs under

@@ -16,7 +16,12 @@ in each query's top N: every pair in a score group (same best Poisson score and 
 count) that starts before place N, so a tie that crosses place N is kept whole
 (`*.top<N>.parquet`), and per query the number of pairs and of pairs whose target is a
 toxin (`*.per_query_counts.parquet`). A full phylum run's pairs tables are hundreds of MB;
-these are what the laptop gets.
+these are what the laptop gets. It also writes one row per score group
+(`*.top<N>_groups.parquet`: how many pairs are tied in the group, how many of them hit a
+toxin, how many pairs rank above it), which is all the top-N count needs. Under cys2 one
+score group can hold tens of thousands of tied targets, so `--max-tied-pairs M` leaves the
+pairs of any group larger than M out of `*.top<N>.parquet`; the group table still counts
+them.
 
 Usage, on Sherlock, inside the pipeline image (it has polars):
 
@@ -109,6 +114,17 @@ def top_groups(pairs: pl.DataFrame, top_n: int) -> pl.DataFrame:
     )
 
 
+def top_group_counts(top: pl.DataFrame, truth: set[str]) -> pl.DataFrame:
+    """One row per score group of `top_groups`: pairs tied, toxin pairs, pairs ranked above."""
+    key = ["best_region_poisson_score", "n_shared_kmers"]
+    return (
+        top.with_columns(toxin=pl.col("target_accession").is_in(list(truth)))
+        .group_by("query_id", *key, "n_before")
+        .agg(n_tied=pl.len(), n_toxins=pl.col("toxin").sum())
+        .sort("query_id", "n_before")
+    )
+
+
 def per_query_counts(pairs: pl.DataFrame, truth: set[str]) -> pl.DataFrame:
     """Per query: pairs returned, and how many of them hit a toxin."""
     return (
@@ -147,6 +163,11 @@ def main() -> None:
     )
     parser.add_argument("--references-only", action="store_true")
     parser.add_argument("--top-n", type=int, help="also write top-N groups and counts")
+    parser.add_argument(
+        "--max-tied-pairs",
+        type=int,
+        help="leave the pairs of a score group larger than this out of *.top<N>.parquet",
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     folders = find_counts(args.work)
@@ -169,11 +190,19 @@ def main() -> None:
                 .split()
             )
             top = top_groups(table, args.top_n)
+            groups = top_group_counts(top, truth)
+            groups.write_parquet(args.out / f"{stem}.top{args.top_n}_groups.parquet")
+            assert groups["n_tied"].sum() == top.height
+            if args.max_tied_pairs is not None:
+                top = top.filter(pl.col("n_tied") <= args.max_tied_pairs)
             top.write_parquet(args.out / f"{stem}.top{args.top_n}.parquet")
             per_query_counts(table, truth).write_parquet(
                 args.out / f"{stem}.per_query_counts.parquet"
             )
-            print(f"  top {args.top_n} score groups: {top.height} pairs")
+            print(
+                f"  top {args.top_n} score groups: {groups.height} groups, "
+                f"{groups['n_tied'].sum()} pairs, {top.height} pairs written"
+            )
     if args.hits_file:
         return
 
