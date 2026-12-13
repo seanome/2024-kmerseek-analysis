@@ -559,6 +559,88 @@ short_check
 """)
 
 md(r"""
+## 3c. Do cone snails lose because they are cone snails, or because of where their queries came from?
+
+The three phyla are not the same kind of query set. Every Arthropoda and Cnidaria query is
+a Swiss-Prot entry, but the Mollusca queries are 2,633 ConoServer entries and 1,022
+Swiss-Prot ones. So the phylum split in section 3 also separates two query sources, and
+sections 2 and 3 cannot tell the two apart. This section splits the Mollusca queries by
+their `source` column and scores each part on its own, against the same held-out
+reference. Like 3b it was written after the per-phylum numbers were read.
+
+If `cys2` is behind the regex on both parts, the loss is about cone snails. If it is behind
+only on the ConoServer part, the loss is about where those queries came from, and the
+Arthropoda-against-Mollusca contrast of section 3 is partly a ConoServer-against-Swiss-Prot
+contrast.
+""")
+
+code(r"""
+MOLLUSCA_SOURCES = ["ConoServer", "Swiss-Prot"]
+mq = clade["Mollusca"]["queries"]
+print({s: int((mq["source"] == s).sum()) for s in sorted(mq["source"].unique())}, "= Mollusca queries by source")
+source_ids = {s: mq.filter(pl.col("source") == s)["query_id"].to_list() for s in MOLLUSCA_SOURCES}
+assert sum(len(v) for v in source_ids.values()) == mq.height, "a Mollusca query has some other source"
+
+
+def source_values(source: str, method: str) -> np.ndarray:
+    return np.array([per_query["Mollusca"][method][q] for q in source_ids[source]])
+
+
+source_rows = []
+for s in MOLLUSCA_SOURCES:
+    for m in METHODS:
+        v = source_values(s, m)
+        mean, lo, hi = cfu.bootstrap_mean_ci(v)
+        row = {"source": s, "n_queries": len(v), "method": m,
+               "mean_toxins_in_top10": round(mean, 3), "ci95_low": round(lo, 3), "ci95_high": round(hi, 3)}
+        if m in CYS2:
+            d = v - source_values(s, "regex slack 2")
+            dm, dlo, dhi = cfu.bootstrap_mean_ci(d)
+            row |= {"difference_vs_regex_slack2": round(dm, 3), "diff_ci95": f"{dlo:.3f} to {dhi:.3f}",
+                    "interval_above_0": dlo > 0, "diff_low": dlo, "diff_high": dhi, "diff_mean": dm}
+        source_rows.append(row)
+by_source = pl.DataFrame(source_rows, infer_schema_length=None)
+# Median peptide length of each part, since a query shorter than k gives kmerseek nothing.
+print({s: float(mq.filter(pl.col("source") == s)["peptide_length"].median()) for s in MOLLUSCA_SOURCES},
+      "= median peptide length (residues)")
+
+fig, axs = pf.figure(pf.TWO_COLUMN_MM, 72, ncols=2)
+FILL = {"ConoServer": None, "Swiss-Prot": "white"}
+y = method_rows(METHODS)
+ax = axs[0]
+ax.axvline(chance["Mollusca"], color=COLOUR["chance"], lw=1, label="chance (10 random reference entries)")
+for yi, m in zip(y, METHODS):
+    ax.axhline(yi, color="#dddddd", lw=0.3, zorder=0)
+    for s, dy in zip(MOLLUSCA_SOURCES, (0.16, -0.16)):
+        r = by_source.filter((pl.col("source") == s) & (pl.col("method") == m)).row(0, named=True)
+        ax.plot([r["ci95_low"], r["ci95_high"]], [yi + dy] * 2, color=method_colour(m), lw=1)
+        ax.plot(r["mean_toxins_in_top10"], yi + dy, "o", color=method_colour(m), ms=3, mfc=FILL[s],
+                label=f"query from {s} ({len(source_ids[s]):,})" if m == METHODS[0] else None)
+ax.set_yticks(y, [LABEL[m] for m in METHODS])
+ax.set_xlim(0, None)
+ax.set_xlabel(f"Toxins in top {TOP_N} hits per query\n(mean, 95% CI over queries)")
+ax.set_title("a. Mollusca queries scored by source", fontsize=6, loc="left")
+
+ax = axs[1]
+yk = -np.arange(len(CYS2), dtype=float)
+ax.axvline(0, color=COLOUR["chance"], lw=1, ls=(0, (3, 2)), label="no difference between the two (0)")
+for yi, m in zip(yk, CYS2):
+    ax.axhline(yi, color="#dddddd", lw=0.3, zorder=0)
+    for s, dy in zip(MOLLUSCA_SOURCES, (0.16, -0.16)):
+        r = by_source.filter((pl.col("source") == s) & (pl.col("method") == m)).row(0, named=True)
+        ax.plot([r["diff_low"], r["diff_high"]], [yi + dy] * 2, color=COLOUR["cys2"], lw=1)
+        ax.plot(r["diff_mean"], yi + dy, "o", color=COLOUR["cys2"], ms=3, mfc=FILL[s])
+ax.set_yticks(yk, [f"cys2 k{k}" for k in KSIZES])
+ax.set_xlabel(f"kmerseek minus the slack-2 regex, toxins in the top {TOP_N}\n"
+              "per query (mean, 95% CI); below 0: kmerseek puts fewer")
+ax.set_title("b. cys2 against the regex, within each source", fontsize=6, loc="left")
+pf.shared_legend(fig, frameon=False)
+pf.save(fig, FIG / "365_mollusca_by_query_source_conoserver_vs_swissprot_phylum_run_swissprot",
+        formats=("pdf", "png"))
+by_source.drop("diff_low", "diff_high", "diff_mean")
+""")
+
+md(r"""
 ## 4. Did the pilot's full-share estimate predict the full run for `cys2`?
 
 Notebook 296, section 2b, estimated each tool's toxins in the top 10 at the full
@@ -745,12 +827,18 @@ test.
    largest single gap, not a typical one: on Cnidaria at k16 `cys2` is below the regex on
    average (0.46 against 1.06).
 
-**What the numbers do not show.** The three phyla are not the same kind of query set.
-Every Arthropoda and Cnidaria query is a Swiss-Prot entry, but 2,633 of the 3,655 Mollusca
-queries come from ConoServer and only 1,022 from Swiss-Prot. The phylum split reported here
-therefore also separates two query sources, and nothing in this notebook tells the two
-apart. On Mollusca a profile HMM reaches the regex's level as well (phmmer 1.76 against
-1.77), so what is at the ceiling on cone snails is not the cysteine spacing in particular.
+7. **The Mollusca loss is not an effect of where those queries came from.** Every
+   Arthropoda and Cnidaria query is a Swiss-Prot entry, while the Mollusca queries are
+   2,633 ConoServer entries and 1,022 Swiss-Prot ones, so the phylum contrast also
+   separates two query sources. Scored apart (section 3c), `cys2` k16 is behind the
+   slack-2 regex on both: -0.192 (-0.293 to -0.091) on the ConoServer queries and -0.547
+   (-0.692 to -0.400) on the Swiss-Prot ones, and the gap widens with k on both. The
+   Swiss-Prot part of Mollusca is the worse of the two, so the source cannot be what puts
+   `cys2` behind on cone snails.
+
+**What the numbers do not show.** On Mollusca a profile HMM reaches the regex's level as
+well (phmmer 1.76 against 1.77), so what is at the ceiling on cone snails is not the
+cysteine spacing in particular.
 
 The regex's number and kmerseek's are not quite the same measurement. kmerseek returns a
 nearly ranked list, where the group straddling place 10 holds 11 to 16 targets at the
@@ -778,9 +866,10 @@ for Cnidaria) were not reduced, so k12 is not scored.
   toxins in the top 10 over the regex, on 1,231 queries. Before it can be claimed it needs
   resampling by protein family rather than by query, because the lead may rest on a few
   large families.
-- Whether cone snails lose because they are cone snails or because 72% of their queries are
-  ConoServer entries rather than Swiss-Prot ones is open. Scoring the 1,022 Swiss-Prot
-  Mollusca queries on their own would separate the two.
+- Cone snails lose because they are cone snails, not because 72% of their queries are
+  ConoServer entries: scored on their own, the 1,022 Swiss-Prot Mollusca queries put
+  `cys2` further behind the regex than the ConoServer ones do. The query source is ruled
+  out as the explanation, and the phylum reading stands.
 - Cone snails behave as the published work predicts: the cysteine spacing alone is at the
   ceiling there, which is why Conus is a control with a known answer in any follow-up and
   not the place to look for a win.
