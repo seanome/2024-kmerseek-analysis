@@ -555,8 +555,9 @@ SCOPe40, different-fold hits per query at an E-value of 1, mid-p
 | 15,177 shuffled | hp_thomas_dill2, 16 | 0.71 | 0.65 |
 
 - Proteomes: all 12 searches are inside 0.5 to 2. Mouse gbmr4, which the overlap put at
-  2.23, is 1.63. The lowest values are yeast sdm12 at 0.51 and yeast hsdm17 and protein20
-  at 0.55. Mouse hsdm17 (Sherlock job 55733443, finished 2026-12-13) is 0.87 ± 0.07.
+  2.23, is 1.63. Yeast sdm12 is at the lower edge: 0.51 ± 0.02, and 0.4997 without the
+  one query that holds 28 of its 1,027 hits. The next lowest are yeast hsdm17 and
+  protein20 at 0.55. Mouse hsdm17 (Sherlock job 55733443, finished 2026-12-13) is 0.87 ± 0.07.
 - SCOPe40: hsdm17 misses on both query sets (0.45 real, 0.36 shuffled). The overlap
   missed only on shuffled (0.43). The other four are inside 0.5 to 2. So 16 of the 18
   searches meet the rule, the same count as the overlap (16 of 18), which misses mouse
