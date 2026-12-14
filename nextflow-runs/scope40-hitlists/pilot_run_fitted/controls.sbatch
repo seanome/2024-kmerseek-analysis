@@ -13,7 +13,7 @@
 #   KA_NULL   database (default, the pilot's index) or shuffled-dipeptide: what the
 #             calibration queries are; another null gets its own index
 #   PR_SAME   region (default), region-scaled, region-part-scaled, region-database or protein: where the search counts
-#             (region-part-scaled: the first name of region-length-scaled, kmerseek PR 175; the patched binary takes this name; uses the default index, so only its formula columns count)
+#             (region-part-scaled: the first name of region-length-scaled, kmerseek PR 175; the patched binary takes this name; files are written as pr_same_region-length-scaled; uses the default index, so only its formula columns count)
 #             (region-database: the region's counts with the database's composition; own index, as region-scaled)
 #             Pr(same), the chance that two positions match, from: the run's own matching
 #             residues, the same scaled by the overlap of the two proteins' compositions
@@ -85,6 +85,8 @@ esac
 out=$OUT/controls/$name.$QUERY_SET.$mode.null_$KA_NULL
 [ "$DATASET" = scope40 ] || out=$OUT/controls/$DATASET.$name.$QUERY_SET.$mode.null_$KA_NULL
 [ "$PR_SAME" = region ] || out=$out.pr_same_$PR_SAME
+# The patched binary takes the first name; write under the new one, which the figure scripts read.
+[ "$PR_SAME" = region-part-scaled ] && out=${out%.pr_same_$PR_SAME}.pr_same_region-length-scaled
 echo "$(date -Is) $out: $("$BIN" --version)"
 
 if [ ! -f "$idx/index.log" ]; then
