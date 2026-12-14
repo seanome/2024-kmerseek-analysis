@@ -501,8 +501,10 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
   smallest with the overlap (2.23 against 0.77), 2.5 times with the database composition
   (2.60 against 1.05) and 3.7 times with the default (1.49 against 0.40), so the second
   half of the rule fails on mouse too. With the overlap and the database composition,
-  hsdm17 does not rest on a few queries: its six largest queries hold 374 of 2,113 pairs
-  with the overlap and 295 of 2,590 with the database composition.
+  hsdm17 has some queries with many chance hits, but they do not decide the verdict:
+  queries with 20 or more chance hits at mid-p hold 506 of 2,113 pairs (12 queries, 24%)
+  with the overlap and 564 of 2,590 (17 queries, 22%) with the database composition.
+  Without those queries the values stay inside 0.5 to 2 (0.81 and 1.02).
 - Not done: all 20,600 human proteins as queries; a fit on shuffled sequences for the
   proteome databases.
 
