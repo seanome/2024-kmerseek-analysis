@@ -539,7 +539,7 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
 | mouse | gbmr4, 14 | 1.49 ± 0.03 | 2.23 ± 0.05 | 1.63 ± 0.03 |
 | mouse | dayhoff6, 9 | 0.55 ± 0.03 | 0.91 ± 0.05 | 0.65 ± 0.03 |
 | mouse | sdm12, 6 | 0.40 ± 0.02 | 0.77 ± 0.04 | 0.60 ± 0.03 |
-| mouse | hsdm17, 4 | 0.52 ± 0.04 | 1.06 ± 0.09 | still running (job 55733443) |
+| mouse | hsdm17, 4 | 0.52 ± 0.04 | 1.06 ± 0.09 | 0.87 ± 0.07 |
 | mouse | protein20, 4 | 0.76 ± 0.10 | 1.24 ± 0.14 | 1.09 ± 0.12 |
 
 SCOPe40, different-fold hits per query at an E-value of 1, mid-p
@@ -554,17 +554,22 @@ SCOPe40, different-fold hits per query at an E-value of 1, mid-p
 | 15,177 shuffled | hsdm17, 4 | 0.43 | 0.36 |
 | 15,177 shuffled | hp_thomas_dill2, 16 | 0.71 | 0.65 |
 
-- Proteomes: all 11 finished searches are inside 0.5 to 2. Mouse gbmr4, which the
-  overlap put at 2.23, is 1.63. The lowest values are yeast sdm12 at 0.51 and yeast
-  hsdm17 and protein20 at 0.55.
+- Proteomes: all 12 searches are inside 0.5 to 2. Mouse gbmr4, which the overlap put at
+  2.23, is 1.63. The lowest values are yeast sdm12 at 0.51 and yeast hsdm17 and protein20
+  at 0.55. Mouse hsdm17 (Sherlock job 55733443, finished 2026-12-13) is 0.87 ± 0.07.
 - SCOPe40: hsdm17 misses on both query sets (0.45 real, 0.36 shuffled). The overlap
-  missed only on shuffled (0.43). The other four are inside 0.5 to 2. So 15 of the 17
-  finished searches meet the rule, against 16 of 18 for the overlap.
+  missed only on shuffled (0.43). The other four are inside 0.5 to 2. So 16 of the 18
+  searches meet the rule, the same count as the overlap (16 of 18), which misses mouse
+  gbmr4 and shuffled SCOPe40 hsdm17 instead.
 - The largest value is 2.8 times the smallest on yeast (1.43 against 0.51) and 2.7 times
-  on the five finished mouse searches (1.63 against 0.60). As with every setting, the
-  second half of the rule (largest at most twice the smallest) fails.
-- The chance hits are not piled on a few queries. Queries with 20 or more chance hits at
-  mid-p hold 0 to 6% of all chance hits in every proteome search except mouse protein20.
-  There, 10 queries hold 28%, against 11 queries and 30% with the overlap and 22 queries
-  and 41% with the database composition.
+  on mouse (1.63 against 0.60). As with every setting, the second half of the rule
+  (largest at most twice the smallest) fails.
+- In most of these searches the chance hits are not piled on a few queries: queries with
+  20 or more chance hits at mid-p hold 0 to 6% of all chance hits in every proteome
+  search with this setting except mouse protein20 and mouse hsdm17. In mouse protein20,
+  10 queries hold 28%, against 9 queries and 31% with the default, 11 queries and 30%
+  with the overlap and 22 queries and 41% with the database composition. In mouse
+  hsdm17, 9 queries hold 18% (313 of 1,737 pairs), against 6 queries and 15% with the
+  default, 12 queries and 24% with the overlap and 17 queries and 22% with the database
+  composition. Without those 9 queries mouse hsdm17 is at 0.72 chance hits per query.
 
