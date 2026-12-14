@@ -27,7 +27,8 @@
 #SBATCH --output=cys-reduce.%j.log
 
 set -euo pipefail
-RUN=$SCRATCH/2024-kmerseek-analysis-cys-frameworks/nextflow-runs/cys-frameworks/run-phylum
+# RUN can be set with --export (scripts/submit_cys_reduce.py passes its --run).
+RUN=${RUN:-$SCRATCH/2024-kmerseek-analysis-cys-frameworks/nextflow-runs/cys-frameworks/run-phylum}
 IMG=$SCRATCH/apptainer_cache/docker.io-olgabot-kmerseek-2026-10-15-cys-frameworks-c39370c.img
 SCRIPT=${SCRIPT:-$RUN/reduced/reduce_cys_framework_hits.py}
 mkdir -p "$RUN/reduced"

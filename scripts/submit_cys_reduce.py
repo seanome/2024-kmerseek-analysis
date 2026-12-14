@@ -113,8 +113,8 @@ def main():
                     f"--mem={job['mem_gb']}G",
                     f"--time={job['minutes']}",
                     f"--chdir={args.run / 'reduced'}",
-                    f"--export=ALL,HITS_FILE={path.name},SCRIPT={reducer},"
-                    f"MAX_TIED_PAIRS={MAX_TIED_PAIRS}",
+                    f"--export=ALL,RUN={args.run.resolve()},HITS_FILE={path.name},"
+                    f"SCRIPT={reducer},MAX_TIED_PAIRS={MAX_TIED_PAIRS}",
                     str(sbatch),
                 ],
                 check=True,
