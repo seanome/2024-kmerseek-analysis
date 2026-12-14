@@ -16,7 +16,7 @@ Inputs
 
 The same files with pr_same_region-database hold `--pr-same-from region-database`: the
 run's own residues with the database's composition as the background. Those with
-pr_same_region-part-scaled hold `--pr-same-from region-part-scaled` (kmerseek PR 175):
+pr_same_region-length-scaled hold `--pr-same-from region-length-scaled` (kmerseek PR 175):
 the overlap raised to the proteins' share of the count. Only their formula scores are
 used, since they searched the default index, whose fit was made with `region`.
 
@@ -52,13 +52,13 @@ SCORES = {
 DEFAULT = "run's own residues (default)"
 SCALED = "run's own residues × the proteins' overlap"
 DATABASE = "run's own residues, database composition as background"
-PART_SCALED = "run's own residues × the overlap, only on the proteins' share"
+LENGTH_SCALED = "run's own residues × the overlap, fading as the run grows"
 # --pr-same-from value: legend name
-SETTINGS = {"region-scaled": SCALED, "region-part-scaled": PART_SCALED,
+SETTINGS = {"region-scaled": SCALED, "region-length-scaled": LENGTH_SCALED,
             "region-database": DATABASE}
-# region-part-scaled searches read the default index, whose fit was made with `region`,
+# region-length-scaled searches read the default index, whose fit was made with `region`,
 # so only its formula scores are its own (kmerseek PR 175).
-FORMULA_ONLY = {"region-part-scaled"}
+FORMULA_ONLY = {"region-length-scaled"}
 RULE = (0.5, 2.0)
 
 
@@ -122,7 +122,7 @@ def draw_panel(ax, rows: pl.DataFrame, title: str) -> None:
     for name, colour, marker, dy in (
         (DEFAULT, pf.GREY, "s", -0.3),
         (SCALED, pf.OKABE_ITO["blue"], "o", -0.1),
-        (PART_SCALED, pf.OKABE_ITO["reddish_purple"], "^", 0.1),
+        (LENGTH_SCALED, pf.OKABE_ITO["reddish_purple"], "^", 0.1),
         (DATABASE, pf.OKABE_ITO["vermillion"], "D", 0.3),
     ):
         part = rows.filter(pl.col("pr_same_from") == name)

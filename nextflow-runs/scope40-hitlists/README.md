@@ -506,25 +506,28 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
 - Not done: all 20,600 human proteins as queries; a fit on shuffled sequences for the
   proteome databases.
 
-#### Overlap on the proteins' share of the count only (`region-part-scaled`, 2026-12-13)
+#### Overlap that fades as the run grows (`region-length-scaled`, 2026-12-13)
 
 The overlap fixes ordinary regions but calls a low-complexity chance match significant:
 the DSPP decoy against TBC1D10B goes from a run E-value of 7.5 to 1.7e-4 (kmerseek
-PR 174). `--pr-same-from region-part-scaled` (kmerseek PR 175) applies the overlap only
-to the part of a region's count that comes from the two whole proteins. A region with A
+PR 174). `--pr-same-from region-length-scaled` (kmerseek PR 175) applies the overlap only
+to the part of a region's count that comes from the two whole proteins, so its effect fades
+as the region's agreeing positions grow. A region with A
 agreeing positions and alpha pseudo-counts gets the overlap raised to alpha / (A + alpha).
 That leaves the DSPP decoy at 3.9. The rule was set before these runs: 0.5 to 2 chance
 hits per query at mid-p.
 
 These searches ran with kmerseek at the pilot's source (seanome/kmerseek commit bb66e4f)
-plus `pilot_run_fitted/region_part_scaled.patch`. The patch holds the non-test lines of
+plus `pilot_run_fitted/region_part_scaled.patch`, under the setting's first name,
+`region-part-scaled`; the table files were renamed to the new name afterwards.
+The patch holds the non-test lines of
 kmerseek commit ec8bb66, and the binary was built on Sherlock in job 55732080. They read
 the default index, whose fit was made with `region`. So only the formula columns (run and
 mid-p) are this setting's own. Its fitted columns are left out of the tables.
 
 Chance hits per query at an E-value of 1, formula at mid-p, ± one standard error:
 
-| database | alphabet, k | default | overlap | overlap on the proteins' share |
+| database | alphabet, k | default | overlap | overlap fading with run length |
 |---|---|---|---|---|
 | yeast | hp_thomas_dill2, 16 | 0.86 ± 0.04 | 1.10 ± 0.06 | 0.87 ± 0.04 |
 | yeast | gbmr4, 14 | 1.31 ± 0.05 | 1.85 ± 0.06 | 1.43 ± 0.05 |
@@ -542,7 +545,7 @@ Chance hits per query at an E-value of 1, formula at mid-p, ± one standard erro
 SCOPe40, different-fold hits per query at an E-value of 1, mid-p
 (`tables/scope40_run_fitted_repair.tsv` and the `.shuffled.` counts files):
 
-| queries | alphabet, k | overlap | overlap on the proteins' share |
+| queries | alphabet, k | overlap | overlap fading with run length |
 |---|---|---|---|
 | 5,713 real | protein20, 4 | 0.74 | 0.65 |
 | 5,713 real | hsdm17, 4 | 0.54 | 0.45 |

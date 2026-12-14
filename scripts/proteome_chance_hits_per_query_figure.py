@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Does a run E-value of 1 mean one chance hit per query in every alphabet? (kmerseek PR 173;
-region-part-scaled from kmerseek PR 175)
+region-length-scaled from kmerseek PR 175)
 
 Queries: 2,000 human proteins, each shuffled so that its amino-acid pairs are kept
 (shuffle_fasta.py --shuffle-k 2 --seed 1). A shuffled protein has no relatives, so every
@@ -51,12 +51,12 @@ SCORES = {"run": "formula", "midp": "formula, mid-p"}
 DEFAULT = "run's own residues (default)"
 SCALED = "run's own residues × the proteins' overlap"
 DATABASE = "run's own residues, database composition as background"
-PART_SCALED = "run's own residues × the overlap, only on the proteins' share of the count"
+LENGTH_SCALED = "run's own residues × the overlap, fading as the run's agreeing positions grow"
 # --pr-same-from value ("" is the default): legend name, colour, marker, x offset
 SETTINGS = {
     "": (DEFAULT, pf.GREY, "s", -0.3),
     "region-scaled": (SCALED, pf.OKABE_ITO["blue"], "o", -0.1),
-    "region-part-scaled": (PART_SCALED, pf.OKABE_ITO["reddish_purple"], "^", 0.1),
+    "region-length-scaled": (LENGTH_SCALED, pf.OKABE_ITO["reddish_purple"], "^", 0.1),
     "region-database": (DATABASE, pf.OKABE_ITO["vermillion"], "D", 0.3),
 }
 RULE = (0.5, 2.0)
