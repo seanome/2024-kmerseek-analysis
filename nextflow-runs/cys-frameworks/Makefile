@@ -344,11 +344,12 @@ reduce-cys2: require-sherlock
 	python3 $(MAKEFILE_DIR)/../../scripts/submit_cys_reduce.py --alphabet cys2 \
 	  $(if $(REDUCE_KSIZES),--ksizes $(REDUCE_KSIZES)) $(if $(DRY),--dry-run)
 
-# On the Mac: the reduced tables, without the per-pair files (hundreds of MB to GB each).
+# On the Mac: the reduced tables, without the kmerseek per-pair files (hundreds of MB to GB
+# each). The regex per-pair files are kept: notebook 365 reads them.
 SHERLOCK_REDUCED ?= /scratch/users/olgabot/2024-kmerseek-analysis-cys-frameworks/nextflow-runs/cys-frameworks/run-phylum/reduced
 sync-reduced:
 	mkdir -p $(HOME)/data/cys-frameworks/phylum
-	rsync -av --partial --exclude='*.pairs.parquet' --exclude='*.log' --exclude='*.py' --exclude='*.sbatch' \
+	rsync -av --partial --include='*.regex.d*.pairs.parquet' --exclude='*.pairs.parquet' --exclude='*.log' --exclude='*.py' --exclude='*.sbatch' \
 	  sherlock-dtn:$(SHERLOCK_REDUCED)/ $(HOME)/data/cys-frameworks/phylum/
 
 # --- What is running --------------------------------------------------------------------
