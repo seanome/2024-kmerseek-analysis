@@ -12,8 +12,8 @@ whole-protein containment, and how many regions matched. It also writes the refe
 accessions, so the notebook can score against the same search space the searches saw.
 
 With `--top-n N` it also writes, per hit file, the pairs a notebook needs to count toxins
-in each query's top N: every pair in a score group (same best Poisson score and shared k-mer
-count) that starts before place N, so a tie that crosses place N is kept whole
+in each query's top N: every pair in a score group (same best region E-value and shared
+k-mer count) that starts before place N, so a tie that crosses place N is kept whole
 (`*.top<N>.parquet`), and per query the number of pairs and of pairs whose target is a
 toxin (`*.per_query_counts.parquet`). A full phylum run's pairs tables are hundreds of MB;
 these are what the laptop gets. It also writes one row per score group
@@ -44,6 +44,16 @@ HITS_NAME = re.compile(
     r"^(?P<level>[^.]+)\.(?P<clade>[^.]+)\.(?P<alphabet>[^.]+)\.k(?P<ksize>\d+)\.hits\.csv$"
 )
 
+# What a query's hits are ranked by: the region E-value, smallest first, then the number of
+# shared k-mers, largest first. The region Poisson score is kept as a column but nothing is
+# ranked on it: kmerseek clamps the Poisson probability at the smallest positive f64, so the
+# score stops at -log10(2.2250738585072014e-308) = 307.6526555685888 and 12 to 88 per cent of
+# a top-10 list carries that one value (scripts/cys_poisson_score_saturation.py). Decided
+# 2026-12-14: kmerseek 0.6.0 is cut from the five open PRs, which make region_evalue the run
+# E-value and leave the clamp alone, so the E-value is what claims rest on.
+RANK_KEY = ["best_region_evalue", "n_shared_kmers"]
+RANK_DESCENDING = [False, True]
+
 
 def reduce_hits(path: Path) -> pl.DataFrame:
     """One row per query and target accession, from one kmerseek hit file."""
@@ -54,7 +64,11 @@ def reduce_hits(path: Path) -> pl.DataFrame:
             pl.col("query_name").alias("query_id"),
             # Swiss-Prot header `sp|ACC|NAME ...`: the accession is the second field.
             pl.col("target_name").str.split("|").list.get(1).alias("target_accession"),
-            pl.col("region_evalue").cast(pl.Float64),
+            # A refused Karlin-Altschul fit comes back as `inf`. Make it null, so it sorts
+            # last and cannot be mistaken for a very poor but real E-value.
+            pl.when(pl.col("region_evalue").cast(pl.Float64).is_finite())
+            .then(pl.col("region_evalue").cast(pl.Float64))
+            .alias("region_evalue"),
             pl.col("region_ka_bits").cast(pl.Float64),
             pl.col("containment").cast(pl.Float64),
             pl.col("n_intersecting_hashes").cast(pl.Int64),
@@ -74,11 +88,15 @@ def reduce_hits(path: Path) -> pl.DataFrame:
             pl.col("query_poisson_pvalue").min().alias("query_poisson_pvalue"),
             pl.col("region_poisson_score").max().alias("best_region_poisson_score"),
             pl.col("region_length").max().alias("longest_region"),
-            # The residues of the best region by Poisson score, so the notebook can show
-            # what matched. Ties go to the longer region, then the earlier one in the file.
+            # The residues of the best region by E-value, so the notebook can show what
+            # matched. Ties go to the longer region, then the earlier one in the file.
             *[
                 pl.col(c)
-                .sort_by(["region_poisson_score", "region_length"], descending=True)
+                .sort_by(
+                    ["region_evalue", "region_length"],
+                    descending=[False, True],
+                    nulls_last=True,
+                )
                 .first()
                 .alias(f"best_{c}")
                 for c in ("region_subseq", "target_subseq", "moltype_seq")
@@ -99,24 +117,35 @@ def reduce_hits(path: Path) -> pl.DataFrame:
 
 def top_groups(pairs: pl.DataFrame, top_n: int) -> pl.DataFrame:
     """Pairs in the score groups that start before place `top_n` of their query's list."""
-    key = ["best_region_poisson_score", "n_shared_kmers"]
+    if pairs.height and pairs["best_region_evalue"].is_null().all():
+        raise SystemExit(
+            "every region E-value in this hit file is null, so there is no ranking to "
+            "take a top N from: search with a kmerseek that fits the region E-value "
+            "(0.6.0 or later) before reducing with --top-n"
+        )
     groups = (
-        pairs.group_by("query_id", *key)
+        pairs.group_by("query_id", *RANK_KEY)
         .agg(n_tied=pl.len())
-        .sort(["query_id", *key], descending=[False, True, True])
+        .sort(
+            ["query_id", *RANK_KEY],
+            descending=[False, *RANK_DESCENDING],
+            nulls_last=True,
+        )
         .with_columns(
             n_before=(pl.col("n_tied").cum_sum() - pl.col("n_tied")).over("query_id")
         )
         .filter(pl.col("n_before") < top_n)
     )
-    return pairs.join(groups, on=["query_id", *key], how="inner").sort(
-        "query_id", "n_before", "target_accession"
-    )
+    # join_nulls, because a pair whose E-value could not be fitted carries a null in the
+    # ranking key, and an ordinary join would drop it instead of putting it last.
+    return pairs.join(
+        groups, on=["query_id", *RANK_KEY], how="inner", join_nulls=True
+    ).sort("query_id", "n_before", "target_accession")
 
 
 def top_group_counts(top: pl.DataFrame, truth: set[str]) -> pl.DataFrame:
     """One row per score group of `top_groups`: pairs tied, toxin pairs, pairs ranked above."""
-    key = ["best_region_poisson_score", "n_shared_kmers"]
+    key = RANK_KEY
     return (
         top.with_columns(toxin=pl.col("target_accession").is_in(list(truth)))
         .group_by("query_id", *key, "n_before")
