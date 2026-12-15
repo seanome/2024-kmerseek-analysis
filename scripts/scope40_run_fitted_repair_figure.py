@@ -16,8 +16,9 @@ Inputs
 
 The same files with pr_same_region-database hold `--pr-same-from region-database`: the
 run's own residues with the database's composition as the background. Those with
-pr_same_region-length-scaled hold `--pr-same-from region-length-scaled` (kmerseek PR 175):
-the overlap raised to the proteins' share of the count. Only their formula scores are
+pr_same_region-length-scaled hold `--pr-same-from region-part-scaled` (kmerseek PR 175; the
+patched binary's name, which controls.sbatch writes under the old one): the overlap raised
+to the proteins' share of the count. Only their formula scores are
 used, since they searched the default index, whose fit was made with `region`.
 
 A search whose region-scaled files are missing (not finished) is left out.
