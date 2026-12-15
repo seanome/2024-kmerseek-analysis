@@ -45,10 +45,12 @@ params.reference_tag   = 'sprot2019_08'
 // running hmmscanSearch again. Unset: hmmscan runs, as before.
 params.hmmscan_dir     = null
 
-// kmerseek 0.6.0-rc1, built from seanome/kmerseek PR 178 (7fc7174). The 0.4.0-rc5 image
+// kmerseek 0.6.0-rc1-py: seanome/kmerseek PR 178 (7fc7174) built with
+// nextflow-runs/qfo-pfam-region-benchmark/Dockerfile, so it has python3, polars and zstd like
+// the 0.5.0 image. The 0.4.0-rc5 image
 // the first runs used was docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb;
 // to rerun with it, pass that as --kmerseek_image and --pr_same_from ''.
-params.kmerseek_image = 'docker.io/olgabot/kmerseek@sha256:98977313015c5894cf19108e8f70115ae1b336926b3cd6edfceb1394c037ff20'  // 0.6.0-rc1
+params.kmerseek_image = 'docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2'  // 0.6.0-rc1-py
 // How kmerseek counts Pr(same), the chance two positions fall in the same class, for its
 // E-values (kmerseek 0.6.0's --pr-same-from; region-length-scaled is its default). Passed to
 // index and search, and written into every index name, so an index built by an older kmerseek
