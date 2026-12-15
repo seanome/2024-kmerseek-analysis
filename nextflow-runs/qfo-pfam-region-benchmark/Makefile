@@ -2611,15 +2611,15 @@ watch-midi-plus-0.5:  watch
 attach-midi-plus-0.5: attach
 stop-midi-plus-0.5:   stop
 
-## run-midi-plus-0.6: run-midi-plus-0.5 with kmerseek 0.6.0-rc1, built from seanome/kmerseek
-## PR 178 (7fc7174) before the release. Same M05_MODE, M05_SET and M05_COMBOS. 0.6.0 gives a
+## run-midi-plus-0.6: run-midi-plus-0.5 with kmerseek 0.6.0-rc1-py, built from seanome/kmerseek
+## PR 178 (7fc7174) before the release with this folder's Dockerfile (python3, polars, zstd). Same M05_MODE, M05_SET and M05_COMBOS. 0.6.0 gives a
 ## region with no Karlin-Altschul E-value the run E-value times the step factor
 ## (region_evalue_source `run_step`) and counts Pr(same) by region-length-scaled, passed as
 ## --pr_same_from. Its own index store (kmerseek_index_0.6), because an exact index's name does
 ## not say which kmerseek built it or with which rule, and its own outdir (results-0.6-*), so
 ## nothing a 0.5 run stored is read. Every index is built again.
 ##   make run-midi-plus-0.6 M05_MODE=extend M05_SET=pilot
-M06_IMAGE   ?= docker.io/olgabot/kmerseek:0.6.0-rc1
+M06_IMAGE   ?= docker.io/olgabot/kmerseek:0.6.0-rc1-py
 M06_PR_SAME ?= region-length-scaled
 M06_INDEX   ?= $(M05_MAIN)/results/kmerseek_index_0.6
 M06_OUTDIR  ?= $(if $(m05_genome),$(M05_MAIN)/results-0.6-$(M05_MODE)-genome,$(M05_DATA)/midi-plus/results-0.6-$(M05_MODE)$(if $(m05_pilot),-pilot,))
