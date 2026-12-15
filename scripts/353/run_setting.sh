@@ -46,7 +46,8 @@ build_index() {
       --alphabet "$alphabet" --ksize "$k" \
       --extend-mismatch-penalty $penalty --extend-xdrop $xdrop 2>> "$idx/index.log"
   # A refused Karlin-Altschul fit still exits 0; record it, region_evalue then falls back
-  # to the run E-value (region_evalue_source says which each row used).
+  # to the run E-value, or from kmerseek 0.6.0 the run E-value times the step factor
+  # (region_evalue_source says which each row used: run, or run_step from 0.6.0).
   if grep -q 'Stored in the index for' "$idx/index.log"; then echo yes > "$idx/ka_fit_stored"; else echo no > "$idx/ka_fit_stored"; fi
   date > "$idx/done"
 }
