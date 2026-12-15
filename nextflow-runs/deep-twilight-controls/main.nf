@@ -73,6 +73,11 @@ process kmerseekArm {
 
     script:
     def arm = "${alphabet}.k${ksize}"
+    // The image here writes region_evalue_source "run" for regions with no Karlin-Altschul
+    // fit, and region_evalue is then region_run_evalue. kmerseek 0.6.0 (seanome/kmerseek
+    // PR 176) writes "run_step" and reports region_run_evalue times the step factor,
+    // (1 - Pr(same)) / ln(1 / Pr(same)). This note sits outside the script string so the
+    // task hash, and so -resume, is unchanged.
     """
     set -euo pipefail
     log=${arm}.log

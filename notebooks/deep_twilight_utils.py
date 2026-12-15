@@ -56,6 +56,33 @@ OUTCOME_TEXT = {
 
 HP_GROUPS = {"hp_pbotc_1st_ed2": ("ACFILMPVWY", "DEGHKNQRST")}
 
+#: kmerseek's region_evalue_source values for a Karlin-Altschul E-value.
+KA_SOURCES = ("ka", "ka_chain")
+#: region_evalue_source values for a region with no Karlin-Altschul E-value, and the bar
+#: label for each. kmerseek 0.5.x writes `run`: region_evalue is the run E-value.
+#: kmerseek 0.6.0 (seanome/kmerseek PR 176) writes `run_step`: region_evalue is the run
+#: E-value times the step factor, (1 - Pr(same)) / ln(1 / Pr(same)).
+RUN_SOURCES = {"run": "run length", "run_step": "run length\nx step factor"}
+
+
+def evalue_source_counts(km_calls: pl.DataFrame) -> tuple[int, int, str]:
+    """Count kmerseek calls whose E-value is Karlin-Altschul and whose is from the run.
+
+    Returns (Karlin-Altschul calls, run calls, bar label for the run calls). The label
+    names `run`, `run_step` or both, whichever the calls hold. Raises ValueError on a
+    source this module does not know, so a renamed label cannot drop to a count of 0."""
+    src = dict(km_calls.group_by("evalue_source").len().iter_rows())
+    unknown = set(src) - set(KA_SOURCES) - set(RUN_SOURCES)
+    if unknown:
+        raise ValueError(f"unknown evalue_source values: {sorted(unknown, key=str)}")
+    run_seen = [s for s in RUN_SOURCES if src.get(s, 0)] or ["run"]
+    label = "\n+ ".join(RUN_SOURCES[s] for s in run_seen)
+    return (
+        sum(src.get(s, 0) for s in KA_SOURCES),
+        sum(src.get(s, 0) for s in RUN_SOURCES),
+        label,
+    )
+
 
 def read_fasta(path: Path = FAMILY_FASTA) -> dict[str, str]:
     seqs, acc = {}, None
@@ -417,14 +444,9 @@ def fig_ka_fit_and_placement(
     a.set_xlabel("k values searched (n)")
     a.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
 
-    src = dict(km_calls.group_by("evalue_source").len().iter_rows())
-    b.bar(
-        [0, 1],
-        [src.get("ka", 0), src.get("run", 0)],
-        color=["#0072B2", "#E69F00"],
-        width=0.7,
-    )
-    b.set_xticks([0, 1], ["Karlin-\nAltschul", "run\nlength"])
+    n_ka, n_run, run_label = evalue_source_counts(km_calls)
+    b.bar([0, 1], [n_ka, n_run], color=["#0072B2", "#E69F00"], width=0.7)
+    b.set_xticks([0, 1], ["Karlin-\nAltschul", run_label])
     b.set_ylabel("kmerseek calls (n)")
     b.set_xlabel("E-value source")
 

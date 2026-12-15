@@ -4,7 +4,8 @@
     kmerseek search ... | filter_regions.py <max_evalue> <out.tsv.gz> <summary.tsv>
 
 A row is kept when region_evalue (the E-value kmerseek reports, Karlin-Altschul where the
-pair has a fit, else the run E-value; see region_evalue_source) is at most <max_evalue>.
+pair has a fit, else the run E-value; from kmerseek 0.6.0 the run E-value times the step
+factor; see region_evalue_source) is at most <max_evalue>.
 The largest cut-off notebook 353 reads is 10. kmerseek's own report filters have already
 run; nothing about the search changes here. Adapted from notebook 344's
 nextflow-runs/region-evalue-calibration/bin/filter_regions.py (PR 174). Standard library only.

@@ -273,7 +273,10 @@ md(r"""
 
 Every combination is searched with ungapped extension. Where the index could not fit the
 Karlin-Altschul constants, the regions are still extended (kmerseek PR #88) but get no
-`region_ka_evalue`, and their `region_evalue` is `region_run_evalue`.
+`region_ka_evalue`. Their `region_evalue` is `region_run_evalue` in the kmerseek this run
+used (a 0.5.x branch, `region_evalue_source` = `run`). From kmerseek 0.6.0 it is
+`region_run_evalue` times the step factor, (1 - Pr(same)) / ln(1 / Pr(same)), and
+`region_evalue_source` says `run_step`; panel b counts both.
 `region_ka_evalue` is left empty where the pair has no positive $\lambda$ (Karlin-Altschul
 scale), never filled with a number.
 """)
