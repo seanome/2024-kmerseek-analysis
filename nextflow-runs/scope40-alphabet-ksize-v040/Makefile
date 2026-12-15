@@ -305,10 +305,11 @@ stop-v050-controls-reversed:
 # kmerseek 0.6.0 (seanome/kmerseek PRs 174 to 178) changes the E-value of a region with no
 # Karlin-Altschul E-value to the run E-value times the step factor, (1 - Pr(same)) /
 # ln(1 / Pr(same)) (region_evalue_source `run_step`), and counts Pr(same) by
-# region-length-scaled. The image is built from PR 178 (7fc7174) before the release. Same
+# region-length-scaled. The image is built from PR 178 (7fc7174) before the release, with
+# ../qfo-pfam-region-benchmark/Dockerfile so it has python3 and polars, as 0.5.0 does. Same
 # searches and flags as run-v050-all-sbatch, in their own folders. The rule is in every index
 # name (main.nf indexName), so no 0.5.x index is read even if index_dir points at an old folder.
-V060_IMAGE := docker.io/olgabot/kmerseek:0.6.0-rc1
+V060_IMAGE := docker.io/olgabot/kmerseek:0.6.0-rc1-py
 V060_PR_SAME_FROM := region-length-scaled
 V060_ALL_ARGS = --kmerseek_image $(V060_IMAGE) --pr_same_from $(V060_PR_SAME_FROM) \
             --kmerseek_exact_flags true --results_tag v060 $(V050_KEEP_HITS) \
