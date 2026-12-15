@@ -30,6 +30,7 @@ params.pfam_hmm        = null   // Pfam 33.1 Pfam-A.hmm.gz
 params.outdir          = null
 params.index_cache     = null   // storeDir for kmerseek indexes, shared by the pilot and the full run
 params.hmm_cache       = null
+params.pilot_measured = "${projectDir}/assets/pilot_search_measured.csv"
 params.query_chunk_size = 2000  // the dark-set run's, so its measured search times carry over
 params.read_test_half  = false  // true only for the full run (Stop 3)
 params.only_alphabets  = ''     // comma list, for a smaller pilot; empty = every row of settings.tsv
@@ -181,7 +182,7 @@ def spectrumLoad(Path index_dir) {
 // queries. Memory is not scaled by queries: at hp_pbotc_1st_ed2 k29 the peak went from
 // 12.9 GB with 4 queries (smoke) to 18.6 GB with 440 (pilot), so the index dominates.
 PILOT_MEASURED = [:]
-file("${projectDir}/assets/pilot_search_measured.csv").readLines().drop(1).each { l ->
+file(params.pilot_measured).readLines().drop(1).each { l ->
     def c = l.split(',')
     PILOT_MEASURED["${c[0]}|${c[1]}|${c[2]}".toString()] = [gb: c[3] as double, min: c[4] as double, queries: c[5] as double]
 }
@@ -236,7 +237,7 @@ process kmerseekIndex {
     path reference
 
     output:
-    tuple val(alphabet), val(ksize), val(copt), path(indexName(alphabet, ksize))
+    tuple val(alphabet), val(ksize), val(copt), path("${indexName(alphabet, ksize)}")
 
     script:
     def idx = indexName(alphabet, ksize)

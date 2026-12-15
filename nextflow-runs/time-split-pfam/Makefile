@@ -113,11 +113,23 @@ smoke:
 # run drops the same five.
 SKIP_SETTINGS = funcgroups8:7,gbmr4:13,hsdm17:5,polarity4:11,dayhoff6:8
 
-pilot:
-	cd $(RUN_DIR) && mkdir -p launch-pilot && cd launch-pilot && \
-	  $(HEAD) HEAD_SESSION=nf280pilot HEAD_JOBNAME=nfdrv-280-pilot \
+# Read the earlier pilot trace before each launch; keep generated measurements and
+# the new Nextflow trace outside the earlier launch directory.
+PILOT_LAUNCH_DIR ?= $(RUN_DIR)/launch-pilot$(KM)
+PILOT_RESOURCE_TRACE ?= $(RUN_DIR)/launch-pilot/trace.pilot.txt
+PILOT_MEASURED = $(PILOT_LAUNCH_DIR)/pilot_search_measured.csv
+
+.PHONY: measure-pilot-resources
+measure-pilot-resources:
+	@test -s "$(PILOT_RESOURCE_TRACE)" || { echo "Missing pilot resource trace: $(PILOT_RESOURCE_TRACE)"; exit 1; }
+	mkdir -p $(PILOT_LAUNCH_DIR)
+	$(PY) $(MAKEFILE_DIR)/bin/pilot_search_measured.py $(PILOT_RESOURCE_TRACE) $(PILOT_MEASURED)
+
+pilot: measure-pilot-resources
+	cd $(PILOT_LAUNCH_DIR) && \
+	  $(HEAD) HEAD_SESSION=nf280pilot$(KM) HEAD_JOBNAME=nfdrv-280-pilot$(KM) \
 	  $(MAKEFILE_DIR)/../../scripts/nf-head bash -lc 'ml load biology nextflow && nextflow run $(NF_COMMON) \
-	    --settings $(RUN_DIR)/inputs/settings.tsv --skip_settings $(SKIP_SETTINGS) --inputs $(RUN_DIR)/inputs/pilot --outdir $(RUN_DIR)/results-pilot$(KM) --run_tag pilot --queue_size 100 -resume'
+	    --settings $(RUN_DIR)/inputs/settings.tsv --skip_settings $(SKIP_SETTINGS) --inputs $(RUN_DIR)/inputs/pilot --outdir $(RUN_DIR)/results-pilot$(KM) --pilot_measured $(PILOT_MEASURED) --run_tag pilot --queue_size 100 -resume'
 
 # Score the pilot searches that have finished, while the rest still run. Reads what the
 # pilot published to results-pilot$(KM)/ (kmerseek search outputs and their stats files, MMseqs2,
