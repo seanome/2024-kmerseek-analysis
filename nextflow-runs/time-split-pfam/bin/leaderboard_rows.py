@@ -248,7 +248,17 @@ def compute_rows(trace: Path, index_cache: Path | None, settings: pl.DataFrame) 
         )
     if index_cache is not None:
         for a, k in settings.select("alphabet", "ksize").iter_rows():
-            log = next(index_cache.glob(f"*.{a}.k{k}.kmerseek.rocksdb/index.log"), None)
+            # kmerseek 0.6.0 indexes carry their Pr(same) rule in the name (main.nf indexName).
+            log = next(
+                (
+                    p
+                    for pat in (".", ".pr-same-from-*.")
+                    for p in index_cache.glob(
+                        f"*.{a}.k{k}{pat}kmerseek.rocksdb/index.log"
+                    )
+                ),
+                None,
+            )
             if log is None:
                 continue
             stamps = [

@@ -45,7 +45,16 @@ params.reference_tag   = 'sprot2019_08'
 // running hmmscanSearch again. Unset: hmmscan runs, as before.
 params.hmmscan_dir     = null
 
-params.kmerseek_image = 'docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb'  // 0.4.0-rc5
+// kmerseek 0.6.0-rc1, built from seanome/kmerseek PR 178 (7fc7174). The 0.4.0-rc5 image
+// the first runs used was docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb;
+// to rerun with it, pass that as --kmerseek_image and --pr_same_from ''.
+params.kmerseek_image = 'docker.io/olgabot/kmerseek:0.6.0-rc1'
+// How kmerseek counts Pr(same), the chance two positions fall in the same class, for its
+// E-values (kmerseek 0.6.0's --pr-same-from; region-length-scaled is its default). Passed to
+// index and search, and written into every index name, so an index built by an older kmerseek
+// (which stores no rule and is searched as `region`) is never taken from the cache. '' passes
+// no flag and leaves it out of the name: only for images before 0.6.0, which lack the flag.
+params.pr_same_from = 'region-length-scaled'
 HMMER  = 'quay.io/biocontainers/hmmer@sha256:7a2b317b8d2fd3650b4924a8482cddeb940d4a0746c6a1501ff03ac1b7439e0c'
 MMSEQS = 'quay.io/biocontainers/mmseqs2@sha256:3503bfe576d560e550df2872af86a1ad1bcc1c06cfb7caadd3e7a95649f5f0ef'
 
@@ -198,6 +207,13 @@ def searchHours(String alphabet, int ksize, String arm, int attempt) {
     "${Math.min(first * (1 << (attempt - 1)), 24)}h".toString()
 }
 
+// The --pr-same-from flag, and the index-name segment that says which rule an index holds.
+def prSameFlag() { params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : '' }
+def indexName(alphabet, ksize) {
+    def rule = params.pr_same_from ? ".pr-same-from-${params.pr_same_from}" : ''
+    "${params.reference_tag}.${alphabet}.k${ksize}${rule}.kmerseek.rocksdb"
+}
+
 // splitFasta numbers its chunk files from 1 in file order: chunk.<n>.<ext>.
 def chunkNumber(f) {
     def m = (f.name =~ /^chunk\.(\d+)(\..*)?$/)
@@ -218,10 +234,10 @@ process kmerseekIndex {
     path reference
 
     output:
-    tuple val(alphabet), val(ksize), val(copt), path("${params.reference_tag}.${alphabet}.k${ksize}.kmerseek.rocksdb")
+    tuple val(alphabet), val(ksize), val(copt), path(indexName(alphabet, ksize))
 
     script:
-    def idx = "${params.reference_tag}.${alphabet}.k${ksize}.kmerseek.rocksdb"
+    def idx = indexName(alphabet, ksize)
     def xd  = xdropFor(copt)
     def nq  = kaQueriesFor(alphabet, ksize as int)
     """
@@ -229,7 +245,7 @@ process kmerseekIndex {
     stamp() { while IFS= read -r line; do printf '%(%Y-%m-%dT%H:%M:%S)T %s\\n' -1 "\$line"; done; }
     echo start | stamp | tee index.log
     kmerseek index --alphabet ${alphabet} --ksize ${ksize} --scaled 1 \\
-        --input ${reference} --output ${idx} \\
+        --input ${reference} --output ${idx} ${prSameFlag()} \\
         --extend-mismatch-penalty ${copt} --extend-xdrop ${xd} \\
         --ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${copt}.csv \\
         --kmer-stats-out ${idx}/spectrum.csv.gz 2>&1 | stamp | tee -a index.log
@@ -240,7 +256,7 @@ process kmerseekIndex {
     """
 
     stub:
-    def idx = "${params.reference_tag}.${alphabet}.k${ksize}.kmerseek.rocksdb"
+    def idx = indexName(alphabet, ksize)
     """
     mkdir -p ${idx}
     printf 'moltype,ksize,occurrences,n_kmers\\n${alphabet},${ksize},1,10\\n' | gzip -c > ${idx}/spectrum.csv.gz
@@ -269,7 +285,8 @@ process kmerseekSearch {
     def xd = xdropFor(copt)
     // --ka-queries 0: the E-value comes from the fit stored at index time for this penalty
     // and X-drop, or the search is refused (handled below).
-    def flags = arm == 'exact' ? '' :
+    // kmerseek 0.5 and later extend by default; penalty 0 keeps regions exact.
+    def flags = arm == 'exact' ? (params.pr_same_from ? '--extend-mismatch-penalty 0' : '') :
         "--extend-mismatch-penalty ${copt} --extend-xdrop ${xd} --ka-queries 0 " +
         "--chain-max-gap ${params.kmerseek_chain_max_gap} --chain-max-shift ${params.kmerseek_chain_max_shift}"
     // Nextflow runs this under `#!/bin/bash -ue`, so -e is on: without `set +e` a refused
@@ -280,7 +297,7 @@ process kmerseekSearch {
     set -uo pipefail
     set +e
     kmerseek search --alphabet ${alphabet} --ksize ${ksize} \\
-        --query ${chunk} --target ${index_dir} ${flags} \\
+        --query ${chunk} --target ${index_dir} ${flags} ${prSameFlag()} \\
         --threshold ${params.threshold} --min-shared-kmers ${params.min_shared_kmers} \\
         --max-query-pvalue ${params.max_query_pvalue} --min-region-score ${params.min_region_score} \\
         2> ${slug}.log \\
@@ -301,6 +318,11 @@ process kmerseekSearch {
         fi
     elif [ "\${status[2]}" -ne 0 ] || [ "\${status[3]}" -ne 0 ]; then
         exit 1
+    elif grep -q "Karlin-Altschul: no fit" ${slug}.log; then
+        # kmerseek 0.5 and later search on without a fit: the regions are extended and
+        # their region_evalue is the run E-value times the step factor. Kept, and the
+        # setting recorded as unfitted.
+        fit=no
     fi
     sleep 1  # let the wc in the process substitution finish writing
     rows=\$(zcat ${slug}.transfers.tsv.gz | tail -n +2 | wc -l)
