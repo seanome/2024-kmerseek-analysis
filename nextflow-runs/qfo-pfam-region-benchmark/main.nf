@@ -377,6 +377,13 @@ params.kmerseek_extend = false
 // --extend-mismatch-penalty 0. Builds before 0.4 do not know either flag, so this is off
 // unless a run target for a 0.5 image turns it on. It adds nothing to a command when off.
 params.kmerseek_exact_flags = false
+// How kmerseek 0.6.0 counts Pr(same), the chance two positions fall in the same class, for its
+// E-values (--pr-same-from; region-length-scaled is kmerseek's default). Passed to every
+// kmerseek index, calibrate and search call. '' passes no flag: images before 0.6.0 lack it.
+// The index name does not carry the rule, so a 0.6 run needs its own --kmerseek_index_cache
+// (the Makefile's run-midi-plus-0.6 uses kmerseek_index_0.6).
+params.pr_same_from = ''
+def prSameFlag() { params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : '' }
 params.kmerseek_extend_xdrop_per_penalty = 4
 params.kmerseek_ka_queries = 500
 // More fit queries for a large keyspace: 500 up to 30 bits per seed, doubling every 3 bits
@@ -1897,7 +1904,7 @@ process kmerseekIndex {
         --alphabet ${cli_flag} \\
         --ksize    ${ksize} \\
         --input    ${species_fasta} \\
-        --output   ${index_dir} \\
+        --output   ${index_dir} ${prSameFlag()} \\
         ${lc_flag} \\
         --kmer-stats-out ${spectrum} \\
         ${ka_flags} \\
@@ -2036,7 +2043,7 @@ process kmerseekSearch {
         --min-shared-kmers  ${params.min_shared_kmers} \\
         --max-query-pvalue  ${params.max_query_pvalue} \\
         --min-region-score  ${params.min_region_score} \\
-        ${ext_flags} ${exact_flag} \\
+        ${ext_flags} ${exact_flag} ${prSameFlag()} \\
         2>> ${log_file} \\
         | zstd -T2 -o ${out_zst}
     rc=(\${PIPESTATUS[@]})
@@ -2058,7 +2065,7 @@ process kmerseekSearch {
             --threshold         ${params.threshold} \\
             --min-shared-kmers  ${params.min_shared_kmers} \\
             --max-query-pvalue  ${params.max_query_pvalue} \\
-            --min-region-score  ${params.min_region_score} \\
+            --min-region-score  ${params.min_region_score} ${prSameFlag()} \\
             2>> ${log_file} \\
             | zstd -T2 -f -o ${out_zst}
         rc=(\${PIPESTATUS[@]})
@@ -2225,7 +2232,7 @@ process kmerseekExtendIndex {
     def pens = extendPenalties()
     def nq   = params.extra_encoded_ka_queries
     def more = pens.drop(1).collect { c ->
-        "kmerseek calibrate --target ${idx} --extend-mismatch-penalty ${c} " +
+        "kmerseek calibrate --target ${idx} ${prSameFlag()} --extend-mismatch-penalty ${c} " +
         "--extend-xdrop ${extraEncodedXdrop(c)} --ka-queries ${nq} " +
         "--ka-survival-out ${idx}/ka_survival.C${c}.csv 2>&1 | tee -a index.log"
     }.join('\n    ')
@@ -2233,7 +2240,7 @@ process kmerseekExtendIndex {
     set -euo pipefail
     kmerseek index \\
         --alphabet ${cli_flag} --ksize ${ksize} \\
-        --input  ${species_fasta} --output ${idx} \\
+        --input  ${species_fasta} --output ${idx} ${prSameFlag()} \\
         --extend-mismatch-penalty ${pens[0]} --extend-xdrop ${extraEncodedXdrop(pens[0])} \\
         --ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${pens[0]}.csv \\
         --kmer-stats-out ${idx}/spectrum.csv.gz 2>&1 | tee index.log
@@ -2275,7 +2282,7 @@ process kmerseekExtendSearch {
     set +e
     kmerseek search \\
         --alphabet ${cli_flag} --ksize ${ksize} \\
-        --query  ${human_fasta} --target ${index_dir} \\
+        --query  ${human_fasta} --target ${index_dir} ${prSameFlag()} \\
         --extend-mismatch-penalty ${penalty} --extend-xdrop ${extraEncodedXdrop(penalty)} \\
         --ka-queries 0 \\
         --chain-max-gap ${params.extra_encoded_chain_max_gap} \\
