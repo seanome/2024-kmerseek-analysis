@@ -362,7 +362,7 @@ process kmerseekIndex {
     tuple val(alphabet), val(ksize), val(penalties), path(fasta)
 
     output:
-    tuple val(alphabet), val(ksize), path(indexName(alphabet, ksize))
+    tuple val(alphabet), val(ksize), path("${indexName(alphabet, ksize)}")
 
     script:
     def idx  = indexName(alphabet, ksize)
