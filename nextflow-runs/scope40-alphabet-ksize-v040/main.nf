@@ -111,6 +111,13 @@ params.kmerseek_image = 'docker.io/olgabot/kmerseek:0.4.0-rc5'
 // flag for exact matching, so it stays off for the 0.4.0 image. The Makefile's v050 targets
 // turn it on together with the 0.5.0 image.
 params.kmerseek_exact_flags = false
+// How kmerseek 0.6.0 counts Pr(same), the chance two positions fall in the same class, for its
+// E-values (--pr-same-from; kmerseek's default is region-length-scaled). Passed to index,
+// calibrate and search, and written into every index name, so an index an older kmerseek built
+// (it stores no rule and is searched as `region`) is never taken from index_dir. '' (the
+// default here, for the 0.4.0 image above) passes no flag and leaves the name as it was. The
+// Makefile's v060 targets set it with the 0.6.0 image.
+params.pr_same_from = ''
 // Goes into the names of the collected tables (scope40_<tag>_auc.tsv), so a table says
 // which kmerseek version made it.
 params.results_tag = 'v040'
@@ -271,6 +278,13 @@ def timeFor(String process, String alphabet, int ksize, int attempt) {
     Math.min(48, (int) Math.ceil(Math.max(1.0d, h) * Math.pow(2, attempt - 1))) + 'h'
 }
 
+// The --pr-same-from flag, and the index name, which says which rule the index holds.
+def prSameFlag() { params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : '' }
+def indexName(alphabet, ksize) {
+    def rule = params.pr_same_from ? ".pr-same-from-${params.pr_same_from}" : ''
+    "scope40.${alphabet}.k${ksize}${rule}.kmerseek.rocksdb"
+}
+
 // ---- processes --------------------------------------------------------------------------
 
 // The SCOP labels of every domain, and the FASTA with each header cut to its domain id:
@@ -348,16 +362,16 @@ process kmerseekIndex {
     tuple val(alphabet), val(ksize), val(penalties), path(fasta)
 
     output:
-    tuple val(alphabet), val(ksize), path("scope40.${alphabet}.k${ksize}.kmerseek.rocksdb")
+    tuple val(alphabet), val(ksize), path(indexName(alphabet, ksize))
 
     script:
-    def idx  = "scope40.${alphabet}.k${ksize}.kmerseek.rocksdb"
+    def idx  = indexName(alphabet, ksize)
     def nq   = kaQueriesFor(alphabet, ksize as int)
     def first = penalties ? "--extend-mismatch-penalty ${penalties[0]} --extend-xdrop ${xdropFor(penalties[0])} " +
                             "--ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${penalties[0]}.csv"
                           : '--ka-queries 0'
     def more = penalties.drop(1).collect { c ->
-        "kmerseek calibrate --target ${idx} --extend-mismatch-penalty ${c} --extend-xdrop ${xdropFor(c)} " +
+        "kmerseek calibrate --target ${idx} ${prSameFlag()} --extend-mismatch-penalty ${c} --extend-xdrop ${xdropFor(c)} " +
         "--ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${c}.csv 2>&1 | tee -a ${idx}/index.log"
     }.join('\n    ')
     // One empty file per penalty a fit was tried for, whether a fit was stored or refused
@@ -367,7 +381,7 @@ process kmerseekIndex {
     set -euo pipefail
     mkdir -p ${idx}.tmp
     kmerseek index --alphabet ${alphabet} --ksize ${ksize} --scaled 1 \\
-        --input ${fasta} --output ${idx} ${first} 2>&1 | tee ${idx}.tmp/index.log
+        --input ${fasta} --output ${idx} ${prSameFlag()} ${first} 2>&1 | tee ${idx}.tmp/index.log
     mv ${idx}.tmp/index.log ${idx}/index.log && rmdir ${idx}.tmp
     ${more}
     ${tried}
@@ -380,8 +394,8 @@ process kmerseekIndex {
 
     stub:
     """
-    mkdir -p scope40.${alphabet}.k${ksize}.kmerseek.rocksdb
-    touch scope40.${alphabet}.k${ksize}.kmerseek.rocksdb/CURRENT
+    mkdir -p ${indexName(alphabet, ksize)}
+    touch ${indexName(alphabet, ksize)}/CURRENT
     """
 }
 
@@ -430,7 +444,7 @@ process searchAndScore {
     ${fitCheck}
     set +e
     kmerseek search --alphabet ${alphabet} --ksize ${ksize} \\
-        --query ${fasta} --target ${index} ${ext} \\
+        --query ${fasta} --target ${index} ${ext} ${prSameFlag()} \\
         --threshold ${params.threshold} --min-shared-kmers ${params.min_shared_kmers} \\
         --max-query-pvalue ${params.max_query_pvalue} --min-region-score ${params.min_region_score} \\
         2> ${slug}.log \\

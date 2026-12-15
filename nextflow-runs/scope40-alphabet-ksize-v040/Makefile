@@ -30,6 +30,11 @@
 #                               the real indexes of run-v050-all-sbatch; both can run at once
 #   make watch-v050-controls-shuffled / stop-v050-controls-shuffled
 #   make watch-v050-controls-reversed / stop-v050-controls-reversed
+#   make run-v060-all-sbatch    kmerseek 0.6.0-rc1: every search of the settings table, hit lists
+#                               kept, Pr(same) counted by region-length-scaled
+#   make run-v060-controls-shuffled-sbatch / run-v060-controls-reversed-sbatch   the 48 chance
+#                               controls of v050, on run-v060-all-sbatch's indexes
+#   make watch-v060-all / stop-v060-all, and watch-/stop-v060-controls-shuffled|reversed
 SHELL := /bin/bash
 MAKEFILE_DIR := $(abspath $(dir $(firstword $(MAKEFILE_LIST))))
 REPO_DIR     := $(abspath $(MAKEFILE_DIR)/../..)
@@ -85,7 +90,10 @@ NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile $(PROFILE) -resume \
         run-combine-lowk-sbatch run-combine-lowk-shuffled-sbatch watch-combine-lowk watch-combine-lowk-shuffled \
         v050-control-searches-listed \
         run-v050-controls-shuffled-sbatch watch-v050-controls-shuffled stop-v050-controls-shuffled \
-        run-v050-controls-reversed-sbatch watch-v050-controls-reversed stop-v050-controls-reversed
+        run-v050-controls-reversed-sbatch watch-v050-controls-reversed stop-v050-controls-reversed \
+        run-v060-all-sbatch watch-v060-all stop-v060-all \
+        run-v060-controls-shuffled-sbatch watch-v060-controls-shuffled stop-v060-controls-shuffled \
+        run-v060-controls-reversed-sbatch watch-v060-controls-reversed stop-v060-controls-reversed
 
 # ---- follow-up of notebook 277: k below k_min, and every search split by identity --------
 # The 16 alphabets whose best family or superfamily AUC (region_evalue; jaccard for exact)
@@ -292,6 +300,61 @@ watch-v050-controls-reversed:
 
 stop-v050-controls-reversed:
 	$(MAKE) stop $(V050_CTRL_REV_VARS)
+
+# ---- kmerseek 0.6.0-rc1: every search, and the chance controls --------------------------------
+# kmerseek 0.6.0 (seanome/kmerseek PRs 174 to 178) changes the E-value of a region with no
+# Karlin-Altschul E-value to the run E-value times the step factor, (1 - Pr(same)) /
+# ln(1 / Pr(same)) (region_evalue_source `run_step`), and counts Pr(same) by
+# region-length-scaled. The image is built from PR 178 (7fc7174) before the release. Same
+# searches and flags as run-v050-all-sbatch, in their own folders. The rule is in every index
+# name (main.nf indexName), so no 0.5.x index is read even if index_dir points at an old folder.
+V060_IMAGE := docker.io/olgabot/kmerseek:0.6.0-rc1
+V060_PR_SAME_FROM := region-length-scaled
+V060_ALL_ARGS = --kmerseek_image $(V060_IMAGE) --pr_same_from $(V060_PR_SAME_FROM) \
+            --kmerseek_exact_flags true --results_tag v060 $(V050_KEEP_HITS) \
+            --k_below 2 --k_below_alphabets $(BELOW_KMIN_ALPHABETS),$(V050_NEW_ALPHABETS) --min_seed_bits 15 \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
+V060_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v060
+V060_ALL_VARS = OUTDIR=$(V060_OUTDIR) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-all HEAD_JOBNAME=nfdrv-scope40-v060 HEAD_SESSION=scope40v060 \
+            HEAD_TIME=4-00:00:00
+
+run-v060-all-sbatch:
+	$(MAKE) run-sbatch $(V060_ALL_VARS) NF_ARGS="$(V060_ALL_ARGS)"
+
+watch-v060-all:
+	$(MAKE) watch $(V060_ALL_VARS)
+
+stop-v060-all:
+	$(MAKE) stop $(V060_ALL_VARS)
+
+# The v050 controls' 48 searches, on the indexes run-v060-all-sbatch built (run that first).
+V060_CTRL_ARGS = $(V060_ALL_ARGS) --index_dir $(V060_OUTDIR)/indexes --searches $(V050_CTRL_SEARCHES)
+V060_CTRL_SHUF_VARS = OUTDIR=$(V060_OUTDIR)-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-controls-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            HEAD_JOBNAME=nfdrv-scope40-v060-ctlshuf HEAD_SESSION=scope40v060ctlshuf
+V060_CTRL_REV_VARS = OUTDIR=$(V060_OUTDIR)-reversed \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-controls-reversed \
+            HEAD_JOBNAME=nfdrv-scope40-v060-ctlrev HEAD_SESSION=scope40v060ctlrev
+
+run-v060-controls-shuffled-sbatch: v050-control-searches-listed
+	$(MAKE) run-sbatch $(V060_CTRL_SHUF_VARS) NF_ARGS="$(V060_CTRL_ARGS) --shuffle_queries true \
+	  --shuffle_k $(SHUFFLE_K) --shuffle_seed $(SHUFFLE_SEED)"
+
+run-v060-controls-reversed-sbatch: v050-control-searches-listed
+	$(MAKE) run-sbatch $(V060_CTRL_REV_VARS) NF_ARGS="$(V060_CTRL_ARGS) --reverse_queries true"
+
+watch-v060-controls-shuffled:
+	$(MAKE) watch $(V060_CTRL_SHUF_VARS)
+
+stop-v060-controls-shuffled:
+	$(MAKE) stop $(V060_CTRL_SHUF_VARS)
+
+watch-v060-controls-reversed:
+	$(MAKE) watch $(V060_CTRL_REV_VARS)
+
+stop-v060-controls-reversed:
+	$(MAKE) stop $(V060_CTRL_REV_VARS)
 
 # ---- kmerseek 0.5.1: protein20 only -----------------------------------------------------------
 # 0.5.0 did not extend protein20 regions past their exact k-mer run (kmerseek PR 171), so no
