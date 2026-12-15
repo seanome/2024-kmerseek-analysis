@@ -136,10 +136,10 @@ def top_groups(pairs: pl.DataFrame, top_n: int) -> pl.DataFrame:
         )
         .filter(pl.col("n_before") < top_n)
     )
-    # join_nulls, because a pair whose E-value could not be fitted carries a null in the
+    # nulls_equal, because a pair whose E-value could not be fitted carries a null in the
     # ranking key, and an ordinary join would drop it instead of putting it last.
     return pairs.join(
-        groups, on=["query_id", *RANK_KEY], how="inner", join_nulls=True
+        groups, on=["query_id", *RANK_KEY], how="inner", nulls_equal=True
     ).sort("query_id", "n_before", "target_accession")
 
 
