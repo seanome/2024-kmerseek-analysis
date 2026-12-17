@@ -59,3 +59,12 @@ The RC1 source and alphabet checks passed inside the head allocation. The
 compute-node stub run completed all 192 tasks and produced exactly the expected
 504 filenames. The real Slurm workflow started afterward; searches had not yet
 started at this check.
+
+The first alphabet head subsequently failed after 10m40s: Slurm refused a
+submission with `QOSMaxSubmitJobPerUserLimit`. This was a submission rejection,
+not an out-of-memory failure. Nextflow cancelled the remaining tasks. Two
+completed batches produced empty hit CSVs. Limit this workflow to 20 outstanding
+Slurm tasks (previously 200); other workflows share the account limit. Resume
+with `NF_RESUME=1` to reuse completed work. The first trace and exit status are
+preserved before resuming. The completed batches peaked at 3.6 and 4.6 GB, below
+their 55 and 72 GB requests, so this repair changes concurrency, not task memory.

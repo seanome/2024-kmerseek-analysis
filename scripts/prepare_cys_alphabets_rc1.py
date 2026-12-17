@@ -157,7 +157,7 @@ params.restart_resources = new groovy.json.JsonSlurper().parse(new File(launchDi
 params.kmerseek_sha = '%s'
 params.pr_same_from = 'region-length-scaled'
 process.clusterOptions = ''
-executor.queueSize = 200
+executor.queueSize = 20
 process { withName: 'alphabetBatch' {
     maxForks = 200
     maxRetries = 0

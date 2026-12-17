@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LauncherTest(unittest.TestCase):
-    def run_mode(self, mode, failure=0):
+    def run_mode(self, mode, failure=0, resume=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             launch = root / "launch with spaces"
@@ -46,6 +46,7 @@ class LauncherTest(unittest.TestCase):
                 NF_SOCKET="unused",
                 NF=str(binary / "nextflow-test"),
                 NF_EXIT=str(failure),
+                NF_RESUME="1" if resume else "0",
                 CAPTURE=str(root / "arguments"),
             )
             result = subprocess.run(
@@ -86,6 +87,11 @@ class LauncherTest(unittest.TestCase):
                 "10",
             ],
         )
+
+    def test_resume_uses_nextflow_flag(self):
+        args = self.run_mode("cys2", resume=True)
+        self.assertEqual(args[-1], "-resume")
+        self.assertNotIn("--resume", args)
 
     def test_workflow_failure_is_preserved(self):
         self.run_mode("cys2", failure=23)

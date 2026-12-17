@@ -39,6 +39,9 @@ set --
 if [ "$mode" = cys2-pilot ]; then
  set -- --only Cnidaria --sample_non_toxins 20000 --queries_per_framework 10
 fi
+if [ "${NF_RESUME:-0}" = 1 ]; then
+ set -- "$@" -resume
+fi
 "${NF:-/share/software/user/open/nextflow/25.04.7/bin/nextflow}" run "$repo/nextflow-runs/cys-frameworks/main.nf" -profile sherlock -c "$launch/restart.config" --settings "$launch/settings.csv" --kmerseek_image "$image" --pr_same_from region-length-scaled --swissprot_fasta "$SCRATCH/data/cys-frameworks/uniprot_sprot.fasta.gz" --reference_entries "$SCRATCH/data/cys-frameworks/reference_entries.csv" --level phylum --outdir "$launch/results" "$@"
 if [ "$mode" = cys2-pilot ]; then
  python3 "$repo/scripts/cys-rc1/check-pilot.py" "$launch/results/kmerseek"

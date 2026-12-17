@@ -56,6 +56,7 @@ def test_grouping_preserves_every_setting_and_bounds_requests(tmp_path, monkeypa
             for c in prep.CLADES:
                 assert resources["phylum=%s %s batch%s" % (c, a, b)]["hours"] == 6 * n
     assert "alphabet_batches = true" in (tmp_path / "out/restart.config").read_text()
+    assert "executor.queueSize = 20" in (tmp_path / "out/restart.config").read_text()
     with pytest.raises(FileExistsError):
         prep.prepare(tmp_path, tmp_path / "out")
 
