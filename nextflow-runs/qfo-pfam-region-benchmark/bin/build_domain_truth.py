@@ -71,6 +71,7 @@ def load_domains(path: Path) -> pl.DataFrame:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--query-species", default="human")
     p.add_argument("--annotations", required=True, type=Path)
     p.add_argument("--truth-out", required=True, type=Path)
     p.add_argument("--map-outdir", required=True, type=Path)
@@ -81,16 +82,16 @@ def main():
     p.add_argument("--split-seed", type=int, default=20260818)
     args = p.parse_args()
 
-    summary = {}
+    summary = {"query_species": args.query_species}
 
-    human_path = args.annotations / "human_pfam_domains.parquet"
+    human_path = args.annotations / f"{args.query_species}_pfam_domains.parquet"
     if not human_path.exists():
         raise SystemExit(f"missing query-side annotations: {human_path}")
 
     human = load_domains(human_path)
     human = assign_split(human, args.split_by, args.holdout_fraction, args.split_seed)
     human.write_parquet(args.truth_out, compression="zstd")
-    summary["human_truth"] = {
+    summary[f"{args.query_species}_truth"] = {
         "n_domain_instances": human.height,
         "n_proteins": human["accession"].n_unique(),
         "n_pfam_families": human["pfam_id"].n_unique(),
@@ -108,7 +109,7 @@ def main():
     args.map_outdir.mkdir(parents=True, exist_ok=True)
     for path in sorted(args.annotations.glob("*_pfam_domains.parquet")):
         species = path.name.replace("_pfam_domains.parquet", "")
-        if species == "human":
+        if species == args.query_species:
             continue
         df = load_domains(path)
         df.write_parquet(args.map_outdir / f"{species}_domain_map.parquet", compression="zstd")
