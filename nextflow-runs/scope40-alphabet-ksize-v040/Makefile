@@ -30,6 +30,11 @@
 #                               the real indexes of run-v050-all-sbatch; both can run at once
 #   make watch-v050-controls-shuffled / stop-v050-controls-shuffled
 #   make watch-v050-controls-reversed / stop-v050-controls-reversed
+#   make run-v060-all-sbatch    kmerseek 0.6.0-rc1: every search of the settings table, hit lists
+#                               kept, Pr(same) counted by region-length-scaled
+#   make run-v060-controls-shuffled-sbatch / run-v060-controls-reversed-sbatch   the 48 chance
+#                               controls of v050, on run-v060-all-sbatch's indexes
+#   make watch-v060-all / stop-v060-all, and watch-/stop-v060-controls-shuffled|reversed
 SHELL := /bin/bash
 MAKEFILE_DIR := $(abspath $(dir $(firstword $(MAKEFILE_LIST))))
 REPO_DIR     := $(abspath $(MAKEFILE_DIR)/../..)
@@ -71,6 +76,7 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 # directory, not over the committed assets/resources_measured.tsv: on 2026-10-03 the
 # rewritten copy in the Sherlock clone blocked `git pull`.
 MEASURED    = $(LAUNCH_DIR)/resources_measured.tsv
+RESOURCE_PREP ?= measure-resources
 # Where measure-resources looks for earlier runs' traces, as well as in this clone's own runs
 # folder. A second clone of the repo has few runs of its own: point this at the runs folder of
 # the clone that did the earlier runs. If it is set and holds no trace, measure-resources stops.
@@ -85,7 +91,10 @@ NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile $(PROFILE) -resume \
         run-combine-lowk-sbatch run-combine-lowk-shuffled-sbatch watch-combine-lowk watch-combine-lowk-shuffled \
         v050-control-searches-listed \
         run-v050-controls-shuffled-sbatch watch-v050-controls-shuffled stop-v050-controls-shuffled \
-        run-v050-controls-reversed-sbatch watch-v050-controls-reversed stop-v050-controls-reversed
+        run-v050-controls-reversed-sbatch watch-v050-controls-reversed stop-v050-controls-reversed \
+        run-v060-all-sbatch watch-v060-all stop-v060-all \
+        run-v060-controls-shuffled-sbatch watch-v060-controls-shuffled stop-v060-controls-shuffled \
+        run-v060-controls-reversed-sbatch watch-v060-controls-reversed stop-v060-controls-reversed
 
 # ---- follow-up of notebook 277: k below k_min, and every search split by identity --------
 # The 16 alphabets whose best family or superfamily AUC (region_evalue; jaccard for exact)
@@ -293,6 +302,113 @@ watch-v050-controls-reversed:
 stop-v050-controls-reversed:
 	$(MAKE) stop $(V050_CTRL_REV_VARS)
 
+# ---- kmerseek 0.6.0-rc1: every search, and the chance controls --------------------------------
+# kmerseek 0.6.0 (seanome/kmerseek PRs 174 to 178) changes the E-value of a region with no
+# Karlin-Altschul E-value to the run E-value times the step factor, (1 - Pr(same)) /
+# ln(1 / Pr(same)) (region_evalue_source `run_step`), and counts Pr(same) by
+# region-length-scaled. The image is built from PR 178 (7fc7174) before the release, with
+# ../qfo-pfam-region-benchmark/Dockerfile so it has python3 and polars, as 0.5.0 does. Same
+# searches and flags as run-v050-all-sbatch, in their own folders. The rule is in every index
+# name (main.nf indexName), so no 0.5.x index is read even if index_dir points at an old folder.
+V060_IMAGE := docker.io/olgabot/kmerseek:0.6.0-rc1-py
+V060_PR_SAME_FROM := region-length-scaled
+V060_ALL_ARGS = --kmerseek_image $(V060_IMAGE) --pr_same_from $(V060_PR_SAME_FROM) \
+            --kmerseek_exact_flags true --results_tag v060 $(V050_KEEP_HITS) \
+            --k_below 2 --k_below_alphabets $(BELOW_KMIN_ALPHABETS),$(V050_NEW_ALPHABETS) --min_seed_bits 15 \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
+V060_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v060
+V060_ALL_VARS = OUTDIR=$(V060_OUTDIR) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-all HEAD_JOBNAME=nfdrv-scope40-v060 HEAD_SESSION=scope40v060 \
+            HEAD_TIME=4-00:00:00
+
+run-v060-all-sbatch:
+	$(MAKE) run-sbatch $(V060_ALL_VARS) NF_ARGS="$(V060_ALL_ARGS)"
+
+watch-v060-all:
+	$(MAKE) watch $(V060_ALL_VARS)
+
+stop-v060-all:
+	$(MAKE) stop $(V060_ALL_VARS)
+
+# The v050 controls' 48 searches, on the indexes run-v060-all-sbatch built (run that first).
+V060_CTRL_ARGS = $(V060_ALL_ARGS) --index_dir $(V060_OUTDIR)/indexes --searches $(V050_CTRL_SEARCHES)
+V060_CTRL_SHUF_VARS = OUTDIR=$(V060_OUTDIR)-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-controls-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            HEAD_JOBNAME=nfdrv-scope40-v060-ctlshuf HEAD_SESSION=scope40v060ctlshuf
+V060_CTRL_REV_VARS = OUTDIR=$(V060_OUTDIR)-reversed \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-controls-reversed \
+            HEAD_JOBNAME=nfdrv-scope40-v060-ctlrev HEAD_SESSION=scope40v060ctlrev
+
+run-v060-controls-shuffled-sbatch: v050-control-searches-listed
+	$(MAKE) run-sbatch $(V060_CTRL_SHUF_VARS) NF_ARGS="$(V060_CTRL_ARGS) --shuffle_queries true \
+	  --shuffle_k $(SHUFFLE_K) --shuffle_seed $(SHUFFLE_SEED)"
+
+run-v060-controls-reversed-sbatch: v050-control-searches-listed
+	$(MAKE) run-sbatch $(V060_CTRL_REV_VARS) NF_ARGS="$(V060_CTRL_ARGS) --reverse_queries true"
+
+watch-v060-controls-shuffled:
+	$(MAKE) watch $(V060_CTRL_SHUF_VARS)
+
+stop-v060-controls-shuffled:
+	$(MAKE) stop $(V060_CTRL_SHUF_VARS)
+
+watch-v060-controls-reversed:
+	$(MAKE) watch $(V060_CTRL_REV_VARS)
+
+stop-v060-controls-reversed:
+	$(MAKE) stop $(V060_CTRL_REV_VARS)
+
+# ---- masked cys2: pilot first, then five k-sizes in a separate output folder -----------------
+# cys_hp3 is already included as hp_pbotc_1st_ed_hpc3. Only cys2 is missing.
+# Mask all low-complexity k-mers in index and query; the unmasked C/non-C alphabet is unsafe.
+# No c_opt/c_max without measured kappa. This experiment covers exact and C=2 only.
+CYS2_KSIZES ?= 28
+CYS2_RESOURCE_ASKS ?= $(MAKEFILE_DIR)/assets/resources_cys2_pilot.tsv
+CYS2_PILOT_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v060-cys2-pilot
+CYS2_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v060-cys2
+CYS2_ARGS = --kmerseek_image $(V060_IMAGE) --pr_same_from $(V060_PR_SAME_FROM) \
+            --kmerseek_exact_flags true --results_tag v060-cys2 $(V050_KEEP_HITS) \
+            --settings $(MAKEFILE_DIR)/assets/settings_cys2.tsv --ksizes $(CYS2_KSIZES) \
+            --settings_only exact,c2 --remove_low_complexity true \
+            --cys2_resource_asks $(MEASURED) \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
+CYS2_PILOT_VARS = OUTDIR=$(CYS2_PILOT_OUTDIR) LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-cys2-pilot \
+            HEAD_JOBNAME=nfdrv-scope40-v060-cys2-pilot HEAD_SESSION=scope40v060cys2pilot
+CYS2_VARS = OUTDIR=$(CYS2_OUTDIR) LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-cys2 \
+            HEAD_JOBNAME=nfdrv-scope40-v060-cys2 HEAD_SESSION=scope40v060cys2
+
+.PHONY: run-v060-cys2-pilot-sbatch run-v060-cys2-sbatch measure-cys2-resources \
+        watch-v060-cys2-pilot stop-v060-cys2-pilot watch-v060-cys2 stop-v060-cys2
+
+# Recursive expansion inside the selected launch directory keeps resource paths correct.
+run-v060-cys2-pilot-sbatch:
+	$(MAKE) run-cys2-sbatch $(CYS2_PILOT_VARS) CYS2_KSIZES=28
+
+# Review the completed pilot, then supply documented first asks for all five k-sizes.
+# The pilot-only default asks file fails this preflight before a driver is submitted.
+run-v060-cys2-sbatch:
+	$(MAKE) run-cys2-sbatch $(CYS2_VARS) CYS2_KSIZES=12,16,20,24,28
+
+.PHONY: run-cys2-sbatch
+run-cys2-sbatch:
+	$(MAKE) run-sbatch RESOURCE_PREP=measure-cys2-resources NF_ARGS="$(CYS2_ARGS)"
+
+measure-cys2-resources:
+	@mkdir -p $(LAUNCH_DIR)
+	$(PYTHON) $(MAKEFILE_DIR)/tools/measure_cys2_resources.py \
+	  --asks $(CYS2_RESOURCE_ASKS) --ksizes $(CYS2_KSIZES) --out $(MEASURED) \
+	  $(if $(filter $(abspath $(TRACE_RUNS)),$(MAKEFILE_DIR)/runs),,--trace-runs $(TRACE_RUNS)) \
+	  --optional-trace-runs $(MAKEFILE_DIR)/runs
+
+watch-v060-cys2-pilot:
+	$(MAKE) watch $(CYS2_PILOT_VARS)
+stop-v060-cys2-pilot:
+	$(MAKE) stop $(CYS2_PILOT_VARS)
+watch-v060-cys2:
+	$(MAKE) watch $(CYS2_VARS)
+stop-v060-cys2:
+	$(MAKE) stop $(CYS2_VARS)
+
 # ---- kmerseek 0.5.1: protein20 only -----------------------------------------------------------
 # 0.5.0 did not extend protein20 regions past their exact k-mer run (kmerseek PR 171), so no
 # protein20 index got an E-value fit and every protein20 extension search of run-v050-all-sbatch
@@ -375,11 +491,11 @@ stub:
 	cd $(MAKEFILE_DIR)/runs/stub && $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile stub -stub-run \
 	  --outdir $(MAKEFILE_DIR)/runs/stub/out $(NF_ARGS)
 
-run: $(FASTA) measure-resources
+run: $(FASTA) $(RESOURCE_PREP)
 	mkdir -p $(LAUNCH_DIR)
 	cd $(LAUNCH_DIR) && $(NF_RUN)
 
-run-sbatch: $(FASTA) measure-resources
+run-sbatch: $(FASTA) $(RESOURCE_PREP)
 	@if squeue -u $$USER -h -o '%j' 2>/dev/null | grep -qx '$(HEAD_JOBNAME)'; then \
 	   echo "$(HEAD_JOBNAME) is already queued or running; make watch, or make stop"; exit 1; fi
 	mkdir -p $(LAUNCH_DIR)

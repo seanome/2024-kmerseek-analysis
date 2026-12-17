@@ -1,0 +1,5 @@
+# Separate masked cys2 experiment; the existing 23-alphabet settings do not change.
+# Only exact and C=2: no measured kappa is available for c_opt or c_max.
+# k=12,16,20,24,28 follows the masked cysteine searches, not the unmasked letter-share k_min.
+alphabet	k_min	k_max	n_ksizes	kappa	s2	c_min	c_min_x1.1	c_opt	c_max	c2	ksizes	k_source
+cys2	12	28	5							2.000	12,16,20,24,28	masked cysteine searches; use ksizes 12,16,20,24,28

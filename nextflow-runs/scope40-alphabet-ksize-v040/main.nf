@@ -111,6 +111,17 @@ params.kmerseek_image = 'docker.io/olgabot/kmerseek:0.4.0-rc5'
 // flag for exact matching, so it stays off for the 0.4.0 image. The Makefile's v050 targets
 // turn it on together with the 0.5.0 image.
 params.kmerseek_exact_flags = false
+// How kmerseek 0.6.0 counts Pr(same), the chance two positions fall in the same class, for its
+// E-values (--pr-same-from; kmerseek's default is region-length-scaled). Passed to index,
+// calibrate and search, and written into every index name, so an index an older kmerseek built
+// (it stores no rule and is searched as `region`) is never taken from index_dir. '' (the
+// default here, for the 0.4.0 image above) passes no flag and leaves the name as it was. The
+// Makefile's v060 targets set it with the 0.6.0 image.
+params.pr_same_from = ''
+// Masking stays off for the existing 23 alphabets.
+params.remove_low_complexity = false
+// Explicit first asks from masked cys2 history, never from another alphabet.
+params.cys2_resource_asks = ''
 // Goes into the names of the collected tables (scope40_<tag>_auc.tsv), so a table says
 // which kmerseek version made it.
 params.results_tag = 'v040'
@@ -184,7 +195,8 @@ def resolvePairs() {
         def added = ((kMin - below)..<kMin).findAll { k ->
             below > 0 && k > 0 && k * Math.log(alphabetClasses(row.alphabet)) / Math.log(2) >= (params.min_seed_bits as double)
         }
-        def ks = params.only_below_kmin ? added : added + ((kMin)..(row.k_max as int)).toList()
+        def ks = row.ksizes ? csvList(row.ksizes).collect { it as int } :
+            (params.only_below_kmin ? added : added + ((kMin)..(row.k_max as int)).toList())
         ks.findAll { k -> !wantK || k in wantK }
             .findAll { k -> !wantPairs || "${row.alphabet}:${k}".toString() in wantPairs }
             .collect { k -> [row.alphabet, k, settings.findAll { s, c -> keepSearch(k, s) }] }
@@ -241,6 +253,12 @@ def measured() {
 // Only completed tasks count: a memory kill says only "more than it asked", so a pair whose
 // own measurement was a kill falls back to the largest completed value.
 def askFor(String process, String alphabet, int ksize, String what, double floor, int attempt) {
+    if (alphabet == 'cys2') {
+        def row = cys2Ask(process, ksize)
+        // timeFor multiplies by two; time_h already contains a first ask.
+        double value = what == 'peak_gb' ? row.memory_gb as double : (row.time_h as double) / 2
+        return Math.min(what == 'peak_gb' ? 500 : 24, value * Math.pow(2, attempt - 1))
+    }
     def all = measured().collectEntries { key, rows -> [key, rows.findAll { it.evidence == 'completed' }] }
     def like = csvList(params.resources_like).collectEntries { it.tokenize(':') }
     def rows = all[process + '|' + alphabet] ?: (all[process + '|' + like[alphabet]] ?: [])
@@ -269,6 +287,33 @@ def askFor(String process, String alphabet, int ksize, String what, double floor
 def timeFor(String process, String alphabet, int ksize, int attempt) {
     double h = askFor(process, alphabet, ksize, 'realtime_h', 0.0, 1) * 2
     Math.min(48, (int) Math.ceil(Math.max(1.0d, h) * Math.pow(2, attempt - 1))) + 'h'
+}
+
+// The --pr-same-from flag, and the index name, which says which rule the index holds.
+def prSameFlag() { params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : '' }
+// Index takes a bool switch; search accepts an explicit bool value.
+def lowComplexityFlag(boolean indexing = false) {
+    params.remove_low_complexity ? '--remove-low-complexity' + (indexing ? '' : ' true') : ''
+}
+def cys2Ask(String process, int ksize) {
+    if (!params.remove_low_complexity) error 'cys2 requires --remove_low_complexity true'
+    if (!params.cys2_resource_asks) error 'cys2 requires --cys2_resource_asks from measure-cys2-resources'
+    def lines = file(params.cys2_resource_asks).readLines().findAll { it.trim() && !it.startsWith('#') }
+    def header = lines[0].split('\t') as List
+    def rows = lines.drop(1).collect { [header, it.split('\t', -1) as List].transpose().collectEntries { it } }
+    def matches = rows.findAll { it.process == process && it.alphabet == 'cys2' && (it.ksize as int) == ksize }
+    if (matches.size() != 1) error "need one masked cys2 resource ask for ${process} k${ksize}"
+    def row = matches[0]
+    double memory = row.memory_gb as double, hours = row.time_h as double
+    if (row.remove_low_complexity != 'true' || !row.source?.trim() ||
+        !(memory > 0 && memory <= 500) || !(hours > 0 && hours <= 48))
+        error "invalid masked cys2 resource ask for ${process} k${ksize}"
+    row
+}
+def indexName(alphabet, ksize) {
+    def rule = params.pr_same_from ? ".pr-same-from-${params.pr_same_from}" : ''
+    def mask = params.remove_low_complexity ? '.nolowcomplexity' : ''
+    "scope40.${alphabet}.k${ksize}${rule}${mask}.kmerseek.rocksdb"
 }
 
 // ---- processes --------------------------------------------------------------------------
@@ -338,7 +383,7 @@ process reverseQueries {
 }
 
 process kmerseekIndex {
-    tag "${alphabet}.k${ksize}"
+    tag "${alphabet}.k${ksize}${params.remove_low_complexity ? '.nolowcomplexity' : ''}"
     container params.kmerseek_image
     storeDir params.index_dir ?: "${params.outdir}/indexes"
     memory { askFor('kmerseekIndex', alphabet, ksize as int, 'peak_gb', 8, task.attempt) + ' GB' }
@@ -348,16 +393,16 @@ process kmerseekIndex {
     tuple val(alphabet), val(ksize), val(penalties), path(fasta)
 
     output:
-    tuple val(alphabet), val(ksize), path("scope40.${alphabet}.k${ksize}.kmerseek.rocksdb")
+    tuple val(alphabet), val(ksize), path("${indexName(alphabet, ksize)}")
 
     script:
-    def idx  = "scope40.${alphabet}.k${ksize}.kmerseek.rocksdb"
+    def idx  = indexName(alphabet, ksize)
     def nq   = kaQueriesFor(alphabet, ksize as int)
     def first = penalties ? "--extend-mismatch-penalty ${penalties[0]} --extend-xdrop ${xdropFor(penalties[0])} " +
                             "--ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${penalties[0]}.csv"
                           : '--ka-queries 0'
     def more = penalties.drop(1).collect { c ->
-        "kmerseek calibrate --target ${idx} --extend-mismatch-penalty ${c} --extend-xdrop ${xdropFor(c)} " +
+        "kmerseek calibrate --target ${idx} ${prSameFlag()} --extend-mismatch-penalty ${c} --extend-xdrop ${xdropFor(c)} " +
         "--ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${c}.csv 2>&1 | tee -a ${idx}/index.log"
     }.join('\n    ')
     // One empty file per penalty a fit was tried for, whether a fit was stored or refused
@@ -367,7 +412,7 @@ process kmerseekIndex {
     set -euo pipefail
     mkdir -p ${idx}.tmp
     kmerseek index --alphabet ${alphabet} --ksize ${ksize} --scaled 1 \\
-        --input ${fasta} --output ${idx} ${first} 2>&1 | tee ${idx}.tmp/index.log
+        --input ${fasta} --output ${idx} ${prSameFlag()} ${lowComplexityFlag(true)} ${first} 2>&1 | tee ${idx}.tmp/index.log
     mv ${idx}.tmp/index.log ${idx}/index.log && rmdir ${idx}.tmp
     ${more}
     ${tried}
@@ -380,13 +425,13 @@ process kmerseekIndex {
 
     stub:
     """
-    mkdir -p scope40.${alphabet}.k${ksize}.kmerseek.rocksdb
-    touch scope40.${alphabet}.k${ksize}.kmerseek.rocksdb/CURRENT
+    mkdir -p ${indexName(alphabet, ksize)}
+    touch ${indexName(alphabet, ksize)}/CURRENT
     """
 }
 
 process searchAndScore {
-    tag "${alphabet}.k${ksize}.${setting}"
+    tag "${alphabet}.k${ksize}${params.remove_low_complexity ? '.nolowcomplexity' : ''}.${setting}"
     container params.kmerseek_image
     publishDir "${params.outdir}/scores", mode: 'copy', pattern: '*.{auc.tsv,bands.tsv,log,fit.txt}'
     publishDir "${params.outdir}/pairs",  mode: 'copy', pattern: '*.pairs.parquet', enabled: params.publish_pairs
@@ -430,7 +475,7 @@ process searchAndScore {
     ${fitCheck}
     set +e
     kmerseek search --alphabet ${alphabet} --ksize ${ksize} \\
-        --query ${fasta} --target ${index} ${ext} \\
+        --query ${fasta} --target ${index} ${ext} ${prSameFlag()} ${lowComplexityFlag()} \\
         --threshold ${params.threshold} --min-shared-kmers ${params.min_shared_kmers} \\
         --max-query-pvalue ${params.max_query_pvalue} --min-region-score ${params.min_region_score} \\
         2> ${slug}.log \\
@@ -518,6 +563,10 @@ workflow {
         error "--shuffle_queries and --reverse_queries are both on: a run searches one query set, so turn one off"
     def pairs = resolvePairs()
     if (!pairs) error "no alphabet-ksize pair matches --alphabets/--ksizes/--pairs"
+    // Check before submitting any task; a missing ask cannot use a generic alphabet.
+    pairs.findAll { it[0] == 'cys2' }.each { a, k, settings ->
+        ['kmerseekIndex', 'searchAndScore'].each { p -> cys2Ask(p, k as int) }
+    }
     def produced = pairs.collectMany { a, k, settings -> settings.collect { st, c -> "${a}:${k}:${st}".toString() } }
     def missingSearches = csvList(params.searches) - produced
     if (missingSearches) error "--searches not in the settings table or k range: ${missingSearches.join(', ')}"
