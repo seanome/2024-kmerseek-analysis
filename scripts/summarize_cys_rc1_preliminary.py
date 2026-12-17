@@ -152,7 +152,7 @@ def summarize(run, queries, out):
                 )
             print(
                 filename,
-                "queries with toxin E<=1:",
+                "queries with toxin E<=10:",
                 below("toxin_e"),
                 "/",
                 cohort.height,
