@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 : "${SCRATCH:?}" "${SLURM_ARRAY_TASK_ID:?}" "${SLURM_JOB_ID:?}"
-repo=$(cd "$(dirname "$0")/../.." && pwd)
+repo=${SLURM_SUBMIT_DIR:?Submit from the source checkout root}
 base="$SCRATCH/2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark"
 runroot="$SCRATCH/qfo06-full-proteome-20261216"
 species=(mouse chicken zebrafish ciona fly worm yeast arabidopsis ecoli)
