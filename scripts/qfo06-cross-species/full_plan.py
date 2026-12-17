@@ -82,7 +82,8 @@ def prepare(repo,data,root,history,smoke=False,pilot=None,pilot_job=None,quota=N
         s=query_index[label]
         request=math.ceil(max(16,stats['history']['max_index_search_prior_ask_gb']*sizes[label]/sizes['human'])/8)*8
         if smoke:request=40
-        targets.append(dict(label=label,fasta=s['fasta'],fasta_sha256=sha(s['fasta']),
+        targets.append(dict(label=label,fasta=s['fasta'],fasta_sha256=sha(s['fasta']),fasta_bytes=sizes[label],
+            annotation_sha256=sha(s['annotation']) if Path(s['annotation']).exists() else None,
             memory_gb=request+8, index_gb=request, cpus=max(8,math.ceil((request+8)/26)),hours=6))
     # Limit the worst-case sum of predicted live intermediates, with space for indexes.
     max_large=max((j['peak_disk_gb'] for j in jobs if j['large']),default=1)

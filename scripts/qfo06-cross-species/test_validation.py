@@ -52,6 +52,19 @@ def valid(tmp_path):
     with (launch/'test.trace.txt').open('w') as f:
         w=csv.DictWriter(f,fieldnames=list(traces[0]),delimiter='\t');w.writeheader();w.writerows(traces)
     pl.DataFrame(metrics).write_parquet(result/'all_domain_metrics.parquet')
+    (result/'curves').mkdir()
+    curves=[]
+    for alphabet,k in check.SETTINGS.items():
+        variant=f'{alphabet}_k{k}_lcFalse'
+        for dedup in (False,True):
+            frame=pl.DataFrame(metrics).filter((pl.col('variant')==variant)&(pl.col('dedup_transfers')==dedup)).select(
+                'query_species','species','tool','truth_set','variant','dedup_transfers','split').with_columns(
+                    pl.lit(1.).alias('score_threshold'),pl.lit(1).alias('n_calls'),
+                    pl.lit(1.).alias('precision'),pl.lit(1.).alias('recall_reachable'),pl.lit(1.).alias('f1'))
+            suffix='.dedup' if dedup else ''
+            frame.write_parquet(result/'curves'/f'pfam.kmerseek.{variant}.human{suffix}.curve.parquet')
+            curves.append(frame)
+    pl.concat(curves).write_parquet(result/'all_domain_curves.parquet')
     return launch,data,registry
 
 

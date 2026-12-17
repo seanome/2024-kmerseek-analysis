@@ -10,6 +10,7 @@ root=${1:?Run directory required}
 pilot=${2:?Passed pilot directory required}
 pilot_job=${3:?Pilot job ID required}
 mode=${4:-full}
+wave=${5:-0}
 module load devel python/3.12.1 biology nextflow/25.04.7
 export NXF_OPTS='-Xms512m -Xmx4g -XX:ActiveProcessorCount=2'
 export TMPDIR="${L_SCRATCH_JOB:?}"
@@ -23,6 +24,10 @@ python3 "$repo/scripts/qfo06-cross-species/collect_history.py" > "$root/history.
 args=(--repo "$repo" --data "$base" --root "$root" --history "$root/history.json" --out "$root/plan.next.json")
 profile=()
 if [[ "$mode" == smoke ]]; then
+    if (( ${SLURM_CPUS_PER_TASK:-0} < 16 || ${SLURM_MEM_PER_NODE:-0} < 131072 )); then
+        echo 'Smoke mode requires sbatch --cpus-per-task=16 --mem=128G (or larger).' >&2
+        exit 1
+    fi
     args+=(--smoke)
     profile=(-profile smoke)
 elif [[ "$mode" == full ]]; then
@@ -32,22 +37,18 @@ else
     exit 1
 fi
 python3 "$repo/scripts/qfo06-cross-species/full_plan.py" "${args[@]}"
-python3 - "$root" <<'PY'
-import json,sys
-from pathlib import Path
-root=Path(sys.argv[1]);new=json.loads((root/'plan.next.json').read_text())
-if (root/'plan.json').exists():
- old=json.loads((root/'plan.json').read_text())
- for key in ('code_sha','settings','registry_sha256','image','smoke','pilot_validation_sha256'):
-  assert old[key]==new[key],f'Cannot resume with changed {key}'
-(root/'plan.next.json').replace(root/'plan.json')
-r=new['resource_summary']
-(root/'slots.config').write_text("process { withName: runSmallPair { maxForks = %d }; withName: runLargePair { maxForks = %d } }\n"%(r['small_slots'],r['large_slots']))
-PY
+python3 "$repo/scripts/qfo06-cross-species/waves.py" "$root" "$wave"
+launch="$root"
+if [[ "$mode" == full ]]; then launch="$root/waves/$wave"; fi
+cd "$launch"
 if [[ -f matrix.trace.txt ]]; then command cp matrix.trace.txt "matrix-${SLURM_JOB_ID}-previous.trace.txt"; fi
 /share/software/user/open/nextflow/25.04.7/bin/nextflow run "$repo/nextflow-runs/qfo-cross-species-matrix/main.nf" \
-    "${profile[@]}" -c "$root/slots.config" --plan "$root/plan.json" -resume
-python3 - "$root/matrix-summary.json" <<'PY'
+    "${profile[@]}" -c "$launch/slots.config" --plan "$launch/wave-plan.json" -resume
+python3 - "$launch/matrix-summary.json" <<'PY'
 import json,sys
 r=json.load(open(sys.argv[1]));assert r['passed'];print(r)
 PY
+
+if [[ "$mode" == full && "$wave" == 3 ]]; then
+    python3 "$repo/scripts/qfo06-cross-species/summarize_matrix.py" "$root/plan.json" "$root/pairs" "$root/matrix-summary.json"
+fi

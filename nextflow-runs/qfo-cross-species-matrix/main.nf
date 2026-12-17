@@ -33,7 +33,7 @@ process summarizeMatrix {
     path planJson
     output:
     path 'matrix-summary.json'
-    publishDir plan.root, mode: 'copy'
+    publishDir (plan.summary_dir ?: plan.root), mode: 'copy'
     script:
     """
     python3 '${plan.repo}/scripts/qfo06-cross-species/summarize_matrix.py' '${planJson}' . matrix-summary.json

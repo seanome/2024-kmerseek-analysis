@@ -145,7 +145,35 @@ def validate(launch, query, target, data, registry, settings=None, unscored=Fals
         expected_n = truth["n_domain_instances"] if row["split"] == "all" else truth["splits"][row["split"]]["n_instances"]
         assert row["n_truth_instances"] == expected_n
         assert row["n_target_map_instances"] == target_truth["n_domain_instances"]
+    validate_curves(result, query, target, settings)
     return save_report(launch, query, target, len(qlengths), counts, settings, metrics.height, "scored", traces, discard_calls)
+
+
+
+def validate_curves(result, query, target, settings):
+    required = {'query_species','species','tool','truth_set','variant','dedup_transfers','split',
+        'score_threshold','n_calls','precision','recall_reachable','f1'}
+    frames, paths = [], []
+    for alphabet, k in settings:
+        variant = f"{alphabet}_k{k}_lcFalse"
+        for dedup in (False, True):
+            suffix = '.dedup' if dedup else ''
+            path = result / 'curves' / f'pfam.kmerseek.{variant}.{target}{suffix}.curve.parquet'
+            frame = pl.read_parquet(path)
+            assert required <= set(frame.columns), f'Incomplete curve schema: {path}'
+            # Empty curves are valid when no calls passed the scoring filters.
+            if not frame.is_empty():
+                for column, value in dict(query_species=query,species=target,tool='kmerseek',
+                        truth_set='pfam',variant=variant,dedup_transfers=dedup).items():
+                    assert set(frame[column]) == {value}, f'Wrong curve identity: {path}'
+                assert set(frame['split']) <= {'all','selection','heldout'}
+            frames.append(frame);paths.append(path)
+    assert set((result/'curves').glob('*.curve.parquet')) == set(paths)
+    expected = pl.concat(frames, how='diagonal_relaxed')
+    aggregate = pl.read_parquet(result/'all_domain_curves.parquet')
+    assert set(aggregate.columns) == set(expected.columns), 'Aggregate curve schema differs'
+    columns = sorted(expected.columns)
+    assert aggregate.select(columns).sort(columns).equals(expected.select(columns).sort(columns)), 'Incomplete or changed aggregate curves'
 
 
 def save_report(launch, query, target, n_queries, counts, settings, metric_rows, scoring_status, traces, discard_calls=False):

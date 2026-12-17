@@ -31,7 +31,9 @@ def config(path,meta,index=False):
         entries=f"""withName: kmerseekSearch {{ cpus=4; memory='{meta['search_gb']} GB'; time='{meta['hours']}h'; maxForks=2 }}
 withName: scoreDomainCalls {{ cpus=2; memory='{meta['score_gb']} GB'; time='{meta['hours']}h'; maxForks=1 }}
 withName: domainIdentity {{ cpus=4 }}"""
-    path.write_text("process { executor='local'; clusterOptions=''; withName: '.*' { executor='local'; clusterOptions=''; errorStrategy='terminate' };\n"+entries+f"\n}}\nexecutor {{ name='local'; '$local' {{ cpus={max(4,meta['cpus']-4)}; memory='{allocated} GB' }} }}\n")
+    text=("process { executor='local'; clusterOptions=''; withName: '.*' { executor='local'; clusterOptions=''; errorStrategy='terminate' }\n"+entries+f"\n}}\nexecutor {{ name='local'; '$local' {{ cpus={max(4,meta['cpus']-4)}; memory='{allocated} GB' }} }}\n")
+    # ConfigParserV1 miscompiles multiple selector blocks on compact lines.
+    path.write_text(text.replace(';', '\n').replace('{ ', '{\n').replace(' }', '\n}'))
 
 def run_nf(plan,launch,query,target,settings,index_root,meta,entry=None):
     launch.mkdir(parents=True,exist_ok=True)
@@ -43,7 +45,7 @@ def run_nf(plan,launch,query,target,settings,index_root,meta,entry=None):
         '--cross_species','true','--query_species',query,'--target_species',target,
         '--kmerseek_image',plan['image'],'--kmerseek_combos',','.join(f'{a}:{k}' for a,k in settings),
         '--kmerseek_extend','true','--skip_baselines','true','--skip_multiqc','true','--skip_metapredict','true',
-        '--run_hmmscan','false','--swissprot_dat',str(launch/'NO_SWISSPROT'),
+        '--run_hmmscan','false','--allow_dead_arms','true','--swissprot_dat',str(launch/'NO_SWISSPROT'),
         '--qfo_dir',str(Path(plan['data'])/'qfo'),'--annotations',str(Path(plan['data'])/'annotations'),
         '--structures',str(launch/'NO_STRUCTURES'),'--outdir',str(launch/'results'),
         '--db_cache',str(launch.parent/'cache'),'--kmerseek_index_cache',str(index_root),

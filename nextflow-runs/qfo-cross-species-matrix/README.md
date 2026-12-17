@@ -8,4 +8,8 @@ The controller requires the 79-setting pilot's PASS record, matching job ID, imm
 
 The smoke profile runs four pairs with two settings: mouse to human, mouse to P. nodorum, P. nodorum to mouse, and P. nodorum to human. Its purpose is to exercise shared-index production and both missing-truth directions and repeated consumption of the human indexes on Sherlock. The full mode requires all 6,006 directed pairs and 79 settings. Final aggregation rejects missing or duplicate pair receipts.
 
+Four dependent controller waves partition the 78 target proteomes by FASTA size. Every target belongs to one wave, so its indexes are built once; the four waves cover all 6,006 pairs and 474,474 searches. Each controller has seven days. Wave summaries remain separate, and only the final controller can write the complete matrix summary. Resume refuses changed code, image, FASTA or Pfam truth. Queue delays or unexpectedly long tasks can still require a manual resume.
+
+The smoke allocation must explicitly request at least 16 CPUs and 128 GB. Retention validation reads every precision–recall curve and verifies the combined curve table before deleting intermediates. Valid empty curves remain valid for zero-hit searches.
+
 Written by Codex at Olga's request.

@@ -46,3 +46,54 @@ def test_index_receipt_rejects_settings_and_input_change(tmp_path):
     with pytest.raises(AssertionError):worker.verify_indexes(receipt,dict(plan,settings=[['protein20',8]]),meta)
     fa.write_text('>a\nACDF\n')
     with pytest.raises(AssertionError):worker.verify_indexes(receipt,plan,meta)
+
+
+@pytest.mark.parametrize('damage',['missing_aggregate','corrupt_aggregate','missing_arm','corrupt_arm','missing_rows'])
+def test_curves_required_before_cleanup(valid,damage):
+    import polars as pl
+    launch,data,registry=valid
+    path=launch/'results/all_domain_curves.parquet'
+    if damage.endswith('arm'):path=next((launch/'results/curves').glob('*.curve.parquet'))
+    if damage.startswith('missing_') and damage!='missing_rows':path.unlink()
+    elif damage.startswith('corrupt_'):path.write_text('broken parquet')
+    else:pl.read_parquet(path).slice(1).write_parquet(path)
+    with pytest.raises(Exception):check.validate(launch,'mouse','human',data,registry,discard_calls=True)
+    assert list((launch/'results/kmerseek').glob('*.regions.parquet'))
+    assert not (launch/'validation.json').exists()
+
+def test_waves_cover_all_pairs_once():
+    from waves import split
+    targets=[dict(label=str(i),fasta_bytes=(i+1)*100) for i in range(78)]
+    pairs=[dict(query=q['label'],target=t['label']) for q in targets for t in targets if q!=t]
+    plan=dict(targets=targets,pairs=pairs,root='/run',settings=list(range(79)))
+    waves=[split(plan,i) for i in range(4)]
+    actual=[(p['query'],p['target']) for w in waves for p in w['pairs']]
+    assert len(actual)==len(set(actual))==6006
+    assert sum(len(w['pairs'])*len(w['settings']) for w in waves)==474474
+    assert sum(p['query']=='77' or p['target']=='77' for w in waves for p in w['pairs'])==154
+    assert [split(dict(plan,targets=list(reversed(targets))),i)['pairs'] for i in range(4)]==[w['pairs'] for w in waves]
+
+
+def test_wave_resume_rejects_changed_truth():
+    from waves import freeze
+    plan=dict(code_sha='a',settings=[],registry_sha256='r',image='i',smoke=False,pilot_validation_sha256='p',
+        targets=[dict(label='x',fasta_sha256='f',annotation_sha256='t')])
+    freeze(plan,plan)
+    import copy
+    changed=copy.deepcopy(plan);changed['targets'][0]['annotation_sha256']='new'
+    with pytest.raises(AssertionError,match='Pfam'):freeze(plan,changed)
+
+
+def test_generated_config_parses_with_nextflow_parser(tmp_path):
+    import os, subprocess
+    java=Path('/opt/homebrew/opt/openjdk/bin/java')
+    jar=Path.home()/'.nextflow/framework/25.04.7/nextflow-25.04.7-one.jar'
+    if not java.exists() or not jar.exists():pytest.skip('Nextflow parser fixture is unavailable')
+    script=tmp_path/'parse.groovy'
+    script.write_text('import nextflow.config.parser.v1.ConfigParserV1\nfor (p in args) { new ConfigParserV1().parse(new File(p)) }\n')
+    files=[]
+    for index in (False,True):
+        path=tmp_path/f'{index}.config'
+        worker.config(path,dict(cpus=12,memory_gb=120,search_gb=40,score_gb=96,index_gb=40,hours=4),index)
+        files.append(str(path))
+    subprocess.run([str(java),'-cp',str(jar),'groovy.ui.GroovyMain',str(script),*files],check=True,capture_output=True,text=True)
