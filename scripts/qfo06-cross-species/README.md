@@ -63,3 +63,12 @@ A bounded mouse-to-human run tests all 79 settings and the retention path first.
 After all metrics and full region checks pass, the validator saves checksums of retained results. `discard_regions.py` verifies those checksums, records each region file's checksum and size, then removes only that run's region Parquets and compressed region CSVs. It retains indexes, timings, spectra, truth, calls, metrics, curves, logs and validation records. Changed retained outputs or foreign symlinks prevent deletion. Prepared records allow interrupted deletion to finish without requiring the searches again. The launcher refuses to restart a run whose cleanup was prepared; it must first be inspected using those records.
 
 This expanded launch and cleanup code was added after the two independent review rounds. It has local regression tests but has not had a third independent review. The full matrix still needs single-producer shared-index scheduling and support for the 154 pairs without two-sided Pfam truth.
+
+
+## Expanded submission, 2026-12-17
+
+![QfO validation and submission status](qfo-validation-progress.png)
+
+Sherlock preview job 56196901 completed successfully on source 0db101aa: 79 search settings, eight alphabet scoring groups, local executor, search concurrency two. Preview runs no searches. Expanded validation job **56196951** was then submitted from the same source with a 48-hour limit and was pending at the last check. Its directory is `$SCRATCH/qfo06-cross-species-79-pilot-20261217`. It has not yet passed runtime or retention validation. The full 6,006-pair matrix remains unsubmitted.
+
+The expanded validator, retention and sizing suite passed 19 tests. In addition to the preceding review checks, it rejects changed scores and foreign region symlinks before deletion, preserves final metrics, and resumes prepared deletion after interruption. The full matrix's 154 missing-truth pairs and shared-index producer scheduling are still implementation work, not scheduler jobs.
