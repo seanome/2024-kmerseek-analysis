@@ -397,7 +397,8 @@ measure-cys2-resources:
 	@mkdir -p $(LAUNCH_DIR)
 	$(PYTHON) $(MAKEFILE_DIR)/tools/measure_cys2_resources.py \
 	  --asks $(CYS2_RESOURCE_ASKS) --ksizes $(CYS2_KSIZES) --out $(MEASURED) \
-	  --trace-runs $(TRACE_RUNS) --trace-runs $(MAKEFILE_DIR)/runs
+	  $(if $(filter $(abspath $(TRACE_RUNS)),$(MAKEFILE_DIR)/runs),,--trace-runs $(TRACE_RUNS)) \
+	  --optional-trace-runs $(MAKEFILE_DIR)/runs
 
 watch-v060-cys2-pilot:
 	$(MAKE) watch $(CYS2_PILOT_VARS)

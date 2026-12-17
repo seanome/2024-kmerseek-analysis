@@ -229,3 +229,158 @@ def test_refresh_reads_only_masked_cys2_and_raises_asks(tmp_path):
     assert asks[("searchAndScore", 28)]["memory_gb"] == 75
     assert asks[("searchAndScore", 28)]["time_h"] == 6
     assert asks[("kmerseekIndex", 28)]["memory_gb"] == 128
+
+
+@pytest.mark.parametrize("exists", [False, True])
+def test_explicit_missing_or_empty_history_fails_before_output(tmp_path, exists):
+    history = tmp_path / "external-history"
+    if exists:
+        history.mkdir()
+    out = tmp_path / "asks.tsv"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(PIPELINE / "tools/measure_cys2_resources.py"),
+            "--asks",
+            str(PIPELINE / "assets/resources_cys2_pilot.tsv"),
+            "--ksizes",
+            "28",
+            "--out",
+            str(out),
+            "--trace-runs",
+            str(history),
+        ],
+        text=True,
+        capture_output=True,
+    )
+    assert result.returncode != 0
+    assert "no trace files in explicit --trace-runs" in result.stderr
+    assert not out.exists()
+
+
+def test_new_local_history_can_be_empty(tmp_path):
+    out = tmp_path / "asks.tsv"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(PIPELINE / "tools/measure_cys2_resources.py"),
+            "--asks",
+            str(PIPELINE / "assets/resources_cys2_pilot.tsv"),
+            "--ksizes",
+            "28",
+            "--out",
+            str(out),
+            "--optional-trace-runs",
+            str(tmp_path / "new-runs"),
+        ],
+        text=True,
+        capture_output=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert out.exists()
+    result = subprocess.run(
+        ["make", "-n", "measure-cys2-resources", "TRACE_RUNS=/external/history"],
+        cwd=PIPELINE,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert "--trace-runs /external/history" in result.stdout
+    assert f"--optional-trace-runs {PIPELINE}/runs" in result.stdout
+
+
+def write_resource_trace(path, rows):
+    with path.open("w") as handle:
+        writer = csv.writer(handle, delimiter="\t")
+        writer.writerow(
+            [
+                "process",
+                "tag",
+                "status",
+                "exit",
+                "peak_rss",
+                "realtime",
+                "memory",
+                "time",
+            ]
+        )
+        writer.writerows(rows)
+    return path
+
+
+@pytest.mark.parametrize("reverse_order", [False, True])
+def test_larger_completed_ask_supersedes_memory_kill(tmp_path, reverse_order):
+    rows = [
+        [
+            "searchAndScore",
+            "cys2.k28.nolowcomplexity.c2",
+            "FAILED",
+            "137",
+            "300 GB",
+            "1h",
+            "300 GB",
+            "4h",
+        ],
+        [
+            "searchAndScore",
+            "cys2.k28.nolowcomplexity.c2",
+            "COMPLETED",
+            "0",
+            "320 GB",
+            "2h",
+            "400 GB",
+            "8h",
+        ],
+    ]
+    if reverse_order:
+        rows.reverse()
+    trace = write_resource_trace(tmp_path / "trace.txt", rows)
+    asks = resources.refresh(
+        resources.read_asks(PIPELINE / "assets/resources_cys2_pilot.tsv", {28}), [trace]
+    )
+    assert asks[("searchAndScore", 28)]["memory_gb"] == 480
+    # A successful exact search says nothing about the extension search's failed ask.
+    rows[0 if reverse_order else 1][1] = "cys2.k28.nolowcomplexity.exact"
+    write_resource_trace(trace, rows)
+    with pytest.raises(ValueError, match="ceiling"):
+        resources.refresh(
+            resources.read_asks(PIPELINE / "assets/resources_cys2_pilot.tsv", {28}),
+            [trace],
+        )
+
+
+def test_larger_completed_time_supersedes_time_limit(tmp_path):
+    rows = [
+        [
+            "searchAndScore",
+            "cys2.k28.nolowcomplexity.c2",
+            "FAILED",
+            "140",
+            "30 GB",
+            "30h",
+            "64 GB",
+            "30h",
+        ],
+        [
+            "searchAndScore",
+            "cys2.k28.nolowcomplexity.c2",
+            "COMPLETED",
+            "0",
+            "30 GB",
+            "31h",
+            "64 GB",
+            "40h",
+        ],
+    ]
+    trace = write_resource_trace(tmp_path / "trace.txt", rows)
+    asks = resources.refresh(
+        resources.read_asks(PIPELINE / "assets/resources_cys2_pilot.tsv", {28}), [trace]
+    )
+    assert asks[("searchAndScore", 28)]["time_h"] == 46.5
+    rows[1][1] = "cys2.k28.nolowcomplexity.exact"
+    write_resource_trace(trace, rows)
+    with pytest.raises(ValueError, match="ceiling"):
+        resources.refresh(
+            resources.read_asks(PIPELINE / "assets/resources_cys2_pilot.tsv", {28}),
+            [trace],
+        )
