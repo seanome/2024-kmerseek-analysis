@@ -31,6 +31,7 @@ params.outdir          = null
 params.index_cache     = null   // storeDir for kmerseek indexes, shared by the pilot and the full run
 params.hmm_cache       = null
 params.pilot_measured = "${moduleDir}/assets/pilot_search_measured.csv"
+params.score_batch_rows = 10000000
 params.query_chunk_size = 2000  // the dark-set run's, so its measured search times carry over
 params.read_test_half  = false  // true only for the full run (Stop 3)
 params.only_alphabets  = ''     // comma list, for a smaller pilot; empty = every row of settings.tsv
@@ -502,7 +503,7 @@ process scoreTransfers {
     """
     python3 ${score_py} --kmerseek kmerseek --stats stats --mmseqs2 mmseqs2 --phmmer phmmer \\
         --hmmscan hmmscan --inputs ${inputs_dir} --reference ${reference_dir} \\
-        --settings ${settings} --query-chunk-size ${params.query_chunk_size} --out . ${params.read_test_half ? '--read-test-half' : ''}
+        --settings ${settings} --batch-rows ${params.score_batch_rows} --query-chunk-size ${params.query_chunk_size} --out . ${params.read_test_half ? '--read-test-half' : ''}
     """
 
     stub:

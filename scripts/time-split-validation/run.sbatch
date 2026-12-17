@@ -13,9 +13,9 @@ bin="$repo/nextflow-runs/time-split-pfam/bin"
 image="$SCRATCH/apptainer-cache/docker.io-olgabot-kmerseek@sha256-f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2.img"
 mkdir -p "$out"
 export TMPDIR="$L_SCRATCH_JOB"
-export NXF_OPTS='-Xms512m -Xmx4g -XX:ActiveProcessorCount=4'
-export POLARS_MAX_THREADS=4
-export APPTAINERENV_POLARS_MAX_THREADS=4
+export NXF_OPTS='-Xms512m -Xmx2g -XX:ActiveProcessorCount=1'
+export POLARS_MAX_THREADS=1
+export APPTAINERENV_POLARS_MAX_THREADS=1
 cd "$out"
 git -C "$repo" rev-parse HEAD > source-commit.txt
 "$nf" config -profile sherlock "$repo/nextflow-runs/time-split-pfam" > resolved-sherlock.config
@@ -26,7 +26,7 @@ apptainer exec --bind "$SCRATCH" "$image" python3 "$repo/scripts/time-split-vali
   --pilot_results "$SCRATCH/280-time-split/results-pilot-kmerseek0.6" \
   --inputs "$SCRATCH/280-time-split/inputs/pilot" \
   --reference_dir "$SCRATCH/280-time-split/inputs/reference" \
-  --validation_settings "$out/settings.tsv" --outdir "$out/results" --query_chunk_size 2000
+  --score_batch_rows 500000 --validation_settings "$out/settings.tsv" --outdir "$out/results" --query_chunk_size 2000
 apptainer exec --bind "$SCRATCH" "$image" python3 "$repo/scripts/time-split-validation/check.py" check --run "$SCRATCH/280-time-split" --out "$out" > comparison.json
 apptainer exec --bind "$SCRATCH" "$image" python3 "$bin/leaderboard_rows.py" \
   --scores "$out/results/scores" --inputs "$SCRATCH/280-time-split/inputs/pilot" \
