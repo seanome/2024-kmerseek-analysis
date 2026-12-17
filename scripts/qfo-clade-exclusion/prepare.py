@@ -1,4 +1,4 @@
-"""Prepare the order and class exclusions selected from the Swiss-Prot plan."""
+"""Prepare the order, class and subphylum exclusions selected from the Swiss-Prot plan."""
 
 import argparse
 import csv
@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-RANKS = ("order", "class")
+RANKS = ("order", "class", "subphylum")
 FIELDS = (
     "label",
     "query_taxid",
@@ -42,9 +42,9 @@ def lineage(taxid, nodes, merged=None):
     return result
 
 
-def make_rows(registry, nodes, names, expected=78, merged=None):
+def make_rows(registry, nodes, names, expected=78, merged=None, qfo_only=True):
     # Botryllus was added to the shared registry separately from QFO.
-    queries = [r for r in registry if r["proteome"].startswith("UP")]
+    queries = [r for r in registry if not qfo_only or r["proteome"].startswith("UP")]
     if len(queries) != expected:
         raise ValueError(f"Expected {expected} QFO proteomes; found {len(queries)}")
     for field in ("label", "proteome"):
@@ -66,7 +66,8 @@ def make_rows(registry, nodes, names, expected=78, merged=None):
                             query["label"],
                             taxid,
                             query["proteome"],
-                            f"{query['subdir']}/{query['proteome']}_{taxid}.fasta",
+                            query.get("staged_fasta")
+                            or f"{query['subdir']}/{query['proteome']}_{taxid}.fasta",
                             rank,
                             excluded or "",
                             names.get(excluded, ""),
@@ -93,6 +94,7 @@ def main():
     parser.add_argument("--nodes", type=Path, required=True)
     parser.add_argument("--merged", type=Path, required=True)
     parser.add_argument("--names", type=Path, required=True)
+    parser.add_argument("--swissprot-registry", type=Path)
     parser.add_argument("--outdir", type=Path, required=True)
     args = parser.parse_args()
     merged = {}
@@ -107,9 +109,23 @@ def main():
             nodes[int(fields[0])] = (int(fields[1]), fields[2])
     with args.registry.open() as handle:
         registry = list(csv.DictReader(handle, delimiter="\t"))
+    swiss = []
+    if args.swissprot_registry:
+        source = json.loads(args.swissprot_registry.read_text())
+        swiss = [
+            dict(
+                label=label,
+                taxon=r["taxon_id"],
+                proteome=r.get("qfo_proteome", label),
+                subdir=r.get("qfo_subdir", ""),
+                staged_fasta=r.get("staged_fasta", ""),
+            )
+            for label, r in source.items()
+            if isinstance(r, dict) and r.get("annotate_query")
+        ]
     wanted = set()
-    for row in registry:
-        if row["proteome"].startswith("UP"):
+    for row in registry + swiss:
+        if row in swiss or row["proteome"].startswith("UP"):
             wanted.update(lineage(int(row["taxon"]), nodes, merged).values())
     names = {}
     with args.names.open() as handle:
@@ -124,6 +140,14 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t")
         writer.writeheader()
         writer.writerows(rows)
+    if swiss:
+        swiss_rows = make_rows(
+            swiss, nodes, names, expected=len(swiss), merged=merged, qfo_only=False
+        )
+        with (args.outdir / "swissprot_exclusions.tsv").open("w") as handle:
+            writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t")
+            writer.writeheader()
+            writer.writerows(swiss_rows)
     summary = {
         "ranks": RANKS,
         "qfo_proteomes": len(rows) // len(RANKS),
@@ -133,12 +157,21 @@ def main():
             {r["excluded_taxid"] for r in rows if r["excluded_taxid"]}
         ),
         "unavailable_ranks": [r for r in rows if r["status"] != "planned"],
-        "status": "design_only_no_models_built_no_searches_run",
+        "status": "comparison_manifest_not_execution_status",
         "source_sha256": {
             key: checksum(getattr(args, key))
             for key in ("registry", "nodes", "names", "merged")
         },
     }
+    if swiss:
+        summary["swissprot_queries"] = len(swiss)
+        summary["swissprot_comparisons"] = len(swiss_rows)
+        summary["swissprot_comparisons_with_rank"] = sum(
+            r["status"] == "planned" for r in swiss_rows
+        )
+        summary["source_sha256"]["swissprot_registry"] = checksum(
+            args.swissprot_registry
+        )
     (args.outdir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(
         json.dumps(

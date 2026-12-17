@@ -1,76 +1,89 @@
-# QFO clade exclusions: order and class
+# Matched Pfam and Swiss-Prot clade exclusions
 
-Use **order and class** exclusions for each of the 78 QFO proteomes. Olga narrowed
-the original five-level Swiss-Prot plan to these two levels on 2026-12-17. The separately added Botryllus proteome is outside this experiment.
+Use **order, class and subphylum** for both experiments, as Olga requested on
+2026-12-17. Both manifests use the same NCBI taxonomy archive dated 2026-12-01.
+A missing rank stays unavailable; it is never replaced with phylum or another rank.
 
-The source is Claude's Swiss-Prot plan in
-[benchmark Methods, section 10](https://github.com/seanome/2024-kmerseek-analysis/blob/e210656edeec3ced906b4a123b22db573332ccd5/docs/benchmark_methods_headers.md#10-proteins-other-tools-find-nothing-for).
-That plan describes the five-level experiment as planned, not run, on 2026-12-03.
-The existing Swiss-Prot pipeline removed one named clade, normally the query's class.
+The original [Swiss-Prot plan, section 10](https://github.com/seanome/2024-kmerseek-analysis/blob/e210656edeec3ced906b4a123b22db573332ccd5/docs/benchmark_methods_headers.md#10-proteins-other-tools-find-nothing-for)
+proposed species, genus, family, order and class. The broader three-level plan here
+supersedes those settings for the new runs. The historical five-level examples remain
+in [examples.md](examples.md) to explain what each exclusion removes.
 
-## What is prepared
+## Shared comparisons
 
-`design/exclusions.tsv` contains all 156 requested comparisons. With the local NCBI
-2026-09-13 taxonomy snapshot, 153 have a defined rank, spanning 132 distinct excluded
-taxa. Three retain an explicit `unavailable_rank` status. `design/summary.json` lists them
-and records SHA-256 hashes of every input. The table is a design, not an execution log.
+- Pfam: all 78 QFO proteomes, 234 requested comparisons, 189 available, 146 distinct
+  excluded taxa. Missing: three class ranks and 42 subphylum ranks.
+- Swiss-Prot: preserve all 13 existing query organisms, including the separately added
+  organisms in its registry. There are 39 requested comparisons and 35 available.
+- `design/exclusions.tsv` and `design/swissprot_exclusions.tsv` identify each excluded
+  taxon, its rank, query FASTA, and availability. `design/summary.json` records input hashes.
+- Merged taxonomy IDs are resolved without changing original FASTA filenames.
+  Every exclusion includes all descendants, including subspecies and strains.
 
-Each exclusion removes all descendants of the selected order or class, including
-subspecies and strains. Merged taxonomy identifiers
-are resolved while the original QFO FASTA filename is retained. Missing ranks are never
-replaced with nearby ranks. Proteomes sharing an excluded taxon share a model key;
-model caches must additionally include training-data and software hashes.
+For mouse the levels are Rodentia, Mammalia and Craniata; for fruit fly, Diptera,
+Insecta and Hexapoda; for E. coli, Enterobacterales, Gammaproteobacteria and unavailable.
 
-## Training data still needed
+## Pfam workflow
 
-The local Pfam seed file has 30,134 families and 1,646,118 sequence regions.
-Of these regions, 517,357 have mapped group mnemonics beginning with `9`, and another
-16,058 have mnemonics absent from the local UniProt species list. These are counts of
-regions, not unique proteins. Only accession annotations (`AC`) occur in its per-sequence
-metadata. Do not use the mnemonic alone to decide whether a sequence is outside a clade.
+`main.nf` runs three visible stages: recover seed taxonomy, rebuild models after clade
+removal, and search query proteins. It uses HMMER 3.4 directly. This is the Pfam-only
+experiment, not a claim that every InterProScan member database has been retrained.
 
-For example, `A0A0D2IQE1_9EURO/415-535` has a class-level mnemonic, but its
-[UniProt accession](https://rest.uniprot.org/uniprotkb/A0A0D2IQE1.json)
-identifies *Fonsecaea multimorphosa* CBS 102226, taxon 1442371, sequence version 1.
-That lookup was checked on 2026-12-17. Recover and freeze accession-to-taxon mappings
-for every seed protein before training. Unknown mappings must stop a build; retaining
-them would allow excluded-clade training sequences into the models.
+The seed is pinned to Pfam 38.2. Its MD5 matches the official checksum:
+`7a37e1237d5d20c35b236c9f5a9ac797`. The NCBI archive SHA-256 is
+`1efbd2880906ec84aa120f803b381be4dbd310ffffaa6935c63f9d4e80df5d53`.
+The Slurm launcher downloads these public inputs and checks both hashes.
 
-## Execution design
+Training accessions are mapped through UniProt's direct-accession endpoint. Retired
+accessions use UniSave records matching the seed's sequence version. Archived entry
+versions, URLs and hashes are retained. A missing mapping or unknown taxonomy ID stops
+training. The live one-family check recovered all 151 seed accessions, including 21
+retired entries. `design/seed_taxonomy_audit.json` documents why short organism mnemonics
+alone are insufficient.
 
-1. Pin matching Pfam seed/model releases and taxonomy; establish exact taxonomy for
-   every seed accession. The local seed release is not yet confirmed.
-2. For each distinct excluded taxon, remove all descendant training sequences from
-   each seed alignment. Record the kept/removed membership and families left empty.
-3. Rebuild Pfam profile hidden Markov models from the retained alignments. Add an
-   unfiltered rebuilt control to separate rebuilding effects from clade removal.
-4. Validate detection thresholds using only retained clades. Original curated Pfam
-   thresholds are not automatically valid for modified models. Report raw scores
-   separately from thresholded annotations.
-5. Search each QFO proteome against its corresponding models. Preserve proteins with
-   no hits and families without remaining training examples in the denominators.
-6. Measure pilot time and memory on Sherlock before sizing the full experiment.
+An unfiltered rebuilt library is included as a control. Every family records retained
+and removed sequence counts; empty families are marked `no_training_sequences`.
+The original seed alignment and family definitions are retained, so this experiment
+does not remove every historical influence of the excluded clade on Pfam curation.
 
-This implements the requested exclusion design, not a complete retraining of
-InterProScan 6. InterProScan's member databases require separate training procedures.
-Pfam is the first proposed component; other components have not been rebuilt.
-If modified models are integrated into InterProScan 6, disable the Matches API so
-cached annotations from the original models cannot enter the experiment.
+Curated gathering thresholds are omitted from rebuilt models. Searches collect raw
+scores with reporting E-value 1000 and a fixed model-count search space within each run.
+These are **not calibrated annotations**. Threshold validation using retained clades is
+still required before reporting annotation accuracy.
 
-**No models have been trained and no search jobs have been launched.** This PR contains
-preparation and data checks only. Accession taxonomy, release pinning, model building,
-threshold validation, and integration with InterProScan remain unfinished.
+The default compatibility pilot uses the first 100 seed families and the first 1,000
+proteins of mouse, fruit fly and E. coli. It is not a biological benchmark result.
+Zero limits select all families or all query proteins; an empty labels string selects
+all manifest queries. Full execution must be sized from pilot traces first.
 
-## Reproduce the preparation
+`run-pilot.sh` refuses to run outside a Slurm allocation. It uses one allocation with
+four CPUs and a 12 GB local-executor budget, plus up to 2 GB for the Nextflow head.
+The first pilot request is four CPUs, 16 GB and four hours. There is no prior trace for
+this new training workflow; this is an initial conservative estimate, not a measured
+runtime or a guarantee of completion. Traces, report and timeline are enabled.
 
-Run from this directory with the repository's QFO registry and an NCBI taxdump:
+## Swiss-Prot ablation update
 
-```text
-python prepare.py --registry ../../nextflow-runs/qfo-pfam-region-benchmark/assets/qfo_species.tsv --nodes /path/to/nodes.dmp --names /path/to/names.dmp --merged /path/to/merged.dmp --outdir design
-python audit_seed_taxonomy.py --seed /path/to/Pfam-A.seed.gz --speclist /path/to/speclist.txt --output design/seed_taxonomy_audit.json
-python -m unittest discover -s . -v
-```
+`swissprot_plan.py` writes one registry and Nextflow configuration per requested rank.
+It preserves the existing query organisms, FASTA paths and other registry metadata.
+It replaces each row's `annotate_clade`, records the excluded taxon ID, and disables
+unavailable rows. Generated configurations use separate rank output directories.
 
-The scripts use only Python's standard library. The tests cover both levels,
-strain-to-order/class resolution, shared clades, missing ranks, merged IDs, cycles,
-unknown taxonomy IDs, duplicate proteomes, and an unexpected proteome count.
+These configurations target the existing `invertebrate-dark-set` pipeline, inspected
+at commit `f91bcee6` on `olgabot/dark-clade-06`. That workflow already accepts `--registry`
+and resolves each species' `annotate_clade`. Its sequence search settings are unchanged.
+Generate the configurations into a fresh launch directory and run there, with the
+existing Sherlock/resource settings. Do not reuse reference caches across different
+Swiss-Prot releases. The reference builder stops if a canonical clade name is absent
+from the flat-file lineage; resolve such a naming mismatch before a search.
+
+`design/swissprot/plan.json` lists all included and unavailable queries. The generated
+configuration files are prepared; no Swiss-Prot rerun is claimed here.
+
+## Validation
+
+Unit tests cover shared ranks, strains, merged IDs, missing ranks, taxonomy cycles,
+duplicate query rows, interleaved Stockholm alignments, exact clade removal, empty
+families, unresolved training accessions, registry preservation, and host-named viruses.
+Black and shell syntax checks are also run. The actual pilot status is recorded
+separately in `RUN_STATUS.md`; the comparison manifests are not execution logs.
