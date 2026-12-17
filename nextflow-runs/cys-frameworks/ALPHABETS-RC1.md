@@ -68,3 +68,9 @@ Slurm tasks (previously 200); other workflows share the account limit. Resume
 with `NF_RESUME=1` to reuse completed work. The first trace and exit status are
 preserved before resuming. The completed batches peaked at 3.6 and 4.6 GB, below
 their 55 and 72 GB requests, so this repair changes concurrency, not task memory.
+
+Resubmitted as **56173306** with `NF_RESUME=1`, from repair commit `6504c70b`.
+Nextflow 25.04.7 resolved `executor.queueSize = 20` on Sherlock. All 15 local
+tests and all four actual-launcher tests on Sherlock passed. The fresh
+resource preparation matched the original settings and per-task resources
+exactly before the repaired configuration was installed.
