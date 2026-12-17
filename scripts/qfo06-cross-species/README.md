@@ -1,3 +1,5 @@
+> Current status: [four full-run waves queued behind pilot and smoke validation](matrix-submission-20261217.md). Earlier sections retain their original pilot measurements.
+
 # All QfO cross-species benchmark
 
 The requested matrix contains 78 QfO proteomes and 6,006 directed query-target pairs. Both directions are included. Within-species pairs and the separately added Botryllus proteome are excluded.
@@ -50,7 +52,7 @@ The final local check passed 471 Python tests with one skip, both Groovy checks,
 
 Sherlock validation job 56195696 used 2.21 GiB peak RAM and checked 112,717,839 region rows across six searches. Every pair retained 156 metric rows. The query totals were 21,989 for mouse and 4,391 for E. coli. This validates the two-setting pilot; it does not validate the unbuilt full-run launcher or independently recompute the metric values.
 
-Olga selected all 79 settings for all 6,006 pairs (474,474 searches before reuse) and authorized removing validated region intermediates after saving scores and validation records. Indexes and final results are retained. The full run remains unsubmitted while the resource and cleanup path is prepared.
+Olga selected all 79 settings for all 6,006 pairs (474,474 searches before reuse) and authorized removing validated region intermediates after saving scores and validation records. Indexes and final results are retained. The full run is now queued behind successful pilot and smoke validation; see [current submission](matrix-submission-20261217.md).
 
 ## All-setting resource and retention check
 
@@ -62,13 +64,13 @@ A bounded mouse-to-human run tests all 79 settings and the retention path first.
 
 After all metrics and full region checks pass, the validator saves checksums of retained results. `discard_regions.py` verifies those checksums, records each region file's checksum and size, then removes only that run's region Parquets and compressed region CSVs. It retains indexes, timings, spectra, truth, calls, metrics, curves, logs and validation records. Changed retained outputs or foreign symlinks prevent deletion. Prepared records allow interrupted deletion to finish without requiring the searches again. The launcher refuses to restart a run whose cleanup was prepared; it must first be inspected using those records.
 
-This expanded launch and cleanup code was added after the two independent review rounds. It has local regression tests but has not had a third independent review. The full matrix still needs single-producer shared-index scheduling and support for the 154 pairs without two-sided Pfam truth.
+This expanded launch and cleanup code was added after the two independent review rounds. It has local regression tests but has not had a third independent review. The later matrix workflow implements shared-index scheduling and the missing-truth path; its separate two-round review and runtime gates are recorded in the [current submission](matrix-submission-20261217.md).
 
 
 ## Expanded submission, 2026-12-17
 
 ![QfO validation and submission status](qfo-validation-progress.png)
 
-Sherlock preview job 56196901 completed successfully on source 0db101aa: 79 search settings, eight alphabet scoring groups, local executor, search concurrency two. Preview runs no searches. Expanded validation job **56196951** was then submitted from the same source with a 48-hour limit and was pending at the last check. Its directory is `$SCRATCH/qfo06-cross-species-79-pilot-20261217`. It has not yet passed runtime or retention validation. The full 6,006-pair matrix remains unsubmitted.
+Sherlock preview job 56196901 completed successfully on source 0db101aa: 79 search settings, eight alphabet scoring groups, local executor, search concurrency two. Preview runs no searches. Expanded validation job **56196951** was then submitted from the same source with a 48-hour limit and was pending at the last check. Its directory is `$SCRATCH/qfo06-cross-species-79-pilot-20261217`. It has not yet passed runtime or retention validation. At that earlier check the full matrix was unsubmitted. It is now queued with dependencies; see the current submission below.
 
-The expanded validator, retention and sizing suite passed 19 tests. In addition to the preceding review checks, it rejects changed scores and foreign region symlinks before deletion, preserves final metrics, and resumes prepared deletion after interruption. The full matrix's 154 missing-truth pairs and shared-index producer scheduling are still implementation work, not scheduler jobs.
+The expanded validator, retention and sizing suite passed 19 tests. In addition to the preceding review checks, it rejects changed scores and foreign region symlinks before deletion, preserves final metrics, and resumes prepared deletion after interruption. The later shared-index workflow and its conditional full submissions are recorded in [matrix-submission-20261217.md](matrix-submission-20261217.md).
