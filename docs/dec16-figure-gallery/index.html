@@ -1,0 +1,339 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SCOPe40, Pfam and time-split — figure collection</title><style>*{box-sizing:border-box}body{margin:0;background:#fcfcfb;color:#171717;font:16px/1.5 Arial,sans-serif}header,main{max-width:1200px;margin:auto;padding:20px}h1{font-size:28px;margin:0}p{max-width:100ch}.controls{position:sticky;top:0;background:#f9f9f7;padding:12px 20px;z-index:2;border-bottom:1px solid #ccc;display:flex;gap:12px;align-items:center;flex-wrap:wrap}input,select,button,a{font:inherit}input{max-width:100%;width:260px}button{padding:4px 10px}a{color:#00638c}details.figure{border-bottom:1px solid #ccc;padding:12px 0;scroll-margin-top:140px}summary{cursor:pointer;font-weight:bold;overflow-wrap:anywhere}summary small{font-weight:normal;display:block;color:#555}figure{margin:12px 0}img{display:block;width:100%;height:auto;background:white}figcaption{padding:10px;border-left:3px solid #0072b2}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Arial}code{overflow-wrap:anywhere}.notice{border-left:4px solid #b77700;padding-left:12px}details[hidden]{display:none}.meta{font-size:13px;overflow-wrap:anywhere}@media(max-width:600px){header,main{padding:12px}.controls{gap:6px;padding:8px}h1{font-size:23px}}</style><header><h1>SCOPe40, midi-plus/Pfam and time-split</h1><p>Recovered notebook panels and saved reports, plus the new 0.6 comparisons. Every figure below is included at its original resolution. Search and filter the collection, or open any image separately.</p><p class="notice"><b>Versions matter.</b> Historical panels retain their original scoring rules. SCOPe40 notebook 277 includes reported-hit denominators in early sections, so those values must not be compared directly with the new database-relative scores. The new 0.6 Pfam run is a pilot. The 0.6 time-split pilot has no held-out test instances; it cannot provide a new test-recall figure.</p><details><summary>What is still unavailable for 0.6?</summary><p>SCOPe40 per-query curves, shuffled-query controls, combined-alphabet searches and E-value calibration were not generated for this comparison. Historical panels are shown below. A full nine-species Pfam run and a time-split held-out evaluation are also unavailable from these pilots. Missing results are not zero scores.</p></details></header><div class="controls"><label>Search <input id="search" type="search"></label><label>Analysis <select id="group"><option>All</option><option>SCOPe40</option><option>midi-plus / Pfam</option><option>Time-split</option></select></label><button id="expand">Expand all</button><button id="collapse">Collapse all</button><button id="download">Download shown TSV</button><span id="count" aria-live="polite"></span><details><summary>Help</summary>Search matches every word. j/k move between figures, Enter opens a focused figure, Escape collapses all. Images open at full resolution.</details></div><main><details class="figure" open data-group="SCOPe40" data-id="1"><summary>1. All alphabets: sorted by 0.6 fold score<small>SCOPe40 · New 0.5 / 0.6 comparison</small></summary><figure><a href="images/001-51de55044e2f.png"><img loading="lazy" src="images/001-51de55044e2f.png" alt="All alphabets: sorted by 0.6 fold score"></a><figcaption><pre>5,713 fixed queries. Database-relative sensitivity AUC. Settings selected by family score, unchanged across levels. Foldseek is a published search with adjusted denominators, not a new identical-database search.</pre><div class="meta">Source: docs/scope40-06-comparison/scope40_versions_by_alphabet.png<br>Source commit: New comparison in this PR<br>SHA-256: 51de55044e2f538cbc85004051af0dd6a1af06ced37d333ab05d237845c718ae</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="2"><summary>2. SCOPe40: 0.5, 0.6 and published Foldseek<small>SCOPe40 · New 0.5 / 0.6 comparison</small></summary><figure><a href="images/002-d830962a9fe9.png"><img loading="lazy" src="images/002-d830962a9fe9.png" alt="SCOPe40: 0.5, 0.6 and published Foldseek"></a><figcaption><pre>5,713 fixed queries. Database-relative sensitivity AUC. Settings selected by family score, unchanged across levels. Foldseek is a published search with adjusted denominators, not a new identical-database search.</pre><div class="meta">Source: docs/scope40-06-comparison/scope40_versions_foldseek.png<br>Source commit: New comparison in this PR<br>SHA-256: d830962a9fe9599ff44a10ff6ac146c1d5c34b01f33928e88506109788f15862</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="3"><summary>3. 1. Which searches returned a usable result<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/003-3f1f5f776e13.png"><img loading="lazy" src="images/003-3f1f5f776e13.png" alt="1. Which searches returned a usable result"></a><figcaption><pre>## 1. Which searches returned a usable result
+
+Each search has one status per score column. `ok`: the column ranked the hits and has an AUC.
+`nofit`: kmerseek refused the extension search because it could not fit the E-value
+statistics for that alphabet, k and C; the search returned nothing, so it has no AUC (it is not
+counted as 0 here). `constant`: the column has a single value for every hit, so it cannot rank;
+for `exact` searches this is always `region_evalue`, `region_ka_bits` and `region_n_chained`,
+which only extension fills in.
+
+The figure shows, for each alphabet and setting, the share of that alphabet&#x27;s k-sizes where
+kmerseek returned hits. A pale square means most k-sizes were refused. `funcgroups8` has no
+`c_opt` or `c_max` (no measured class agreement for it), drawn as a grey cross.</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell5:output1<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: 3f1f5f776e1351a927e98c4a7f730c76071a119ff51d704c208f18bc3b1c99a0</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="4"><summary>4. 2. Which score column ranks best<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/004-e99ec8e805cd.png"><img loading="lazy" src="images/004-e99ec8e805cd.png" alt="2. Which score column ranks best"></a><figcaption><pre>## 2. Which score column ranks best
+
+Every point is one search (one alphabet, k and setting). The x position is its family (left) or
+superfamily (right) AUC when hits are ranked by that column. Columns are sorted by their median
+over the extension searches (black bar). `exact` searches are drawn too, in black; three
+columns exist only with extension.
+
+A pair of hits with the same score can be ranked either way. The AUC here puts the false
+positive first in every tie (the lower bound). The table also gives the median gap to the
+other order, false positive last; where the gap is large, the column&#x27;s AUC depends on how ties
+fall rather than on the score.</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell7:output1<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: e99ec8e805cdfe9b8862baeaef4c7af30ea8d7b16b65ae8b7665acf5817ecdfa</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="5"><summary>5. 3. Best alphabet, k and setting, against FoldSeek and MMseqs2<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/005-1d1afccb00b2.png"><img loading="lazy" src="images/005-1d1afccb00b2.png" alt="3. Best alphabet, k and setting, against FoldSeek and MMseqs2"></a><figcaption><pre>## 3. Best alphabet, k and setting, against FoldSeek and MMseqs2
+
+Hits ranked by `region_evalue` (section 2&#x27;s choice). `exact` searches have no E-value, so they
+are ranked by `jaccard`, the column with the highest median family AUC among `exact` searches.
+Each small dot is one k and setting of that alphabet. The large dot is the alphabet&#x27;s best,
+labelled with its k and setting; a triangle on the label means that k is the lowest k run for
+that alphabet (its k_min).</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell9:output1<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: 1d1afccb00b2af05cb4ce226d5f189c8bc77bac39adfbafe5b7c6b5a0c325a50</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="6"><summary>6. 4. Sensitivity against k for the HP alphabets and protein20<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/006-ca983b1b6b0d.png"><img loading="lazy" src="images/006-ca983b1b6b0d.png" alt="4. Sensitivity against k for the HP alphabets and protein20"></a><figcaption><pre>## 4. Sensitivity against k for the HP alphabets and protein20
+
+The same ranking as section 3, family level, every k run. x is k (numeric), one line per
+setting. A grey cross on the x axis marks a k where kmerseek refused that setting (no E-value
+fit). Under each HP alphabet&#x27;s name are its residue classes as kmerseek defines them: H
+(hydrophobic), P (polar), and for `hp_lehninger_hpc3` a third class, C, for cysteine alone.</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell11:output1<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: ca983b1b6b0d36fd7bf08871a7c0ed7ed11369f9167e9ea7dc6bea298ad8445a</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="7"><summary>7. 5. Does extension beat exact matching?<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/007-c27922e32cde.png"><img loading="lazy" src="images/007-c27922e32cde.png" alt="5. Does extension beat exact matching?"></a><figcaption><pre>## 5. Does extension beat exact matching?
+
+One point per alphabet-ksize pair and extension setting: x is the family AUC of the `exact`
+search (ranked by `jaccard`), y the same pair&#x27;s AUC with extension (ranked by `region_evalue`).
+Above the grey diagonal, extension found more true positives before the first false positive.</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell13:output1<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: c27922e32cde9e8ef66b4f61211561ce1231aa4e9cbf5345ff99b368fe73ffdc</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="8"><summary>8. 6. Below k_min, on two scales<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/008-13c64ffe150f.png"><img loading="lazy" src="images/008-13c64ffe150f.png" alt="6. Below k_min, on two scales"></a><figcaption><pre>## 6. Below k_min, on two scales
+
+Section 3 left one question open: for 10 of 19 alphabets the best k was the lowest k run, so
+sensitivity might keep rising at smaller k. The follow-up run
+([PR 107](https://github.com/seanome/2024-kmerseek-analysis/pull/107), step 3, head job
+47646307, 2026-10-13, same image and settings) searched every alphabet-ksize pair of the first
+sweep again plus k_min − 1 and k_min − 2 for the 16 alphabets whose best family or superfamily
+AUC sat at k_min, never under 15 bits per k-mer (k × log2 classes): 1_520 searches, all
+scored. funcgroups8, gbmr4 and hp_pbotc_1st_ed2 were left out of the lower k-sizes: their best
+k was above k_min. This run also scores the class level and the database scale below, so
+sections 6-8 read it.
+
+**Two scales.** Sections 2-5 divide each query&#x27;s count by the true positives kmerseek
+*reported* for that query (as `eval_tsv_to_rocx` does). FoldSeek&#x27;s and MMseqs2&#x27;s `.rocx` files
+divide by every true positive in the database: for all 5_713 queries, sensitivity × (family
+size − 1) is a whole number. A query where kmerseek reports 2 of its 24 family members, both
+above the first false positive, scores 1.0 on the first scale and 2/24 on the second. Only
+the database scale (`auc_ref_db`) compares with the two tools. A smaller k reports more pairs,
+so it can lose on the first scale and win on the second.
+
+The rule was set before the run: if the best AUC below k_min beats the best at k_min to k_max
+for most alphabets, the best k moves down; otherwise section 3&#x27;s best k-sizes stand.
+
+The figure puts the two k ranges on one row per alphabet: a circle at the best AUC at k_min to
+k_max, a triangle at the best AUC below k_min, each labelled with its k. Top row: the
+reported-hits scale; bottom row: the database scale. A triangle to the right of its circle
+means the smaller k-sizes did better. Hits are ranked as in section 3.</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell15:output2<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: 13c64ffe150f17794f107c4182a1a280699adf3c2eb858669dd913cc018caf53</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="9"><summary>9. 7. Same scale as FoldSeek and MMseqs2, fold and class levels, and identity bands<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/009-61225c253075.png"><img loading="lazy" src="images/009-61225c253075.png" alt="7. Same scale as FoldSeek and MMseqs2, fold and class levels, and identity bands"></a><figcaption><pre>## 7. Same scale as FoldSeek and MMseqs2, fold and class levels, and identity bands
+
+**Data.** The 1_520 searches of section 6 (step 3, head job 47646307, 2026-10-13): every
+alphabet at k_min to k_max and, for 16 alphabets, k_min − 1 and k_min − 2. Query set and target
+database are the 15_177 SCOPe40 domains, as before. Every number is on the database scale
+(`auc_ref_db`, section 6), the scale FoldSeek&#x27;s and MMseqs2&#x27;s files use.
+
+**Two more levels.** Fold: true positive = same fold, different superfamily (as in section
+3). Class: true positive = same SCOP class, different fold; false positive = a different
+class. Neither tool&#x27;s file has a class level.
+
+**Identity bands.** Notebook 230&#x27;s USalign pairs of SCOPe40 domains, each scored in both
+directions, split by the share of identical residues over the structure-aligned columns. A
+pair counts when kmerseek ranks it above the query&#x27;s first false positive: the first
+different-fold hit, or for class pairs the first different-class hit. A tie counts against
+kmerseek.
+
+Decision: if any HP alphabet beats protein20 and the 12-letter alphabets in the under-20%
+band at some level, that level is where SCOPe40 can support the HP case; otherwise SCOPe40
+stays a protein20 result (section 3).</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell17:output1<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: 61225c25307503e7c388477182afae902ff80f67e1791484f0cb7f17a26c0d3a</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="10"><summary>10. The next figure shows, for pairs under 20% identity, the share each alphabet ranks above the<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/010-dbe0347a02f7.png"><img loading="lazy" src="images/010-dbe0347a02f7.png" alt="The next figure shows, for pairs under 20% identity, the share each alphabet ranks above the"></a><figcaption><pre>The next figure shows, for pairs under 20% identity, the share each alphabet ranks above the
+query&#x27;s first false positive, at its best k and setting for that pair class. One panel per
+pair class; the x axis of each panel is fitted to its own values. The table under it gives the
+counts behind each share, and the same share at every identity band.</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell19:output1<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: dbe0347a02f7b729523d999ffecb8588307f5b459a2168e31c5fdd56942ddfb9</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="11"><summary>11. 8. Chance control: the same searches with shuffled queries<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/011-1103b5c27c8c.png"><img loading="lazy" src="images/011-1103b5c27c8c.png" alt="8. Chance control: the same searches with shuffled queries"></a><figcaption><pre>## 8. Chance control: the same searches with shuffled queries
+
+Section 7 found one place where the coarse and HP alphabets lead: same-class pairs in a
+different fold, under 20% identity. Here every query is shuffled on its own, keeping its
+residue and dipeptide counts (so its H/P composition), and searched against the real
+database with 148 of the searches of section 7: each alphabet&#x27;s best family and superfamily k
+from section 3 and every HP alphabet at k_min to k_min + 2, with `exact`, `c_opt`, `c_max` and
+C = 2 (head jobs 47646678 and 47665023, 2026-10-13,
+seed 1, `scope40-lowcomplexity-null/bin/shuffle_fasta.py`). A shuffled query keeps its name and
+SCOP labels, so every pair it ranks above its first false positive is chance.
+
+Decision, written before the run: an alphabet&#x27;s lead at a level counts only if its real count
+is well above its shuffled count at the same search; a real count close to the shuffled count
+means the hits come from composition, not from the order of residues.
+
+The figure shows, under 20% identity, each alphabet&#x27;s search with the most real pairs above the
+first false positive (filled) and the same search on shuffled queries (open). That search was
+picked after seeing the real counts, which favours the real side.</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell21:output1<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: 1103b5c27c8ca1fa5ab0595edc3e41505ec25e6aa8bc4ebfb5595530a697b6c1</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="12"><summary>12. 9. Combining alphabets<small>SCOPe40 · Historical 0.4</small></summary><figure><a href="images/012-c74e699c8134.png"><img loading="lazy" src="images/012-c74e699c8134.png" alt="9. Combining alphabets"></a><figcaption><pre>## 9. Combining alphabets
+
+Earlier tests on the Pfam domain benchmark found that no combination of alphabet-ksize pairs beat
+the single best one (notebooks 261-264). Here the question is asked on SCOPe40: do different
+alphabets find different true pairs, so that a combined list finds more than any one search?
+
+**Data.** Eight searches, kept with their pair tables and combined in one step
+(`bin/combine_alphabets.py`; head jobs 47932901 with real queries and 47932904 with the
+dipeptide-shuffled queries of section 8, 2026-10-15): hsdm17 k5, mmseqs12 k6, dayhoff6 k8, sdm12
+k7, protein20 k5, uniprot18 k5 and wwmj5 k9 at `c_max`, and hp_thomas_dill2 k18 at C = 2. These
+were each alphabet&#x27;s best at k_min or above, chosen before section 6 showed that smaller k does
+better on the database scale.
+
+**Methods**, all scored with the same code as a single search:
+
+- *best of N*: a pair&#x27;s smallest `region_evalue` over the eight searches;
+- *rank fusion*: the sum over searches of 1 / (60 + the pair&#x27;s rank in that search&#x27;s list for
+  the query), reciprocal rank fusion;
+- *union of single-search true hits* (stored as `union_upper_limit`): a true pair counts if
+  any search ranks it above that search&#x27;s own first false positive. It has a database-scale
+  value but no single ranked list. It is not an upper bound on all ways to combine the lists.
+  Rank fusion can promote a true pair ranked behind different false positives in every
+  individual list.
+
+All AUCs here are on the database scale (section 6). A shuffled-query value is the chance level
+of the same method. The decision written before the run was:
+
+&gt; If the union upper limit is close to the best single search, combining cannot help; if it
+&gt; is clearly higher, best of N or rank fusion is worth keeping only if it beats the best
+&gt; single search at any k (0.149, hsdm17 k4, section 7) with a shuffled-query value near zero.
+
+The first implication is not valid for every combination method: the union counts only pairs
+already above a first false positive in a single list. That diagnostic cannot rule out gains
+from reranking. The measured best-of-N and rank-fusion comparisons are retained; no threshold
+or input was changed after the run.</pre><div class="meta">Source: notebooks/277_scope40_kmerseek_0.4_auc_19_alphabets_six_settings.ipynb:cell23:output1<br>Source commit: 16ae45d9a30252d8d557ea900dd31dae669ca133<br>SHA-256: c74e699c81340b86752499134fc00c5aa316b7007807b00496a6a1131dae3ef2</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="13"><summary>13. 3. Which tool carries the label, as a function of identity<small>midi-plus / Pfam · Historical deep-twilight controls</small></summary><figure><a href="images/013-c9e8c7985313.png"><img loading="lazy" src="images/013-c9e8c7985313.png" alt="3. Which tool carries the label, as a function of identity"></a><figcaption><pre>## 3. Which tool carries the label, as a function of identity
+
+One square per query, target and label; pairs sorted by global identity, lowest on the
+left. Each family has its own columns.</pre><div class="meta">Source: notebooks/252_deep_twilight_controls.ipynb:cell5:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: c9e8c798531301e71a221a717c4b8ec96d4279a1381b5926e13eea077327e52b</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="14"><summary>14. Lowest identity at which each tool still places the label correctly<small>midi-plus / Pfam · Historical deep-twilight controls</small></summary><figure><a href="images/014-d3ecd0f4c001.png"><img loading="lazy" src="images/014-d3ecd0f4c001.png" alt="Lowest identity at which each tool still places the label correctly"></a><figcaption><pre>### Lowest identity at which each tool still places the label correctly
+
+For kmerseek two rows: the single alphabet and k that is right at the lowest identity
+(chosen after seeing the results, so it is an upper bound), and the share of the 150
+combinations that are right on each pair.
+
+**Figure.** (a) One point per tool and family: the lowest global identity at which that
+tool still places the label correctly. Further left is better. (b) One point per labelled
+pair: the percentage of the 150 kmerseek alphabet-k combinations that place the label
+correctly. Points at 0 are pairs that no combination gets right. Below 30% identity no
+globin pair is placed correctly by more than 1 of the 150 combinations, and no cystatin
+pair by more than 4, so the kmerseek point in (a) rests on those few combinations.</pre><div class="meta">Source: notebooks/252_deep_twilight_controls.ipynb:cell8:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: d3ecd0f4c001f4c395af78d4f549e05d20e63695569f82090b37d47933a0bfb7</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="15"><summary>15. 4. kmerseek: which regions were extended, where the E-value came from, and the placement check<small>midi-plus / Pfam · Historical deep-twilight controls</small></summary><figure><a href="images/015-12207818954d.png"><img loading="lazy" src="images/015-12207818954d.png" alt="4. kmerseek: which regions were extended, where the E-value came from, and the placement check"></a><figcaption><pre>## 4. kmerseek: which regions were extended, where the E-value came from, and the placement check
+
+Every combination is searched with ungapped extension. Where the index could not fit the
+Karlin-Altschul constants, the regions are still extended (kmerseek PR #88) but get no
+`region_ka_evalue`, and their `region_evalue` is `region_run_evalue`.
+`region_ka_evalue` is left empty where the pair has no positive $\lambda$ (Karlin-Altschul
+scale), never filled with a number.
+
+**Figure.** (a) For each alphabet (letters in brackets), how many of its k values have a
+Karlin-Altschul fit (blue) and how many do not (orange); alphabets are grouped by size.
+(b) kmerseek calls by where their E-value came from. (c) One point per correct kmerseek
+call: the chance that a call of the same length lands on the label by chance, given where
+it could be placed on the target. A point at 1 is a call that covers the whole target, so
+it is correct whatever it found; only points left of the dashed line (0.05) show that
+kmerseek put the call in the right place.</pre><div class="meta">Source: notebooks/252_deep_twilight_controls.ipynb:cell11:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 12207818954d3160dad7e7c3dfdec49a317973f542a655d127f8c1a63e05962a</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="16"><summary>16. 5. Shared k-mers and the longest identical-class run, per pair<small>midi-plus / Pfam · Historical deep-twilight controls</small></summary><figure><a href="images/016-391dd7b46655.png"><img loading="lazy" src="images/016-391dd7b46655.png" alt="5. Shared k-mers and the longest identical-class run, per pair"></a><figcaption><pre>## 5. Shared k-mers and the longest identical-class run, per pair
+
+From `kmerseek pair`, which needs no database. `n_shared_kmers` counts k-mers present in
+both encoded sequences. `longest_identical_class_run` is the longest stretch, on any
+ungapped diagonal, where the two proteins are in the same class at every position; it does
+not depend on k. Shown for `hp_pbotc_1st_ed2`, the alphabet printed under the residues
+below.
+
+**Figure.** (a) The longest identical-class run of each ordered pair against its global
+identity. Below the dashed line the run is shorter than k = 20, so the pair cannot share a
+single 20-mer. (b) Shared 20-mers for the same pairs. Every pair that shares a k-mer has a
+run of at least 20, and none of them is below 30% identity.</pre><div class="meta">Source: notebooks/252_deep_twilight_controls.ipynb:cell14:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 391dd7b466553ab475b0b5e53130aa2ac3c58e5cb0303a6dad54e54577f4088c</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="17"><summary>17. Stop 1a. The query set, step by step<small>Time-split · Historical full run</small></summary><figure><a href="images/017-862fdd1ea3a4.png"><img loading="lazy" src="images/017-862fdd1ea3a4.png" alt="Stop 1a. The query set, step by step"></a><figcaption><pre>## Stop 1a. The query set, step by step
+
+Each step keeps the rows that pass it. Steps 1 to 3 count protein sequences; from step 3 on
+the unit is an *instance*: one (query, family, t1 start, t1 end).
+
+1. Every sequence in Pfam 33.1 `pfamseq`. Our MD5 (lowercase hex of the uppercase
+   sequence) agreed with the t0 regions file on 1,000 of 1,000 proteins checked.
+2. No row in the t0 regions file, by accession or by MD5.
+3. The identical sequence has a Pfam-A domain at t1. Sequences without one are split by
+   whether they are still in Pfam 38.0&#x27;s `pfamseq` (the same 2025_03 reference proteomes as
+   38.2): still there with no domain, or gone from the reference proteomes, so they cannot be
+   checked.
+4. The gained family existed at t0 (listed in Pfam 33.1). A family created after t0 cannot
+   be transferred from a t0 reference by any tool.
+5. The family has at least one domain on a Swiss-Prot 2019_08 protein, so a tool searching
+   that reference can reach it.
+7. The query&#x27;s sequence is not itself in Swiss-Prot 2019_08 (no query finds itself).
+
+How to read it: the bars are counts at each step. The x axis is spaced by ratio, so each
+step of ten takes the same room. Panel c is the decision: it shows how many queries each
+Pfam type has, and how many the proposed sample draws.
+</pre><div class="meta">Source: notebooks/280_time_split_pfam_33_to_38.ipynb:cell3:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 862fdd1ea3a414a38fecffba93b75bb406484d2a84835a09375d1ab7a8157c99</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="18"><summary>18. Stop 1b. Identity of each instance to its closest t0 Swiss-Prot domain<small>Time-split · Historical full run</small></summary><figure><a href="images/018-ebcff26b54b0.png"><img loading="lazy" src="images/018-ebcff26b54b0.png" alt="Stop 1b. Identity of each instance to its closest t0 Swiss-Prot domain"></a><figcaption><pre>## Stop 1b. Identity of each instance to its closest t0 Swiss-Prot domain
+
+On 500 instances drawn at random (seed 280) from the 280,374 kept at step 7, the query&#x27;s
+t1 domain was aligned with ssearch36 (FASTA 36.3.8i, Smith-Waterman, BLOSUM62, gap open
+11, extend 1) to every Swiss-Prot 2019_08 domain of the same family under Pfam 33.1. The
+closest is the one with the highest bit score. *Identity* is identical columns divided by
+alignment columns, gaps included, as ssearch36 and BLAST report it. Because the alignment
+is local, it can cover only part of the domain, so the second reading divides the identical
+columns by the whole t1 domain length.
+
+How to read it: P1 predicted that most instances sit below 30% identity. The share left of
+the dashed line in panel a answers it. Panel b shows whether the short-feature types that
+P4 is about (Motif, Disordered, Repeat) sit at lower or higher identity than Domain and
+Family.
+</pre><div class="meta">Source: notebooks/280_time_split_pfam_33_to_38.ipynb:cell5:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: ebcff26b54b059034ddd96e37c37b8099806599f7825ea6d7778b993fc283807</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="19"><summary>19. Stop A. A second reference: the Pfam 33.1 seed sequences (built, not yet searched)<small>Time-split · Historical full run</small></summary><figure><a href="images/019-0c7729b645bc.png"><img loading="lazy" src="images/019-0c7729b645bc.png" alt="Stop A. A second reference: the Pfam 33.1 seed sequences (built, not yet searched)"></a><figcaption><pre>## Stop A. A second reference: the Pfam 33.1 seed sequences (built, not yet searched)
+
+`make_search_inputs.py reference-pfam-seed` reads Pfam 33.1 `Pfam-A.seed.gz` (its MD5
+agreed with the release&#x27;s `md5_checksums`). Each seed member becomes one entry: gap
+characters removed, upper case, named `&lt;family&gt;__&lt;accession&gt;_&lt;start&gt;_&lt;end&gt;`, with one
+domain row that spans the whole entry, so a hit anywhere on it transfers that family.
+Members with the same sequence share one entry, which keeps a row for each family:
+kmerseek 0.4.0 merges index entries with the same k-mers (kmerseek PR 141), so they would
+not be searched apart anyway. A member is dropped when its accession is a query, or when its
+residues lie inside any sequence the searches use (pilot, full and smoke sets, decoys
+included).
+
+The bits a smaller database saves are arithmetic, not a measurement: an E-value is the
+database size times the chance of the score, so dividing the database by R lowers the score
+needed for the same E-value by log2(R) bits.
+
+How to read the figure: panel a compares the two references&#x27; entry lengths (a seed entry is
+one domain, a Swiss-Prot entry one protein); the totals in the legend are what sets the
+bits saved. Panel b is the sizing check: spectrum load (how often each k-mer recurs, the
+dark-set predictor of kmerseek search memory) for both references at four settings; points
+above the diagonal mean the seeds need more search memory than Swiss-Prot.
+</pre><div class="meta">Source: notebooks/280_time_split_pfam_33_to_38.ipynb:cell9:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 0c7729b645bc4915fd0d7b7beaa7d2314624ee0b78f51309f5f31fd9fdf830eb</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="20"><summary>20. Stop A. Queries that were already Pfam 33.1 seed members<small>Time-split · Historical full run</small></summary><figure><a href="images/020-54ba5492ece5.png"><img loading="lazy" src="images/020-54ba5492ece5.png" alt="Stop A. Queries that were already Pfam 33.1 seed members"></a><figcaption><pre>## Stop A. Queries that were already Pfam 33.1 seed members
+
+Expected 0, since every query had no Pfam 33.1 domain. Found: 48 seed members whose
+accession is a query and 30 whose residues lie inside a query (some of the 30 are short,
+4 aa, and lie inside many unrelated queries and decoys). An instance is *seeded at t0* when
+a Pfam 33.1 seed member of the same family is that query&#x27;s own sequence and overlaps the
+instance: Pfam&#x27;s curators had placed it in the family&#x27;s seed alignment, but the t0 regions
+file, which keeps only hits above the family&#x27;s gathering threshold on the reference
+proteomes, has no row for it. Those instances were known at t0, and hmmscan&#x27;s t0 model was
+built from them. They are dropped from the seed reference; the Swiss-Prot reference cannot
+contain them (step 7). Whether to remove them from the scored instances is Olga&#x27;s call at
+Stop A.
+
+How to read the figure (full sample, 9,263 instances): each point is one Pfam type, at the
+share of the sample&#x27;s instances of that type that were seeded at t0; the number beside it is the count. Higher
+means more of that type was already known at t0.
+</pre><div class="meta">Source: notebooks/280_time_split_pfam_33_to_38.ipynb:cell11:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 54ba5492ece51780290c9f6c28fc0e23f4d0be99e2198150f9c74e5b3ef337a0</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="21"><summary>21. The pLDDT stratum: AlphaFold confidence of each instance&#x27;s region<small>Time-split · Historical full run</small></summary><figure><a href="images/021-a43597d9d361.png"><img loading="lazy" src="images/021-a43597d9d361.png" alt="The pLDDT stratum: AlphaFold confidence of each instance&#x27;s region"></a><figcaption><pre>## The pLDDT stratum: AlphaFold confidence of each instance&#x27;s region
+
+For every instance, the mean pLDDT (AlphaFold&#x27;s per-residue confidence, 0 to 100; below 50
+usually means no fixed structure) of the query&#x27;s residues inside the t1 domain, read from
+the query&#x27;s AlphaFold model with `read_plddt()` of the QfO benchmark
+(`bin/instance_plddt.py`). Models are AlphaFold DB version 4, copied from AlphaFold&#x27;s Google
+Cloud bucket on 2026-10-14 (AlphaFold DB&#x27;s own file server refused downloads that week).
+7,839 of the 8,349 real queries have a model of their own sequence and 7 a model of a
+different sequence; a sample of 12 of the other 503 have no
+AlphaFold DB entry at all. A model counts only when its residues are the query&#x27;s Pfam 33.1
+sequence; otherwise the instance is &quot;no model&quot;. The models that the QfO benchmark had
+already downloaded covered 64 of these queries.
+
+How to read the figure: each dot is one sample instance, placed at its own mean pLDDT, in the
+row of its Pfam type (rows spread a little up and down so dots do not cover each other).
+The black tick is the type&#x27;s median. Instances with no AlphaFold model of the query&#x27;s
+sequence are grey crosses in the &quot;no model&quot; column. The dashed lines at 50 and 70 mark
+where the reported strata start: the printed table counts each band, and every recall
+number and P4&#x27;s unique finds are reported in those bands. Results by pLDDT will also be
+drawn against pLDDT itself, not only by band. The expectation
+written before reading (first cell) is that kmerseek&#x27;s unique finds, if any, sit mostly in
+the below-50 band.
+</pre><div class="meta">Source: notebooks/280_time_split_pfam_33_to_38.ipynb:cell13:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: a43597d9d3616048f3416e9938197bab27dc8426a67814e3ce2c77b560185bbc</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="22"><summary>22. The full run: what ran, and what it cost<small>Time-split · Historical full run</small></summary><figure><a href="images/022-10f27b934ddc.png"><img loading="lazy" src="images/022-10f27b934ddc.png" alt="The full run: what ran, and what it cost"></a><figcaption><pre>## The full run: what ran, and what it cost
+
+The approved sample, 8,329 queries and one decoy each, in 9 chunks of up to 2,000 sequences,
+searched against Swiss-Prot 2019_08 by every tool: 38 kmerseek settings (one alphabet and k
+per alphabet, each searched exact and extend; first cell, &quot;The full run as a leaderboard
+dataset&quot;), MMseqs2 one round, phmmer, and hmmscan with the Pfam 33.1 models. Every task
+finished: 342 kmerseek searches and 9 chunks of each other tool, none ignored. Three kmerseek
+searches ran out of memory on their first try and finished on the retry (dayhoff6 k10 exact
+chunk 5 at 96 GB, wass14 k5 exact and extend chunk 6 at 225 and 195 GB). Scoring all calls
+took 12 h 8 min and peaked at 133 GB.
+
+How to read the figure: one point per tool and setting. Across, the CPU hours its 9 search
+chunks used (the axis is spaced by ratio: each step of ten takes the same room); up, its recall
+on the test half at its matched cutoff (the share of the 4,703 test instances it found, with
+decoys held to at most 1 family transfer per 100 on the tune half). Higher is better at any
+cost. kmerseek index builds are not in the CPU hours: the full run took its 19 indexes from
+the pilot&#x27;s store.
+</pre><div class="meta">Source: notebooks/280_time_split_pfam_33_to_38.ipynb:cell16:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 10f27b934ddca9153e66066c3b78d389622e5dbc75d339f787dad6584f542d30</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="23"><summary>23. P2 and P3: recall at the matched error rate, by Pfam type and length<small>Time-split · Historical full run</small></summary><figure><a href="images/023-e030e7a88013.png"><img loading="lazy" src="images/023-e030e7a88013.png" alt="P2 and P3: recall at the matched error rate, by Pfam type and length"></a><figcaption><pre>## P2 and P3: recall at the matched error rate, by Pfam type and length
+
+Test half, 4,703 instances. Each tool found an instance when it transferred the instance&#x27;s
+family with at least half of the placed domain inside the t1 domain, at its own matched
+cutoff. P2 predicted that hmmscan with the Pfam 33.1 models finds the largest share; P3, that
+kmerseek finds fewer than MMseqs2.
+
+How to read the figure: one column per Pfam type at t1 (panel a) and per length of the t1
+domain (panel b). The small blue dots are the 38 kmerseek settings, spread sideways so they
+do not cover each other; the larger marks are the other three tools. The number under each
+column is how many test instances it holds. Higher is better; 0 means the tool placed none of
+that column&#x27;s domains.
+</pre><div class="meta">Source: notebooks/280_time_split_pfam_33_to_38.ipynb:cell18:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: e030e7a88013b52dd733bf7b46ea47dc26e9d8788f39bac4a870f92d45572bcd</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="24"><summary>24. Recall by AlphaFold confidence of the region<small>Time-split · Historical full run</small></summary><figure><a href="images/024-c4187d92a98e.png"><img loading="lazy" src="images/024-c4187d92a98e.png" alt="Recall by AlphaFold confidence of the region"></a><figcaption><pre>## Recall by AlphaFold confidence of the region
+
+The pLDDT stratum the first cell asked for: each test instance placed at the mean pLDDT of the
+query&#x27;s residues inside its t1 domain. Across is pLDDT; up is the share found among the 150
+instances nearest that pLDDT (a moving window over the instances sorted by pLDDT, plotted at
+the window&#x27;s median pLDDT). The blue line is kmerseek with any of its 38 settings (an instance
+counts once if any setting found it), so it is the most kmerseek could reach here, not one
+setting. Instances with no AlphaFold model of the query&#x27;s sequence are in the printed table
+only.
+</pre><div class="meta">Source: notebooks/280_time_split_pfam_33_to_38.ipynb:cell20:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: c4187d92a98ee8a949261776d5cf76c897b172d5123976f6f3cd7f325aa0e57d</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="25"><summary>25. P4: kmerseek&#x27;s unique finds against what its decoys predict<small>Time-split · Historical full run</small></summary><figure><a href="images/025-89b1209e807a.png"><img loading="lazy" src="images/025-89b1209e807a.png" alt="P4: kmerseek&#x27;s unique finds against what its decoys predict"></a><figcaption><pre>## P4: kmerseek&#x27;s unique finds against what its decoys predict
+
+P4 needs kmerseek to place short features (Motif, Disordered or Repeat at t1, or under 60 aa)
+that MMseqs2, phmmer and hmmscan all miss, more often than its decoys predict. The setting was
+chosen on the tune half by the rule in the first cell. Only that setting receives the
+confirmatory P4 test; descriptive recall and decoy-rate results use all settings.
+
+How to read panel a: one point per kmerseek setting, tune half. Across, the number of unique
+finds its decoys predict (its decoy transfer rate times the 2,203 tune queries that carry a P4
+instance); up, the unique finds it made. A setting above the dashed line found more than
+chance predicts, which is what P4 needs; every point sits below it. Panel b: the same
+settings&#x27; decoy transfer rate on the tune half, where the cutoff was set to allow at most 0.01
+per decoy, against the test half at the same cutoff. A cutoff that carries over sits on the
+dotted line; points far above it let many more decoy transfers through on the test half.
+Up is spaced by ratio. MMseqs2, phmmer and hmmscan are drawn from `decoy_spread.csv`, which
+has both halves for every tool.
+
+Why the extend points sit so high: the printed table from `bin/decoy_spread.py` counts, per
+setting and half, how the transfers spread over decoys. On the test half, one decoy carries
+more than half of them in 12 of the 19 extend settings, and the top two in 15 of 19: for
+hp_kyte_doolittle2 k25 extend, one 788 aa decoy (DECOY_A0A078GY05) receives 3,756 of the
+half&#x27;s 4,542 family transfers; for gbmr7 k19 extend, one decoy receives 718 of 821. On the
+tune half no decoy receives more than 17, so the cutoff set there does not hold. The
+exact settings carry over better (41 to 107 test-half transfers against 39 to 41 on the tune
+half).
+gbmr7 k19 extend makes 123.5 million calls, but 99.9% of its decoy pairs, and nearly all its
+calls, have no finite E-value (kmerseek gives the region E-value inf). Its cutoff accepts
+every finite score, and only 3 of its calls on an instance have one: 1 test instance found.
+The rule in the first cell picks the largest unique finds minus expected. Unique finds are 0
+to 5 for every setting while the expected numbers are 16 to 22, so the expected number
+decides, and gbmr7 k19 extend, with the fewest tune-half decoy transfers (30, the next 39),
+has the smallest.
+</pre><div class="meta">Source: notebooks/280_time_split_pfam_33_to_38.ipynb:cell22:output1<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 89b1209e807ae0064abe13ba64836b678da3c0a7c2e0e2708c3b9800a584b266</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="26"><summary>26. scope40 first fp curves tea rocx and kmerseek v040<small>SCOPe40 · Historical saved figure</small></summary><figure><a href="images/026-fe59f06bd34f.png"><img loading="lazy" src="images/026-fe59f06bd34f.png" alt="scope40 first fp curves tea rocx and kmerseek v040"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/scope40_first_fp_curves_tea_rocx_and_kmerseek_v040.png<br>Source commit: abefd815b7bc4fdf1dfbecd6455c6b15df26c332<br>SHA-256: fe59f06bd34f63e332265f9955d75c9795b5b8e271f0d3051ccead30e08294e1</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="27"><summary>27. scope40 kmerseek v040 alphabets auroc1 and weighted roc grid<small>SCOPe40 · Historical saved figure</small></summary><figure><a href="images/027-10454f9f9c30.png"><img loading="lazy" src="images/027-10454f9f9c30.png" alt="scope40 kmerseek v040 alphabets auroc1 and weighted roc grid"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/scope40_kmerseek_v040_alphabets_auroc1_and_weighted_roc_grid.png<br>Source commit: abefd815b7bc4fdf1dfbecd6455c6b15df26c332<br>SHA-256: 10454f9f9c301c668fc04ad035aa49792e595c2140f9e4b69cdeff2b1c79c5ef</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="28"><summary>28. scope40 kmerseek v040 alphabets like foldseek tea fig2<small>SCOPe40 · Historical saved figure</small></summary><figure><a href="images/028-1cc91b329017.png"><img loading="lazy" src="images/028-1cc91b329017.png" alt="scope40 kmerseek v040 alphabets like foldseek tea fig2"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/scope40_kmerseek_v040_alphabets_like_foldseek_tea_fig2.png<br>Source commit: abefd815b7bc4fdf1dfbecd6455c6b15df26c332<br>SHA-256: 1cc91b32901790c5e8c2e91445a2c97c8e22a56cbd71b719d19d9ce7bb6164b7</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="29"><summary>29. scope40 results section kmerseek vs foldseek tea mmseqs2<small>SCOPe40 · Historical saved figure</small></summary><figure><a href="images/029-79b25be36a5d.png"><img loading="lazy" src="images/029-79b25be36a5d.png" alt="scope40 results section kmerseek vs foldseek tea mmseqs2"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6. This historical manuscript panel combines 0.5 with the later 0.5.1 protein20 repair; the new comparison above uses actual 0.5.0.</pre><div class="meta">Source: figures/scope40_results_section_kmerseek_vs_foldseek_tea_mmseqs2.png<br>Source commit: abefd815b7bc4fdf1dfbecd6455c6b15df26c332<br>SHA-256: 79b25be36a5db6a1e3ebcd5eda79e45f9e3469c78a5a79c5129148135459ce30</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="30"><summary>30. midi plus 05 exact full fmax<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/030-3019ad33f53c.png"><img loading="lazy" src="images/030-3019ad33f53c.png" alt="midi plus 05 exact full fmax"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/midi_plus_05_exact_full_fmax.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 3019ad33f53c36963c251ab3dbd8b0ef7b2616062c157543f301954ea98db799</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="31"><summary>31. midi plus 05 exact pilot fmax<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/031-85ef33c6f225.png"><img loading="lazy" src="images/031-85ef33c6f225.png" alt="midi plus 05 exact pilot fmax"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/midi_plus_05_exact_pilot_fmax.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 85ef33c6f225d312e9e6755405340c52a8c70c7bb04bd16d94584688fd2bd9e5</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="32"><summary>32. midi plus 05 extend full fmax<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/032-52425ad84d69.png"><img loading="lazy" src="images/032-52425ad84d69.png" alt="midi plus 05 extend full fmax"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/midi_plus_05_extend_full_fmax.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 52425ad84d6961e92a54d16b9bf874cb000768656b7eaf839b33174952092c8d</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="33"><summary>33. pfamn denominator before after qfo midi plus<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/033-60bf2b8a50e5.png"><img loading="lazy" src="images/033-60bf2b8a50e5.png" alt="pfamn denominator before after qfo midi plus"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/pfamn_denominator_before_after_qfo_midi_plus.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 60bf2b8a50e55f2f80b2381c5eaae659f206272f65d1768e8204a6829ccfcd9e</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="34"><summary>34. pfamn fmax every kmerseek setting qfo midi<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/034-c5bd34639af4.png"><img loading="lazy" src="images/034-c5bd34639af4.png" alt="pfamn fmax every kmerseek setting qfo midi"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/pfamn_fmax_every_kmerseek_setting_qfo_midi.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: c5bd34639af4c41013dbd064433244b182420f214ceb0b3faa1f17f7ea4d005c</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="35"><summary>35. qfo midi plus overview<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/035-bf936dbc0dd8.png"><img loading="lazy" src="images/035-bf936dbc0dd8.png" alt="qfo midi plus overview"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/qfo_midi_plus_overview.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: bf936dbc0dd8ab073b89398e1efa8bee8c1c0f678a241398476d39777f36f53c</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="36"><summary>36. qfo midi vs full task time<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/036-c3823a50680b.png"><img loading="lazy" src="images/036-c3823a50680b.png" alt="qfo midi vs full task time"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/qfo_midi_vs_full_task_time.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: c3823a50680b5afddbae28175ef67e5e92652c62cc8bfd038e9b654ba30adc6f</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="37"><summary>37. no search baselines midi plus<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/037-c1f2ef656ee0.png"><img loading="lazy" src="images/037-c1f2ef656ee0.png" alt="no search baselines midi plus"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/no_search_baselines_midi_plus.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: c1f2ef656ee09af7418aa5dee65568d805f78ae9ad56805baf16a700a9cfd450</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="38"><summary>38. no search baselines midi plus laptop check<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/038-bd08ed76f012.png"><img loading="lazy" src="images/038-bd08ed76f012.png" alt="no search baselines midi plus laptop check"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/no_search_baselines_midi_plus_laptop_check.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: bd08ed76f0122e6b6c0a2fcd37dfc1d99aeeb8dfdaad33e999c868f729ac679b</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="39"><summary>39. fig1 option2 domain placement qfo pfam midi<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/039-5b2dfe387aac.png"><img loading="lazy" src="images/039-5b2dfe387aac.png" alt="fig1 option2 domain placement qfo pfam midi"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/fig1_option2_domain_placement_qfo_pfam_midi.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 5b2dfe387aac972f60a43033554bd73a03d52e0ef41af21eaf34ae68e3c55376</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="40"><summary>40. midi plus gbmr7 store coverage<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/040-f272899992dd.png"><img loading="lazy" src="images/040-f272899992dd.png" alt="midi plus gbmr7 store coverage"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/midi_plus_gbmr7_store_coverage.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: f272899992dded604451f8a3b5115d63fb379550b74d65ae40a3868e20a2d42d</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="41"><summary>41. fmax best hit vs qfo relatives midi plus<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/041-7e52633f4c40.png"><img loading="lazy" src="images/041-7e52633f4c40.png" alt="fmax best hit vs qfo relatives midi plus"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/annotator_tools/fmax_best_hit_vs_qfo_relatives_midi_plus.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 7e52633f4c40cf7d65fd59f126fa03ac6946fc863ec4f2af23fe2fdd0d9588d9</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="42"><summary>42. median iou best hit vs qfo relatives midi plus<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/042-1ff5271264ae.png"><img loading="lazy" src="images/042-1ff5271264ae.png" alt="median iou best hit vs qfo relatives midi plus"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/annotator_tools/median_iou_best_hit_vs_qfo_relatives_midi_plus.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 1ff5271264ae492e34f6fbe1e4222fbce67f75093b9b879267d8082020101948</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="43"><summary>43. placement exact vs line fixture<small>midi-plus / Pfam · Historical saved figure</small></summary><figure><a href="images/043-1577fac3e563.png"><img loading="lazy" src="images/043-1577fac3e563.png" alt="placement exact vs line fixture"></a><figcaption><pre>Original saved figure; historical settings and denominators are those printed in the figure. It has not been relabeled as 0.6.</pre><div class="meta">Source: figures/annotator_tools/placement_exact_vs_line_fixture.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 1577fac3e563b751d509732aa6aa474ecd415ff750e4882746426b703bf368de</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="44"><summary>44. scope40 fp per query tools and kmerseek v050<small>SCOPe40 · Historical 0.5 calibration</small></summary><figure><a href="images/044-aec96f8b2748.png"><img loading="lazy" src="images/044-aec96f8b2748.png" alt="scope40 fp per query tools and kmerseek v050"></a><figcaption><pre>Original calibration figure. No 0.6 calibration result is inferred from it.</pre><div class="meta">Source: figures/scope40_fp_per_query_tools_and_kmerseek_v050.png<br>Source commit: d09b7253caa9b87225537ad990cd42ec3b287a6f<br>SHA-256: aec96f8b27485beea12082a93bf787deef8d393e0d0d75e4bdd7f971f431ffa0</div></figcaption></figure></details><details class="figure" open data-group="SCOPe40" data-id="45"><summary>45. scope40 reported evalue against measured kmerseek v050<small>SCOPe40 · Historical 0.5 calibration</small></summary><figure><a href="images/045-24ee021b76c5.png"><img loading="lazy" src="images/045-24ee021b76c5.png" alt="scope40 reported evalue against measured kmerseek v050"></a><figcaption><pre>Original calibration figure. No 0.6 calibration result is inferred from it.</pre><div class="meta">Source: figures/scope40_reported_evalue_against_measured_kmerseek_v050.png<br>Source commit: d09b7253caa9b87225537ad990cd42ec3b287a6f<br>SHA-256: 24ee021b76c5c88795aeb1041575d58595cd3f4799f66a7edf8edca9fb5113c9</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="46"><summary>46. time split full p4 unique finds and decoy rates sprot2019 08<small>Time-split · Historical full run</small></summary><figure><a href="images/046-c2e26cf43e79.png"><img loading="lazy" src="images/046-c2e26cf43e79.png" alt="time split full p4 unique finds and decoy rates sprot2019 08"></a><figcaption><pre>Original notebook 280 export. These are not results from the new 0.6 pilot.</pre><div class="meta">Source: notebooks/figures_280/time_split_full_p4_unique_finds_and_decoy_rates_sprot2019_08.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: c2e26cf43e79dacc670e42a2b87f17dc8f5e61cd34e87e52342456e110ed8929</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="47"><summary>47. time split full recall by plddt sprot2019 08<small>Time-split · Historical full run</small></summary><figure><a href="images/047-d21248b88ae3.png"><img loading="lazy" src="images/047-d21248b88ae3.png" alt="time split full recall by plddt sprot2019 08"></a><figcaption><pre>Original notebook 280 export. These are not results from the new 0.6 pilot.</pre><div class="meta">Source: notebooks/figures_280/time_split_full_recall_by_plddt_sprot2019_08.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: d21248b88ae3581c5eb1ee4e055d12e900e502a3936b59919094a47f42cdc0b7</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="48"><summary>48. time split full recall by type and length sprot2019 08<small>Time-split · Historical full run</small></summary><figure><a href="images/048-5b53fc9fa039.png"><img loading="lazy" src="images/048-5b53fc9fa039.png" alt="time split full recall by type and length sprot2019 08"></a><figcaption><pre>Original notebook 280 export. These are not results from the new 0.6 pilot.</pre><div class="meta">Source: notebooks/figures_280/time_split_full_recall_by_type_and_length_sprot2019_08.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 5b53fc9fa03963e8dd3f3106f62d86db9336a3cd343b2bc0b3539ce29e305eb8</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="49"><summary>49. time split full recall vs cpu hours sprot2019 08<small>Time-split · Historical full run</small></summary><figure><a href="images/049-35d32f201c28.png"><img loading="lazy" src="images/049-35d32f201c28.png" alt="time split full recall vs cpu hours sprot2019 08"></a><figcaption><pre>Original notebook 280 export. These are not results from the new 0.6 pilot.</pre><div class="meta">Source: notebooks/figures_280/time_split_full_recall_vs_cpu_hours_sprot2019_08.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 35d32f201c28f77ba4d0545792a1890c03f023fca3987f21cfc9028fe264440a</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="50"><summary>50. time split funnel pfam33-1 to 38-2 sprot2019 08<small>Time-split · Historical full run</small></summary><figure><a href="images/050-3718f32d55a1.png"><img loading="lazy" src="images/050-3718f32d55a1.png" alt="time split funnel pfam33-1 to 38-2 sprot2019 08"></a><figcaption><pre>Original notebook 280 export. These are not results from the new 0.6 pilot.</pre><div class="meta">Source: notebooks/figures_280/time_split_funnel_pfam33-1_to_38-2_sprot2019_08.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 3718f32d55a130dbd1fdc8752ba442249af0d21548aa337d8c09b38bffde1ca0</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="51"><summary>51. time split identity 500 instances sprot2019 08<small>Time-split · Historical full run</small></summary><figure><a href="images/051-fd9428bbba7b.png"><img loading="lazy" src="images/051-fd9428bbba7b.png" alt="time split identity 500 instances sprot2019 08"></a><figcaption><pre>Original notebook 280 export. These are not results from the new 0.6 pilot.</pre><div class="meta">Source: notebooks/figures_280/time_split_identity_500_instances_sprot2019_08.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: fd9428bbba7bb0fc2c735315347d4c962538dd1ff12574659e51cdc1ccf61f17</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="52"><summary>52. time split instance plddt by type afdb v4<small>Time-split · Historical full run</small></summary><figure><a href="images/052-9bb168b8cca5.png"><img loading="lazy" src="images/052-9bb168b8cca5.png" alt="time split instance plddt by type afdb v4"></a><figcaption><pre>Original notebook 280 export. These are not results from the new 0.6 pilot.</pre><div class="meta">Source: notebooks/figures_280/time_split_instance_plddt_by_type_afdb_v4.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: 9bb168b8cca54837cbe490f2a86df5133ed19039e4c21d507067535c9f9d8f83</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="53"><summary>53. time split instances seeded at t0 pfam33-1<small>Time-split · Historical full run</small></summary><figure><a href="images/053-a38adcd03cce.png"><img loading="lazy" src="images/053-a38adcd03cce.png" alt="time split instances seeded at t0 pfam33-1"></a><figcaption><pre>Original notebook 280 export. These are not results from the new 0.6 pilot.</pre><div class="meta">Source: notebooks/figures_280/time_split_instances_seeded_at_t0_pfam33-1.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: a38adcd03ccea0478268a241d07652d1e4aba5ae9d9c5f7c037f4d4a2f133924</div></figcaption></figure></details><details class="figure" open data-group="Time-split" data-id="54"><summary>54. time split reference size sprot2019 08 vs pfam33-1 seeds<small>Time-split · Historical full run</small></summary><figure><a href="images/054-c26e7704c9c4.png"><img loading="lazy" src="images/054-c26e7704c9c4.png" alt="time split reference size sprot2019 08 vs pfam33-1 seeds"></a><figcaption><pre>Original notebook 280 export. These are not results from the new 0.6 pilot.</pre><div class="meta">Source: notebooks/figures_280/time_split_reference_size_sprot2019_08_vs_pfam33-1_seeds.png<br>Source commit: b3a0b83d26734de22830f30b5429e3488a9af910<br>SHA-256: c26e7704c9c45186ff1393a37d1431abf540f67c3b6b39abb2ee69639cd93e61</div></figcaption></figure></details><details class="figure" open data-group="midi-plus / Pfam" data-id="55"><summary>55. Leaderboard with the measured 0.6 pilot<small>midi-plus / Pfam · New 0.6 pilot</small></summary><figure><a href="images/055-719f04950005.png"><img loading="lazy" src="images/055-719f04950005.png" alt="Leaderboard with the measured 0.6 pilot"></a><figcaption><pre>998 human queries, two targets and four extended settings. Raw calls, Pfam truth, zebrafish. Full historical benchmark coverage is not implied.</pre><div class="meta">Source: seanome/protein-function-annotation-leaderboard/screenshots/leaderboard-06-pilot.png<br>Source commit: fd0d1fca68f7a4327ac14d3d2299ecfbad88b43b<br>SHA-256: 719f0495000540a0fcc78e5eb2c4dd3534093b56418dfe6964561bc26e101928</div></figcaption></figure></details></main><script>const rows=[...document.querySelectorAll('details.figure')], search=document.querySelector('#search'),group=document.querySelector('#group');function visible(){return rows.filter(r=>!r.hidden)}function filter(){let terms=search.value.toLowerCase().split(/\s+/).filter(Boolean);rows.forEach(r=>r.hidden=(group.value!=='All'&&r.dataset.group!==group.value)||!terms.every(t=>r.textContent.toLowerCase().includes(t)));document.querySelector('#count').textContent=`${visible().length} of ${rows.length} figures`;}search.oninput=group.onchange=filter;document.querySelector('#expand').onclick=()=>visible().forEach(r=>r.open=true);document.querySelector('#collapse').onclick=()=>visible().forEach(r=>r.open=false);document.querySelector('#download').onclick=()=>{let lines=['id\tanalysis\ttitle'];visible().forEach(r=>lines.push([r.dataset.id,r.dataset.group,r.querySelector('summary').innerText.replace(/[\t\n]+/g,' ')].join('\t')));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/tab-separated-values'}));a.download='shown-figures.tsv';a.click();URL.revokeObjectURL(a.href)};document.addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='Escape')rows.forEach(r=>r.open=false);if(['j','k'].includes(e.key)){let v=visible(),i=v.findIndex(r=>r.contains(document.activeElement));i=Math.max(0,Math.min(v.length-1,i+(e.key==='j'?1:-1)));v[i]?.querySelector('summary').focus();e.preventDefault()}});filter();</script></html>
