@@ -26,7 +26,7 @@ process RESOLVE_TAXONOMY {
 }
 
 process TRAIN_MODELS {
-    tag key
+    tag { key }
     cpus 2
     memory '4 GB'
     publishDir "${params.outdir}/models/${key}", mode: 'copy'
