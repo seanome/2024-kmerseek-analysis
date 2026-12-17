@@ -27,6 +27,12 @@ for pair in mouse:ecoli ecoli:mouse mouse:human; do
     launch="$out/${query}_vs_${target}"
     mkdir -p "$launch"
     cd "$launch"
+    # Daily trace names can be overwritten on a same-day resume.
+    for trace in qfo_pfam_region.*.trace.txt; do
+        if [[ -f "$trace" ]]; then
+            command cp "$trace" "history-${SLURM_JOB_ID}-${trace}"
+        fi
+    done
     "$nf" run "$repo/nextflow-runs/qfo-pfam-region-benchmark/main.nf" -profile sherlock \
       -c "$repo/scripts/qfo06-cross-species/pilot.config" -resume \
       --cross_species true --query_species "$query" --target_species "$target" \

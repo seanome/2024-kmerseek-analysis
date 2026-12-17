@@ -34,3 +34,15 @@ java.nio.file.Files.createDirectories(indexes.resolve('legacy.index'))
 try { CrossSpecies.checkIndex(indexes, 'legacy.index', identity); assert false }
 catch (IllegalStateException expected) { }
 println 'PASS: shared index target/rule identity, immutable image and legacy-index rejection'
+
+def exact = root.resolve('exact')
+def settings = [extend: false, exact_flags: false, threshold: 0, min_shared_kmers: 2, max_query_pvalue: 1, min_region_score: 0]
+CrossSpecies.check(exact, [query: 'mouse', search_settings: settings])
+settings.each { key, value ->
+    def changed = settings + [(key): value instanceof Boolean ? !value : 20]
+    try {
+        CrossSpecies.check(exact, [query: 'mouse', search_settings: changed])
+        assert false: "Changed search parameter accepted: ${key}"
+    } catch (IllegalStateException expected) { }
+}
+println 'PASS: exact and extended search parameters bind output provenance'

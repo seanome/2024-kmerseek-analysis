@@ -4042,6 +4042,9 @@ workflow {
             query_sha256: CrossSpecies.sha256(human_fasta),
             query_truth_sha256: CrossSpecies.sha256(file("${params.annotations}/${QUERY.label}_pfam_domains.parquet")),
             image: params.kmerseek_image, pr_same_from: params.pr_same_from,
+            search_settings: [extend: params.kmerseek_extend, exact_flags: params.kmerseek_exact_flags,
+                threshold: params.threshold, min_shared_kmers: params.min_shared_kmers,
+                max_query_pvalue: params.max_query_pvalue, min_region_score: params.min_region_score],
             targets: SPECIES.collect { sp ->
                 [species: sp.label,
                  fasta_sha256: CrossSpecies.sha256(file("${params.qfo_dir}/${sp.subdir}/${sp.proteome}_${sp.taxon}.fasta")),
@@ -4522,7 +4525,7 @@ workflow {
                         '.kmerseek.rocksdb'
                     CrossSpecies.checkIndex(file(KMERSEEK_INDEX_CACHE), indexName,
                         [target_sha256: CrossSpecies.sha256(fasta), image: imageFor(cli_flag),
-                         pr_same_from: params.pr_same_from])
+                         pr_same_from: params.pr_same_from, exact_flags: params.kmerseek_exact_flags])
                 }
                 if (ka) {
                     def indexName = "${species}.${label}.k${ksize}.lc${lowcomp}" +

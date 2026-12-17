@@ -79,7 +79,16 @@ def validate(launch, query, target, data, registry):
     assert traces, "No Nextflow trace"
     rows = list(csv.DictReader(traces[-1].open(), delimiter="\t"))
     assert rows and all(r["status"] in ("COMPLETED", "CACHED") and r["exit"] == "0" for r in rows), "Incomplete/failed tasks"
-    searches = [r for r in rows if r["process"] == "kmerseekSearch"]
+    # storeDir skips produce no trace row on a later successful resume. Require
+    # successful search evidence in this launch's trace history as well as checking
+    # every retained output below; never infer success from a missing task alone.
+    search_evidence = {}
+    for trace in traces:
+        for row in csv.DictReader(trace.open(), delimiter="\t"):
+            if row["process"] == "kmerseekSearch":
+                search_evidence[row["tag"]] = row
+    searches = list(search_evidence.values())
+    assert all(r["status"] in ("COMPLETED", "CACHED") and r["exit"] == "0" for r in searches)
     expected_tags = {f"{target}_{a}_k{k}_lcfalse" for a, k in SETTINGS.items()}
     assert len(searches) == 2 and {r["tag"] for r in searches} == expected_tags, "Missing or unexpected search tasks"
     assert sum(r["process"] == "aggregateMetrics" for r in rows) == 1
@@ -122,7 +131,7 @@ def validate(launch, query, target, data, registry):
         assert row["n_target_map_instances"] == target_truth["n_domain_instances"]
     report = dict(query=query, target=target, searched_queries=len(qlengths), region_rows=counts,
         search_arms=2, metric_rows=metrics.height, passed=True, validator_version=2,
-        trace_sha256=sha256(traces[-1]), provenance_sha256=sha256(result / "cross-species-inputs.json"),
+        trace_sha256=sha256(traces[-1]), trace_history_sha256={p.name: sha256(p) for p in traces}, provenance_sha256=sha256(result / "cross-species-inputs.json"),
         validation_job_id=os.environ.get("SLURM_JOB_ID"))
     marker.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))

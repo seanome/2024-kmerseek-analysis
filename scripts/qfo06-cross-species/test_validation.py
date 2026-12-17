@@ -89,3 +89,14 @@ def test_reject_invalid_outputs_and_clear_old_pass(valid,damage):
         path=launch/'test.trace.txt';lines=path.read_text().splitlines();path.write_text('\n'.join([lines[0]]+lines[2:])+'\n')
     with pytest.raises(Exception):run(valid)
     assert not (launch/'validation.json').exists()
+
+
+def test_store_dir_resume_uses_successful_trace_history(valid):
+    launch=valid[0]
+    original=launch/'test.trace.txt'
+    lines=original.read_text().splitlines()
+    (launch/'resume.trace.txt').write_text(lines[0]+'\n'+lines[-1]+'\n')
+    assert run(valid)['passed']
+    # Historical evidence cannot mask a failed current attempt.
+    (launch/'resume.trace.txt').write_text(lines[0]+'\n'+lines[1].replace('COMPLETED','FAILED')+'\n'+lines[-1]+'\n')
+    with pytest.raises(AssertionError):run(valid)

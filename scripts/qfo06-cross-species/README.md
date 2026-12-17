@@ -20,7 +20,7 @@ The full matrix is **not launched by this PR**. Expansion requires a passing pil
 - New tests: all 6,006 directed pairs are unique, no self pairs, reciprocal pairs present, Botryllus excluded, nine existing human pairs identified, and missing truth retained as unavailable.
 - Synthetic annotations: mouse truth is selected while human annotations become the target map; absent query annotations fail.
 - Cache checks using Nextflow 25.04.7's bundled runtime: unchanged inputs accepted, changed query rejected, unprovenanced nonempty directory rejected.
-- Sherlock execution and final metric checks remain pending until the pilot completes. `validation.status` is written only after all three pairs pass.
+- Sherlock pilot 56178873 completed in 15m44s. Revalidation job 56195696 completed in 1m40s with validator version 2; all three pairs passed full region ID/coordinate and scoring-denominator checks. `validation.status` is written only after all three pairs pass.
 
 Written by Codex at Olga's request.
 
@@ -41,3 +41,13 @@ A common directory alone does not deduplicate independent Nextflow sessions: tas
 For this benchmark, share completed target indexes and annotation outputs while keeping each run's session cache and temporary work separate. A reusable index must be identified by target sequence checksum, container digest, alphabet, k, masking and all calibration/search-rule settings. One scheduled producer builds each missing entry; readers start only after validation and publication. Multiple workflows must not build the same storeDir entry concurrently. The full-matrix launcher still needs this producer/consumer scheduling before it can launch safely.
 
 Collaborators need an agreed shared directory and Unix group access. No permissions or collaborator data were changed here. Use approved group scratch for active shared computation and retain durable copies on approved long-term storage; scratch purge still applies. Do not put intensive computation on group home merely to avoid scratch purge.
+
+## Independent review and pilot validation, 2026-12-17
+
+Two independent analysis reviews covered the full change against base commit 4816052. Round one found six issues: insufficient output validation, shared-index provenance, stale PASS markers, and three query-label errors. Commit dcc4c29 fixes all six. Round two found two issues: exact-mode cache reuse after search filters change, and validation rejecting stored searches during resume. The second fixes bind search parameters and exact-mode index behavior to provenance, preserve daily traces before resume, and validate stored search evidence across those traces. The second fixes have not received another independent review.
+
+The final local check passed 471 Python tests with one skip, both Groovy checks, shell syntax and whitespace checks. Negative fixtures reject corrupt regions, foreign accessions, invalid coordinates, partial query searches, missing metric combinations and missing execution evidence. A resume fixture accepts stored searches only when their original successful execution evidence remains, and rejects a failed current attempt.
+
+Sherlock validation job 56195696 used 2.21 GiB peak RAM and checked 112,717,839 region rows across six searches. Every pair retained 156 metric rows. The query totals were 21,989 for mouse and 4,391 for E. coli. This validates the two-setting pilot; it does not validate the unbuilt full-run launcher or independently recompute the metric values.
+
+Olga selected all 79 settings for all 6,006 pairs (474,474 searches before reuse) and authorized removing validated region intermediates after saving scores and validation records. Indexes and final results are retained. The full run remains unsubmitted while the resource and cleanup path is prepared.
