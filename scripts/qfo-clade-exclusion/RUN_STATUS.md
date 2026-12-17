@@ -1,6 +1,10 @@
 # Run status
 
-Prepared 2026-12-17. The Pfam compatibility pilot has not yet been submitted.
+Submitted 2026-12-17 as Sherlock job **56184229**. The first scheduler check
+showed **PENDING**; no training or search results exist yet.
+
+Code: `200ed2b56692f1a034f97fa6854300024283d769`.
+Launch directory: `$SCRATCH/pfam-clade-20261217/pilot-200ed2b5`.
 
 - Requested experiment: 78 QFO proteomes, order/class/subphylum exclusions.
 - First execution: 100 Pfam seed families, first 1,000 proteins from mouse, fruit fly,
