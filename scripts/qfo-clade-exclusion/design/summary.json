@@ -1,0 +1,88 @@
+{
+  "ranks": [
+    "species",
+    "genus",
+    "family",
+    "order",
+    "class"
+  ],
+  "qfo_proteomes": 78,
+  "requested_comparisons": 390,
+  "comparisons_with_rank": 384,
+  "distinct_excluded_taxa": 359,
+  "unavailable_ranks": [
+    {
+      "label": "mgenitalium",
+      "query_taxid": 243273,
+      "proteome": "UP000000807",
+      "query_fasta": "Bacteria/UP000000807_243273.fasta",
+      "excluded_rank": "class",
+      "excluded_taxid": "",
+      "excluded_name": "",
+      "model_key": "",
+      "status": "unavailable_rank"
+    },
+    {
+      "label": "bdendrobatidis",
+      "query_taxid": 684364,
+      "proteome": "UP000007241",
+      "query_fasta": "Eukaryota/UP000007241_684364.fasta",
+      "excluded_rank": "family",
+      "excluded_taxid": "",
+      "excluded_name": "",
+      "model_key": "",
+      "status": "unavailable_rank"
+    },
+    {
+      "label": "gintestinalis",
+      "query_taxid": 184922,
+      "proteome": "UP000001548",
+      "query_fasta": "Eukaryota/UP000001548_184922.fasta",
+      "excluded_rank": "class",
+      "excluded_taxid": "",
+      "excluded_name": "",
+      "model_key": "",
+      "status": "unavailable_rank"
+    },
+    {
+      "label": "tvaginalis",
+      "query_taxid": 5722,
+      "proteome": "UP000001542",
+      "query_fasta": "Eukaryota/UP000001542_5722.fasta",
+      "excluded_rank": "class",
+      "excluded_taxid": "",
+      "excluded_name": "",
+      "model_key": "",
+      "status": "unavailable_rank"
+    },
+    {
+      "label": "umaydis",
+      "query_taxid": 237631,
+      "proteome": "UP000000561",
+      "query_fasta": "Eukaryota/UP000000561_237631.fasta",
+      "excluded_rank": "family",
+      "excluded_taxid": "",
+      "excluded_name": "",
+      "model_key": "",
+      "status": "unavailable_rank"
+    },
+    {
+      "label": "ylipolytica",
+      "query_taxid": 284591,
+      "proteome": "UP000001300",
+      "query_fasta": "Eukaryota/UP000001300_284591.fasta",
+      "excluded_rank": "family",
+      "excluded_taxid": "",
+      "excluded_name": "",
+      "model_key": "",
+      "status": "unavailable_rank"
+    }
+  ],
+  "status": "design_only_no_models_built_no_searches_run",
+  "source_sha256": {
+    "registry": "a279776dcaf80f8c95b20258c0491f51273823fb38a14e900ff42f8487cdc8db",
+    "nodes": "d9c7e4e1d0b4ca8f9391cda85a6d334906171384ef495c978f202a4246b17f47",
+    "names": "60218734532ce28a517d5c40283106c31e61d0973b146f3fc2fd121f373c8ea9",
+    "merged": "e507417527e8cb55f4e37d42db2cbbe7ae8e8d05d8917bf21650087cc4c166ea"
+  }
+}
