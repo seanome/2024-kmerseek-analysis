@@ -4,6 +4,8 @@ flowchart LR
   B --> C[504 searches in 180 jobs]
 ```
 
+![Full alphabet run](alphabet-run.png)
+
 Run every integer k-size in Olga's requested ranges on kmerseek v0.6.0-rc1.
 The reviewable manifest is `tables/cys_frameworks/settings_ten_alphabets_rc1.csv`.
 The run uses all queries and the full references for Arthropoda, Cnidaria and
@@ -46,3 +48,14 @@ The head has 2 CPUs, 8 GB and a two-day limit. Search output is published when i
 group completes; initial groups are expected within hours after scheduling, but
 whole-run completion depends on cluster availability. Original hit CSVs retain
 Poisson diagnostics; downstream reduction ranks by region E-value.
+
+Submitted 2026-12-17 as Slurm head job **56172230**, from commit `e037c29b`.
+Launch directory: `$SCRATCH/cys-rc1-20261217/ten-alphabets`.
+Source snapshot: `$SCRATCH/2024-kmerseek-analysis-alphabets-rc1-e037c29b`.
+The deployed manifest was read back: all ten names and inclusive ranges match,
+with 168 unique settings. The head is running and has submitted all three full-reference preparation tasks.
+Local validation: 14 tests passed, Black passed, and shell syntax checks passed.
+The RC1 source and alphabet checks passed inside the head allocation. The
+compute-node stub run completed all 192 tasks and produced exactly the expected
+504 filenames. The real Slurm workflow started afterward; searches had not yet
+started at this check.
