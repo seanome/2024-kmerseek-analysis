@@ -13,5 +13,5 @@ if [ "$state" != RUNNING ]; then
     exit 0
 fi
 # Array task IDs and SlurmJobID differ; read the actual job's socket identifier.
-numeric=$(scontrol show job "$job" -o | sed -n 's/.*JobId=\([0-9]*\).*/\1/p')
+numeric=$(scontrol show job "$job" -o | sed -n 's/^JobId=\([0-9]*\).*/\1/p')
 exec ssh -t "$node" tmux -S "/tmp/qfo06-$numeric" attach-session -r -t nextflow
