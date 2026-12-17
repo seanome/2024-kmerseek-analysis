@@ -32,7 +32,7 @@ SB            = sbatch --account=ayeletv --partition=hns,normal --chdir=$(RUN_DI
 # kmerseek 0.6.0 runs write to results-<run>-kmerseek0.6, so the 0.4.0-rc5 results in
 # results-<run> are not overwritten. Every index is built again: main.nf puts the Pr(same)
 # rule into each index name. KM = (empty) names the 0.4.0 folders, for reading them; to run
-# 0.4.0 again also pass --kmerseek_image and --pr_same_from '' (see main.nf).
+# 0.4.0 again, KM= selects its pinned image and omits the probability-rule flag.
 KM ?= -kmerseek0.6
 # KM= exports the historical results with their historical provenance.
 KMERSEEK_VERSION ?= $(if $(strip $(KM)),0.6.0-rc1,0.4.0-rc5)
@@ -274,7 +274,7 @@ leaderboard:
 	@c=$$(cd $(MAKEFILE_DIR) && git rev-parse HEAD); \
 	  check=$$($(SB) --parsable --job-name=280-leaderboard-check --cpus-per-task=2 --mem=16G --time=1:00:00 \
 	    --wrap "$(PY) $(MAKEFILE_DIR)/bin/leaderboard_rows.py --scores results-pilot$(KM)/scores --inputs inputs/pilot \
-	      --settings inputs/settings.tsv $(LEADERBOARD_PROVENANCE) --commit $$c --half tune --out leaderboard-check"); \
+	      --settings inputs/settings.tsv --skip-settings $(SKIP_SETTINGS) $(LEADERBOARD_PROVENANCE) --commit $$c --half tune --out leaderboard-check"); \
 	  echo "check $$check"; \
 	  $(SB) --parsable --dependency=afterok:$$check --job-name=280-leaderboard --cpus-per-task=2 --mem=32G --time=2:00:00 \
 	    --wrap "$(PY) $(MAKEFILE_DIR)/bin/leaderboard_rows.py --scores results-full$(KM)/scores --inputs inputs/full \

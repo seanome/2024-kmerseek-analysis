@@ -124,5 +124,5 @@ def require_complete(scores, settings):
     }
     if expected - complete:
         raise ValueError(
-            f"Incomplete or unfitted searches: {sorted(expected - complete)}"
+            f"Incomplete or unscorable searches: {sorted(expected - complete)}"
         )

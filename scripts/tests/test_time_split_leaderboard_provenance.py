@@ -184,3 +184,158 @@ def test_partial_comparator_blocks_export(tmp_path):
     coverage.write_csv(tmp_path / "comparator_coverage.csv")
     with pytest.raises(ValueError, match="Incomplete comparator"):
         require_complete(tmp_path, pl.DataFrame({"alphabet": ["hp"], "ksize": [19]}))
+
+
+def test_intentional_skips_use_explicit_selection():
+    settings = pl.DataFrame({"alphabet": ["hp", "protein20"], "ksize": [19, 5]})
+    selected = lb.selected_settings(settings, "protein20:5")
+    assert selected.rows() == [("hp", 19)]
+    assert lb.expected_settings(selected) == {
+        "kmerseek hp k19 exact",
+        "kmerseek hp k19 extend",
+    }
+    with pytest.raises(ValueError, match="Unknown skipped settings"):
+        lb.selected_settings(settings, "protein20:6")
+    command = [
+        "make",
+        "-n",
+        "-f",
+        str(PIPELINE / "Makefile"),
+        "leaderboard",
+        "RUN_DIR=/tmp/demo",
+    ]
+    output = subprocess.check_output(command, text=True)
+    assert (
+        "--skip-settings funcgroups8:7,gbmr4:13,hsdm17:5,polarity4:11,dayhoff6:8"
+        in output
+    )
+    assert output.count("--skip-settings") == 1
+
+
+def test_extra_partial_setting_excluded_from_results_and_compute(tmp_path):
+    settings = pl.DataFrame({"alphabet": ["hp"], "ksize": [19]})
+    expected = lb.expected_settings(settings)
+    frame = pl.DataFrame(
+        {
+            "setting": [
+                "kmerseek hp k19 exact",
+                "kmerseek protein20 k5 exact",
+                "MMseqs2",
+                "phmmer",
+                "hmmscan Pfam 33.1",
+            ],
+            "value": [1.0, 0.5, 0.0, 0.0, 0.0],
+        }
+    )
+    selected = lb.select_result_settings(frame, expected)
+    assert "kmerseek protein20 k5 exact" not in selected["setting"]
+    assert selected.height == 4
+    trace = tmp_path / "trace.tsv"
+    trace.write_text(
+        "name\trealtime\tcpus\tpeak_rss\n"
+        "kmerseekSearch (hp.k19.exact.chunk001)\t1s\t1\t1 GB\n"
+        "kmerseekSearch (protein20.k5.exact.chunk001)\t2s\t1\t1 GB\n"
+    )
+    rows = lb.compute_rows(trace, None, settings, "sprot", "region")
+    assert [r["setting"] for r in rows] == ["hp.k19.exact"]
+    assert rows[0]["wall_s"] == 1.0
+
+
+def test_scorer_cli_fixture_has_matching_fasta(tmp_path):
+    spec = importlib.util.spec_from_file_location(
+        "score_fixture", PIPELINE / "bin/test_score_transfers.py"
+    )
+    fixture = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fixture)
+    fixture.build(tmp_path)
+    q = pl.read_csv(tmp_path / "inputs/queries.tsv", separator="\t")
+    fasta = (tmp_path / "inputs/queries.fasta").read_text().splitlines()
+    assert [line[1:] for line in fasta if line.startswith("> ".strip())] == q[
+        "query"
+    ].to_list()
+    assert all(len(line) == 300 for line in fasta if not line.startswith(">"))
+
+
+@pytest.mark.parametrize("use_skip", [False, True])
+def test_exporter_cli_excludes_partial_unselected_setting(tmp_path, use_skip):
+    import sys
+
+    spec = importlib.util.spec_from_file_location(
+        "cli_fixture", PIPELINE / "bin/test_score_transfers.py"
+    )
+    fixture = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fixture)
+    fixture.build(tmp_path)
+    fixture.run(tmp_path, "full", "--read-test-half")
+    scores = tmp_path / "full"
+    pl.DataFrame(
+        {
+            "alphabet": ["hp_pbotc_1st_ed2", "hp_pbotc_1st_ed2", "protein20"],
+            "ksize": [19, 19, 5],
+            "arm": ["exact", "extend", "exact"],
+            "complete": [True, True, False],
+        }
+    ).write_csv(scores / "setting_coverage.csv")
+    summary = pl.read_csv(scores / "setting_summary.csv").select(
+        "setting", "cutoff_tune"
+    )
+    summary = pl.concat(
+        [
+            summary,
+            pl.DataFrame({"setting": ["MMseqs2", "phmmer"], "cutoff_tune": [0.0, 0.0]}),
+        ]
+    )
+    summary.write_csv(scores / "setting_summary.csv")
+    settings = tmp_path / "selected.tsv"
+    settings.write_text(
+        "alphabet\tksize\tc_opt\nhp_pbotc_1st_ed2\t19\t1.59\n"
+        + ("protein20\t5\t1.0\n" if use_skip else "")
+    )
+    args = [
+        sys.executable,
+        str(PIPELINE / "bin/leaderboard_rows.py"),
+        "--scores",
+        str(scores),
+        "--inputs",
+        str(tmp_path / "inputs"),
+        "--settings",
+        str(settings),
+        "--kmerseek-version",
+        "0.6.0-rc1",
+        "--reference-tag",
+        "sprot2019_08",
+        "--pr-same-from",
+        "region-length-scaled",
+        "--commit",
+        "test",
+        "--half",
+        "tune",
+        "--out",
+        str(tmp_path / "lb"),
+    ]
+    if use_skip:
+        # Extract the actual option name/value through both Make shell layers.
+        output = subprocess.check_output(
+            [
+                "make",
+                "-n",
+                "-f",
+                str(PIPELINE / "Makefile"),
+                "leaderboard",
+                "RUN_DIR=/tmp/demo",
+                "SKIP_SETTINGS=protein20:5",
+            ],
+            text=True,
+        )
+        outer = shlex.split(output.replace("\\\n", ""))
+        wrap = outer[outer.index("--wrap") + 1]
+        inner = shlex.split(wrap)
+        index = inner.index("--skip-settings")
+        args += inner[index : index + 2]
+    subprocess.run(args, check=True, capture_output=True, text=True)
+    result = pl.read_csv(tmp_path / "lb/time_split_pfam33_38.tune.results.csv")
+    assert not result["setting"].str.contains("protein20").any()
+    assert (
+        result.filter(pl.col("setting") == "hp_pbotc_1st_ed2.k19.exact")["value"].sum()
+        == 0
+    )
