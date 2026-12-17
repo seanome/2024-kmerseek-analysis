@@ -46,3 +46,7 @@ After this pilot passed, SCOPe40 full benchmark job 55957590 and time-split pilo
 SCOPe40 uses 600 measured process/setting resource rows from prior traces and max_forks=200. Time-split refreshes 246 search measurements at launch and uses a separate launch-pilot-kmerseek0.6 directory. Both pipelines passed compute-node stub checks after correcting deferred index output-name evaluation; time-split passed all 23 stub tasks.
 
 The committed helpers compare truth records and reported query counts; they do not compare the old and new staged query or target FASTA contents. Sequence identity between runs remains unverified. Reproducing that comparison requires content hashes of both runs’ staged FASTA inputs. These tables describe the two recorded runs, without establishing identical sequence inputs.
+
+## Query-input follow-up, December 17
+
+The checked mouse protein20 tasks from both versions point to the same query FASTA. Both staged paths now hash to `04965fb6a2b0f578dbe2c31dc97a5de4f27c5bc990286fd01858eb0ebdb053a7`, with 998 records and 689,021 bytes. The shared file's modification and change times are December 3, before either pilot. This supports a common query input for those tasks. It is not an immutable digest captured at execution time or an audit of every task. The original query-identity limitation above is narrowed by this evidence, not removed. See `query-input-evidence.json` for paths and checks.
