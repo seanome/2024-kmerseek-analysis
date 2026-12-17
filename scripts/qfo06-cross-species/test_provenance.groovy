@@ -46,3 +46,14 @@ settings.each { key, value ->
     } catch (IllegalStateException expected) { }
 }
 println 'PASS: exact and extended search parameters bind output provenance'
+
+def incomplete = root.resolve('readonly-missing')
+try { CrossSpecies.checkIndex(incomplete, 'human.index', identity, true); assert false }
+catch (IllegalStateException expected) { }
+assert !java.nio.file.Files.exists(incomplete)
+def ready = indexes.resolve('mouse.index')
+java.nio.file.Files.createDirectories(ready)
+ready.resolve('CURRENT').toFile().text = 'MANIFEST-1'
+ready.resolve('timing.jsonl').toFile().text = '{}'
+CrossSpecies.checkIndex(indexes, 'mouse.index', identity, true)
+println 'PASS: read-only consumers reject missing indexes without creating directories'

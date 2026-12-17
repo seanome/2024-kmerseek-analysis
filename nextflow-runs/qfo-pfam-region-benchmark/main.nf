@@ -704,6 +704,7 @@ params.run_hmmscan    = file(params.pfam_hmm).exists()
 // exactly that reason.
 // Opt-in cross-species mode leaves the human benchmark defaults unchanged.
 params.cross_species = false
+params.cross_readonly_indexes = false
 params.query_species = 'human'
 params.species_registry = "${projectDir}/assets/qfo_species.tsv"
 
@@ -4525,7 +4526,8 @@ workflow {
                         '.kmerseek.rocksdb'
                     CrossSpecies.checkIndex(file(KMERSEEK_INDEX_CACHE), indexName,
                         [target_sha256: CrossSpecies.sha256(fasta), image: imageFor(cli_flag),
-                         pr_same_from: params.pr_same_from, exact_flags: params.kmerseek_exact_flags])
+                         pr_same_from: params.pr_same_from, exact_flags: params.kmerseek_exact_flags],
+                        params.cross_readonly_indexes as boolean)
                 }
                 if (ka) {
                     def indexName = "${species}.${label}.k${ksize}.lc${lowcomp}" +
@@ -4555,7 +4557,12 @@ workflow {
                          "for ${exact.join(', ')}"
             }
         }
-        idx_out = kmerseekIndex(kmerseek_in)
+        idx_out = params.cross_readonly_indexes
+            ? kmerseek_in.map { species, fasta, cli, label, k, lc, image, ka ->
+                file("${KMERSEEK_INDEX_CACHE}/${species}.${label}.k${k}.lc${lc}" +
+                    FitCache.indexSuffix(ka, ka ? extendXdrop(ka) : '', kaQueries(label, k), image) + '.kmerseek.rocksdb')
+              }
+            : kmerseekIndex(kmerseek_in)
 
         // Rejoin the index to the combo that produced it. kmerseekIndex emits a bare
         // directory so storeDir works, which drops the tuple -- the same trade the region
@@ -5898,4 +5905,70 @@ workflow noSearchBaselines {
 
     scored = scoreBaselines(scored_in)
     aggregateNoSearch(scored.metrics.flatten().collect(), applies)
+}
+
+
+// The full matrix assigns each target to one producer. Consumers never invoke
+// kmerseekIndex: an absent or incomplete shared entry is an error.
+def crossMatrixInputs(species, encodings, indexRoot, readOnly) {
+    if (!params.cross_species || !params.kmerseek_combos || !params.kmerseek_extend)
+        error 'Cross-matrix entries require cross_species, explicit combos and extension'
+    def seen = [] as Set
+    species.collectMany { sp ->
+        params.kmerseek_combos.toString().tokenize(',').collect { spec ->
+            def (cli, kval) = spec.split(':')
+            def enc = encodings.find { it[0] == cli }
+            if (!enc) error "Unknown cross-matrix encoding ${cli}"
+            def k = kval as int
+            def label = enc[1]
+            if (!seen.add([sp.label, label, k])) error 'Duplicate cross-matrix setting'
+            def fasta = file("${params.qfo_dir}/${sp.subdir}/${sp.proteome}_${sp.taxon}.fasta")
+            def ka = extendPenalty(label)
+            if (!ka) error "Cross-matrix extension lacks a penalty for ${label}"
+            def name = "${sp.label}.${label}.k${k}.lcfalse" +
+                FitCache.indexSuffix(ka, extendXdrop(ka), kaQueries(label, k), params.kmerseek_image) + '.kmerseek.rocksdb'
+            CrossSpecies.checkIndex(file(indexRoot), name,
+                [target_sha256: CrossSpecies.sha256(fasta), image: params.kmerseek_image,
+                 pr_same_from: params.pr_same_from, exact_flags: params.kmerseek_exact_flags], readOnly)
+            tuple(sp.label, fasta, cli, label, k, false, params.kmerseek_image, ka)
+        }
+    }
+}
+
+workflow crossSpeciesIndexes {
+    inputs = Channel.fromList(crossMatrixInputs(SPECIES, KNOWN_ENCODINGS, KMERSEEK_INDEX_CACHE, false))
+    kmerseekIndex(inputs)
+}
+
+workflow crossSpeciesUnscored {
+    def queryFasta = file("${params.qfo_dir}/${QUERY.subdir}/${QUERY.proteome}_${QUERY.taxon}.fasta")
+    def truthHash = { sp ->
+        def p = file("${params.annotations}/${sp.label}_pfam_domains.parquet")
+        p.exists() ? CrossSpecies.sha256(p) : null
+    }
+    if (SPECIES.size() != 1 || (truthHash(QUERY) && truthHash(SPECIES[0])))
+        error 'Unscored entry requires one pair with missing query or target Pfam truth'
+    CrossSpecies.check(file(params.outdir),
+        [query_species: params.query_species, query_sha256: CrossSpecies.sha256(queryFasta),
+         query_truth_sha256: truthHash(QUERY), image: params.kmerseek_image,
+         pr_same_from: params.pr_same_from,
+         search_settings: [extend: params.kmerseek_extend, exact_flags: params.kmerseek_exact_flags,
+            threshold: params.threshold, min_shared_kmers: params.min_shared_kmers,
+            max_query_pvalue: params.max_query_pvalue, min_region_score: params.min_region_score],
+         scoring_status: 'missing_truth',
+         targets: SPECIES.collect { sp ->
+            [species: sp.label,
+             fasta_sha256: CrossSpecies.sha256(file("${params.qfo_dir}/${sp.subdir}/${sp.proteome}_${sp.taxon}.fasta")),
+             truth_sha256: truthHash(sp)] }])
+    inputs = Channel.fromList(crossMatrixInputs(SPECIES, KNOWN_ENCODINGS, KMERSEEK_INDEX_CACHE, true))
+        .map { species, fasta, cli, label, k, lc, image, ka ->
+            def name = "${species}.${label}.k${k}.lcfalse" +
+                FitCache.indexSuffix(ka, extendXdrop(ka), kaQueries(label, k), image) + '.kmerseek.rocksdb'
+            FitCache.checkSearch(file("${params.outdir}/kmerseek"),
+                "${params.query_species}_vs_${species}.${label}.k${k}.lcfalse",
+                FitCache.searchSettings(name, params.threshold, params.min_shared_kmers,
+                    params.max_query_pvalue, params.min_region_score))
+            tuple(species, cli, label, k, false, fasta.size(), file("${KMERSEEK_INDEX_CACHE}/${name}"), queryFasta, image, ka)
+        }
+    kmerseekSearch(inputs)
 }

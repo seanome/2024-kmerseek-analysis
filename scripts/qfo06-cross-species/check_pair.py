@@ -57,7 +57,7 @@ def check_regions(path, query_lengths, target_lengths):
     return n  # Zero-hit queries are allowed; hits need not cover every query.
 
 
-def validate(launch, query, target, data, registry, settings=None):
+def validate(launch, query, target, data, registry, settings=None, unscored=False, discard_calls=False):
     settings = list(SETTINGS.items()) if settings is None else [tuple(s) for s in settings]
     assert settings and len(set(settings)) == len(settings), "Empty or duplicate settings"
     marker = launch / "validation.json"
@@ -73,10 +73,15 @@ def validate(launch, query, target, data, registry, settings=None):
     provenance = json.loads((result / "cross-species-inputs.json").read_text())
     assert provenance["query_species"] == query
     assert provenance["query_sha256"] == sha256(qpath)
-    assert provenance["query_truth_sha256"] == sha256(data / "annotations" / f"{query}_pfam_domains.parquet")
+    def annotation_hash(species):
+        path = data / "annotations" / f"{species}_pfam_domains.parquet"
+        return sha256(path) if path.is_file() else None
+    assert provenance["query_truth_sha256"] == annotation_hash(query)
     target_provenance = next(p for p in provenance["targets"] if p["species"] == target)
     assert target_provenance["fasta_sha256"] == sha256(tpath)
-    assert target_provenance["truth_sha256"] == sha256(data / "annotations" / f"{target}_pfam_domains.parquet")
+    assert target_provenance["truth_sha256"] == annotation_hash(target)
+    missing_truth = [sp for sp in (query, target) if annotation_hash(sp) is None]
+    assert bool(missing_truth) == unscored, "Scoring mode does not match available truth"
     traces = sorted(launch.glob("*.trace.txt"), key=lambda p: p.stat().st_mtime_ns)
     assert traces, "No Nextflow trace"
     rows = list(csv.DictReader(traces[-1].open(), delimiter="\t"))
@@ -93,7 +98,7 @@ def validate(launch, query, target, data, registry, settings=None):
     assert all(r["status"] in ("COMPLETED", "CACHED") and r["exit"] == "0" for r in searches)
     expected_tags = {f"{target}_{a}_k{k}_lcfalse" for a, k in settings}
     assert len(searches) == len(settings) and {r["tag"] for r in searches} == expected_tags, "Missing or unexpected search tasks"
-    assert sum(r["process"] == "aggregateMetrics" for r in rows) == 1
+    assert sum(r["process"] == "aggregateMetrics" for r in rows) == (0 if unscored else 1)
     counts = {}
     for alphabet, k in settings:
         stem = f"{query}_vs_{target}.{alphabet}.k{k}.lcfalse"
@@ -107,6 +112,15 @@ def validate(launch, query, target, data, registry, settings=None):
         assert timer["extension_fit_refused"] is False, "Requested extension was not executed"
         counts[f"{alphabet}:k{k}"] = check_regions(region, qlengths, tlengths)
     assert len(list((result / "kmerseek").glob("*.regions.parquet"))) == len(settings)
+    if unscored:
+        assert provenance.get("scoring_status") == "missing_truth"
+        assert not (result / "all_domain_metrics.parquet").exists(), "Unscored pair contains metrics"
+        unavailable = [dict(query=query, target=target, alphabet=a, k=k,
+            scoring_status="missing_truth", missing_truth=missing_truth,
+            n_queries_all=len(qlengths), fmax=None, n_truth_instances=None)
+            for a, k in settings]
+        (result / "scoring-unavailable.json").write_text(json.dumps(unavailable, indent=2) + "\n")
+        return save_report(launch, query, target, len(qlengths), counts, settings, 0, "missing_truth", traces)
     summary = json.loads((result / "truth/truth_summary.json").read_text())
     assert summary["query_species"] == query
     truth = summary[f"{query}_truth"]
@@ -131,14 +145,22 @@ def validate(launch, query, target, data, registry, settings=None):
         expected_n = truth["n_domain_instances"] if row["split"] == "all" else truth["splits"][row["split"]]["n_instances"]
         assert row["n_truth_instances"] == expected_n
         assert row["n_target_map_instances"] == target_truth["n_domain_instances"]
-    report = dict(query=query, target=target, searched_queries=len(qlengths), region_rows=counts,
-        search_arms=len(settings), metric_rows=metrics.height, passed=True, validator_version=2,
+    return save_report(launch, query, target, len(qlengths), counts, settings, metrics.height, "scored", traces, discard_calls)
+
+
+def save_report(launch, query, target, n_queries, counts, settings, metric_rows, scoring_status, traces, discard_calls=False):
+    result = launch / "results"
+    call_paths = sorted((result / "calls").glob("*.calls.parquet")) if discard_calls else []
+    call_rows = {str(p.relative_to(launch)): pq.ParquetFile(p).metadata.num_rows for p in call_paths}
+    report = dict(query=query, target=target, searched_queries=n_queries, region_rows=counts,
+        search_arms=len(settings), metric_rows=metric_rows, scoring_status=scoring_status, passed=True, validator_version=2,
         trace_sha256=sha256(traces[-1]), trace_history_sha256={p.name: sha256(p) for p in traces}, provenance_sha256=sha256(result / "cross-species-inputs.json"),
         validation_job_id=os.environ.get("SLURM_JOB_ID"),
         retained_sha256={str(p.relative_to(launch)): sha256(p) for p in sorted(result.rglob("*"))
-            if p.is_file() and not p.name.endswith(".regions.parquet")},
+            if p.is_file() and not p.name.endswith(".regions.parquet") and p not in call_paths},
+        call_intermediates=call_rows,
         regions=[str(p.relative_to(launch)) for p in sorted((result / "kmerseek").glob("*.regions.parquet"))])
-    marker.write_text(json.dumps(report, indent=2) + "\n")
+    (launch / "validation.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
     return report
 
@@ -151,9 +173,11 @@ def main():
     p.add_argument("--data", type=Path, default=Path(os.environ.get("SCRATCH", "/missing")) / "2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark/data")
     p.add_argument("--registry", type=Path, default=Path(__file__).resolve().parents[2] / "nextflow-runs/qfo-pfam-region-benchmark/assets/qfo_species.tsv")
     p.add_argument("--settings-json", type=Path)
+    p.add_argument("--unscored", action="store_true")
+    p.add_argument("--discard-call-intermediates", action="store_true")
     a = p.parse_args()
     validate(a.launch, a.query, a.target, a.data, a.registry,
-        json.loads(a.settings_json.read_text()) if a.settings_json else None)
+        json.loads(a.settings_json.read_text()) if a.settings_json else None, a.unscored, a.discard_call_intermediates)
 
 
 if __name__ == "__main__":

@@ -15,7 +15,13 @@ def discard(launch):
     report = json.loads((launch / 'validation.json').read_text())
     assert report['passed'] and report['validator_version'] >= 2
     retained = report['retained_sha256']
-    assert 'results/all_domain_metrics.parquet' in retained
+    if report.get('scoring_status') == 'missing_truth':
+        assert 'results/scoring-unavailable.json' in retained
+        records = json.loads((launch / 'results/scoring-unavailable.json').read_text())
+        assert len(records) == report['search_arms']
+        assert all(r['scoring_status'] == 'missing_truth' and r['fmax'] is None for r in records)
+    else:
+        assert 'results/all_domain_metrics.parquet' in retained
     for relative, expected in retained.items():
         path = launch / relative
         assert path.resolve().is_relative_to(launch)
@@ -32,13 +38,16 @@ def discard(launch):
         entries = saved['files']
     else:
         paths = [launch / x for x in report['regions']]
+        paths += [launch / x for x in report.get('call_intermediates', {})]
         # Compressed CSVs can remain in work after Parquets move to storeDir.
         paths += sorted((launch / 'work').glob('*/*/*.regions.csv.zst'))
+        if report.get('call_intermediates'):
+            paths += sorted((launch / 'work').glob('*/*/*.calls.parquet'))
         entries = []
         for path in paths:
             assert not path.is_symlink(), f'Refusing symlink deletion: {path}'
             assert path.resolve().is_relative_to(launch)
-            assert path.name.endswith(('.regions.parquet', '.regions.csv.zst'))
+            assert path.name.endswith(('.regions.parquet', '.regions.csv.zst', '.calls.parquet'))
             entries.append(dict(path=str(path.relative_to(launch)), bytes=path.stat().st_size, sha256=digest(path)))
         assert len(report['regions']) == report['search_arms']
         saved = dict(validation_sha256=digest(launch / 'validation.json'), files=entries,
@@ -49,7 +58,7 @@ def discard(launch):
     for entry in entries:
         path = launch / entry['path']
         assert path.resolve().is_relative_to(launch) and not path.is_symlink()
-        assert path.name.endswith(('.regions.parquet', '.regions.csv.zst'))
+        assert path.name.endswith(('.regions.parquet', '.regions.csv.zst', '.calls.parquet'))
         if path.exists():
             assert digest(path) == entry['sha256'], f"Region changed: {path}"
     for entry in entries:

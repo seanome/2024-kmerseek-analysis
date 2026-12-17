@@ -30,10 +30,14 @@ class CrossSpecies {
         }
     }
 
-    static void checkIndex(Path root, String name, Map identity) {
+    static void checkIndex(Path root, String name, Map identity, boolean readOnly = false) {
         if (!(identity.image ==~ /.*@sha256:[a-f0-9]{64}/))
             throw new IllegalArgumentException('Cross-species indexes require an immutable container digest')
-        Files.createDirectories(root)
+        if (readOnly && (!Files.isDirectory(root.resolve(name)) ||
+                !Files.isRegularFile(root.resolve(name).resolve('CURRENT')) ||
+                !Files.isRegularFile(root.resolve(name).resolve('timing.jsonl'))))
+            throw new IllegalStateException('Shared index is not complete; its producer must finish first')
+        if (!readOnly) Files.createDirectories(root)
         def manifest = root.resolve(name + '.inputs.json')
         def text = JsonOutput.prettyPrint(JsonOutput.toJson(identity)) + '\n'
         if (Files.exists(manifest)) {
@@ -41,6 +45,7 @@ class CrossSpecies {
                 throw new IllegalStateException('Shared index inputs changed; use a new index cache')
             return
         }
+        if (readOnly) throw new IllegalStateException('Shared index has no provenance')
         if (Files.exists(root.resolve(name)))
             throw new IllegalStateException('Shared index has no input provenance; use a new index cache')
         publish(manifest, text)
