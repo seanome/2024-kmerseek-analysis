@@ -3,6 +3,7 @@
 import importlib.util
 import shlex
 import subprocess
+import sys
 from pathlib import Path
 
 import polars as pl
@@ -96,6 +97,43 @@ def test_full_run_and_leaderboard_share_versioned_trace(historical):
     assert f"HEAD_SESSION=nf280full{suffix} " in full
     assert f"HEAD_JOBNAME=nfdrv-280-full{suffix} " in full
     assert f"--trace {launch}/trace.full.txt " in leaderboard
+    measured = f"{launch}/pilot_search_measured.csv"
+    assert f"/tmp/time-split/launch-pilot{suffix}/trace.pilot.txt {measured}" in full
+    assert f"--pilot_measured {measured}" in full
+
+
+def test_full_resources_are_regenerated_from_selected_pilot(tmp_path):
+    pilot = tmp_path / "launch-pilot-kmerseek0.6"
+    pilot.mkdir()
+    trace = pilot / "trace.pilot.txt"
+    trace.write_text(
+        "name\tstatus\texit\tpeak_rss\trealtime\n"
+        "kmerseekSearch (hp_pbotc_1st_ed2.k19.extend.chunk001)\tCOMPLETED\t0\t70 GB\t50m\n"
+    )
+    command = [
+        "make",
+        "-f",
+        str(PIPELINE / "Makefile"),
+        f"RUN_DIR={tmp_path}",
+        f"PY={sys.executable}",
+    ]
+    subprocess.run(
+        command + ["measure-full-resources"], check=True, capture_output=True
+    )
+    measured = tmp_path / "launch-full-kmerseek0.6/pilot_search_measured.csv"
+    result = pl.read_csv(measured)
+    assert result.select("peak_rss_gb", "realtime_min", "queries").rows() == [
+        (70.0, 50.0, 440)
+    ]
+    launch = subprocess.check_output(command + ["-n", "full"], text=True)
+    assert f"--pilot_measured {measured}" in launch
+    assert trace.read_text().endswith("70 GB\t50m\n")
+    trace.unlink()
+    failed = subprocess.run(
+        command + ["measure-full-resources"], capture_output=True, text=True
+    )
+    assert failed.returncode != 0
+    assert "Missing pilot resource trace:" in failed.stdout
 
 
 @pytest.mark.parametrize("historical", [False, True])
@@ -257,35 +295,40 @@ def test_scorer_cli_fixture_has_matching_fasta(tmp_path):
 
 
 @pytest.mark.parametrize("use_skip", [False, True])
-def test_exporter_cli_excludes_partial_unselected_setting(tmp_path, use_skip):
-    import sys
-
+@pytest.mark.parametrize("half", ["tune", "test"])
+@pytest.mark.parametrize("empty_hmmscan", [False, True])
+def test_exporter_cli_excludes_partial_unselected_setting(
+    tmp_path, use_skip, half, empty_hmmscan
+):
     spec = importlib.util.spec_from_file_location(
         "cli_fixture", PIPELINE / "bin/test_score_transfers.py"
     )
     fixture = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fixture)
     fixture.build(tmp_path)
+    # Complete the selected alphabet with a real zero-hit output. The unselected
+    # protein20 extend search remains absent. No score or coverage rows are injected.
+    slug = "hp_pbotc_1st_ed2.k19.exact.chunk001"
+    fixture.write_gz(
+        tmp_path / "kmerseek" / (slug + ".transfers.tsv.gz"), fixture.KM_HEADER
+    )
+    (tmp_path / "stats" / (slug + ".stats.tsv")).write_text(
+        "alphabet\tksize\tarm\tchunk\tfitted\n"
+        "hp_pbotc_1st_ed2\t19\texact\tchunk001\tyes\n"
+    )
+    if empty_hmmscan:
+        fixture.write_gz(tmp_path / "hmmscan/chunk001.hmmscan.domtbl.gz", "")
     fixture.run(tmp_path, "full", "--read-test-half")
     scores = tmp_path / "full"
-    pl.DataFrame(
-        {
-            "alphabet": ["hp_pbotc_1st_ed2", "hp_pbotc_1st_ed2", "protein20"],
-            "ksize": [19, 19, 5],
-            "arm": ["exact", "extend", "exact"],
-            "complete": [True, True, False],
-        }
-    ).write_csv(scores / "setting_coverage.csv")
-    summary = pl.read_csv(scores / "setting_summary.csv").select(
-        "setting", "cutoff_tune"
+    summary = pl.read_csv(scores / "setting_summary.csv")
+    zero_tools = ["MMseqs2", "phmmer"] + (
+        ["hmmscan Pfam 33.1"] if empty_hmmscan else []
     )
-    summary = pl.concat(
-        [
-            summary,
-            pl.DataFrame({"setting": ["MMseqs2", "phmmer"], "cutoff_tune": [0.0, 0.0]}),
-        ]
-    )
-    summary.write_csv(scores / "setting_summary.csv")
+    zero_rows = summary.filter(pl.col("setting").is_in(zero_tools))
+    assert zero_rows.height == len(zero_tools)
+    assert zero_rows["cutoff_tune"].to_list() == [float("-inf")] * len(zero_tools)
+    assert zero_rows["n_calls"].sum() == 0
+    assert zero_rows["decoy_rate_test"].sum() == 0
     settings = tmp_path / "selected.tsv"
     settings.write_text(
         "alphabet\tksize\tc_opt\nhp_pbotc_1st_ed2\t19\t1.59\n"
@@ -309,7 +352,7 @@ def test_exporter_cli_excludes_partial_unselected_setting(tmp_path, use_skip):
         "--commit",
         "test",
         "--half",
-        "tune",
+        half,
         "--out",
         str(tmp_path / "lb"),
     ]
@@ -333,9 +376,13 @@ def test_exporter_cli_excludes_partial_unselected_setting(tmp_path, use_skip):
         index = inner.index("--skip-settings")
         args += inner[index : index + 2]
     subprocess.run(args, check=True, capture_output=True, text=True)
-    result = pl.read_csv(tmp_path / "lb/time_split_pfam33_38.tune.results.csv")
+    result = pl.read_csv(tmp_path / f"lb/time_split_pfam33_38.{half}.results.csv")
     assert not result["setting"].str.contains("protein20").any()
     assert (
         result.filter(pl.col("setting") == "hp_pbotc_1st_ed2.k19.exact")["value"].sum()
         == 0
     )
+    for tool in ["mmseqs2", "hmmer3_phmmer"] + (["hmmscan"] if empty_hmmscan else []):
+        rows = result.filter(pl.col("tool") == tool)
+        assert rows.height > 0
+        assert rows["value"].sum() == 0

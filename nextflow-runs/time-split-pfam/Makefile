@@ -186,14 +186,23 @@ mmseqs-one-round:
 # kmerseek settings (assets/leaderboard_settings.tsv, from `make choose-settings` on the
 # pilot's tune half). None of the five SKIP_SETTINGS is in it: they were never searched in
 # the pilot, so choose_leaderboard_settings.py cannot pick them. All 19 indexes are already
-# in the index cache, so the full run builds none.
+# in the index cache after the pilot for this kmerseek version has finished.
 LEADERBOARD_SETTINGS = $(MAKEFILE_DIR)/assets/leaderboard_settings.tsv
 FULL_LAUNCH_DIR ?= $(RUN_DIR)/launch-full$(KM)
-full:
+FULL_RESOURCE_TRACE ?= $(PILOT_LAUNCH_DIR)/trace.pilot.txt
+FULL_MEASURED ?= $(FULL_LAUNCH_DIR)/pilot_search_measured.csv
+
+.PHONY: measure-full-resources
+measure-full-resources:
+	@test -s "$(FULL_RESOURCE_TRACE)" || { echo "Missing pilot resource trace: $(FULL_RESOURCE_TRACE)"; exit 1; }
+	mkdir -p $(FULL_LAUNCH_DIR)
+	$(PY) $(MAKEFILE_DIR)/bin/pilot_search_measured.py $(FULL_RESOURCE_TRACE) $(FULL_MEASURED)
+
+full: measure-full-resources
 	mkdir -p $(FULL_LAUNCH_DIR) && cd $(FULL_LAUNCH_DIR) && \
 	  $(HEAD) HEAD_SESSION=nf280full$(KM) HEAD_JOBNAME=nfdrv-280-full$(KM) \
 	  $(MAKEFILE_DIR)/../../scripts/nf-head bash -lc 'ml load biology nextflow && nextflow run $(NF_COMMON) \
-	    --settings $(LEADERBOARD_SETTINGS) --inputs $(RUN_DIR)/inputs/full --outdir $(RUN_DIR)/results-full$(KM) --run_tag full --read_test_half true -resume'
+	    --settings $(LEADERBOARD_SETTINGS) --inputs $(RUN_DIR)/inputs/full --outdir $(RUN_DIR)/results-full$(KM) --pilot_measured $(FULL_MEASURED) --run_tag full --read_test_half true -resume'
 
 # Re-derive assets/leaderboard_settings.tsv from the pilot's scores (tune half only; the
 # pilot scorer never read the test half). Writes to RUN_DIR/leaderboard-settings; copy the
