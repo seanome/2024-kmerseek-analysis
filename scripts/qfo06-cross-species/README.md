@@ -23,3 +23,9 @@ The full matrix is **not launched by this PR**. Expansion requires a passing pil
 - Sherlock execution and final metric checks remain pending until the pilot completes. `validation.status` is written only after all three pairs pass.
 
 Written by Codex at Olga's request.
+
+## Sherlock submission, 2026-12-17
+
+Pilot job `56174564` was submitted from source commit `10dca50ce2b1c591e1801bc11223fa6e419c3ea3`. Outputs go to `$SCRATCH/qfo06-cross-species-pilot-20261217`. Submission is not a completed validation.
+
+The live input inventory confirmed 78 proteomes, 984,137 proteins declared in the registry, 6,006 directed pairs, zero self-species pairs, 5,852 pairs with both annotation files, and nine existing human-query pairs. FASTA presence was checked for every proteome; the registry protein total was not recounted from all FASTAs.
