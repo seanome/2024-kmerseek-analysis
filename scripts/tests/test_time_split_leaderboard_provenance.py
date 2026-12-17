@@ -71,3 +71,28 @@ def test_make_preserves_provenance_through_wrap(historical):
         assert args[args.index("--pr-same-from") + 1] == (
             "" if historical else "region-length-scaled"
         )
+
+
+@pytest.mark.parametrize("historical", [False, True])
+def test_full_run_and_leaderboard_share_versioned_trace(historical):
+    command = [
+        "make",
+        "-n",
+        "-f",
+        str(PIPELINE / "Makefile"),
+        "RUN_DIR=/tmp/time-split",
+    ]
+    suffix = "" if historical else "-kmerseek0.6"
+    if historical:
+        command.append("KM=")
+    full = subprocess.run(
+        command + ["full"], check=True, capture_output=True, text=True
+    ).stdout
+    leaderboard = subprocess.run(
+        command + ["leaderboard"], check=True, capture_output=True, text=True
+    ).stdout
+    launch = f"/tmp/time-split/launch-full{suffix}"
+    assert f"cd {launch} &&" in full
+    assert f"HEAD_SESSION=nf280full{suffix} " in full
+    assert f"HEAD_JOBNAME=nfdrv-280-full{suffix} " in full
+    assert f"--trace {launch}/trace.full.txt " in leaderboard

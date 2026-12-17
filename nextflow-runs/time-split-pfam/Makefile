@@ -185,9 +185,10 @@ mmseqs-one-round:
 # the pilot, so choose_leaderboard_settings.py cannot pick them. All 19 indexes are already
 # in the index cache, so the full run builds none.
 LEADERBOARD_SETTINGS = $(MAKEFILE_DIR)/assets/leaderboard_settings.tsv
+FULL_LAUNCH_DIR ?= $(RUN_DIR)/launch-full$(KM)
 full:
-	cd $(RUN_DIR) && mkdir -p launch-full && cd launch-full && \
-	  $(HEAD) HEAD_SESSION=nf280full HEAD_JOBNAME=nfdrv-280-full \
+	mkdir -p $(FULL_LAUNCH_DIR) && cd $(FULL_LAUNCH_DIR) && \
+	  $(HEAD) HEAD_SESSION=nf280full$(KM) HEAD_JOBNAME=nfdrv-280-full$(KM) \
 	  $(MAKEFILE_DIR)/../../scripts/nf-head bash -lc 'ml load biology nextflow && nextflow run $(NF_COMMON) \
 	    --settings $(LEADERBOARD_SETTINGS) --inputs $(RUN_DIR)/inputs/full --outdir $(RUN_DIR)/results-full$(KM) --run_tag full --read_test_half true -resume'
 
@@ -274,7 +275,7 @@ leaderboard:
 	  echo "check $$check"; \
 	  $(SB) --parsable --dependency=afterok:$$check --job-name=280-leaderboard --cpus-per-task=2 --mem=32G --time=2:00:00 \
 	    --wrap "$(PY) $(MAKEFILE_DIR)/bin/leaderboard_rows.py --scores results-full$(KM)/scores --inputs inputs/full \
-	      --trace launch-full/trace.full.txt --index-cache kmerseek_index --settings $(LEADERBOARD_SETTINGS) \
+	      --trace $(FULL_LAUNCH_DIR)/trace.full.txt --index-cache kmerseek_index --settings $(LEADERBOARD_SETTINGS) \
 	      $(LEADERBOARD_PROVENANCE) --commit $$c --half test --out leaderboard"
 
 ## Read TIME carefully. squeue formats it [DD-[HH:]]MM:SS, so `4:03` is four minutes.
