@@ -492,6 +492,7 @@ process scoreTransfers {
     path settings
     path score_py
     path common_py
+    path coverage_py
 
     output:
     path "*.{csv,parquet,json}"
@@ -501,7 +502,7 @@ process scoreTransfers {
     """
     python3 ${score_py} --kmerseek kmerseek --stats stats --mmseqs2 mmseqs2 --phmmer phmmer \\
         --hmmscan hmmscan --inputs ${inputs_dir} --reference ${reference_dir} \\
-        --settings ${settings} --out . ${params.read_test_half ? '--read-test-half' : ''}
+        --settings ${settings} --query-chunk-size ${params.query_chunk_size} --out . ${params.read_test_half ? '--read-test-half' : ''}
     """
 
     stub:
@@ -581,5 +582,6 @@ workflow {
         kmerseekSearch.out.transfers.collect(), kmerseekSearch.out.stats.collect(),
         mm.collect(), ph.collect(), params.hmmscan_dir ? hmm : hmm.collect(),
         inputs, refdir, keptSettings,
-        file("${projectDir}/bin/score_transfers.py"), file("${projectDir}/bin/time_split_common.py"))
+        file("${projectDir}/bin/score_transfers.py"), file("${projectDir}/bin/time_split_common.py"),
+        file("${projectDir}/bin/search_coverage.py"))
 }

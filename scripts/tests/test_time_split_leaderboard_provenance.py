@@ -96,3 +96,91 @@ def test_full_run_and_leaderboard_share_versioned_trace(historical):
     assert f"HEAD_SESSION=nf280full{suffix} " in full
     assert f"HEAD_JOBNAME=nfdrv-280-full{suffix} " in full
     assert f"--trace {launch}/trace.full.txt " in leaderboard
+
+
+@pytest.mark.parametrize("historical", [False, True])
+def test_launch_uses_export_configuration(historical):
+    command = [
+        "make",
+        "-n",
+        "-f",
+        str(PIPELINE / "Makefile"),
+        "full",
+        "RUN_DIR=/tmp/demo",
+        "REFERENCE_TAG=custom",
+        "PR_SAME_FROM=region",
+        "QUERY_CHUNK_SIZE=3",
+    ]
+    if historical:
+        command += ["KM="]
+    output = subprocess.check_output(command, text=True)
+    assert "--reference_tag custom" in output
+    assert '--pr_same_from "region"' in output
+    assert "--query_chunk_size 3" in output
+    assert ("785582657" if historical else "f7fc3df48") in output
+
+
+@pytest.mark.parametrize(
+    "case,complete",
+    [
+        ("missing", False),
+        ("partial", False),
+        ("duplicate", False),
+        ("unfitted", True),
+        ("refused", False),
+        ("zero", True),
+    ],
+)
+def test_coverage_and_export_guard(tmp_path, case, complete):
+    import gzip
+    from search_coverage import search_coverage, require_complete
+
+    (tmp_path / "queries.fasta").write_text(">q1\nAAA\n>q2\nAAA\n>q3\nAAA\n")
+    st = pl.DataFrame({"alphabet": ["hp"], "ksize": [19]})
+    for arm in ("exact", "extend"):
+        for chunk in ("chunk001", "chunk002"):
+            if case == "missing" or (case == "partial" and chunk == "chunk002"):
+                continue
+            slug = f"hp.k19.{arm}.{chunk}"
+            with gzip.open(tmp_path / (slug + ".transfers.tsv.gz"), "wt") as fh:
+                fh.write(
+                    "query\n"
+                    if case == "refused"
+                    else "query\tregion_evalue\tregion_tfidf\n"
+                )
+            row = f"hp\t19\t{arm}\t{chunk}\t{'no' if case == 'unfitted' else 'yes'}\n"
+            (tmp_path / (slug + ".stats.tsv")).write_text(
+                "alphabet\tksize\tarm\tchunk\tfitted\n"
+                + row * (2 if case == "duplicate" else 1)
+            )
+    coverage = search_coverage(tmp_path, tmp_path, tmp_path, st, 2)
+    assert coverage["expected_chunks"].to_list() == [2, 2]
+    assert coverage["expected_queries"].to_list() == [3, 3]
+    assert coverage["complete"].to_list() == [complete, complete]
+    coverage.write_csv(tmp_path / "setting_coverage.csv")
+    pl.DataFrame(
+        {"tool": ["MMseqs2", "phmmer", "hmmscan"], "complete": [True, True, True]}
+    ).write_csv(tmp_path / "comparator_coverage.csv")
+    if complete:
+        require_complete(tmp_path, st)
+    else:
+        with pytest.raises(ValueError, match="Incomplete"):
+            require_complete(tmp_path, st)
+
+
+def test_partial_comparator_blocks_export(tmp_path):
+    from search_coverage import comparator_coverage, require_complete
+
+    (tmp_path / "queries.fasta").write_text(">q1\nAAA\n>q2\nAAA\n")
+    directories = [
+        ("MMseqs2", tmp_path, ".mmseqs2.tsv.gz"),
+        ("phmmer", tmp_path, ".phmmer.domtbl.gz"),
+        ("hmmscan", tmp_path, ".hmmscan.domtbl.gz"),
+    ]
+    for _, _, suffix in directories:
+        (tmp_path / ("chunk001" + suffix)).touch()
+    coverage = comparator_coverage(tmp_path, directories, 1)
+    assert not coverage["complete"].any()
+    coverage.write_csv(tmp_path / "comparator_coverage.csv")
+    with pytest.raises(ValueError, match="Incomplete comparator"):
+        require_complete(tmp_path, pl.DataFrame({"alphabet": ["hp"], "ksize": [19]}))

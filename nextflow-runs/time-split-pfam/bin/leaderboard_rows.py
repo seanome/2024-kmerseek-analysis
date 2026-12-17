@@ -51,6 +51,7 @@ import polars as pl
 
 sys.path.insert(0, str(Path(__file__).parent))
 from score_transfers import INSTANCE_KEY, found_at_cutoff  # noqa: E402
+from search_coverage import require_complete  # noqa: E402
 
 EXPERIMENT = "time_split_pfam33_38"
 TRUTH_SOURCE = "Pfam 38.2 domains on proteins with no Pfam 33.1 domain"
@@ -317,6 +318,7 @@ def main() -> None:
     )
     a = ap.parse_args()
 
+    require_complete(a.scores, pl.read_csv(a.settings, separator="\t"))
     summ = pl.read_csv(a.scores / "setting_summary.csv")
     a.out.mkdir(parents=True, exist_ok=True)
     # The log sits beside the scores, not in --out, so a second --out cannot skip it. Every

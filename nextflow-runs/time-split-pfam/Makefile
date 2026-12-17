@@ -36,10 +36,13 @@ SB            = sbatch --account=ayeletv --partition=hns,normal --chdir=$(RUN_DI
 KM ?= -kmerseek0.6
 # KM= exports the historical results with their historical provenance.
 KMERSEEK_VERSION ?= $(if $(strip $(KM)),0.6.0-rc1,0.4.0-rc5)
+QUERY_CHUNK_SIZE ?= 2000
+KMERSEEK_IMAGE ?= $(if $(strip $(KM)),docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2,docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb)
 REFERENCE_TAG ?= sprot2019_08
 PR_SAME_FROM ?= $(if $(strip $(KM)),region-length-scaled,)
 LEADERBOARD_PROVENANCE = --kmerseek-version $(KMERSEEK_VERSION) --reference-tag $(REFERENCE_TAG) --pr-same-from '$(PR_SAME_FROM)'
-NF_COMMON = $(MAKEFILE_DIR)/main.nf -profile sherlock \
+NF_RUN = --query_chunk_size $(QUERY_CHUNK_SIZE) --kmerseek_image $(KMERSEEK_IMAGE) --pr_same_from "$(PR_SAME_FROM)"
+NF_COMMON = $(MAKEFILE_DIR)/main.nf -profile sherlock $(NF_RUN) --reference_tag $(REFERENCE_TAG) \
             --reference_dir $(RUN_DIR)/inputs/reference \
             --pfam_hmm $(RUN_DIR)/data/Pfam33.1/Pfam-A.hmm.gz \
             --index_cache $(RUN_DIR)/kmerseek_index --hmm_cache $(RUN_DIR)/hmm
@@ -47,7 +50,7 @@ NF_COMMON = $(MAKEFILE_DIR)/main.nf -profile sherlock \
 # index or output of the Swiss-Prot runs can be read as a seed one. hmmscan is read from
 # the Swiss-Prot run of the same queries.
 SEED      = pfamseed33_1
-NF_SEED   = $(MAKEFILE_DIR)/main.nf -profile sherlock \
+NF_SEED   = $(MAKEFILE_DIR)/main.nf -profile sherlock $(NF_RUN) \
             --reference_dir $(RUN_DIR)/inputs/reference-$(SEED) --reference_tag $(SEED) \
             --pfam_hmm $(RUN_DIR)/data/Pfam33.1/Pfam-A.hmm.gz \
             --index_cache $(RUN_DIR)/kmerseek_index_$(SEED) --hmm_cache $(RUN_DIR)/hmm
@@ -153,7 +156,7 @@ score-partial:
 	  --wrap 'set -e; R=$(RUN_DIR)/results-pilot$(KM); O=$$R/$(SCORE_OUT); command rm -rf $$O; mkdir -p $$O; \
 	  $(PY) $(MAKEFILE_DIR)/bin/score_transfers.py --kmerseek $$R/kmerseek --stats $$R/kmerseek \
 	    --mmseqs2 $$R/$(MMSEQS2_DIR) --phmmer $$R/phmmer --hmmscan $$R/hmmscan --inputs $(RUN_DIR)/inputs/pilot \
-	    --reference $(RUN_DIR)/inputs/reference --settings $(RUN_DIR)/inputs/settings.tsv --out $$O'
+	    --reference $(RUN_DIR)/inputs/reference --settings $(RUN_DIR)/inputs/settings.tsv --query-chunk-size $(QUERY_CHUNK_SIZE) --out $$O'
 
 # Does MMseqs2's 3-round profile search give shuffled decoys strong hits? One tune decoy
 # (DECOY_A0A2P4ZFP6) reaches E 1e-22, which set MMseqs2's tune cutoff at E 1.5e-22. This
@@ -177,7 +180,7 @@ mmseqs-one-round:
 	  O=$$R/scores-partial-mmseqs-one-round; command rm -rf $$O; mkdir -p $$O; \
 	  $(PY) $(MAKEFILE_DIR)/bin/score_transfers.py --kmerseek $$R/kmerseek --stats $$R/kmerseek \
 	    --mmseqs2 $$W --phmmer $$R/phmmer --hmmscan $$R/hmmscan --inputs $(RUN_DIR)/inputs/pilot \
-	    --reference $(RUN_DIR)/inputs/reference --settings $(RUN_DIR)/inputs/settings.tsv --out $$O'
+	    --reference $(RUN_DIR)/inputs/reference --settings $(RUN_DIR)/inputs/settings.tsv --query-chunk-size $(QUERY_CHUNK_SIZE) --out $$O'
 
 # The full run searches one alphabet-k pair per alphabet, extend and exact: 19 pairs, 38
 # kmerseek settings (assets/leaderboard_settings.tsv, from `make choose-settings` on the

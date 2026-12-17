@@ -59,6 +59,7 @@ from pathlib import Path
 
 import polars as pl
 import pyarrow.parquet as pq
+from search_coverage import search_coverage, comparator_coverage
 
 LANDING_MIN = 0.5
 DECOY_RATE_MAX = 0.01  # family transfers per decoy query
@@ -520,7 +521,18 @@ def main() -> None:
         default=BATCH_ROWS,
         help="kmerseek output rows read at once",
     )
+    ap.add_argument("--query-chunk-size", type=int, default=2000)
     a = ap.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    comparator_coverage(
+        a.inputs,
+        [
+            ("MMseqs2", a.mmseqs2, ".mmseqs2.tsv.gz"),
+            ("phmmer", a.phmmer, ".phmmer.domtbl.gz"),
+            ("hmmscan", a.hmmscan, ".hmmscan.domtbl.gz"),
+        ],
+        a.query_chunk_size,
+    ).write_csv(a.out / "comparator_coverage.csv")
     q = pl.read_csv(a.inputs / "queries.tsv", separator="\t")
     inst = pl.read_csv(a.inputs / "instances.tsv", separator="\t")
     dom = pl.read_csv(a.reference / "sprot_domains.tsv", separator="\t")
@@ -541,32 +553,7 @@ def main() -> None:
         pl.read_csv(a.settings, separator="\t") if a.settings.suffix == ".tsv" else None
     )
     if st is not None and {"alphabet", "ksize"} <= set(st.columns):
-        stats = [
-            pl.read_csv(f, separator="\t", infer_schema_length=0)
-            for f in sorted(a.stats.glob("*.stats.tsv"))
-        ]
-        got = (
-            pl.concat(stats).select("alphabet", "ksize", "arm", "chunk", "fitted")
-            if stats
-            else pl.DataFrame(
-                schema={
-                    c: pl.String
-                    for c in ("alphabet", "ksize", "arm", "chunk", "fitted")
-                }
-            )
-        )
-        want = st.select("alphabet", pl.col("ksize").cast(pl.String)).join(
-            pl.DataFrame({"arm": ["exact", "extend"]}), how="cross"
-        )
-        cover = want.join(
-            got.group_by("alphabet", "ksize", "arm").agg(
-                chunks=pl.len(), unfitted_chunks=(pl.col("fitted") == "no").sum()
-            ),
-            on=["alphabet", "ksize", "arm"],
-            how="left",
-        ).with_columns(
-            pl.col("chunks").fill_null(0), pl.col("unfitted_chunks").fill_null(0)
-        )
+        cover = search_coverage(a.inputs, a.stats, a.kmerseek, st, a.query_chunk_size)
         cover.write_csv(a.out / "setting_coverage.csv")
         print(
             f"settings with no search output: {cover.filter(pl.col('chunks') == 0).height}; "
