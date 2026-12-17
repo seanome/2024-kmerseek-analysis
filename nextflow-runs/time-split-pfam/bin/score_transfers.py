@@ -414,7 +414,7 @@ def unique_per_query(
         .group_by("setting", "query")
         .agg(n_unique=pl.len())
     )
-    grid = pl.DataFrame({"setting": kmerseek}).join(
+    grid = pl.DataFrame({"setting": kmerseek}, schema={"setting": pl.String}).join(
         p4_inst.select("query").unique(), how="cross"
     )
     return grid.join(uniq, on=["setting", "query"], how="left").with_columns(
@@ -553,8 +553,15 @@ def main() -> None:
     st = (
         pl.read_csv(a.settings, separator="\t") if a.settings.suffix == ".tsv" else None
     )
+    completed_kmerseek = set()
     if st is not None and {"alphabet", "ksize"} <= set(st.columns):
         cover = search_coverage(a.inputs, a.stats, a.kmerseek, st, a.query_chunk_size)
+        completed_kmerseek = {
+            f"kmerseek {alphabet} k{k} {arm}"
+            for alphabet, k, arm in cover.filter("complete")
+            .select("alphabet", "ksize", "arm")
+            .iter_rows()
+        }
         cover.write_csv(a.out / "setting_coverage.csv")
         print(
             f"settings with no search output: {cover.filter(pl.col('chunks') == 0).height}; "
@@ -664,13 +671,15 @@ def main() -> None:
         )
     )
 
-    # A completed comparator with no calls still has zero recall and zero decoy
+    # A completed search with no calls still has zero recall and zero decoy
     # transfers. A missing search stays absent and blocks leaderboard export.
     completed_comparators = {
         "hmmscan Pfam 33.1" if tool == "hmmscan" else tool
         for tool in comparator_cover.filter("complete")["tool"]
     }
-    settings = sorted(set(counts["setting"]) | completed_comparators)
+    settings = sorted(
+        set(counts["setting"]) | completed_comparators | completed_kmerseek
+    )
     n_dec = {
         h: q.filter(
             pl.col("is_decoy") & (pl.col("half") == h) & (pl.col("role") == "sample")

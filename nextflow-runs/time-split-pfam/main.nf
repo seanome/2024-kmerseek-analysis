@@ -30,7 +30,7 @@ params.pfam_hmm        = null   // Pfam 33.1 Pfam-A.hmm.gz
 params.outdir          = null
 params.index_cache     = null   // storeDir for kmerseek indexes, shared by the pilot and the full run
 params.hmm_cache       = null
-params.pilot_measured = "${projectDir}/assets/pilot_search_measured.csv"
+params.pilot_measured = "${moduleDir}/assets/pilot_search_measured.csv"
 params.query_chunk_size = 2000  // the dark-set run's, so its measured search times carry over
 params.read_test_half  = false  // true only for the full run (Stop 3)
 params.only_alphabets  = ''     // comma list, for a smaller pilot; empty = every row of settings.tsv
@@ -125,12 +125,12 @@ def memoryLadder(double firstGb, int attempt) {
 // longest run time of a 2_000-query chunk, from the work dirs of ladder-0.4 and
 // ladder-0.4-midi at scaled 1, read 2026-10-12).
 INDEX_MEASURED = [:]
-file("${projectDir}/assets/kmerseek_index_memory_measured.tsv").readLines().drop(1).each { l ->
+file("${moduleDir}/assets/kmerseek_index_memory_measured.tsv").readLines().drop(1).each { l ->
     def c = l.split('\t'); def key = "${c[0]}|${c[1]}|${c[2]}".toString()
     INDEX_MEASURED[key] = Math.max((INDEX_MEASURED[key] ?: 0) as double, c[3] as double)
 }
 SEARCH_MEASURED = [:]
-file("${projectDir}/assets/darkset_search_measured_s1.csv").readLines().drop(1).each { l ->
+file("${moduleDir}/assets/darkset_search_measured_s1.csv").readLines().drop(1).each { l ->
     def c = l.split(','); SEARCH_MEASURED["${c[0]}|${c[1]}".toString()] = [gb: c[6] as double, h: c[5] as double]
 }
 
@@ -139,7 +139,7 @@ file("${projectDir}/assets/darkset_search_measured_s1.csv").readLines().drop(1).
 // kept per alphabet|k as the largest over clades. Mostly each alphabet's lowest k, at
 // 250-500 GB.
 SEARCH_KILLED = [:]
-file("${projectDir}/assets/kmerseek_search_memory_measured.tsv").readLines().drop(1).each { l ->
+file("${moduleDir}/assets/kmerseek_search_memory_measured.tsv").readLines().drop(1).each { l ->
     def c = l.split('\t')
     def m = (c[0] =~ /^minus_[A-Za-z]+\.(\w+)\.k(\d+)\.lc\w+$/)
     if (m.matches()) {
@@ -559,7 +559,7 @@ workflow {
         .combine(Channel.of('exact', 'extend'))
         .combine(chunks)
         .map { a, k, c, idx, arm, cid, ch -> [a, k, c, idx, arm, cid, ch] }
-    kmerseekSearch(searches, domains, file("${projectDir}/bin/compact_kmerseek.awk"))
+    kmerseekSearch(searches, domains, file("${moduleDir}/bin/compact_kmerseek.awk"))
 
     mm  = mmseqsSearch(chunks, reference)
     ph  = phmmerSearch(chunks, reference)
@@ -582,6 +582,6 @@ workflow {
         kmerseekSearch.out.transfers.collect(), kmerseekSearch.out.stats.collect(),
         mm.collect(), ph.collect(), params.hmmscan_dir ? hmm : hmm.collect(),
         inputs, refdir, keptSettings,
-        file("${projectDir}/bin/score_transfers.py"), file("${projectDir}/bin/time_split_common.py"),
-        file("${projectDir}/bin/search_coverage.py"))
+        file("${moduleDir}/bin/score_transfers.py"), file("${moduleDir}/bin/time_split_common.py"),
+        file("${moduleDir}/bin/search_coverage.py"))
 }

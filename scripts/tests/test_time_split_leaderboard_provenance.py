@@ -1,6 +1,7 @@
 """Keep result labels and index costs tied to the requested run."""
 
 import importlib.util
+import re
 import shlex
 import subprocess
 import sys
@@ -386,3 +387,116 @@ def test_exporter_cli_excludes_partial_unselected_setting(
         rows = result.filter(pl.col("tool") == tool)
         assert rows.height > 0
         assert rows["value"].sum() == 0
+
+
+@pytest.mark.parametrize("half", ["tune", "test"])
+@pytest.mark.parametrize("empty_hmmscan", [False, True])
+def test_completed_zero_hit_kmerseek_is_scored_selected_and_exported(
+    tmp_path, half, empty_hmmscan
+):
+    spec = importlib.util.spec_from_file_location(
+        "zero_fixture", PIPELINE / "bin/test_score_transfers.py"
+    )
+    fixture = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fixture)
+    fixture.build(tmp_path)
+    for alphabet, k in [("hp_pbotc_1st_ed2", 19), ("protein20", 5)]:
+        for arm in ["exact", "extend"]:
+            slug = f"{alphabet}.k{k}.{arm}.chunk001"
+            fixture.write_gz(
+                tmp_path / "kmerseek" / (slug + ".transfers.tsv.gz"), fixture.KM_HEADER
+            )
+            (tmp_path / "stats" / (slug + ".stats.tsv")).write_text(
+                "alphabet\tksize\tarm\tchunk\tfitted\n"
+                f"{alphabet}\t{k}\t{arm}\tchunk001\tyes\n"
+            )
+    if empty_hmmscan:
+        fixture.write_gz(tmp_path / "hmmscan/chunk001.hmmscan.domtbl.gz", "")
+    result = fixture.run(
+        tmp_path, "scores", *(["--read-test-half"] if half == "test" else [])
+    )
+    scores = tmp_path / "scores"
+    assert pl.read_csv(scores / "setting_coverage.csv")["complete"].sum() == 4
+    summary = pl.read_csv(scores / "setting_summary.csv")
+    km = summary.filter(pl.col("setting").str.starts_with("kmerseek "))
+    assert km.height == 4
+    assert km["cutoff_tune"].to_list() == [float("-inf")] * 4
+    assert km["n_calls"].sum() == 0
+    assert result["kmerseek_settings"] == 4
+    assert result["tune_unique_finds"] == 0
+    assert result["tune_expected"] == 0
+    if half == "test":
+        assert km["found_test"].sum() == 0
+        assert km["decoy_rate_test"].sum() == 0
+        assert result["p4_holds"] is False
+    else:
+        subprocess.run(
+            [
+                sys.executable,
+                str(PIPELINE / "bin/choose_leaderboard_settings.py"),
+                "--scores",
+                str(scores),
+                "--inputs",
+                str(tmp_path / "inputs"),
+                "--settings",
+                str(tmp_path / "inputs/settings.tsv"),
+                "--out",
+                str(tmp_path / "chosen"),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        chosen = pl.read_csv(
+            tmp_path / "chosen/leaderboard_settings.tsv", separator="\t"
+        )
+        assert set(chosen["alphabet"]) == {"hp_pbotc_1st_ed2", "protein20"}
+    subprocess.run(
+        [
+            sys.executable,
+            str(PIPELINE / "bin/leaderboard_rows.py"),
+            "--scores",
+            str(scores),
+            "--inputs",
+            str(tmp_path / "inputs"),
+            "--settings",
+            str(tmp_path / "inputs/settings.tsv"),
+            "--kmerseek-version",
+            "0.6.0-rc1",
+            "--reference-tag",
+            "sprot2019_08",
+            "--pr-same-from",
+            "region-length-scaled",
+            "--commit",
+            "test",
+            "--half",
+            half,
+            "--out",
+            str(tmp_path / "lb"),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    exported = pl.read_csv(tmp_path / f"lb/time_split_pfam33_38.{half}.results.csv")
+    km_rows = exported.filter(pl.col("tool") == "kmerseek")
+    assert km_rows["setting"].n_unique() == 4
+    assert km_rows["value"].sum() == 0
+
+
+def test_validation_import_resolves_source_files_beside_pipeline_module():
+    harness = ROOT / "scripts/time-split-validation/score.nf"
+    source = harness.read_text()
+    included = re.search(
+        r"include\s*\{\s*scoreTransfers\s*\}\s*from\s*'([^']+)'", source
+    )
+    module = (harness.parent / included.group(1)).with_suffix(".nf").resolve()
+    assert module == PIPELINE / "main.nf"
+    references = re.findall(
+        r'\$\{(projectDir|moduleDir)\}/((?:assets|bin)/[^"}]+)', module.read_text()
+    )
+    assert {path.split("/")[0] for _, path in references} == {"assets", "bin"}
+    for root, relative in references:
+        assert root == "moduleDir", relative
+        assert (module.parent / relative).is_file(), relative
+    assert not (harness.parent / "assets").exists()
