@@ -62,7 +62,7 @@ def run(paths):
 
 def test_valid_and_zero_hit_queries(valid):
     report=run(valid)
-    assert report['searched_queries']==2 and report['region_rows']=={'protein20':1,'dayhoff6':1}
+    assert report['searched_queries']==2 and report['region_rows']=={'protein20:k7':1,'dayhoff6:k11':1}
 
 
 def test_empty_valid_parquet_is_allowed(valid):

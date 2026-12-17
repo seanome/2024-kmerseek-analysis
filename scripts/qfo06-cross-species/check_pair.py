@@ -57,7 +57,9 @@ def check_regions(path, query_lengths, target_lengths):
     return n  # Zero-hit queries are allowed; hits need not cover every query.
 
 
-def validate(launch, query, target, data, registry):
+def validate(launch, query, target, data, registry, settings=None):
+    settings = list(SETTINGS.items()) if settings is None else [tuple(s) for s in settings]
+    assert settings and len(set(settings)) == len(settings), "Empty or duplicate settings"
     marker = launch / "validation.json"
     marker.unlink(missing_ok=True)
     assert query != target
@@ -89,11 +91,11 @@ def validate(launch, query, target, data, registry):
                 search_evidence[row["tag"]] = row
     searches = list(search_evidence.values())
     assert all(r["status"] in ("COMPLETED", "CACHED") and r["exit"] == "0" for r in searches)
-    expected_tags = {f"{target}_{a}_k{k}_lcfalse" for a, k in SETTINGS.items()}
-    assert len(searches) == 2 and {r["tag"] for r in searches} == expected_tags, "Missing or unexpected search tasks"
+    expected_tags = {f"{target}_{a}_k{k}_lcfalse" for a, k in settings}
+    assert len(searches) == len(settings) and {r["tag"] for r in searches} == expected_tags, "Missing or unexpected search tasks"
     assert sum(r["process"] == "aggregateMetrics" for r in rows) == 1
     counts = {}
-    for alphabet, k in SETTINGS.items():
+    for alphabet, k in settings:
         stem = f"{query}_vs_{target}.{alphabet}.k{k}.lcfalse"
         region = result / "kmerseek" / f"{stem}.regions.parquet"
         timing = [json.loads(line) for line in (result / "kmerseek" / f"{stem}.timings.jsonl").read_text().splitlines()]
@@ -103,8 +105,8 @@ def validate(launch, query, target, data, registry):
         assert timer["tag"] == f"{target}_{alphabet}_k{k}_lcfalse"
         assert timer["n_queries_all"] == len(qlengths), "Search used an incomplete query FASTA"
         assert timer["extension_fit_refused"] is False, "Requested extension was not executed"
-        counts[alphabet] = check_regions(region, qlengths, tlengths)
-    assert len(list((result / "kmerseek").glob("*.regions.parquet"))) == 2
+        counts[f"{alphabet}:k{k}"] = check_regions(region, qlengths, tlengths)
+    assert len(list((result / "kmerseek").glob("*.regions.parquet"))) == len(settings)
     summary = json.loads((result / "truth/truth_summary.json").read_text())
     assert summary["query_species"] == query
     truth = summary[f"{query}_truth"]
@@ -121,7 +123,7 @@ def validate(launch, query, target, data, registry):
     assert set(metrics["tool"]) == {"kmerseek"} and set(metrics["truth_set"]) == {"pfam"}
     assert metrics["species_mya"].null_count() == metrics.height
     headline = metrics.filter(pl.col("stratum_axis") == "all")
-    variants = {f"{a}_k{k}_lcFalse" for a, k in SETTINGS.items()}
+    variants = {f"{a}_k{k}_lcFalse" for a, k in settings}
     expected = set(itertools.product(variants, ("all", "selection", "heldout"), (False, True)))
     actual = list(headline.select("variant", "split", "dedup_transfers").iter_rows())
     assert len(actual) == len(expected) and set(actual) == expected, "Incomplete or duplicate scoring combinations"
@@ -130,9 +132,12 @@ def validate(launch, query, target, data, registry):
         assert row["n_truth_instances"] == expected_n
         assert row["n_target_map_instances"] == target_truth["n_domain_instances"]
     report = dict(query=query, target=target, searched_queries=len(qlengths), region_rows=counts,
-        search_arms=2, metric_rows=metrics.height, passed=True, validator_version=2,
+        search_arms=len(settings), metric_rows=metrics.height, passed=True, validator_version=2,
         trace_sha256=sha256(traces[-1]), trace_history_sha256={p.name: sha256(p) for p in traces}, provenance_sha256=sha256(result / "cross-species-inputs.json"),
-        validation_job_id=os.environ.get("SLURM_JOB_ID"))
+        validation_job_id=os.environ.get("SLURM_JOB_ID"),
+        retained_sha256={str(p.relative_to(launch)): sha256(p) for p in sorted(result.rglob("*"))
+            if p.is_file() and not p.name.endswith(".regions.parquet")},
+        regions=[str(p.relative_to(launch)) for p in sorted((result / "kmerseek").glob("*.regions.parquet"))])
     marker.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
     return report
@@ -145,8 +150,10 @@ def main():
     p.add_argument("target")
     p.add_argument("--data", type=Path, default=Path(os.environ.get("SCRATCH", "/missing")) / "2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark/data")
     p.add_argument("--registry", type=Path, default=Path(__file__).resolve().parents[2] / "nextflow-runs/qfo-pfam-region-benchmark/assets/qfo_species.tsv")
+    p.add_argument("--settings-json", type=Path)
     a = p.parse_args()
-    validate(a.launch, a.query, a.target, a.data, a.registry)
+    validate(a.launch, a.query, a.target, a.data, a.registry,
+        json.loads(a.settings_json.read_text()) if a.settings_json else None)
 
 
 if __name__ == "__main__":
