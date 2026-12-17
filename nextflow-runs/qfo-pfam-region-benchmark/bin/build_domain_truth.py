@@ -120,7 +120,7 @@ def main():
             # Recall has a hard ceiling per species: a human domain family absent from the
             # target proteome's annotations can never be transferred, no matter how good
             # the search is. Record it so the ceiling is visible next to the score.
-            "n_human_families_present": (
+            f"n_{args.query_species}_families_present": (
                 df.select("pfam_id").unique().join(
                     human.select("pfam_id").unique(), on="pfam_id", how="inner"
                 ).height

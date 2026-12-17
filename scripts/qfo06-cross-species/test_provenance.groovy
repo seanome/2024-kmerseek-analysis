@@ -19,3 +19,18 @@ try {
     assert false: 'Unprovenanced results accepted'
 } catch (IllegalStateException expected) { }
 println 'PASS: input hashes, repeated inputs, changed query, legacy directory'
+def indexes = root.resolve('indexes')
+def image = 'docker.io/example/image@sha256:' + ('a' * 64)
+def identity = [target_sha256: a, image: image, pr_same_from: 'region-length-scaled']
+CrossSpecies.checkIndex(indexes, 'mouse.index', identity)
+CrossSpecies.checkIndex(indexes, 'mouse.index', identity)
+for (changed in [identity + [target_sha256: 'different'], identity + [pr_same_from: 'old-rule']]) {
+    try { CrossSpecies.checkIndex(indexes, 'mouse.index', changed); assert false }
+    catch (IllegalStateException expected) { }
+}
+try { CrossSpecies.checkIndex(indexes, 'tag.index', identity + [image: 'image:latest']); assert false }
+catch (IllegalArgumentException expected) { }
+java.nio.file.Files.createDirectories(indexes.resolve('legacy.index'))
+try { CrossSpecies.checkIndex(indexes, 'legacy.index', identity); assert false }
+catch (IllegalStateException expected) { }
+println 'PASS: shared index target/rule identity, immutable image and legacy-index rejection'

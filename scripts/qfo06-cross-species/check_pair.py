@@ -1,29 +1,144 @@
-"""Check pair identity, complete searches and scored outputs after a pilot pair."""
+"""Validate pilot searches, sequence identities and scoring denominators on a compute node."""
+import argparse
 import csv
+import hashlib
+import itertools
 import json
+import os
 from pathlib import Path
-import sys
 import polars as pl
+import pyarrow.parquet as pq
 
-launch, query, target = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-assert query != target
-traces = sorted(launch.glob("*.trace.txt"), key=lambda p: p.stat().st_mtime)
-assert traces, "No Nextflow trace"
-rows = list(csv.DictReader(traces[-1].open(), delimiter="\t"))
-assert rows and all(r["status"] in ("COMPLETED", "CACHED") for r in rows), "Incomplete/failed tasks"
-result = launch / "results"
-regions = list((result / "kmerseek").glob(f"{query}_vs_{target}.*.regions.parquet"))
-assert len(regions) == 2, f"Expected two search arms, found {len(regions)}"
-metrics = pl.read_parquet(result / "all_domain_metrics.parquet")
-assert metrics.height > 0
-assert set(metrics["query_species"]) == {query}
-assert set(metrics["species"]) == {target}
-assert metrics["variant"].n_unique() == 2
-assert metrics["species_mya"].null_count() == metrics.height, "Human divergence age leaked into cross-species metrics"
-summary = json.loads((result / "truth/truth_summary.json").read_text())
-assert summary["query_species"] == query
-assert f"{query}_truth" in summary
-assert target in summary
-(launch / "validation.json").write_text(json.dumps(dict(query=query,target=target,
-    search_arms=2,metric_rows=metrics.height,passed=True), indent=2) + "\n")
-print("PASS", query, "->", target, metrics.height, "metric rows")
+SETTINGS = {"protein20": 7, "dayhoff6": 11}
+
+
+def sha256(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def fasta_lengths(path):
+    lengths, name = {}, None
+    for line in path.open():
+        if line.startswith(">"):
+            label = line[1:].split()[0]
+            name = label.split("|")[1] if "|" in label else label
+            if name in lengths:
+                raise ValueError(f"Duplicate accession {name} in {path}")
+            lengths[name] = 0
+        elif name:
+            lengths[name] += len(line.strip())
+    assert lengths and all(lengths.values()), "Empty FASTA or sequence"
+    return lengths
+
+
+def check_regions(path, query_lengths, target_lengths):
+    columns = ["query_name", "target_name", "region_start", "region_end", "target_start", "target_end"]
+    parquet = pq.ParquetFile(path)  # Reject zero-byte/corrupt files, including corrupt footers.
+    assert set(columns) <= set(parquet.schema_arrow.names), "Missing region columns"
+    n = 0
+    q = pl.DataFrame({"qacc": list(query_lengths), "qlen": list(query_lengths.values())})
+    t = pl.DataFrame({"tacc": list(target_lengths), "tlen": list(target_lengths.values())})
+    for batch in parquet.iter_batches(batch_size=65536, columns=columns):
+        frame = pl.from_arrow(batch)
+        assert not any(frame.null_count().row(0)), "Null region identity or coordinates"
+        frame = frame.with_columns([
+            pl.col(col).str.split("|").list.get(1, null_on_oob=True)
+            .fill_null(pl.col(col).str.split(" ").list.first()).alias(acc)
+            for col, acc in (("query_name", "qacc"), ("target_name", "tacc"))
+        ]).join(q, on="qacc", how="left").join(t, on="tacc", how="left")
+        assert frame["qlen"].null_count() == frame["tlen"].null_count() == 0, "Region accession belongs to the wrong proteome"
+        bad = frame.filter((pl.col("region_start") < 0) | (pl.col("target_start") < 0)
+            | (pl.col("region_end") <= pl.col("region_start"))
+            | (pl.col("target_end") <= pl.col("target_start"))
+            | (pl.col("region_end") > pl.col("qlen")) | (pl.col("target_end") > pl.col("tlen")))
+        assert bad.is_empty(), "Region coordinates outside the intended proteins"
+        n += frame.height
+    return n  # Zero-hit queries are allowed; hits need not cover every query.
+
+
+def validate(launch, query, target, data, registry):
+    marker = launch / "validation.json"
+    marker.unlink(missing_ok=True)
+    assert query != target
+    species = {r["label"]: r for r in csv.DictReader(registry.open(), delimiter="\t")}
+    def fasta(sp):
+        r = species[sp]
+        return data / "qfo" / r["subdir"] / f"{r['proteome']}_{r['taxon']}.fasta"
+    qpath, tpath = fasta(query), fasta(target)
+    qlengths, tlengths = fasta_lengths(qpath), fasta_lengths(tpath)
+    result = launch / "results"
+    provenance = json.loads((result / "cross-species-inputs.json").read_text())
+    assert provenance["query_species"] == query
+    assert provenance["query_sha256"] == sha256(qpath)
+    assert provenance["query_truth_sha256"] == sha256(data / "annotations" / f"{query}_pfam_domains.parquet")
+    target_provenance = next(p for p in provenance["targets"] if p["species"] == target)
+    assert target_provenance["fasta_sha256"] == sha256(tpath)
+    assert target_provenance["truth_sha256"] == sha256(data / "annotations" / f"{target}_pfam_domains.parquet")
+    traces = sorted(launch.glob("*.trace.txt"), key=lambda p: p.stat().st_mtime_ns)
+    assert traces, "No Nextflow trace"
+    rows = list(csv.DictReader(traces[-1].open(), delimiter="\t"))
+    assert rows and all(r["status"] in ("COMPLETED", "CACHED") and r["exit"] == "0" for r in rows), "Incomplete/failed tasks"
+    searches = [r for r in rows if r["process"] == "kmerseekSearch"]
+    expected_tags = {f"{target}_{a}_k{k}_lcfalse" for a, k in SETTINGS.items()}
+    assert len(searches) == 2 and {r["tag"] for r in searches} == expected_tags, "Missing or unexpected search tasks"
+    assert sum(r["process"] == "aggregateMetrics" for r in rows) == 1
+    counts = {}
+    for alphabet, k in SETTINGS.items():
+        stem = f"{query}_vs_{target}.{alphabet}.k{k}.lcfalse"
+        region = result / "kmerseek" / f"{stem}.regions.parquet"
+        timing = [json.loads(line) for line in (result / "kmerseek" / f"{stem}.timings.jsonl").read_text().splitlines()]
+        search_times = [r for r in timing if r["process"] == "kmerseekSearch"]
+        assert len(search_times) == 1
+        timer = search_times[0]
+        assert timer["tag"] == f"{target}_{alphabet}_k{k}_lcfalse"
+        assert timer["n_queries_all"] == len(qlengths), "Search used an incomplete query FASTA"
+        assert timer["extension_fit_refused"] is False, "Requested extension was not executed"
+        counts[alphabet] = check_regions(region, qlengths, tlengths)
+    assert len(list((result / "kmerseek").glob("*.regions.parquet"))) == 2
+    summary = json.loads((result / "truth/truth_summary.json").read_text())
+    assert summary["query_species"] == query
+    truth = summary[f"{query}_truth"]
+    target_truth = summary[target]
+    assert truth["n_domain_instances"] > 0 and target_truth["n_domain_instances"] > 0
+    truth_table = pl.read_parquet(result / "truth/human_domain_truth.parquet")
+    target_table = pl.read_parquet(result / "truth" / f"{target}_domain_map.parquet")
+    assert truth_table.height == truth["n_domain_instances"]
+    assert target_table.height == target_truth["n_domain_instances"]
+    assert set(truth_table["accession"]) <= set(qlengths)
+    assert set(target_table["accession"]) <= set(tlengths)
+    metrics = pl.read_parquet(result / "all_domain_metrics.parquet")
+    assert set(metrics["query_species"]) == {query} and set(metrics["species"]) == {target}
+    assert set(metrics["tool"]) == {"kmerseek"} and set(metrics["truth_set"]) == {"pfam"}
+    assert metrics["species_mya"].null_count() == metrics.height
+    headline = metrics.filter(pl.col("stratum_axis") == "all")
+    variants = {f"{a}_k{k}_lcFalse" for a, k in SETTINGS.items()}
+    expected = set(itertools.product(variants, ("all", "selection", "heldout"), (False, True)))
+    actual = list(headline.select("variant", "split", "dedup_transfers").iter_rows())
+    assert len(actual) == len(expected) and set(actual) == expected, "Incomplete or duplicate scoring combinations"
+    for row in headline.iter_rows(named=True):
+        expected_n = truth["n_domain_instances"] if row["split"] == "all" else truth["splits"][row["split"]]["n_instances"]
+        assert row["n_truth_instances"] == expected_n
+        assert row["n_target_map_instances"] == target_truth["n_domain_instances"]
+    report = dict(query=query, target=target, searched_queries=len(qlengths), region_rows=counts,
+        search_arms=2, metric_rows=metrics.height, passed=True, validator_version=2,
+        trace_sha256=sha256(traces[-1]), provenance_sha256=sha256(result / "cross-species-inputs.json"),
+        validation_job_id=os.environ.get("SLURM_JOB_ID"))
+    marker.write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(report))
+    return report
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("launch", type=Path)
+    p.add_argument("query")
+    p.add_argument("target")
+    p.add_argument("--data", type=Path, default=Path(os.environ.get("SCRATCH", "/missing")) / "2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark/data")
+    p.add_argument("--registry", type=Path, default=Path(__file__).resolve().parents[2] / "nextflow-runs/qfo-pfam-region-benchmark/assets/qfo_species.tsv")
+    a = p.parse_args()
+    validate(a.launch, a.query, a.target, a.data, a.registry)
+
+
+if __name__ == "__main__":
+    main()

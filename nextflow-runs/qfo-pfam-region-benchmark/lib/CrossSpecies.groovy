@@ -1,7 +1,6 @@
 import groovy.json.JsonOutput
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
 
 /** Bind cross-species output directories to their input files before storeDir runs. */
@@ -16,6 +15,37 @@ class CrossSpecies {
         md.digest().encodeHex().toString()
     }
 
+    static void publish(Path manifest, String text) {
+        def temp = Files.createTempFile(manifest.parent, '.manifest-', '.tmp')
+        try {
+            Files.write(temp, text.getBytes('UTF-8'))
+            try {
+                Files.createLink(manifest, temp)
+            } catch (java.nio.file.FileAlreadyExistsException ignored) {
+                if (manifest.toFile().text != text)
+                    throw new IllegalStateException('Conflicting cache provenance')
+            }
+        } finally {
+            Files.deleteIfExists(temp)
+        }
+    }
+
+    static void checkIndex(Path root, String name, Map identity) {
+        if (!(identity.image ==~ /.*@sha256:[a-f0-9]{64}/))
+            throw new IllegalArgumentException('Cross-species indexes require an immutable container digest')
+        Files.createDirectories(root)
+        def manifest = root.resolve(name + '.inputs.json')
+        def text = JsonOutput.prettyPrint(JsonOutput.toJson(identity)) + '\n'
+        if (Files.exists(manifest)) {
+            if (manifest.toFile().text != text)
+                throw new IllegalStateException('Shared index inputs changed; use a new index cache')
+            return
+        }
+        if (Files.exists(root.resolve(name)))
+            throw new IllegalStateException('Shared index has no input provenance; use a new index cache')
+        publish(manifest, text)
+    }
+
     static void check(Path directory, Map identity) {
         Files.createDirectories(directory)
         def manifest = directory.resolve('cross-species-inputs.json')
@@ -25,12 +55,8 @@ class CrossSpecies {
                 throw new IllegalStateException('Cross-species inputs changed; use a new output directory')
             return
         }
-        if (directory.toFile().listFiles().any { it.name != 'cross-species-inputs.json' })
+        if (directory.toFile().listFiles().any { it.name != 'cross-species-inputs.json' && !it.name.startsWith('.manifest-') })
             throw new IllegalStateException('Nonempty output directory lacks cross-species provenance')
-        try {
-            Files.write(manifest, text.getBytes('UTF-8'), StandardOpenOption.CREATE_NEW)
-        } catch (java.nio.file.FileAlreadyExistsException ignored) {
-            check(directory, identity)
-        }
+        publish(manifest, text)
     }
 }

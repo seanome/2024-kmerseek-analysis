@@ -14,6 +14,12 @@ export TMPDIR="${L_SCRATCH_JOB:?}"
 export POLARS_MAX_THREADS=2
 nf=/share/software/user/open/nextflow/25.04.7/bin/nextflow
 mkdir -p "$out"
+# A failed retry must never retain a previous PASS marker.
+command rm -f "$out/validation.status"
+for pair in mouse_vs_ecoli ecoli_vs_mouse mouse_vs_human; do
+    command rm -f "$out/$pair/validation.json"
+done
+printf '%s\n' "$SLURM_JOB_ID" > "$out/validation-attempt.txt"
 python3 "$repo/scripts/qfo06-cross-species/plan.py" --registry "$repo/nextflow-runs/qfo-pfam-region-benchmark/assets/qfo_species.tsv" --data "$base" --out "$out/plan"
 for pair in mouse:ecoli ecoli:mouse mouse:human; do
     query=${pair%:*}
@@ -24,7 +30,7 @@ for pair in mouse:ecoli ecoli:mouse mouse:human; do
     "$nf" run "$repo/nextflow-runs/qfo-pfam-region-benchmark/main.nf" -profile sherlock \
       -c "$repo/scripts/qfo06-cross-species/pilot.config" -resume \
       --cross_species true --query_species "$query" --target_species "$target" \
-      --kmerseek_image docker.io/olgabot/kmerseek:0.6.0-rc1-py \
+      --kmerseek_image docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2 \
       --kmerseek_combos protein20:7,dayhoff6:11 --kmerseek_extend true \
       --skip_baselines true --skip_multiqc true --skip_metapredict true \
       --run_hmmscan false --swissprot_dat "$out/NO_SWISSPROT" \

@@ -2023,7 +2023,7 @@ process kmerseekSearch {
 
     _task_t0=\$(_now_ms)
 
-    echo "=== Search: human vs ${species} (${cli_flag} k=${ksize} lc=${lowcomp}) ===" | tee ${log_file}
+    echo "=== Search: ${params.query_species} vs ${species} (${cli_flag} k=${ksize} lc=${lowcomp}) ===" | tee ${log_file}
     echo "Start: \$(date '+%Y-%m-%d %H:%M:%S')" | tee -a ${log_file}
 
     # Carried out of the index directory rather than rebuilt: the spectrum is a property of
@@ -2115,6 +2115,10 @@ process kmerseekSearch {
         exit 137
     fi
     if [ "\${rc[0]}" -ne 0 ]; then
+        if [ "${params.cross_species}" = true ]; then
+            echo "cross-species search failed: refusing to cache a no-hit result" >&2
+            exit \${rc[0]}
+        fi
         echo "note: kmerseek search exited \${rc[0]}; treating as a no-hit result" >&2
     fi
 
@@ -2142,6 +2146,9 @@ except pl.exceptions.NoDataError:
 PYEOF
     else
         touch ${out_pq}
+    fi
+    if [ "${params.cross_species}" = true ] && [ ! -s ${out_pq} ]; then
+        write_empty_regions.py ${out_pq}
     fi
     rm -f ${out_zst}
 
@@ -4467,7 +4474,7 @@ workflow {
         // "yeast and ecoli, so where does ${params.query_species}_vs_ecoli come from" is a real confusion
         // this line exists to prevent.
         log.info """
-        |  query   : ${QUERY.label} (${QUERY.proteome}) -- query proteome${SPECIES*.label.contains('human') ? ', and searched against itself as well' : ', and never listed as a target'}
+        |  query   : ${QUERY.label} (${QUERY.proteome}) -- query proteome${SPECIES*.label.contains(params.query_species) ? ', and searched against itself as well' : ', and never listed as a target'}
         |  targets : ${SPECIES*.label.join(', ')}
         |  alphabet: ${combos.collect { it[1] }.unique().join(', ')}
         |  combos  : ${combos.size()} (alphabet x ksize x low-complexity on/off)
@@ -4509,6 +4516,14 @@ workflow {
             }
             .map { species, fasta, cli_flag, label, ksize, lowcomp ->
                 def ka = extendPenalty(label)
+                if (params.cross_species) {
+                    def indexName = "${species}.${label}.k${ksize}.lc${lowcomp}" +
+                        FitCache.indexSuffix(ka, ka ? extendXdrop(ka) : '', kaQueries(label, ksize), imageFor(cli_flag)) +
+                        '.kmerseek.rocksdb'
+                    CrossSpecies.checkIndex(file(KMERSEEK_INDEX_CACHE), indexName,
+                        [target_sha256: CrossSpecies.sha256(fasta), image: imageFor(cli_flag),
+                         pr_same_from: params.pr_same_from])
+                }
                 if (ka) {
                     def indexName = "${species}.${label}.k${ksize}.lc${lowcomp}" +
                         FitCache.indexSuffix(ka, extendXdrop(ka), kaQueries(label, ksize), imageFor(cli_flag)) +
