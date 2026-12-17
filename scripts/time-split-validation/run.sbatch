@@ -20,6 +20,7 @@ cd "$out"
 git -C "$repo" rev-parse HEAD > source-commit.txt
 "$nf" config -profile sherlock "$repo/nextflow-runs/time-split-pfam" > resolved-sherlock.config
 apptainer exec --bind "$SCRATCH" "$image" python3 "$bin/test_score_transfers.py" > scorer-fixture.log 2>&1
+apptainer exec --bind "$SCRATCH" "$image" python3 "$repo/scripts/time-split-validation/zero_hits.py" "$repo" > zero-hit.json
 make -C "$repo/nextflow-runs/time-split-pfam" stub STUB_DIR="$out/stub" NEXTFLOW="$nf" > stub.log 2>&1
 apptainer exec --bind "$SCRATCH" "$image" python3 "$repo/scripts/time-split-validation/check.py" prepare --run "$SCRATCH/280-time-split" --out "$out" > coverage.json
 "$nf" run "$repo/scripts/time-split-validation/score.nf" \
