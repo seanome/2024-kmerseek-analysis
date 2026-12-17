@@ -34,6 +34,11 @@ SB            = sbatch --account=ayeletv --partition=hns,normal --chdir=$(RUN_DI
 # rule into each index name. KM = (empty) names the 0.4.0 folders, for reading them; to run
 # 0.4.0 again also pass --kmerseek_image and --pr_same_from '' (see main.nf).
 KM ?= -kmerseek0.6
+# KM= exports the historical results with their historical provenance.
+KMERSEEK_VERSION ?= $(if $(strip $(KM)),0.6.0-rc1,0.4.0-rc5)
+REFERENCE_TAG ?= sprot2019_08
+PR_SAME_FROM ?= $(if $(strip $(KM)),region-length-scaled,)
+LEADERBOARD_PROVENANCE = --kmerseek-version $(KMERSEEK_VERSION) --reference-tag $(REFERENCE_TAG) --pr-same-from '$(PR_SAME_FROM)'
 NF_COMMON = $(MAKEFILE_DIR)/main.nf -profile sherlock \
             --reference_dir $(RUN_DIR)/inputs/reference \
             --pfam_hmm $(RUN_DIR)/data/Pfam33.1/Pfam-A.hmm.gz \
@@ -265,12 +270,12 @@ leaderboard:
 	@c=$$(cd $(MAKEFILE_DIR) && git rev-parse HEAD); \
 	  check=$$($(SB) --parsable --job-name=280-leaderboard-check --cpus-per-task=2 --mem=16G --time=1:00:00 \
 	    --wrap "$(PY) $(MAKEFILE_DIR)/bin/leaderboard_rows.py --scores results-pilot$(KM)/scores --inputs inputs/pilot \
-	      --settings inputs/settings.tsv --commit $$c --half tune --out leaderboard-check"); \
+	      --settings inputs/settings.tsv $(LEADERBOARD_PROVENANCE) --commit $$c --half tune --out leaderboard-check"); \
 	  echo "check $$check"; \
 	  $(SB) --parsable --dependency=afterok:$$check --job-name=280-leaderboard --cpus-per-task=2 --mem=32G --time=2:00:00 \
 	    --wrap "$(PY) $(MAKEFILE_DIR)/bin/leaderboard_rows.py --scores results-full$(KM)/scores --inputs inputs/full \
 	      --trace launch-full/trace.full.txt --index-cache kmerseek_index --settings $(LEADERBOARD_SETTINGS) \
-	      --commit $$c --half test --out leaderboard"
+	      $(LEADERBOARD_PROVENANCE) --commit $$c --half test --out leaderboard"
 
 ## Read TIME carefully. squeue formats it [DD-[HH:]]MM:SS, so `4:03` is four minutes.
 running:

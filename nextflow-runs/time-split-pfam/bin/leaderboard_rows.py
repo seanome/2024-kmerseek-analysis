@@ -56,7 +56,6 @@ EXPERIMENT = "time_split_pfam33_38"
 TRUTH_SOURCE = "Pfam 38.2 domains on proteins with no Pfam 33.1 domain"
 TRUTH_VERSION = "Pfam 38.2 (t1) vs Pfam 33.1 (t0)"
 ALIGNERS = ("MMseqs2", "phmmer")
-KMERSEEK_VERSION = "0.4.0-rc5"
 
 SCHEMA = {
     "experiment": pl.String,
@@ -97,14 +96,14 @@ COMPUTE_SCHEMA = {
 }
 
 
-def tool_of(setting: str) -> dict:
+def tool_of(setting: str, kmerseek_version: str) -> dict:
     """score_transfers.py setting name -> tool, version, setting, target database."""
     sp = {"target_db": "Swiss-Prot", "target_db_version": "UniProt 2019_08"}
     if setting.startswith("kmerseek "):
         _, alphabet, k, arm = setting.split()
         return {
             "tool": "kmerseek",
-            "tool_version": KMERSEEK_VERSION,
+            "tool_version": kmerseek_version,
             "setting": f"{alphabet}.{k}.{arm}",
             **sp,
         }
@@ -174,7 +173,13 @@ def recall_rows(
     return rows
 
 
-def compute_rows(trace: Path, index_cache: Path | None, settings: pl.DataFrame) -> list:
+def compute_rows(
+    trace: Path,
+    index_cache: Path | None,
+    settings: pl.DataFrame,
+    reference_tag: str,
+    pr_same_from: str,
+) -> list:
     t = pl.read_csv(trace, separator="\t", infer_schema=False)
     t = t.with_columns(
         process=pl.col("name").str.extract(r"^(\S+)", 1),
@@ -248,19 +253,14 @@ def compute_rows(trace: Path, index_cache: Path | None, settings: pl.DataFrame) 
         )
     if index_cache is not None:
         for a, k in settings.select("alphabet", "ksize").iter_rows():
-            # kmerseek 0.6.0 indexes carry their Pr(same) rule in the name (main.nf indexName).
-            log = next(
-                (
-                    p
-                    for pat in (".", ".pr-same-from-*.")
-                    for p in index_cache.glob(
-                        f"*.{a}.k{k}{pat}kmerseek.rocksdb/index.log"
-                    )
-                ),
-                None,
+            rule = f".pr-same-from-{pr_same_from}" if pr_same_from else ""
+            log = (
+                index_cache
+                / f"{reference_tag}.{a}.k{k}{rule}.kmerseek.rocksdb"
+                / "index.log"
             )
-            if log is None:
-                continue
+            if not log.is_file():
+                raise FileNotFoundError(f"Missing index log for this run: {log}")
             stamps = [
                 dt.datetime.fromisoformat(m.group(1))
                 for line in log.read_text().splitlines()
@@ -300,6 +300,13 @@ def main() -> None:
     ap.add_argument("--trace", type=Path)
     ap.add_argument("--index-cache", type=Path)
     ap.add_argument("--settings", type=Path, required=True)
+    ap.add_argument("--kmerseek-version", required=True)
+    ap.add_argument("--reference-tag", required=True)
+    ap.add_argument(
+        "--pr-same-from",
+        required=True,
+        help="Index probability rule; use an empty string for legacy indexes",
+    )
     ap.add_argument("--commit", required=True)
     ap.add_argument("--half", choices=("test", "tune"), required=True)
     ap.add_argument("--out", type=Path, required=True)
@@ -395,7 +402,7 @@ def main() -> None:
         [
             {
                 "experiment": EXPERIMENT,
-                **tool_of(r["setting_raw"]),
+                **tool_of(r["setting_raw"], a.kmerseek_version),
                 "query_set": query_set,
                 "target_mya_to_human": None,
                 "stratum_axis": r["stratum_axis"],
@@ -421,7 +428,8 @@ def main() -> None:
     if a.trace is not None:
         st = pl.read_csv(a.settings, separator="\t")
         comp = pl.DataFrame(
-            compute_rows(a.trace, a.index_cache, st), schema=COMPUTE_SCHEMA
+            compute_rows(a.trace, a.index_cache, st, a.reference_tag, a.pr_same_from),
+            schema=COMPUTE_SCHEMA,
         )
         comp.write_parquet(a.out / f"{stem}.compute.parquet")
         comp.write_csv(a.out / f"{stem}.compute.csv")
