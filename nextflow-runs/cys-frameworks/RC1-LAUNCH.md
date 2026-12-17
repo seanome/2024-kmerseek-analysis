@@ -31,3 +31,28 @@ shell syntax. The image has `procps`, no entrypoint, and no Python; only the
 kmerseek steps use it. Reference construction and regex controls keep their
 separate Python image. The existing restart resource estimates are from old
 builds and must be checked against the RC1 pilot before scaling up.
+
+## Submitted cys2 run
+
+The concurrent toxin-status chat submitted the cys2 jobs on 2026-12-16. This chat
+verified them and did not submit duplicate jobs:
+
+| Job | Observed state | Purpose |
+| --- | --- | --- |
+| 56137784 | RUNNING | Cys2 pilot, five k-sizes |
+| 56137850 | PENDING, Dependency | Full cys2 rerun after successful pilot |
+
+Launch root: `$SCRATCH/cys-rc1-20261216`. The running launcher uses the existing
+Python-containing RC1 image at
+`$SCRATCH/apptainer-cache/docker.io-olgabot-kmerseek-0.6.0-rc1-py.img`, rather than
+pulling the smaller image pinned by the preparation generator. Its recorded SIF
+SHA-256 is `c3f4d8611db6a47adca40de0e6dcf51b6496c47d7e538440529b150ed64abe70`.
+The pilot's version log reports `kmerseek 0.6.0`; the Nextflow log confirms
+`region-length-scaled` and a separate results directory. The running pipeline has
+one probability-rule argument per command, not the duplicate produced during
+concurrent edits.
+
+The full-run dependency requires the five pilot hit files to each contain at
+least one finite, nonnegative region E-value. This is not a claim that the pilot
+or the full run has finished. The six-alphabet RC1 pilot has not been submitted
+by this chat.
