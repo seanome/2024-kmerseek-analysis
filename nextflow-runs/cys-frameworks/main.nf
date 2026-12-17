@@ -94,7 +94,6 @@ params.reference_scale = 1
 // three of Sherlock's thirteen bigmem nodes can take, while every other setting fits a
 // node there are many of. `--drop_settings cys_hp3:9` runs the other eight.
 params.drop_settings = ''
-params.pr_same_from = null
 
 /*
  * Memory for one kmerseek index task, in GB.
@@ -318,7 +317,6 @@ process indexReference {
     // so the search applies the same mask to the queries without being told.
     def mask_flag = mask ? '--remove-low-complexity' : ''
     def rule_flag = params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : ''
-    def probability_flag = params.pr_same_from ? '--pr-same-from ' + params.pr_same_from : ''
     """
     set -uo pipefail
     kmerseek index \\
@@ -326,7 +324,7 @@ process indexReference {
         --output index.db \\
         --ksize ${ksize} \\
         --alphabet ${moltype} \\
-        --scaled ${scaled} ${mask_flag} ${rule_flag} ${probability_flag}
+        --scaled ${scaled} ${mask_flag} ${rule_flag}
     """
 
     stub:
@@ -370,7 +368,6 @@ process searchQueries {
     script:
     def stem = "${level}.${excluded}.${alphabet}.k${ksize}"
     def rule_flag = params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : ''
-    def probability_flag = params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : ""
     """
     set -uo pipefail
     kmerseek search \\
@@ -378,7 +375,7 @@ process searchQueries {
         --target ${index} \\
         --ksize ${ksize} \\
         --alphabet ${moltype} \\
-        --output ${stem}.hits.csv ${rule_flag} ${probability_flag}
+        --output ${stem}.hits.csv ${rule_flag}
     """
 
     stub:
