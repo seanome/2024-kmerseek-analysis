@@ -6,16 +6,14 @@ repo=${SLURM_SUBMIT_DIR:?Submit from the source checkout root}
 if [ "${NF_IN_TMUX:-0}" != 1 ]; then
     sock="/tmp/qfo06-${SLURM_JOB_ID}"
     status_file="${SLURM_SUBMIT_DIR}/.qfo06-${SLURM_JOB_ID}.status"
-    printf -v command 'env NF_IN_TMUX=1 NF_STATUS_FILE=%q bash %q' "$status_file" "$repo/scripts/qfo06-full/run-species.sh"
+    printf -v command 'env NF_IN_TMUX=1 NF_SOCKET=%q NF_STATUS_FILE=%q bash %q' "$sock" "$status_file" "$repo/scripts/qfo06-full/run-species.sh"
     tmux -S "$sock" new-session -d -s nextflow "$command"
     trap 'tmux -S "$sock" send-keys -t nextflow C-c 2>/dev/null || true' TERM
-    while tmux -S "$sock" has-session -t nextflow 2>/dev/null; do
-        sleep 20 & wait $! || true
-    done
+    tmux -S "$sock" wait-for finished
     test -f "$status_file" || exit 1
     exit "$(cat "$status_file")"
 fi
-trap 'status=$?; printf "%s\n" "$status" > "$NF_STATUS_FILE"' EXIT
+trap 'status=$?; printf "%s\n" "$status" > "$NF_STATUS_FILE"; tmux -S "$NF_SOCKET" wait-for -S finished' EXIT
 
 base="$SCRATCH/2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark"
 runroot="$SCRATCH/qfo06-full-proteome-20261216"
