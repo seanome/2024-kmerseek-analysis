@@ -56,3 +56,27 @@ The full-run dependency requires the five pilot hit files to each contain at
 least one finite, nonnegative region E-value. This is not a claim that the pilot
 or the full run has finished. The six-alphabet RC1 pilot has not been submitted
 by this chat.
+
+## Full-run launcher repaired, 2026-12-17
+
+Pilot 56137784 completed all 14 tasks without failure, including all five searches.
+Its hit files each contain finite region E-values. Full job 56137850 failed before
+Nextflow started: Bash 4.2 treats expansion of an empty array as an unset variable
+under `set -u`. The full run has no optional arguments; the pilot's array was nonempty.
+
+The launcher now uses positional arguments, which allow zero optional arguments
+under Bash 4.2. It also saves tmux workflow output in `workflow.log`. Eleven local
+regression tests passed. The three launcher tests also passed on Sherlock's Bash
+4.2 and Python 3.6: full arguments, pilot arguments, and preservation of a failed
+workflow's exit status. No kmerseek work ran in those mocked tests.
+
+The fixed launcher from commit `c4552ba7` was copied to the idle full-run checkout;
+its local and remote SHA-256 values matched. Resource preparation was rerun from
+the original full-run traces, and all 30 requests matched. The new RC1 pilot trace
+had 14 completed tasks and no failed tasks. Historical failure logs were retained.
+
+A seven-day head request was rejected before submission with
+`QOSMaxWallDurationPerJobLimit`. Resubmission with a two-day head limit was accepted
+as job **56165653**. Individual task requests remain 32 GB / 4 h for indexes and
+33–461 GB / 2–6 h for searches. The full pilot is not repeated. The watcher reads
+the new job ID from the existing `cys2/jobid` path.
