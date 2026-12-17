@@ -219,3 +219,5 @@ trace.*.txt
 # Scratch output of a local build_multiqc_inputs.py run.
 reg_out/
 notebooks/284_explainer_files/
+# Separate v0.6.0 cys launch preparations and outputs.
+/nextflow-runs/cys-frameworks/prepared-v060-*/
