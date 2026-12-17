@@ -69,7 +69,6 @@ params.queries_per_framework = 0      // at most this many queries per framework
 params.pipeline_image = null
 params.kmerseek_image = null
 params.hmmer_image    = null
-params.pr_same_from   = null
 
 // First-attempt memory, in GB, for a cys2 kmerseek index task. Each retry doubles it.
 // 112 is sized for the pilot's reference (27_570 entries: every toxin plus 20_000 other
@@ -317,7 +316,6 @@ process indexReference {
     // --remove-low-complexity is a bare flag on this kmerseek. It is stored in the index,
     // so the search applies the same mask to the queries without being told.
     def mask_flag = mask ? '--remove-low-complexity' : ''
-    def rule_flag = params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : ''
     def probability_flag = params.pr_same_from ? '--pr-same-from ' + params.pr_same_from : ''
     """
     set -uo pipefail
@@ -326,7 +324,7 @@ process indexReference {
         --output index.db \\
         --ksize ${ksize} \\
         --alphabet ${moltype} \\
-        --scaled ${scaled} ${mask_flag} ${rule_flag} ${probability_flag}
+        --scaled ${scaled} ${mask_flag} ${probability_flag}
     """
 
     stub:
@@ -369,7 +367,6 @@ process searchQueries {
 
     script:
     def stem = "${level}.${excluded}.${alphabet}.k${ksize}"
-    def rule_flag = params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : ''
     def probability_flag = params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : ""
     """
     set -uo pipefail
@@ -378,7 +375,7 @@ process searchQueries {
         --target ${index} \\
         --ksize ${ksize} \\
         --alphabet ${moltype} \\
-        --output ${stem}.hits.csv ${rule_flag} ${probability_flag}
+        --output ${stem}.hits.csv ${probability_flag}
     """
 
     stub:

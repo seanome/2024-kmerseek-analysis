@@ -227,3 +227,36 @@ def test_prepared_job_has_release_guards_and_no_resume(tmp_path):
     assert "-resume" not in text
     assert "--account" not in text
     assert "--only Cnidaria" in text
+
+
+def test_rc1_uses_verified_digest_and_source_without_pr179_guard(tmp_path):
+    from argparse import Namespace
+    import subprocess
+
+    rows = [
+        row(process, tag=f"phylum=Cnidaria cys2 k{k}")
+        for process in ("indexReference", "searchQueries")
+        for k in (12, 16, 20, 24, 28)
+    ]
+    write_trace(tmp_path, rows)
+    args = Namespace(
+        history=tmp_path,
+        mode="cys2-pilot",
+        out=tmp_path / "output",
+        data=tmp_path / "data",
+        image=None,
+        release="0.6.0-rc1",
+    )
+    restart.prepare(args)
+    job = args.out / "run.sbatch"
+    subprocess.run(["bash", "-n", str(job)], check=True)
+    text = job.read_text()
+    assert restart.RC1_IMAGE in text
+    assert restart.RC1_SHA in text
+    assert "--max-query-pvalue" not in text
+    assert "--pr-same-from" in text
+    assert "region-length-scaled" in (args.out / "restart.config").read_text()
+    args.out = tmp_path / "wrong"
+    args.image = "docker.io/olgabot/kmerseek@sha256:" + "0" * 64
+    with pytest.raises(ValueError, match="verified image digest"):
+        restart.prepare(args)

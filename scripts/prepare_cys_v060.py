@@ -15,6 +15,8 @@ MODES = {
     "cys2-pilot": "pilot",
     "alphabet-pilot": "pilot-alphabets",
 }
+RC1_IMAGE = "docker.io/olgabot/kmerseek@sha256:98977313015c5894cf19108e8f70115ae1b336926b3cd6edfceb1394c037ff20"
+RC1_SHA = "7fc717401f1b08f7454641ded436677ac0b9efb8"
 NEXTFLOW = "/share/software/user/open/nextflow/25.04.7/bin/nextflow"
 
 
@@ -116,6 +118,11 @@ def measure(history, mode, settings):
 
 
 def prepare(args):
+    release = getattr(args, "release", "0.6.0")
+    if release == "0.6.0-rc1":
+        if args.image and args.image != RC1_IMAGE:
+            raise ValueError("RC1 must use its verified image digest")
+        args.image = RC1_IMAGE
     repo = Path(__file__).resolve().parents[1]
     source = (
         repo
@@ -151,6 +158,9 @@ def prepare(args):
     (out / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
     config = "params.restart_resources = new groovy.json.JsonSlurper().parse(new File(launchDir.toString(), 'resources.json'))\n"
     config += "params.kmerseek_sha = null\nprocess.clusterOptions = ''\nexecutor.queueSize = 200\n"
+    if release == "0.6.0-rc1":
+        config += "params.kmerseek_sha = '" + RC1_SHA + "'\n"
+    config += "params.pr_same_from = 'region-length-scaled'\n"
     for process in resources:
         config += f"process {{ withName: '{process}' {{\n"
         for directive, field, suffix in (
@@ -203,6 +213,18 @@ def prepare(args):
             "--queries_per_framework",
             "10",
         ]
+    if release == "0.6.0-rc1":
+        interface_checks = f"""apptainer exec "$image" cat /etc/kmerseek_git_sha > kmerseek.source.txt
+grep -qx '{RC1_SHA}' kmerseek.source.txt
+grep -q -- '--pr-same-from' search.help.txt
+"""
+    else:
+        interface_checks = """grep -q -- '--max-evalue' search.help.txt
+if grep -q -- '--max-query-pvalue' search.help.txt; then
+    echo 'This image predates PR 179; refusing mixed release scope' >&2
+    exit 1
+fi
+"""
     batch = f"""#!/bin/bash
 #SBATCH --job-name=cys-v060-{args.mode}
 #SBATCH --partition=normal
@@ -224,11 +246,7 @@ image={shlex.quote('docker://' + image)}
 apptainer exec "$image" kmerseek --version | tee kmerseek.version.txt
 grep -qx 'kmerseek 0.6.0' kmerseek.version.txt
 apptainer exec "$image" kmerseek search --help > search.help.txt
-grep -q -- '--max-evalue' search.help.txt
-if grep -q -- '--max-query-pvalue' search.help.txt; then
-    echo 'This image predates PR 179; refusing mixed release scope' >&2
-    exit 1
-fi
+{interface_checks}
 exec {" ".join(shlex.quote(part) for part in command)}
 """
     (out / "run.sbatch").write_text(batch)
@@ -246,6 +264,7 @@ def main():
         help="Old cys-frameworks pipeline directory",
     )
     parser.add_argument("--mode", choices=MODES, required=True)
+    parser.add_argument("--release", choices=("0.6.0", "0.6.0-rc1"), default="0.6.0")
     parser.add_argument(
         "--out", type=Path, required=True, help="New launch directory; must not exist"
     )
