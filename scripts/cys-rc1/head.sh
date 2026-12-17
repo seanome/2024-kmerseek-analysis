@@ -20,6 +20,19 @@ sha256sum "$image" > image.sha256
 apptainer exec "$image" kmerseek --version > kmerseek.version.txt
 # This is the same cached RC1 image as the approved QFO pilot, not the final release.
 grep -q '0.6.0' kmerseek.version.txt
+if [ "$mode" = alphabet-full ]; then
+ apptainer exec "$image" cat /etc/kmerseek_git_sha > kmerseek.source.txt
+ grep -qx '7fc717401f1b08f7454641ded436677ac0b9efb8' kmerseek.source.txt
+ apptainer exec "$image" kmerseek index --help > index.help.txt
+ python3 - "$launch/settings.csv" index.help.txt <<'PYHELP'
+import csv, sys
+names = {r['alphabet'] for r in csv.DictReader(open(sys.argv[1]))}
+help_text = open(sys.argv[2]).read()
+missing = sorted(a for a in names if a not in help_text)
+if missing:
+    raise SystemExit('Alphabets missing from RC1: ' + ', '.join(missing))
+PYHELP
+fi
 export NXF_OPTS='-Xms512m -Xmx6g'
 # Positional arguments allow zero optional flags under Bash 4.2 with set -u.
 set --

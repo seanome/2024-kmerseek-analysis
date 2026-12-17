@@ -94,6 +94,7 @@ params.reference_scale = 1
 // node there are many of. `--drop_settings cys_hp3:9` runs the other eight.
 params.drop_settings = ''
 params.pr_same_from = null
+params.alphabet_batches = false
 
 /*
  * Memory for one kmerseek index task, in GB.
@@ -470,6 +471,32 @@ process phmmerSearch {
     """
 }
 
+
+// Consecutive k-sizes share a job; the preparer bounds the sum of their runtimes.
+process alphabetBatch {
+    tag "${level}=${excluded} ${alphabet} batch${batch}"
+    container params.kmerseek_image
+    publishDir "${params.outdir}/kmerseek", mode: 'copy', pattern: '*.hits.csv'
+    input:
+    tuple val(level), val(excluded), path(reference), path(truth), path(queries),
+          path(query_table), val(alphabet), val(batch), val(ksizes)
+    output:
+    path '*.hits.csv', emit: hits
+    script:
+    def commands = ksizes.collect { k ->
+        """
+        kmerseek index --input ${reference} --output index.k${k}.db --ksize ${k} --alphabet ${alphabet} --scaled 1 --pr-same-from region-length-scaled
+        kmerseek search --query ${queries} --target index.k${k}.db --ksize ${k} --alphabet ${alphabet} --pr-same-from region-length-scaled --output ${level}.${excluded}.${alphabet}.k${k}.hits.csv
+        """
+    }.join('\n')
+    """
+    set -euo pipefail
+    ${commands}
+    """
+    stub:
+    ksizes.collect { k -> "touch ${level}.${excluded}.${alphabet}.k${k}.hits.csv" }.join('\n')
+}
+
 workflow {
     // kmerseek runs on Sherlock only. Two pilot runs on the laptop under `standard` crashed
     // it, since the local executor does not hold a task to its `memory`.
@@ -530,16 +557,25 @@ workflow {
         log.info "leaving out ${dropped.size()} setting(s): ${dropped.join(', ')}"
     }
 
-    indexes = indexReference(references.combine(settings)).index
-    kmerseek_hits = searchQueries(indexes).hits
+    if (params.alphabet_batches) {
+        batches = Channel.fromPath(params.settings).splitCsv(header: true)
+            .map { row -> tuple(row.alphabet, row.batch as Integer, row.ksize as Integer) }
+            .groupTuple(by: [0, 1])
+        batch_hits = alphabetBatch(references.combine(batches)).hits
+        batch_hits.flatten().collectFile(name: 'kmerseek_hits.index.txt', newLine: true,
+            storeDir: "${params.outdir}") { it.name }
+    } else {
+        indexes = indexReference(references.combine(settings)).index
+        kmerseek_hits = searchQueries(indexes).hits
+        kmerseek_hits.collectFile(name: 'kmerseek_hits.index.txt', newLine: true,
+                                  storeDir: "${params.outdir}") { it[4].name }
+    }
 
     // `--regex_slack 2` on the command line arrives as one Integer, not a list.
     regex_slacks = Channel.fromList([params.regex_slack].flatten())
     regex_hits = regexScan(references.combine(regex_slacks), utils).hits
     phmmer_hits = phmmerSearch(references).hits
 
-    kmerseek_hits.collectFile(name: 'kmerseek_hits.index.txt', newLine: true,
-                              storeDir: "${params.outdir}") { it[4].name }
     regex_hits.collectFile(name: 'regex_hits.index.txt', newLine: true,
                            storeDir: "${params.outdir}") { it[3].name }
     phmmer_hits.collectFile(name: 'phmmer_hits.index.txt', newLine: true,
