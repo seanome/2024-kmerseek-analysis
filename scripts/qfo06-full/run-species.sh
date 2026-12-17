@@ -26,7 +26,7 @@ set +e
  --omega_file "$base/data/covariates/omega_results.tsv" --swissprot_dat "$base/data/uniprot_sprot.dat.gz" \
  --pfamn_dir "$base/data/pfamn" --pr_same_from region-length-scaled \
  --query_set_label 'full human QFO proteome, 20600 proteins' \
- --kmerseek_time_hours 12 --score_memory_max '128 GB' --score_memory_retry_max '128 GB' \
+ --kmerseek_time_hours 12 --kmerseek_memory_max "${QFO_TASK_MEMORY_GB:-128} GB" --score_memory_max "${QFO_TASK_MEMORY_GB:-128} GB" --score_memory_retry_max "${QFO_TASK_MEMORY_GB:-128} GB" \
  --queue_size 32 --max_forks 32
 status=$?
 printf '%s\n' "$status" > workflow.exitcode
