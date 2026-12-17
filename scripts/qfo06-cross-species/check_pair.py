@@ -85,20 +85,20 @@ def validate(launch, query, target, data, registry, settings=None, unscored=Fals
     traces = sorted(launch.glob("*.trace.txt"), key=lambda p: p.stat().st_mtime_ns)
     assert traces, "No Nextflow trace"
     rows = list(csv.DictReader(traces[-1].open(), delimiter="\t"))
-    assert rows and all(r["status"] in ("COMPLETED", "CACHED") and r["exit"] == "0" for r in rows), "Incomplete/failed tasks"
+    assert (rows or unscored) and all(r["status"] in ("COMPLETED", "CACHED") and r["exit"] == "0" for r in rows), "Incomplete/failed tasks"
     # storeDir skips produce no trace row on a later successful resume. Require
     # successful search evidence in this launch's trace history as well as checking
     # every retained output below; never infer success from a missing task alone.
     search_evidence = {}
     for trace in traces:
         for row in csv.DictReader(trace.open(), delimiter="\t"):
-            if row["process"] == "kmerseekSearch":
+            if row["process"].rsplit(":", 1)[-1] == "kmerseekSearch":
                 search_evidence[row["tag"]] = row
     searches = list(search_evidence.values())
     assert all(r["status"] in ("COMPLETED", "CACHED") and r["exit"] == "0" for r in searches)
     expected_tags = {f"{target}_{a}_k{k}_lcfalse" for a, k in settings}
     assert len(searches) == len(settings) and {r["tag"] for r in searches} == expected_tags, "Missing or unexpected search tasks"
-    assert sum(r["process"] == "aggregateMetrics" for r in rows) == (0 if unscored else 1)
+    assert sum(r["process"].rsplit(":", 1)[-1] == "aggregateMetrics" for r in rows) == (0 if unscored else 1)
     counts = {}
     for alphabet, k in settings:
         stem = f"{query}_vs_{target}.{alphabet}.k{k}.lcfalse"

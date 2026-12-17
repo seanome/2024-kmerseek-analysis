@@ -29,7 +29,7 @@ process summarizeMatrix {
     memory '4 GB'
     time '1h'
     input:
-    path receipts, stageAs: 'pairs??/*'
+    path receipts
     path planJson
     output:
     path 'matrix-summary.json'

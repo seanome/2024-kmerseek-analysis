@@ -6,8 +6,7 @@ from pathlib import Path
 
 def summarize(plan,root):
     expected={(p['query'],p['target']):p for p in plan['pairs']}
-    records=[json.loads(p.read_text()) for p in root.glob('pairs*/*/pair-receipt.json')]
-    if not records:records=[json.loads(p.read_text()) for p in root.glob('pairs*/pair-receipt.json')]
+    records=[json.loads(p.read_text()) for p in root.glob('*.receipt.json')]
     actual={(r['query'],r['target']):r for r in records}
     assert len(records)==len(actual)==len(expected) and set(actual)==set(expected)
     for key,r in actual.items():

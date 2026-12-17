@@ -28,4 +28,8 @@ for root in roots:
       target,alphabet,k,lc=m.groups()
       matches=[p for p in parquets if p.name.endswith(f'_vs_{target}.{alphabet}.k{k}.lc{lc}.regions.parquet')]
       if len(matches)==1:r['regions_bytes']=matches[0].stat().st_size
+      elif (d/'region-retention.json').is_file():
+       audit=json.loads((d/'region-retention.json').read_text())
+       removed=[x for x in audit['files'] if x['path'].endswith(f'_vs_{target}.{alphabet}.k{k}.lc{lc}.regions.parquet')]
+       if len(removed)==1:r['regions_bytes']=removed[0]['bytes']
 print(json.dumps({'traces':files,'tasks':rows,'species':species}))

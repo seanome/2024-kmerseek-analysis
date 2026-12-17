@@ -5910,7 +5910,7 @@ workflow noSearchBaselines {
 
 // The full matrix assigns each target to one producer. Consumers never invoke
 // kmerseekIndex: an absent or incomplete shared entry is an error.
-def crossMatrixInputs(species, encodings, indexRoot, readOnly) {
+def crossMatrixInputs = { species, encodings, indexRoot, readOnly ->
     if (!params.cross_species || !params.kmerseek_combos || !params.kmerseek_extend)
         error 'Cross-matrix entries require cross_species, explicit combos and extension'
     def seen = [] as Set

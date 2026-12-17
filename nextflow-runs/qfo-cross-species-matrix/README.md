@@ -6,6 +6,6 @@ Each pair runs its settings one alphabet at a time. Searches with two-sided Pfam
 
 The controller requires the 79-setting pilot's PASS record, matching job ID, immutable image, complete setting list, unchanged retained outputs and completed cleanup. It then reads current traces and group-scratch quota, predicts memory, time and storage, and refuses a plan above node, time or storage limits. Small and large-output pairs have separate concurrency limits so large jobs cannot occupy every submission slot. Resources are estimates from measured history, not guaranteed bounds.
 
-The smoke profile runs three pairs with two settings: mouse to human, mouse to P. nodorum, and P. nodorum to mouse. Its purpose is to exercise shared-index production and both missing-truth directions on Sherlock. The full mode requires all 6,006 directed pairs and 79 settings. Final aggregation rejects missing or duplicate pair receipts.
+The smoke profile runs four pairs with two settings: mouse to human, mouse to P. nodorum, P. nodorum to mouse, and P. nodorum to human. Its purpose is to exercise shared-index production and both missing-truth directions and repeated consumption of the human indexes on Sherlock. The full mode requires all 6,006 directed pairs and 79 settings. Final aggregation rejects missing or duplicate pair receipts.
 
 Written by Codex at Olga's request.

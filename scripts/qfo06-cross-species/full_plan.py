@@ -48,8 +48,8 @@ def prepare(repo,data,root,history,smoke=False,pilot=None,pilot_job=None,quota=N
     if smoke:
         settings=[['protein20',7],['dayhoff6',11]]
         pairs=[p for p in pairs if (p['query'],p['target']) in
-            [('mouse','human'),('mouse','pnodorum'),('pnodorum','mouse')]]
-        assert len(pairs)==3
+            [('mouse','human'),('mouse','pnodorum'),('pnodorum','mouse'),('pnodorum','human')]]
+        assert len(pairs)==4
     stats=estimate(history)
     sizes={s['label']:Path(s['fasta']).stat().st_size for s in species}
     anchor=sizes['mouse']*sizes['human']
@@ -87,6 +87,7 @@ def prepare(repo,data,root,history,smoke=False,pilot=None,pilot_job=None,quota=N
     # Limit the worst-case sum of predicted live intermediates, with space for indexes.
     max_large=max((j['peak_disk_gb'] for j in jobs if j['large']),default=1)
     index_reserve_gb = 0
+    retained_reserve_gb = 0
     available_gb = None
     if not smoke:
         indexes = list((pilot / 'mouse_vs_human/indexes').glob('*.kmerseek.rocksdb'))
@@ -94,7 +95,16 @@ def prepare(repo,data,root,history,smoke=False,pilot=None,pilot_job=None,quota=N
         measured_index_bytes = sum(f.stat().st_size for d in indexes for f in d.rglob('*') if f.is_file())
         index_reserve_gb = measured_index_bytes / 1e9 * sum(sizes.values()) / sizes['human'] * 2
         available_gb = free_gb(quota)
-        disk_budget = min(50000, available_gb * .75 - index_reserve_gb - 8192 - 1000)
+        results = pilot / 'mouse_vs_human/results'
+        kept = [f for f in results.rglob('*') if f.is_file() and
+                not f.name.endswith(('.regions.parquet', '.calls.parquet'))]
+        truth_bytes = sum(f.stat().st_size for f in kept if 'truth' in f.relative_to(results).parts)
+        other_bytes = sum(f.stat().st_size for f in kept if 'truth' not in f.relative_to(results).parts)
+        # Truth is repeated in each alphabet launch. Other outputs partition by
+        # settings; allow work copies and a second factor of two for extrapolation.
+        scaling = sum(max(sizes[p['query']]/sizes['mouse'],sizes[p['target']]/sizes['human']) for p in pairs)
+        retained_reserve_gb = max(1000, (truth_bytes*len(groups)*sum(p['scoring_status']=='ready' for p in pairs)+other_bytes*scaling)*4/1e9)
+        disk_budget = min(50000, available_gb * .75 - index_reserve_gb - 8192 - retained_reserve_gb)
         assert disk_budget >= max_large, 'Insufficient quota for the largest pair plus retained outputs'
     else:
         disk_budget=50000
@@ -109,7 +119,7 @@ def prepare(repo,data,root,history,smoke=False,pilot=None,pilot_job=None,quota=N
             max_pair_gb=max(j['memory_gb'] for j in jobs),max_pair_hours=max(j['hours'] for j in jobs),
             large_slots=large_slots,small_slots=small_slots,
             intermediate_budget_gb=large_slots*max_large+small_slots*128,
-            index_reserve_gb=index_reserve_gb,available_group_scratch_gb=available_gb,
+            index_reserve_gb=index_reserve_gb,retained_reserve_gb=retained_reserve_gb,available_group_scratch_gb=available_gb,
             model='Largest successful ask or twice measured peak, scaled by FASTA sizes. Region disk estimate uses four times the largest alphabet group. Runtime uses twice serial search projection plus four hours.'))
     return result
 
