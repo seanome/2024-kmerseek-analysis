@@ -1,4 +1,4 @@
-"""Copy the five Swiss-Prot exclusion levels onto the QFO species registry."""
+"""Prepare the order and class exclusions selected from the Swiss-Prot plan."""
 
 import argparse
 import csv
@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-RANKS = ("species", "genus", "family", "order", "class")
+RANKS = ("order", "class")
 FIELDS = (
     "label",
     "query_taxid",

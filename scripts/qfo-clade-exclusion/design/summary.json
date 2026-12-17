@@ -1,15 +1,12 @@
 {
   "ranks": [
-    "species",
-    "genus",
-    "family",
     "order",
     "class"
   ],
   "qfo_proteomes": 78,
-  "requested_comparisons": 390,
-  "comparisons_with_rank": 384,
-  "distinct_excluded_taxa": 359,
+  "requested_comparisons": 156,
+  "comparisons_with_rank": 153,
+  "distinct_excluded_taxa": 132,
   "unavailable_ranks": [
     {
       "label": "mgenitalium",
@@ -17,17 +14,6 @@
       "proteome": "UP000000807",
       "query_fasta": "Bacteria/UP000000807_243273.fasta",
       "excluded_rank": "class",
-      "excluded_taxid": "",
-      "excluded_name": "",
-      "model_key": "",
-      "status": "unavailable_rank"
-    },
-    {
-      "label": "bdendrobatidis",
-      "query_taxid": 684364,
-      "proteome": "UP000007241",
-      "query_fasta": "Eukaryota/UP000007241_684364.fasta",
-      "excluded_rank": "family",
       "excluded_taxid": "",
       "excluded_name": "",
       "model_key": "",
@@ -50,28 +36,6 @@
       "proteome": "UP000001542",
       "query_fasta": "Eukaryota/UP000001542_5722.fasta",
       "excluded_rank": "class",
-      "excluded_taxid": "",
-      "excluded_name": "",
-      "model_key": "",
-      "status": "unavailable_rank"
-    },
-    {
-      "label": "umaydis",
-      "query_taxid": 237631,
-      "proteome": "UP000000561",
-      "query_fasta": "Eukaryota/UP000000561_237631.fasta",
-      "excluded_rank": "family",
-      "excluded_taxid": "",
-      "excluded_name": "",
-      "model_key": "",
-      "status": "unavailable_rank"
-    },
-    {
-      "label": "ylipolytica",
-      "query_taxid": 284591,
-      "proteome": "UP000001300",
-      "query_fasta": "Eukaryota/UP000001300_284591.fasta",
-      "excluded_rank": "family",
       "excluded_taxid": "",
       "excluded_name": "",
       "model_key": "",

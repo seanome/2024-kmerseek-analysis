@@ -18,17 +18,17 @@ class ExclusionTests(unittest.TestCase):
             dict(label="botryllus", taxon="999", proteome="BOTSCH2026"),
         ]
 
-    def test_strain_excludes_whole_species_and_keeps_all_five_levels(self):
+    def test_strain_resolves_order_and_class(self):
         rows = make_rows(self.registry, self.nodes, self.names, expected=1)
         self.assertEqual([r["excluded_rank"] for r in rows], list(RANKS))
-        self.assertEqual([r["excluded_taxid"] for r in rows], [10, 20, 30, 40, 50])
+        self.assertEqual([r["excluded_taxid"] for r in rows], [40, 50])
         self.assertEqual(rows[0]["query_fasta"], "Bacteria/UP0001_11.fasta")
 
     def test_missing_rank_is_not_replaced_by_a_neighbour(self):
-        self.nodes[20] = (30, "no rank")
+        self.nodes[40] = (50, "no rank")
         rows = make_rows(self.registry, self.nodes, self.names, expected=1)
-        self.assertEqual(rows[1]["status"], "unavailable_rank")
-        self.assertEqual(rows[1]["excluded_taxid"], "")
+        self.assertEqual(rows[0]["status"], "unavailable_rank")
+        self.assertEqual(rows[0]["excluded_taxid"], "")
 
     def test_shared_clade_reuses_model(self):
         self.nodes[12] = (20, "species")
@@ -37,8 +37,8 @@ class ExclusionTests(unittest.TestCase):
             dict(label="other", taxon="12", proteome="UP0002", subdir="Bacteria")
         )
         rows = make_rows(self.registry, self.nodes, self.names, expected=2)
-        self.assertNotEqual(rows[0]["model_key"], rows[5]["model_key"])
-        self.assertEqual(rows[1]["model_key"], rows[6]["model_key"])
+        self.assertEqual(rows[0]["model_key"], rows[2]["model_key"])
+        self.assertEqual(rows[1]["model_key"], rows[3]["model_key"])
 
     def test_unknown_taxon_and_cycle_fail(self):
         with self.assertRaises(ValueError):
@@ -52,7 +52,7 @@ class ExclusionTests(unittest.TestCase):
         rows = make_rows(
             self.registry, self.nodes, self.names, expected=1, merged={99: 11}
         )
-        self.assertEqual(rows[0]["excluded_taxid"], 10)
+        self.assertEqual(rows[0]["excluded_taxid"], 40)
         self.assertEqual(rows[0]["query_fasta"], "Bacteria/UP0001_99.fasta")
         with self.assertRaises(ValueError):
             lineage(99, self.nodes, {99: 98, 98: 99})

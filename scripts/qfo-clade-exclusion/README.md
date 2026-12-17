@@ -1,8 +1,7 @@
-# QFO clade exclusions: species through class
+# QFO clade exclusions: order and class
 
-Copy the five Swiss-Prot exclusion levels onto each of the 78 QFO proteomes:
-**species, genus, family, order, class**. Keep genus even where it removes no additional
-training sequences. The separately added Botryllus proteome is outside this experiment.
+Use **order and class** exclusions for each of the 78 QFO proteomes. Olga narrowed
+the original five-level Swiss-Prot plan to these two levels on 2026-12-17. The separately added Botryllus proteome is outside this experiment.
 
 The source is Claude's Swiss-Prot plan in
 [benchmark Methods, section 10](https://github.com/seanome/2024-kmerseek-analysis/blob/e210656edeec3ced906b4a123b22db573332ccd5/docs/benchmark_methods_headers.md#10-proteins-other-tools-find-nothing-for).
@@ -11,12 +10,13 @@ The existing Swiss-Prot pipeline removed one named clade, normally the query's c
 
 ## What is prepared
 
-`design/exclusions.tsv` contains all 390 requested comparisons. With the local NCBI
-2026-09-13 taxonomy snapshot, 384 have a defined rank, spanning 359 distinct excluded
-taxa. Six retain an explicit `unavailable_rank` status. `design/summary.json` lists them
+`design/exclusions.tsv` contains all 156 requested comparisons. With the local NCBI
+2026-09-13 taxonomy snapshot, 153 have a defined rank, spanning 132 distinct excluded
+taxa. Three retain an explicit `unavailable_rank` status. `design/summary.json` lists them
 and records SHA-256 hashes of every input. The table is a design, not an execution log.
 
-The species exclusion includes subspecies and strains. Merged taxonomy identifiers
+Each exclusion removes all descendants of the selected order or class, including
+subspecies and strains. Merged taxonomy identifiers
 are resolved while the original QFO FASTA filename is retained. Missing ranks are never
 replaced with nearby ranks. Proteomes sharing an excluded taxon share a model key;
 model caches must additionally include training-data and software hashes.
@@ -71,6 +71,6 @@ python audit_seed_taxonomy.py --seed /path/to/Pfam-A.seed.gz --speclist /path/to
 python -m unittest discover -s . -v
 ```
 
-The scripts use only Python's standard library. The tests cover all five levels,
-strain-to-species exclusion, shared clades, missing ranks, merged IDs, cycles,
+The scripts use only Python's standard library. The tests cover both levels,
+strain-to-order/class resolution, shared clades, missing ranks, merged IDs, cycles,
 unknown taxonomy IDs, duplicate proteomes, and an unexpected proteome count.
