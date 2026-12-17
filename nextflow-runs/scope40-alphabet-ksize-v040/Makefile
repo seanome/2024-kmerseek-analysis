@@ -76,6 +76,7 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 # directory, not over the committed assets/resources_measured.tsv: on 2026-10-03 the
 # rewritten copy in the Sherlock clone blocked `git pull`.
 MEASURED    = $(LAUNCH_DIR)/resources_measured.tsv
+RESOURCE_PREP ?= measure-resources
 # Where measure-resources looks for earlier runs' traces, as well as in this clone's own runs
 # folder. A second clone of the repo has few runs of its own: point this at the runs folder of
 # the clone that did the earlier runs. If it is set and holds no trace, measure-resources stops.
@@ -357,6 +358,56 @@ watch-v060-controls-reversed:
 stop-v060-controls-reversed:
 	$(MAKE) stop $(V060_CTRL_REV_VARS)
 
+# ---- masked cys2: pilot first, then five k-sizes in a separate output folder -----------------
+# cys_hp3 is already included as hp_pbotc_1st_ed_hpc3. Only cys2 is missing.
+# Mask all low-complexity k-mers in index and query; the unmasked C/non-C alphabet is unsafe.
+# No c_opt/c_max without measured kappa. This experiment covers exact and C=2 only.
+CYS2_KSIZES ?= 28
+CYS2_RESOURCE_ASKS ?= $(MAKEFILE_DIR)/assets/resources_cys2_pilot.tsv
+CYS2_PILOT_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v060-cys2-pilot
+CYS2_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v060-cys2
+CYS2_ARGS = --kmerseek_image $(V060_IMAGE) --pr_same_from $(V060_PR_SAME_FROM) \
+            --kmerseek_exact_flags true --results_tag v060-cys2 $(V050_KEEP_HITS) \
+            --settings $(MAKEFILE_DIR)/assets/settings_cys2.tsv --ksizes $(CYS2_KSIZES) \
+            --settings_only exact,c2 --remove_low_complexity true \
+            --cys2_resource_asks $(MEASURED) \
+            --pair_identity $(MAKEFILE_DIR)/assets/scope40_pair_identity.tsv.gz
+CYS2_PILOT_VARS = OUTDIR=$(CYS2_PILOT_OUTDIR) LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-cys2-pilot \
+            HEAD_JOBNAME=nfdrv-scope40-v060-cys2-pilot HEAD_SESSION=scope40v060cys2pilot
+CYS2_VARS = OUTDIR=$(CYS2_OUTDIR) LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v060-cys2 \
+            HEAD_JOBNAME=nfdrv-scope40-v060-cys2 HEAD_SESSION=scope40v060cys2
+
+.PHONY: run-v060-cys2-pilot-sbatch run-v060-cys2-sbatch measure-cys2-resources \
+        watch-v060-cys2-pilot stop-v060-cys2-pilot watch-v060-cys2 stop-v060-cys2
+
+# Recursive expansion inside the selected launch directory keeps resource paths correct.
+run-v060-cys2-pilot-sbatch:
+	$(MAKE) run-cys2-sbatch $(CYS2_PILOT_VARS) CYS2_KSIZES=28
+
+# Review the completed pilot, then supply documented first asks for all five k-sizes.
+# The pilot-only default asks file fails this preflight before a driver is submitted.
+run-v060-cys2-sbatch:
+	$(MAKE) run-cys2-sbatch $(CYS2_VARS) CYS2_KSIZES=12,16,20,24,28
+
+.PHONY: run-cys2-sbatch
+run-cys2-sbatch:
+	$(MAKE) run-sbatch RESOURCE_PREP=measure-cys2-resources NF_ARGS="$(CYS2_ARGS)"
+
+measure-cys2-resources:
+	@mkdir -p $(LAUNCH_DIR)
+	$(PYTHON) $(MAKEFILE_DIR)/tools/measure_cys2_resources.py \
+	  --asks $(CYS2_RESOURCE_ASKS) --ksizes $(CYS2_KSIZES) --out $(MEASURED) \
+	  --trace-runs $(TRACE_RUNS) --trace-runs $(MAKEFILE_DIR)/runs
+
+watch-v060-cys2-pilot:
+	$(MAKE) watch $(CYS2_PILOT_VARS)
+stop-v060-cys2-pilot:
+	$(MAKE) stop $(CYS2_PILOT_VARS)
+watch-v060-cys2:
+	$(MAKE) watch $(CYS2_VARS)
+stop-v060-cys2:
+	$(MAKE) stop $(CYS2_VARS)
+
 # ---- kmerseek 0.5.1: protein20 only -----------------------------------------------------------
 # 0.5.0 did not extend protein20 regions past their exact k-mer run (kmerseek PR 171), so no
 # protein20 index got an E-value fit and every protein20 extension search of run-v050-all-sbatch
@@ -439,11 +490,11 @@ stub:
 	cd $(MAKEFILE_DIR)/runs/stub && $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile stub -stub-run \
 	  --outdir $(MAKEFILE_DIR)/runs/stub/out $(NF_ARGS)
 
-run: $(FASTA) measure-resources
+run: $(FASTA) $(RESOURCE_PREP)
 	mkdir -p $(LAUNCH_DIR)
 	cd $(LAUNCH_DIR) && $(NF_RUN)
 
-run-sbatch: $(FASTA) measure-resources
+run-sbatch: $(FASTA) $(RESOURCE_PREP)
 	@if squeue -u $$USER -h -o '%j' 2>/dev/null | grep -qx '$(HEAD_JOBNAME)'; then \
 	   echo "$(HEAD_JOBNAME) is already queued or running; make watch, or make stop"; exit 1; fi
 	mkdir -p $(LAUNCH_DIR)

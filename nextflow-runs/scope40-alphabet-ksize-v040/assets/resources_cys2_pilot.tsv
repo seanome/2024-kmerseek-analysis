@@ -1,0 +1,7 @@
+# Initial asks for SCOPe40 (15177 targets, 500 calibration queries), not measurements of it.
+# Masked cysteine pilot: 27570 targets, 200 calibration queries; k28 index 14.4 GB/1m56s.
+# Masked full Swiss-Prot k28 search: 24.8 GB/4m08s. Larger fit sample remains unmeasured.
+# 64 GB/4h bounds these measurements with margin; full k12..28 needs a separate asks file.
+process	alphabet	ksize	memory_gb	time_h	remove_low_complexity	source
+kmerseekIndex	cys2	28	64	4	true	/scratch/users/olgabot/2024-kmerseek-analysis-cys-frameworks/nextflow-runs/cys-frameworks/pilot/cys_frameworks.2026-10-15.trace.txt indexReference (phylum=Cnidaria cys2 k28): 14.4 GB/1m56s; estimate for 500 calibration queries
+searchAndScore	cys2	28	64	4	true	/scratch/users/olgabot/2024-kmerseek-analysis-cys-frameworks/nextflow-runs/cys-frameworks/run-phylum/cys_frameworks.2026-10-18.trace.txt searchQueries (phylum=Cnidaria cys2 k28): 24.8 GB/4m08s; SCOPe40 scoring not measured
