@@ -29,3 +29,15 @@ Written by Codex at Olga's request.
 Pilot job `56174564` was submitted from source commit `10dca50ce2b1c591e1801bc11223fa6e419c3ea3`. Outputs go to `$SCRATCH/qfo06-cross-species-pilot-20261217`. Submission is not a completed validation.
 
 The live input inventory confirmed 78 proteomes, 984,137 proteins declared in the registry, 6,006 directed pairs, zero self-species pairs, 5,852 pairs with both annotation files, and nine existing human-query pairs. FASTA presence was checked for every proteome; the registry protein total was not recounted from all FASTAs.
+
+## Pilot startup repair
+
+Job 56174564 failed before any task ran: the legacy nine-target list was checked against a list that already excluded the query species. A mouse query therefore failed while checking the default mouse target. The default list is now validated against the complete registry; the selected cross-species targets still exclude the query. A regression test executes the production selection block for mouse to E. coli, E. coli to mouse, mouse to human, all 77 other species, human defaults, and rejection of mouse to mouse.
+
+## Sharing completed work across collaborators
+
+A common directory alone does not deduplicate independent Nextflow sessions: task hashes include the session ID, and each local session database permits only one reader/writer. Resuming an existing run also needs its task metadata and work outputs. See [Nextflow cache and resume](https://docs.seqera.io/nextflow/cache-and-resume).
+
+For this benchmark, share completed target indexes and annotation outputs while keeping each run's session cache and temporary work separate. A reusable index must be identified by target sequence checksum, container digest, alphabet, k, masking and all calibration/search-rule settings. One scheduled producer builds each missing entry; readers start only after validation and publication. Multiple workflows must not build the same storeDir entry concurrently. The full-matrix launcher still needs this producer/consumer scheduling before it can launch safely.
+
+Collaborators need an agreed shared directory and Unix group access. No permissions or collaborator data were changed here. Use approved group scratch for active shared computation and retain durable copies on approved long-term storage; scratch purge still applies. Do not put intensive computation on group home merely to avoid scratch purge.

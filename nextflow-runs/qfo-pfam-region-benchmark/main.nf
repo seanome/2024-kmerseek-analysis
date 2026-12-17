@@ -785,7 +785,7 @@ params.human_all_vs_all = false
 def DEFAULT_TARGET_LABELS = ['mouse', 'chicken', 'zebrafish', 'ciona', 'fly', 'worm',
                              'yeast', 'arabidopsis', 'ecoli']
 def ALL_SPECIES = DEFAULT_TARGET_LABELS.collect { label ->
-    def row = KNOWN_TARGETS.find { it.label == label }
+    def row = REGISTRY.find { it.label == label }
     if (!row) {
         error "Default target '${label}' is missing from ${params.species_registry}"
     }
