@@ -2,6 +2,21 @@
 set -euo pipefail
 : "${SCRATCH:?}" "${SLURM_ARRAY_TASK_ID:?}" "${SLURM_JOB_ID:?}"
 repo=${SLURM_SUBMIT_DIR:?Submit from the source checkout root}
+# A compute-node tmux session provides the same live Nextflow view as make watch.
+if [ "${NF_IN_TMUX:-0}" != 1 ]; then
+    sock="/tmp/qfo06-${SLURM_JOB_ID}"
+    status_file="${SLURM_SUBMIT_DIR}/.qfo06-${SLURM_JOB_ID}.status"
+    printf -v command 'env NF_IN_TMUX=1 NF_STATUS_FILE=%q bash %q' "$status_file" "$repo/scripts/qfo06-full/run-species.sh"
+    tmux -S "$sock" new-session -d -s nextflow "$command"
+    trap 'tmux -S "$sock" send-keys -t nextflow C-c 2>/dev/null || true' TERM
+    while tmux -S "$sock" has-session -t nextflow 2>/dev/null; do
+        sleep 20 & wait $! || true
+    done
+    test -f "$status_file" || exit 1
+    exit "$(cat "$status_file")"
+fi
+trap 'status=$?; printf "%s\n" "$status" > "$NF_STATUS_FILE"' EXIT
+
 base="$SCRATCH/2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark"
 runroot="$SCRATCH/qfo06-full-proteome-20261216"
 species=(mouse chicken zebrafish ciona fly worm yeast arabidopsis ecoli)
