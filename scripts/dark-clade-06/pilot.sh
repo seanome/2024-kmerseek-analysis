@@ -2,6 +2,21 @@
 set -euo pipefail
 : "${SCRATCH:?}" "${SLURM_SUBMIT_DIR:?}" "${SLURM_JOB_ID:?}"
 repo=$SLURM_SUBMIT_DIR
+# A compute-node tmux session provides the same live Nextflow view as make watch.
+if [ "${NF_IN_TMUX:-0}" != 1 ]; then
+    sock="/tmp/dark-clade06-${SLURM_JOB_ID}"
+    status_file="${SLURM_SUBMIT_DIR}/.dark-clade06-${SLURM_JOB_ID}.status"
+    printf -v command 'env NF_IN_TMUX=1 NF_STATUS_FILE=%q bash %q' "$status_file" "$repo/scripts/dark-clade-06/pilot.sh"
+    tmux -S "$sock" new-session -d -s nextflow "$command"
+    trap 'tmux -S "$sock" send-keys -t nextflow C-c 2>/dev/null || true' TERM
+    while tmux -S "$sock" has-session -t nextflow 2>/dev/null; do
+        sleep 20 & wait $! || true
+    done
+    test -f "$status_file" || exit 1
+    exit "$(cat "$status_file")"
+fi
+trap 'status=$?; printf "%s\n" "$status" > "$NF_STATUS_FILE"' EXIT
+
 pipeline="$repo/nextflow-runs/invertebrate-dark-set"
 old="$SCRATCH/2024-kmerseek-invertebrate-dark-set-0.4/nextflow-runs/invertebrate-dark-set"
 launch="$SCRATCH/dark-clade-06-20261216/pilot"
