@@ -8,6 +8,11 @@ for name in ['human_domain_truth.parquet','mouse_domain_map.parquet','zebrafish_
  same=a.sort(a.columns).equals(b.sort(b.columns))
  print(json.dumps({'file':name,'old_rows':a.height,'new_rows':b.height,'same_sorted_values':same}),flush=True)
  assert same,name
+expected_keys = {(sp, variant, dedup)
+                 for sp in ['mouse', 'zebrafish']
+                 for variant in ['protein20_k5_lcFalse', 'dayhoff6_k9_lcFalse',
+                                 'hp_thomas_dill2_k19_lcFalse', 'hp_thomas_dill2_k30_lcFalse']
+                 for dedup in [False, True]}
 frames=[]
 for v in ['0.5','0.6']:
  d=root/f'results-{v}-extend-pilot'
@@ -15,7 +20,11 @@ for v in ['0.5','0.6']:
  t=pl.read_parquet(f) if f.exists() else pl.concat([pl.read_parquet(p) for p in sorted((d/'metrics').glob('*.metrics.parquet'))],how='diagonal_relaxed')
  t=t.filter((pl.col('split')=='all') & (pl.col('stratum_axis')=='all'))
  assert t.height==16,(v,t.height)
- frames.append({(r['species'],r['variant'],r['dedup_transfers']):r for r in t.to_dicts()})
+ rows=t.to_dicts()
+ keys=[(r['species'],r['variant'],r['dedup_transfers']) for r in rows]
+ assert len(set(keys)) == len(keys), (v, 'duplicate metric keys', keys)
+ assert set(keys) == expected_keys, (v, 'unexpected or missing metric keys', set(keys)^expected_keys)
+ frames.append(dict(zip(keys, rows)))
 a,b=frames
 assert set(a)==set(b)
 comparison=[]

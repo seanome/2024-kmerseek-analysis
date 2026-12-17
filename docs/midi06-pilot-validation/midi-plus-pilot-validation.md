@@ -9,7 +9,7 @@ flowchart LR
  C --> D[Pfam transfer scoring and comparison with 0.5]
 ```
 
-The pilot passed: all 36 workflow tasks completed, with zero failed or ignored tasks. Controller 55953111 exited 0 after 40 minutes 52 seconds. The final aggregate matched all 16 independently checked per-setting Fmax and truth-count values. This is a technical pilot check, not a calibration study or a full benchmark result.
+The recorded workflow and table checks passed: all 36 workflow tasks completed, with zero failed or ignored tasks. Controller 55953111 exited 0 after 40 minutes 52 seconds. The final aggregate matched all 16 independently checked per-setting Fmax and truth-count values. This is a technical pilot check, not a calibration study or a full benchmark result.
 
 ## Search checks
 
@@ -44,3 +44,5 @@ This evaluator ranks on `region_enrichment` and applies a corrected region-tail-
 After this pilot passed, SCOPe40 full benchmark job 55957590 and time-split pilot job 55957595 were submitted on December 15. These are launch records, not completed benchmark results.
 
 SCOPe40 uses 600 measured process/setting resource rows from prior traces and max_forks=200. Time-split refreshes 246 search measurements at launch and uses a separate launch-pilot-kmerseek0.6 directory. Both pipelines passed compute-node stub checks after correcting deferred index output-name evaluation; time-split passed all 23 stub tasks.
+
+The committed helpers compare truth records and reported query counts; they do not compare the old and new staged query or target FASTA contents. Sequence identity between runs remains unverified. Reproducing that comparison requires content hashes of both runs’ staged FASTA inputs. These tables describe the two recorded runs, without establishing identical sequence inputs.
