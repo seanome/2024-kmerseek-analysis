@@ -1,7 +1,7 @@
 import csv,os,json
 from pathlib import Path
 s=Path(os.environ['SCRATCH']); rows=[]; files=[]
-roots=[s/'qfo06-full-proteome-20261216',s/'qfo06-cross-species-pilot-20261217-attempt2',s/'qfo06-cross-species-79-pilot-20261217']
+roots=[s/'qfo06-scope-215-pilot-20261217',s/'qfo06-full-proteome-20261216',s/'qfo06-cross-species-pilot-20261217-attempt2',s/'qfo06-cross-species-79-pilot-20261217']
 for root in roots:
  for f in sorted(root.glob('*/*.trace.txt')):
   files.append(str(f))
@@ -15,6 +15,7 @@ for r in species:
  f=base/'qfo'/r['subdir']/(r['proteome']+'_'+r['taxon']+'.fasta')
  r['fasta_bytes']=f.stat().st_size
 for root in roots:
+ if not root.exists(): continue
  for d in root.iterdir():
   if d.is_dir():
    parquets=list((d/'results/kmerseek').glob('*.regions.parquet'))
