@@ -1,0 +1,19 @@
+name: Walker A scoring tests
+on:
+  pull_request:
+    paths:
+      - "scripts/scope40-walker/**"
+      - ".github/workflows/scope40-walker.yml"
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install 'pyarrow==20.0.0' 'numpy==2.3.5' 'matplotlib==3.10.8'
+      - run: python -B -m unittest discover -s scripts/scope40-walker -v
