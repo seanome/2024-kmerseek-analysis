@@ -29,6 +29,7 @@ new = '--taxon-manifest ${params.taxon_manifest} ' + old
 if new not in text:
     assert text.count(old) == 1
     text = text.replace(old, new)
+text = text.replace("lcs.collectMany { lc -> sc_for.collect", "(a == 'cys2' ? ['true'] : lcs).collectMany { lc -> sc_for.collect")
 main.write_text(text)
 shutil.copyfile(code / 'build_taxon_reference.py', pipeline / 'bin/build_clade_excluded_reference.py')
 PY

@@ -1,7 +1,7 @@
 # Run status
 
 Observed 2026-12-17. Both submitted jobs failed before producing new search results.
-The expanded 215-pair runs are held while their settings and resource requirements are checked.
+The expanded 224-pair runs are held while their settings and resource requirements are checked.
 No new training or search results have been produced.
 
 | Experiment | Job | Scope | Code |
@@ -73,7 +73,7 @@ lineages lacked the current names Actinopteri and Streptophytina. The revised bu
 filters source taxonomy IDs and passed a small real reference-building test. No new
 Swiss-Prot ablation search has succeeded yet.
 
-The prepared kmerseek extension uses 215 pairs across 23 alphabets at each available
+The prepared kmerseek extension uses 224 pairs across 24 alphabets at each available
 rank. Its full execution has not started. Missing measured mismatch penalties use
 fixed C=2; the existing measured penalties are preserved. Swiss-Prot still specifies
 scaled=10, whereas the QFO/SCOPe comparisons use scaled=1. The shared grid matches

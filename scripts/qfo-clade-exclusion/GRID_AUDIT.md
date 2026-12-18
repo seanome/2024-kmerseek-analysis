@@ -6,6 +6,7 @@ Checked against cluster configuration files and traces on 2026-12-17. This cover
 | --- | --- | --- | --- | --- |
 | aro_hyd_arg_chg_pol5 | — | 8–17 | — | 10–17 |
 | aro_hyd_chg_pol4 | — | 8–18 | — | 10–18 |
+| cys2 | — | separate masked run: 12,16,20,24,28 configured | — | 12–28 step 2 |
 | dayhoff6 | 9–21 step 2 | 6–18 | 10–18 step 2 | 8–18 |
 | funcgroups8 | — | 7–14 | 9–13 step 2 | 7–14 |
 | gbmr4 | — | 13–28 | 15–27 step 2 | 13–28 |
@@ -28,13 +29,13 @@ Checked against cluster configuration files and traces on 2026-12-17. This cover
 | wass14 | — | 4–9 | 5–9 | 5–9 |
 | wwmj5 | — | 7–15 | 9–15 step 2 | 9–15 |
 
-Counts: QFO 79 pairs; SCOPe 300 pairs; time-split 123 pairs; revised shared grid 215 pairs. The QFO compatibility pilot used protein20 k5, dayhoff6 k9, and hp_thomas_dill2 k19/k30.
+Counts: QFO 79 pairs; SCOPe 300 pairs; time-split 123 pairs; revised shared grid 224 pairs. The QFO compatibility pilot used protein20 k5, dayhoff6 k9, and hp_thomas_dill2 k19/k30.
 
 Time-split candidates contained 128 pairs. Its launch explicitly omitted funcgroups8 k7, gbmr4 k13, hsdm17 k5, polarity4 k11, and dayhoff6 k8. The held-out leaderboard uses one selected k per alphabet (19 pairs), which is a different purpose from the tuning sweep.
 
-The cysteine-framework comparison has 168 configured pairs over ten alphabets, generally the corresponding expanded SCOPe ranges. These are configured ranges, not per-k completion claims. The separate SCOPe cys2 experiment specifies k12,16,20,24,28 with masking; it is not part of the 23-alphabet general grid.
+The cysteine-framework comparison has 168 configured pairs over ten alphabets, generally the corresponding expanded SCOPe ranges. These are configured ranges, not per-k completion claims. The historical separate SCOPe cys2 experiment specified k12,16,20,24,28 with masking. The revised shared grid now includes cys2 k12–28 step 2 for every experiment.
 
-The revised grid uses the original SCOPe ranges anchored at protein20 k5–8, without the later below-minimum additions. The six two-letter alphabets take step 2 beginning at their original minimum. Other alphabets take every integer. This is not a new calculation that makes every alphabet match protein20 exactly in chance-match probability.
+The revised grid uses the original SCOPe ranges anchored at protein20 k5–8, without the later below-minimum additions. The seven two-letter alphabets take step 2 beginning at their original minimum. Other alphabets take every integer. This is not a new calculation that makes every alphabet match protein20 exactly in chance-match probability.
 
 ![Shared alphabet and k-size list](shared-grid.png)
 

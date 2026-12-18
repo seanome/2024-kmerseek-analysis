@@ -91,8 +91,7 @@ separately in `RUN_STATUS.md`; the comparison manifests are not execution logs.
 ## Shared kmerseek grid
 
 [The grid audit](GRID_AUDIT.md) compares the observed 0.6 settings with the revised
-215 pairs across 23 alphabets. `data/kmerseek_benchmark_grid.tsv` is the source;
+224 pairs across 24 alphabets. `data/kmerseek_benchmark_grid.tsv` is the source;
 `scripts/benchmark_grid.py` exports workflow-specific settings. Both new launchers
 check their generated files before starting. SCOPe can load
-`nextflow-runs/shared/benchmark-grid.config` as an explicit configuration; its separate
-launch checkout has not yet been updated here. Historical results keep their original settings.
+`nextflow-runs/shared/benchmark-grid.config` as an explicit configuration; the common launch adapter loads it without changing historical launch files. Historical results keep their original settings.
