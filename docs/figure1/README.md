@@ -1,8 +1,10 @@
-# Figure 1. How much information is contained in a protein k-mer?
+# Figure 1. Hydrophobic–polar patterns persist at low sequence identity
 
-**Working draft, v12.** [Vector PDF](Figure1-v12.pdf) · [Editable SVG](Figure1-v12.svg) · [Legend](caption.md) · [Remaining Sherlock work](Codex-Figure1bd-Sherlock-v12.md)
+**Working draft, v12.** [Vector PDF](Figure1-v12.pdf) · [Editable SVG](Figure1-v12.svg) · [Results and transition](results.md) · [Legend](caption.md) · [Remaining Sherlock work](Codex-Figure1bd-Sherlock-v12.md)
 
 ![Figure 1 with a bidirectional extension from a shared CED-9 and BCL2 seed, amino acid alphabets, information per k-mer and draft calibration panels](Figure1-v12.svg)
+
+[PR #248](https://github.com/seanome/2024-kmerseek-analysis/pull/248) supplies the 24-alphabet Pfam alignment analysis. The [source notes](results.md#source-and-scope-notes-for-the-authors) explain the Cys2 denominator and the difference between the two information measures.
 
 ## What the panels measure
 
