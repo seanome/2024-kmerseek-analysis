@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 import re
 import shutil
+from pfam_worker import read_taxonomy, descendant
 
 
 def checksum(path):
@@ -32,6 +33,7 @@ def main():
     p.add_argument("--code", type=Path, required=True)
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--qfo", type=Path, required=True)
+    p.add_argument("--taxonomy", type=Path, required=True)
     p.add_argument("--trace-root", type=Path, action="append", required=True)
     args = p.parse_args()
     data = args.root / "inputs"
@@ -49,6 +51,7 @@ def main():
         shutil.copyfileobj(src, dst)
     audit = {"input_sha256": hashes, "queries": {}, "clade_counts": {}, "history": {}}
     registries = {}
+    clade_taxids = {}
     for rank in ("order", "class", "subphylum"):
         registry = json.loads(
             (args.code / f"design/swissprot/registry.{rank}.json").read_text()
@@ -82,30 +85,56 @@ def main():
             )
             row["annotate_clade_rank"] = rank
             audit["clade_counts"][row["annotate_clade"]] = 0
+            clade_taxids[row["annotate_clade"]] = int(row["annotate_excluded_taxid"])
         registries[rank] = registry
     link = args.root / "qfo"
     if not link.exists():
         link.symlink_to(args.qfo, target_is_directory=True)
-    total, lineage = 0, set()
+    nodes, merged = read_taxonomy(
+        args.taxonomy / "nodes.dmp", args.taxonomy / "merged.dmp"
+    )
+    source_counts = collections.Counter()
+    taxids = set()
     with gzip.open(data / "uniprot_sprot.dat.gz", "rt") as handle:
         for line in handle:
-            if line.startswith("OC "):
-                lineage.update(
-                    s.strip().rstrip(".") for s in line[5:].split(";") if s.strip()
-                )
+            if line.startswith("OX "):
+                taxids.update(map(int, re.findall(r"NCBI_TaxID=(\d+)", line)))
             elif line.startswith("//"):
-                total += 1
-                for clade in lineage.intersection(audit["clade_counts"]):
-                    audit["clade_counts"][clade] += 1
-                lineage = set()
-    audit["swissprot_records"] = total
+                if len(taxids) != 1:
+                    raise ValueError(
+                        f"Record must identify exactly one taxon: {taxids}"
+                    )
+                source_counts[taxids.pop()] += 1
+    excluded = {}
+    for clade, clade_id in clade_taxids.items():
+        members = []
+        for taxid, count in source_counts.items():
+            inside = descendant(taxid, clade_id, nodes, merged)
+            if not inside and (
+                taxid == 1 or descendant(clade_id, taxid, nodes, merged)
+            ):
+                raise ValueError(f"Ambiguous source taxon {taxid} for {clade}")
+            if inside:
+                members.append(taxid)
+                audit["clade_counts"][clade] += count
+        excluded[clade] = {"excluded_taxid": clade_id, "source_taxids": sorted(members)}
+    audit["swissprot_records"] = sum(source_counts.values())
+    audit["taxonomy_sha256"] = {
+        name: checksum(args.taxonomy / name) for name in ("nodes.dmp", "merged.dmp")
+    }
     absent = [k for k, v in audit["clade_counts"].items() if not v]
     if absent:
-        (args.root / "preflight.failed.json").write_text(json.dumps(audit, indent=2))
-        raise ValueError(f"Clades absent from Swiss-Prot OC lines: {absent}")
+        raise ValueError(f"Clades absent from Swiss-Prot taxonomy: {absent}")
+    (args.root / "taxon_exclusions.json").write_text(
+        json.dumps(excluded, indent=2) + "\n"
+    )
     histories = collections.defaultdict(list)
     for root in args.trace_root:
-        for path in root.glob("**/trace*.txt"):
+        for path in sorted(
+            set(root.glob("trace*.txt"))
+            | set(root.glob("*/trace*.txt"))
+            | set(root.glob("runs/*/trace*.txt"))
+        ):
             with path.open() as handle:
                 for row in csv.DictReader(handle, delimiter="\t"):
                     match = re.search(

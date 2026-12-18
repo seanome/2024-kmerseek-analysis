@@ -4,7 +4,7 @@ set -euo pipefail
 code=${1:?source directory}
 data=${2:?input directory}
 launch=${3:?new launch directory}
-module load biology hmmer/3.4 nextflow/25.04.7
+module load devel python/3.12.1 biology hmmer/3.4 nextflow/25.04.7
 mkdir -p "$data"
 if [ ! -f "$data/Pfam-A.seed.gz" ]; then
     curl -fL --retry 3 --speed-limit 1024 --speed-time 60 https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam38.2/Pfam-A.seed.gz -o "$data/Pfam-A.seed.gz.part"

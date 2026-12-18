@@ -23,10 +23,14 @@ class PreflightTests(unittest.TestCase):
             source.mkdir(parents=True)
             qfo = root / "qfo-source"
             qfo.mkdir()
+            (root / "nodes.dmp").write_text(
+                "1 | 1 |\n10 | 1 |\n20 | 10 |\n30 | 20 |\n40 | 1 |\n"
+            )
+            (root / "merged.dmp").write_text("")
             for name, text in [
                 (
                     "uniprot_sprot.dat.gz",
-                    "ID   X Reviewed;\nOC   Bivalvia; Ostreida.\n//\n",
+                    "ID   X Reviewed;\nOC   Bivalvia; Ostreida.\nOX   NCBI_TaxID=30;\n//\n",
                 ),
                 ("UP000005408_29159.fasta.gz", ">oyster\nAAA\n"),
             ]:
@@ -38,6 +42,9 @@ class PreflightTests(unittest.TestCase):
                         {
                             "cgigas": {
                                 "annotate_query": rank != "subphylum",
+                                "annotate_excluded_taxid": (
+                                    20 if rank == "order" else 10
+                                ),
                                 "annotate_clade": (
                                     "Ostreida" if rank == "order" else "Bivalvia"
                                 ),
@@ -51,6 +58,8 @@ class PreflightTests(unittest.TestCase):
                 str(root / "code"),
                 "--root",
                 str(root),
+                "--taxonomy",
+                str(root),
                 "--qfo",
                 str(qfo),
                 "--trace-root",
@@ -60,6 +69,8 @@ class PreflightTests(unittest.TestCase):
                 "9dbe6dee59163d4c47ff450e6923b71c5063f0f8d45503012846e1c439a71fd3",
                 "9dab4d1e11d5cd2193f82ca071a3ff00fce72730b910dc6dd110dc3289252830",
                 "query-hash",
+                "nodes-hash",
+                "merged-hash",
             ]
             with patch.object(sys, "argv", args), patch.object(
                 preflight, "checksum", side_effect=hashes
@@ -78,7 +89,13 @@ class PreflightTests(unittest.TestCase):
             )
             (source / "registry.order.json").write_text(
                 json.dumps(
-                    {"cgigas": {"annotate_query": True, "annotate_clade": "Absent"}}
+                    {
+                        "cgigas": {
+                            "annotate_query": True,
+                            "annotate_clade": "Absent",
+                            "annotate_excluded_taxid": 40,
+                        }
+                    }
                 )
             )
             with patch.object(sys, "argv", args), patch.object(
