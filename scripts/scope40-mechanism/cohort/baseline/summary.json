@@ -1,0 +1,96 @@
+{
+  "domains_sha256": "b83d7cae57a5daf34a2f7b40593cdd885741018d63a9db4c077874be1578306b",
+  "pairs_sha256": "22ad7636f2e37bbeecfd17527776e265e46ff2b2e2a4d246e1ea93621b0a6a21",
+  "runs": [
+    {
+      "directed": 2294,
+      "directed_from_eligible_queries": 732,
+      "domains": 15177,
+      "excluded_superfamilies": [],
+      "jointly_eligible_queries": 5737,
+      "retained_directed": 2294,
+      "tiers": {
+        "family": 246,
+        "fold": 778,
+        "superfamily": 1270
+      },
+      "unordered": 1805,
+      "within_sf_hits": 1516,
+      "within_sf_possible": 968020
+    },
+    {
+      "directed": 2294,
+      "directed_from_eligible_queries": 732,
+      "domains": 15177,
+      "excluded_superfamilies": [
+        "c.37.1"
+      ],
+      "jointly_eligible_queries": 5737,
+      "retained_directed": 1365,
+      "tiers": {
+        "family": 246,
+        "fold": 778,
+        "superfamily": 1270
+      },
+      "unordered": 1805,
+      "within_sf_hits": 587,
+      "within_sf_possible": 850028
+    },
+    {
+      "directed": 2294,
+      "directed_from_eligible_queries": 732,
+      "domains": 15177,
+      "excluded_superfamilies": [
+        "c.2.1"
+      ],
+      "jointly_eligible_queries": 5737,
+      "retained_directed": 2093,
+      "tiers": {
+        "family": 246,
+        "fold": 778,
+        "superfamily": 1270
+      },
+      "unordered": 1805,
+      "within_sf_hits": 1315,
+      "within_sf_possible": 830008
+    },
+    {
+      "directed": 2294,
+      "directed_from_eligible_queries": 732,
+      "domains": 15177,
+      "excluded_superfamilies": [
+        "c.3.1"
+      ],
+      "jointly_eligible_queries": 5737,
+      "retained_directed": 2222,
+      "tiers": {
+        "family": 246,
+        "fold": 778,
+        "superfamily": 1270
+      },
+      "unordered": 1805,
+      "within_sf_hits": 1444,
+      "within_sf_possible": 962618
+    },
+    {
+      "directed": 2294,
+      "directed_from_eligible_queries": 732,
+      "domains": 15177,
+      "excluded_superfamilies": [
+        "c.2.1",
+        "c.3.1",
+        "c.37.1"
+      ],
+      "jointly_eligible_queries": 5737,
+      "retained_directed": 1092,
+      "tiers": {
+        "family": 246,
+        "fold": 778,
+        "superfamily": 1270
+      },
+      "unordered": 1805,
+      "within_sf_hits": 314,
+      "within_sf_possible": 706614
+    }
+  ]
+}
