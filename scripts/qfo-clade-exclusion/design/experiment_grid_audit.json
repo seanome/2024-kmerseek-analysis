@@ -1,0 +1,1527 @@
+{
+  "qfo_midi06": {
+    "trace_paths": [
+      "/scratch/users/olgabot/2024-kmerseek-analysis-midi06/nextflow-runs/qfo-pfam-region-benchmark/run-midi-plus-0.6-extend-pilot/qfo_pfam_region.2026-12-15.trace.txt"
+    ],
+    "settings_observed": {
+      "hp_thomas_dill2": [
+        19,
+        30
+      ],
+      "protein20": [
+        5
+      ],
+      "dayhoff6": [
+        9
+      ]
+    },
+    "settings_with_successful_search": {
+      "hp_thomas_dill2": [
+        19,
+        30
+      ],
+      "protein20": [
+        5
+      ],
+      "dayhoff6": [
+        9
+      ]
+    },
+    "task_status_counts": {
+      "COMPLETED": 8
+    }
+  },
+  "qfo_full06": {
+    "trace_paths": [
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/chicken/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/ciona/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/worm/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/mouse/qfo_pfam_region.2026-12-16.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/fly/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/ecoli/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/yeast/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/zebrafish/qfo_pfam_region.2026-12-17.trace.txt"
+    ],
+    "settings_observed": {
+      "hp_kyte_doolittle2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "dayhoff6": [
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21
+      ],
+      "hp_pbotc_1st_ed2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "hp_lehninger2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "protein20": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "hp_lehninger_c_nonpolar2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "hp_thomas_dill2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "hp_thomas_dill_no_c2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ]
+    },
+    "settings_with_successful_search": {
+      "hp_kyte_doolittle2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "dayhoff6": [
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21
+      ],
+      "hp_pbotc_1st_ed2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "hp_lehninger2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "protein20": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "hp_lehninger_c_nonpolar2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "hp_thomas_dill2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ],
+      "hp_thomas_dill_no_c2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        33,
+        35,
+        40
+      ]
+    },
+    "task_status_counts": {
+      "COMPLETED": 571
+    }
+  },
+  "scope06": {
+    "trace_paths": [
+      "/scratch/users/olgabot/2024-kmerseek-analysis-k06-scope40/nextflow-runs/scope40-alphabet-ksize-v040/runs/v060-all/scope40_v040.2026-12-15-1020.trace.txt",
+      "/scratch/users/olgabot/2024-kmerseek-analysis-k06-scope40/nextflow-runs/scope40-alphabet-ksize-v040/runs/v060-all/scope40_v040.2026-12-15-1033.trace.txt"
+    ],
+    "settings_observed": {
+      "protein20": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "wass14": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "uniprot18": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "hsdm17": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "mmseqs12": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "funcgroups8": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "sdm12": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "gbmr7": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "dayhoff6": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "wwmj5": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "gbmr4": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "hp_kyte_doolittle2": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "polarity4": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "hp_lehninger_c_nonpolar2": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "hp_lehninger2": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "hp_thomas_dill_no_c2": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "hp_pbotc_1st_ed2": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "hp_thomas_dill2": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "aro_hyd_chg_pol4": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "massspec18": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "aro_hyd_arg_chg_pol5": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "hp_pbotc_1st_ed_hpc3": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "hp_lehninger_hpc3": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "settings_with_successful_search": {
+      "protein20": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "wass14": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "uniprot18": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "hsdm17": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "mmseqs12": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "funcgroups8": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "sdm12": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "gbmr7": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "dayhoff6": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "wwmj5": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "gbmr4": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "hp_kyte_doolittle2": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "polarity4": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "hp_lehninger_c_nonpolar2": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "hp_lehninger2": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "hp_thomas_dill_no_c2": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "hp_pbotc_1st_ed2": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "hp_thomas_dill2": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "aro_hyd_chg_pol4": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "massspec18": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "aro_hyd_arg_chg_pol5": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "hp_pbotc_1st_ed_hpc3": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "hp_lehninger_hpc3": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "task_status_counts": {
+      "COMPLETED": 1696
+    }
+  },
+  "timesplit06": {
+    "trace_paths": [
+      "/scratch/users/olgabot/280-time-split/launch-pilot-kmerseek0.6/trace.pilot.txt"
+    ],
+    "settings_observed": {
+      "protein20": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "wass14": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "uniprot18": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "polarity4": [
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+      ],
+      "mmseqs12": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "hp_pbotc_1st_ed2": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29
+      ],
+      "gbmr7": [
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35
+      ],
+      "sdm12": [
+        7,
+        9,
+        11
+      ],
+      "hsdm17": [
+        7,
+        9
+      ],
+      "hp_lehninger_c_nonpolar2": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "funcgroups8": [
+        9,
+        11,
+        13
+      ],
+      "hp_lehninger2": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29
+      ],
+      "hp_kyte_doolittle2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39
+      ],
+      "hp_lehninger_hpc3": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29
+      ],
+      "hp_thomas_dill2": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36
+      ],
+      "dayhoff6": [
+        10,
+        12,
+        14,
+        16,
+        18
+      ],
+      "gbmr4": [
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27
+      ],
+      "wwmj5": [
+        9,
+        11,
+        13,
+        15
+      ],
+      "hp_thomas_dill_no_c2": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38
+      ]
+    },
+    "settings_with_successful_search": {
+      "protein20": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "wass14": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "uniprot18": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "polarity4": [
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+      ],
+      "mmseqs12": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "hp_pbotc_1st_ed2": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29
+      ],
+      "gbmr7": [
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35
+      ],
+      "sdm12": [
+        7,
+        9,
+        11
+      ],
+      "hsdm17": [
+        7,
+        9
+      ],
+      "hp_lehninger_c_nonpolar2": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "funcgroups8": [
+        9,
+        11,
+        13
+      ],
+      "hp_lehninger2": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29
+      ],
+      "hp_kyte_doolittle2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39
+      ],
+      "hp_lehninger_hpc3": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29
+      ],
+      "hp_thomas_dill2": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36
+      ],
+      "dayhoff6": [
+        10,
+        12,
+        14,
+        16,
+        18
+      ],
+      "gbmr4": [
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27
+      ],
+      "wwmj5": [
+        9,
+        11,
+        13,
+        15
+      ],
+      "hp_thomas_dill_no_c2": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38
+      ]
+    },
+    "task_status_counts": {
+      "COMPLETED": 246
+    }
+  },
+  "cys06": {
+    "trace_paths": [
+      "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/cys_frameworks.2026-12-17.trace.txt"
+    ],
+    "settings_observed": {},
+    "settings_with_successful_search": {},
+    "task_status_counts": {}
+  },
+  "timesplit_candidates": {
+    "path": "/scratch/users/olgabot/280-time-split/inputs/settings.tsv",
+    "settings": {
+      "protein20": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "uniprot18": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "hsdm17": [
+        5,
+        7,
+        9
+      ],
+      "wass14": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "mmseqs12": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "sdm12": [
+        7,
+        9,
+        11
+      ],
+      "funcgroups8": [
+        7,
+        9,
+        11,
+        13
+      ],
+      "gbmr7": [
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35
+      ],
+      "dayhoff6": [
+        8,
+        10,
+        12,
+        14,
+        16,
+        18
+      ],
+      "wwmj5": [
+        9,
+        11,
+        13,
+        15
+      ],
+      "gbmr4": [
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27
+      ],
+      "polarity4": [
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+      ],
+      "hp_lehninger_hpc3": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29
+      ],
+      "hp_kyte_doolittle2": [
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39
+      ],
+      "hp_lehninger_c_nonpolar2": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "hp_lehninger2": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29
+      ],
+      "hp_pbotc_1st_ed2": [
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29
+      ],
+      "hp_thomas_dill_no_c2": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38
+      ],
+      "hp_thomas_dill2": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36
+      ]
+    }
+  },
+  "timesplit_leaderboard": {
+    "path": "/scratch/users/olgabot/2024-kmerseek-analysis-k06-timesplit/nextflow-runs/time-split-pfam/assets/leaderboard_settings.tsv",
+    "settings": {
+      "dayhoff6": [
+        10
+      ],
+      "funcgroups8": [
+        11
+      ],
+      "gbmr4": [
+        23
+      ],
+      "gbmr7": [
+        19
+      ],
+      "hp_kyte_doolittle2": [
+        25
+      ],
+      "hp_lehninger2": [
+        25
+      ],
+      "hp_lehninger_c_nonpolar2": [
+        31
+      ],
+      "hp_lehninger_hpc3": [
+        29
+      ],
+      "hp_pbotc_1st_ed2": [
+        23
+      ],
+      "hp_thomas_dill2": [
+        26
+      ],
+      "hp_thomas_dill_no_c2": [
+        26
+      ],
+      "hsdm17": [
+        7
+      ],
+      "mmseqs12": [
+        6
+      ],
+      "polarity4": [
+        19
+      ],
+      "protein20": [
+        5
+      ],
+      "sdm12": [
+        7
+      ],
+      "uniprot18": [
+        5
+      ],
+      "wass14": [
+        5
+      ],
+      "wwmj5": [
+        13
+      ]
+    }
+  },
+  "cys_config": {
+    "path": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/settings.csv",
+    "contents": "alphabet,ksize,scaled,extend,mask,moltype,batch\nhp_kyte_doolittle2,17,1,false,false,hp_kyte_doolittle2,0\nhp_kyte_doolittle2,18,1,false,false,hp_kyte_doolittle2,0\nhp_kyte_doolittle2,19,1,false,false,hp_kyte_doolittle2,1\nhp_kyte_doolittle2,20,1,false,false,hp_kyte_doolittle2,1\nhp_kyte_doolittle2,21,1,false,false,hp_kyte_doolittle2,1\nhp_kyte_doolittle2,22,1,false,false,hp_kyte_doolittle2,1\nhp_kyte_doolittle2,23,1,false,false,hp_kyte_doolittle2,2\nhp_kyte_doolittle2,24,1,false,false,hp_kyte_doolittle2,2\nhp_kyte_doolittle2,25,1,false,false,hp_kyte_doolittle2,2\nhp_kyte_doolittle2,26,1,false,false,hp_kyte_doolittle2,2\nhp_kyte_doolittle2,27,1,false,false,hp_kyte_doolittle2,3\nhp_kyte_doolittle2,28,1,false,false,hp_kyte_doolittle2,3\nhp_kyte_doolittle2,29,1,false,false,hp_kyte_doolittle2,3\nhp_kyte_doolittle2,30,1,false,false,hp_kyte_doolittle2,3\nhp_kyte_doolittle2,31,1,false,false,hp_kyte_doolittle2,4\nhp_kyte_doolittle2,32,1,false,false,hp_kyte_doolittle2,4\nhp_kyte_doolittle2,33,1,false,false,hp_kyte_doolittle2,4\nhp_kyte_doolittle2,34,1,false,false,hp_kyte_doolittle2,4\nhp_kyte_doolittle2,35,1,false,false,hp_kyte_doolittle2,5\nhp_kyte_doolittle2,36,1,false,false,hp_kyte_doolittle2,5\nhp_kyte_doolittle2,37,1,false,false,hp_kyte_doolittle2,5\nhp_kyte_doolittle2,38,1,false,false,hp_kyte_doolittle2,5\nhp_kyte_doolittle2,39,1,false,false,hp_kyte_doolittle2,6\nhp_lehninger2,15,1,false,false,hp_lehninger2,0\nhp_lehninger2,16,1,false,false,hp_lehninger2,1\nhp_lehninger2,17,1,false,false,hp_lehninger2,1\nhp_lehninger2,18,1,false,false,hp_lehninger2,2\nhp_lehninger2,19,1,false,false,hp_lehninger2,2\nhp_lehninger2,20,1,false,false,hp_lehninger2,2\nhp_lehninger2,21,1,false,false,hp_lehninger2,3\nhp_lehninger2,22,1,false,false,hp_lehninger2,3\nhp_lehninger2,23,1,false,false,hp_lehninger2,3\nhp_lehninger2,24,1,false,false,hp_lehninger2,3\nhp_lehninger2,25,1,false,false,hp_lehninger2,4\nhp_lehninger2,26,1,false,false,hp_lehninger2,4\nhp_lehninger2,27,1,false,false,hp_lehninger2,4\nhp_lehninger2,28,1,false,false,hp_lehninger2,4\nhp_lehninger2,29,1,false,false,hp_lehninger2,5\nhp_lehninger2,30,1,false,false,hp_lehninger2,5\nhp_lehninger_c_nonpolar2,15,1,false,false,hp_lehninger_c_nonpolar2,0\nhp_lehninger_c_nonpolar2,16,1,false,false,hp_lehninger_c_nonpolar2,1\nhp_lehninger_c_nonpolar2,17,1,false,false,hp_lehninger_c_nonpolar2,1\nhp_lehninger_c_nonpolar2,18,1,false,false,hp_lehninger_c_nonpolar2,2\nhp_lehninger_c_nonpolar2,19,1,false,false,hp_lehninger_c_nonpolar2,2\nhp_lehninger_c_nonpolar2,20,1,false,false,hp_lehninger_c_nonpolar2,2\nhp_lehninger_c_nonpolar2,21,1,false,false,hp_lehninger_c_nonpolar2,3\nhp_lehninger_c_nonpolar2,22,1,false,false,hp_lehninger_c_nonpolar2,3\nhp_lehninger_c_nonpolar2,23,1,false,false,hp_lehninger_c_nonpolar2,3\nhp_lehninger_c_nonpolar2,24,1,false,false,hp_lehninger_c_nonpolar2,3\nhp_lehninger_c_nonpolar2,25,1,false,false,hp_lehninger_c_nonpolar2,4\nhp_lehninger_c_nonpolar2,26,1,false,false,hp_lehninger_c_nonpolar2,4\nhp_lehninger_c_nonpolar2,27,1,false,false,hp_lehninger_c_nonpolar2,4\nhp_lehninger_c_nonpolar2,28,1,false,false,hp_lehninger_c_nonpolar2,4\nhp_lehninger_c_nonpolar2,29,1,false,false,hp_lehninger_c_nonpolar2,5\nhp_lehninger_c_nonpolar2,30,1,false,false,hp_lehninger_c_nonpolar2,5\nhp_lehninger_c_nonpolar2,31,1,false,false,hp_lehninger_c_nonpolar2,5\nhp_lehninger_hpc3,15,1,false,false,hp_lehninger_hpc3,0\nhp_lehninger_hpc3,16,1,false,false,hp_lehninger_hpc3,0\nhp_lehninger_hpc3,17,1,false,false,hp_lehninger_hpc3,1\nhp_lehninger_hpc3,18,1,false,false,hp_lehninger_hpc3,1\nhp_lehninger_hpc3,19,1,false,false,hp_lehninger_hpc3,1\nhp_lehninger_hpc3,20,1,false,false,hp_lehninger_hpc3,1\nhp_lehninger_hpc3,21,1,false,false,hp_lehninger_hpc3,2\nhp_lehninger_hpc3,22,1,false,false,hp_lehninger_hpc3,2\nhp_lehninger_hpc3,23,1,false,false,hp_lehninger_hpc3,2\nhp_lehninger_hpc3,24,1,false,false,hp_lehninger_hpc3,2\nhp_lehninger_hpc3,25,1,false,false,hp_lehninger_hpc3,3\nhp_lehninger_hpc3,26,1,false,false,hp_lehninger_hpc3,3\nhp_lehninger_hpc3,27,1,false,false,hp_lehninger_hpc3,3\nhp_lehninger_hpc3,28,1,false,false,hp_lehninger_hpc3,3\nhp_lehninger_hpc3,29,1,false,false,hp_lehninger_hpc3,4\nhp_pbotc_1st_ed2,17,1,false,false,hp_pbotc_1st_ed2,0\nhp_pbotc_1st_ed2,18,1,false,false,hp_pbotc_1st_ed2,0\nhp_pbotc_1st_ed2,19,1,false,false,hp_pbotc_1st_ed2,1\nhp_pbotc_1st_ed2,20,1,false,false,hp_pbotc_1st_ed2,1\nhp_pbotc_1st_ed2,21,1,false,false,hp_pbotc_1st_ed2,1\nhp_pbotc_1st_ed2,22,1,false,false,hp_pbotc_1st_ed2,1\nhp_pbotc_1st_ed2,23,1,false,false,hp_pbotc_1st_ed2,2\nhp_pbotc_1st_ed2,24,1,false,false,hp_pbotc_1st_ed2,2\nhp_pbotc_1st_ed2,25,1,false,false,hp_pbotc_1st_ed2,2\nhp_pbotc_1st_ed2,26,1,false,false,hp_pbotc_1st_ed2,2\nhp_pbotc_1st_ed2,27,1,false,false,hp_pbotc_1st_ed2,3\nhp_pbotc_1st_ed2,28,1,false,false,hp_pbotc_1st_ed2,3\nhp_pbotc_1st_ed2,29,1,false,false,hp_pbotc_1st_ed2,3\nhp_pbotc_1st_ed2,30,1,false,false,hp_pbotc_1st_ed2,3\nhp_pbotc_1st_ed_hpc3,15,1,false,false,hp_pbotc_1st_ed_hpc3,0\nhp_pbotc_1st_ed_hpc3,16,1,false,false,hp_pbotc_1st_ed_hpc3,0\nhp_pbotc_1st_ed_hpc3,17,1,false,false,hp_pbotc_1st_ed_hpc3,1\nhp_pbotc_1st_ed_hpc3,18,1,false,false,hp_pbotc_1st_ed_hpc3,1\nhp_pbotc_1st_ed_hpc3,19,1,false,false,hp_pbotc_1st_ed_hpc3,1\nhp_pbotc_1st_ed_hpc3,20,1,false,false,hp_pbotc_1st_ed_hpc3,1\nhp_pbotc_1st_ed_hpc3,21,1,false,false,hp_pbotc_1st_ed_hpc3,2\nhp_pbotc_1st_ed_hpc3,22,1,false,false,hp_pbotc_1st_ed_hpc3,2\nhp_pbotc_1st_ed_hpc3,23,1,false,false,hp_pbotc_1st_ed_hpc3,2\nhp_pbotc_1st_ed_hpc3,24,1,false,false,hp_pbotc_1st_ed_hpc3,2\nhp_pbotc_1st_ed_hpc3,25,1,false,false,hp_pbotc_1st_ed_hpc3,3\nhp_pbotc_1st_ed_hpc3,26,1,false,false,hp_pbotc_1st_ed_hpc3,3\nhp_pbotc_1st_ed_hpc3,27,1,false,false,hp_pbotc_1st_ed_hpc3,3\nhp_pbotc_1st_ed_hpc3,28,1,false,false,hp_pbotc_1st_ed_hpc3,3\nhp_pbotc_1st_ed_hpc3,29,1,false,false,hp_pbotc_1st_ed_hpc3,4\nhp_pbotc_1st_ed_hpc3,30,1,false,false,hp_pbotc_1st_ed_hpc3,4\nhp_pbotc_1st_ed_hpc3,31,1,false,false,hp_pbotc_1st_ed_hpc3,4\nhp_thomas_dill2,16,1,false,false,hp_thomas_dill2,0\nhp_thomas_dill2,17,1,false,false,hp_thomas_dill2,0\nhp_thomas_dill2,18,1,false,false,hp_thomas_dill2,1\nhp_thomas_dill2,19,1,false,false,hp_thomas_dill2,1\nhp_thomas_dill2,20,1,false,false,hp_thomas_dill2,1\nhp_thomas_dill2,21,1,false,false,hp_thomas_dill2,2\nhp_thomas_dill2,22,1,false,false,hp_thomas_dill2,2\nhp_thomas_dill2,23,1,false,false,hp_thomas_dill2,2\nhp_thomas_dill2,24,1,false,false,hp_thomas_dill2,2\nhp_thomas_dill2,25,1,false,false,hp_thomas_dill2,3\nhp_thomas_dill2,26,1,false,false,hp_thomas_dill2,3\nhp_thomas_dill2,27,1,false,false,hp_thomas_dill2,3\nhp_thomas_dill2,28,1,false,false,hp_thomas_dill2,3\nhp_thomas_dill2,29,1,false,false,hp_thomas_dill2,4\nhp_thomas_dill2,30,1,false,false,hp_thomas_dill2,4\nhp_thomas_dill2,31,1,false,false,hp_thomas_dill2,4\nhp_thomas_dill2,32,1,false,false,hp_thomas_dill2,4\nhp_thomas_dill2,33,1,false,false,hp_thomas_dill2,5\nhp_thomas_dill2,34,1,false,false,hp_thomas_dill2,5\nhp_thomas_dill2,35,1,false,false,hp_thomas_dill2,5\nhp_thomas_dill2,36,1,false,false,hp_thomas_dill2,5\nhp_thomas_dill_no_c2,16,1,false,false,hp_thomas_dill_no_c2,0\nhp_thomas_dill_no_c2,17,1,false,false,hp_thomas_dill_no_c2,0\nhp_thomas_dill_no_c2,18,1,false,false,hp_thomas_dill_no_c2,1\nhp_thomas_dill_no_c2,19,1,false,false,hp_thomas_dill_no_c2,1\nhp_thomas_dill_no_c2,20,1,false,false,hp_thomas_dill_no_c2,1\nhp_thomas_dill_no_c2,21,1,false,false,hp_thomas_dill_no_c2,2\nhp_thomas_dill_no_c2,22,1,false,false,hp_thomas_dill_no_c2,2\nhp_thomas_dill_no_c2,23,1,false,false,hp_thomas_dill_no_c2,2\nhp_thomas_dill_no_c2,24,1,false,false,hp_thomas_dill_no_c2,2\nhp_thomas_dill_no_c2,25,1,false,false,hp_thomas_dill_no_c2,3\nhp_thomas_dill_no_c2,26,1,false,false,hp_thomas_dill_no_c2,3\nhp_thomas_dill_no_c2,27,1,false,false,hp_thomas_dill_no_c2,3\nhp_thomas_dill_no_c2,28,1,false,false,hp_thomas_dill_no_c2,3\nhp_thomas_dill_no_c2,29,1,false,false,hp_thomas_dill_no_c2,4\nhp_thomas_dill_no_c2,30,1,false,false,hp_thomas_dill_no_c2,4\nhp_thomas_dill_no_c2,31,1,false,false,hp_thomas_dill_no_c2,4\nhp_thomas_dill_no_c2,32,1,false,false,hp_thomas_dill_no_c2,4\nhp_thomas_dill_no_c2,33,1,false,false,hp_thomas_dill_no_c2,5\nhp_thomas_dill_no_c2,34,1,false,false,hp_thomas_dill_no_c2,5\nhp_thomas_dill_no_c2,35,1,false,false,hp_thomas_dill_no_c2,5\nhp_thomas_dill_no_c2,36,1,false,false,hp_thomas_dill_no_c2,5\nhp_thomas_dill_no_c2,37,1,false,false,hp_thomas_dill_no_c2,6\nhp_thomas_dill_no_c2,38,1,false,false,hp_thomas_dill_no_c2,6\nhp_thomas_dill_no_c2,39,1,false,false,hp_thomas_dill_no_c2,6\naro_hyd_arg_chg_pol5,8,1,false,false,aro_hyd_arg_chg_pol5,0\naro_hyd_arg_chg_pol5,9,1,false,false,aro_hyd_arg_chg_pol5,1\naro_hyd_arg_chg_pol5,10,1,false,false,aro_hyd_arg_chg_pol5,2\naro_hyd_arg_chg_pol5,11,1,false,false,aro_hyd_arg_chg_pol5,3\naro_hyd_arg_chg_pol5,12,1,false,false,aro_hyd_arg_chg_pol5,4\naro_hyd_arg_chg_pol5,13,1,false,false,aro_hyd_arg_chg_pol5,4\naro_hyd_arg_chg_pol5,14,1,false,false,aro_hyd_arg_chg_pol5,5\naro_hyd_arg_chg_pol5,15,1,false,false,aro_hyd_arg_chg_pol5,5\naro_hyd_arg_chg_pol5,16,1,false,false,aro_hyd_arg_chg_pol5,5\naro_hyd_arg_chg_pol5,17,1,false,false,aro_hyd_arg_chg_pol5,6\naro_hyd_chg_pol4,8,1,false,false,aro_hyd_chg_pol4,0\naro_hyd_chg_pol4,9,1,false,false,aro_hyd_chg_pol4,1\naro_hyd_chg_pol4,10,1,false,false,aro_hyd_chg_pol4,2\naro_hyd_chg_pol4,11,1,false,false,aro_hyd_chg_pol4,3\naro_hyd_chg_pol4,12,1,false,false,aro_hyd_chg_pol4,4\naro_hyd_chg_pol4,13,1,false,false,aro_hyd_chg_pol4,4\naro_hyd_chg_pol4,14,1,false,false,aro_hyd_chg_pol4,5\naro_hyd_chg_pol4,15,1,false,false,aro_hyd_chg_pol4,5\naro_hyd_chg_pol4,16,1,false,false,aro_hyd_chg_pol4,5\naro_hyd_chg_pol4,17,1,false,false,aro_hyd_chg_pol4,6\naro_hyd_chg_pol4,18,1,false,false,aro_hyd_chg_pol4,6\n"
+  }
+}

@@ -5,6 +5,7 @@ code=${1:?committed clade-exclusion source}
 workflow=${2:?pinned legacy workflow directory}
 root=${3:?launch root}
 module load devel python/3.12.1 biology nextflow/25.04.7
+python3 "$code/../benchmark_grid.py" --check
 python3 "$code/swissprot_preflight.py" --code "$code" --root "$root" \
   --taxonomy "$SCRATCH/pfam-clade-20261217/inputs" \
   --qfo "$SCRATCH/2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark/data/qfo" \

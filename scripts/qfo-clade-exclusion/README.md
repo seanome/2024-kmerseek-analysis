@@ -74,8 +74,8 @@ at commit `f91bcee6` on `olgabot/dark-clade-06`. That workflow already accepts `
 and resolves each species' `annotate_clade`. Its sequence search settings are unchanged.
 Generate the configurations into a fresh launch directory and run there, with the
 existing Sherlock/resource settings. Do not reuse reference caches across different
-Swiss-Prot releases. The reference builder stops if a canonical clade name is absent
-from the flat-file lineage; resolve such a naming mismatch before a search.
+Swiss-Prot releases. The updated reference builder uses source taxonomy IDs from OX records, mapped through
+the pinned NCBI taxonomy. Unresolved IDs stop preflight before search.
 
 `design/swissprot/plan.json` lists all included and unavailable queries. The generated
 configuration files are prepared; no Swiss-Prot rerun is claimed here.
@@ -87,3 +87,12 @@ duplicate query rows, interleaved Stockholm alignments, exact clade removal, emp
 families, unresolved training accessions, registry preservation, and host-named viruses.
 Black and shell syntax checks are also run. The actual pilot status is recorded
 separately in `RUN_STATUS.md`; the comparison manifests are not execution logs.
+
+## Shared kmerseek grid
+
+[The grid audit](GRID_AUDIT.md) compares the observed 0.6 settings with the revised
+215 pairs across 23 alphabets. `data/kmerseek_benchmark_grid.tsv` is the source;
+`scripts/benchmark_grid.py` exports workflow-specific settings. Both new launchers
+check their generated files before starting. SCOPe can load
+`nextflow-runs/shared/benchmark-grid.config` as an explicit configuration; its separate
+launch checkout has not yet been updated here. Historical results keep their original settings.
