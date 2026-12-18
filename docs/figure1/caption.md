@@ -1,6 +1,6 @@
 **Figure 1. Hydrophobic–polar patterns persist at low sequence identity.**
 
-**a, Kmerseek identifies a conserved biochemical pattern in CED-9 and BCL2.** (1) Kmerseek converts amino acid sequences into hydrophobic (H) and polar (P) classes using the Lehninger alphabet. The first ten residues of each protein illustrate the conversion. (2) An exact 17-residue H/P match at CED-9 163–179 and BCL2 139–155 initializes extension in both directions. Each class match increases the score by one and each mismatch decreases it by two. Extension stops when the score falls eight points below its maximum in that direction (dashed lines). Orange circles indicate the endpoints that maximize the score. (3) The resulting 26-residue region spans CED-9 residues 163–188 and BCL2 residues 139–164. Gold bars mark the 20-residue BH1 motifs annotated by UniProt in CED-9 (160–179) and BCL2 (136–155). The dark purple seed covers the final 17 residues of each motif. The light purple extension adds nine residues beyond each motif. The shaded band connects the retained regions. Of the 26 positions, 24 share their biochemical class and five share their amino acid identity. Coordinates are one-based and inclusive.
+**a, Kmerseek identifies a conserved biochemical pattern in CED-9 and BCL2.** (1) Kmerseek converts amino acid sequences into hydrophobic (H) and polar (P) classes using the Lehninger alphabet. The first ten residues of each protein illustrate the conversion. (2) An exact 17-residue H/P match at CED-9 163–179 and BCL2 139–155 initializes extension in both directions. Each class match increases the score by one and each mismatch decreases it by two. Extension stops when the score falls eight points below its maximum in that direction (dashed lines). Orange circles indicate the endpoints that maximize the score. Gold shading on both amino acid rows and the bar below the alignment mark the 20 residues of each BH1 motif. (3) The resulting 26-residue region spans CED-9 residues 163–188 and BCL2 residues 139–164. Gold bars mark the 20-residue BH1 motifs annotated by UniProt in CED-9 (160–179) and BCL2 (136–155). The dark purple seed covers the final 17 residues of each motif. The light purple extension adds nine residues beyond each motif. The shaded band connects the retained regions. Of the 26 positions, 24 share their biochemical class and five share their amino acid identity. Coordinates are one-based and inclusive.
 
 **b, Amino acid frequencies determine how much information each letter carries.** Four representative alphabets from the 24 evaluated in this study ([Supplementary Fig. S1]). Colored boxes group amino acids represented by the same letter. Vertical bars indicate mean information per letter, calculated as Shannon entropy,
 
@@ -16,7 +16,7 @@ where $p_i$ denotes the frequency of letter $i$ after alphabet reduction. The un
 
 ---
 
-## Author notes for the current v12 artwork
+## Author notes for the current v13 artwork
 
 Square brackets mark provisional manuscript text. The current artwork uses the following descriptions for the unfinished panels.
 

@@ -82,12 +82,24 @@ for i in [left,right]:
  l(pos(i),Y(scores[i]),pos(i),276,hot,1.3,'3 3')
  dot(pos(i),Y(scores[i]),hot,5.8)
  t(pos(i),Y(scores[i])-12,scores[i],16,hot,1,'middle')
+# UniProt BH1 annotations share columns on this ungapped alignment.
+bh1 = ((160,179),(136,155))
+assert tuple(i+24 for i in bh1[1]) == bh1[0]
+assert bh1[0][1]-bh1[0][0]+1 == 20
+s.append('<g id="bh1-alignment">')
+for j,(start,finish) in enumerate(bh1):
+ x=pos(start+24*j-.5)
+ width=(finish-start+1)*w
+ r(x,[297,397][j],width,20,'#ffedbd')
+r(x,420,width,20,gold)
+t(x+width/2,435,'BH1 motif (20 aa)',16,ink,1,'middle')
+end()
 for i in range(lo,hi+1):
  x=pos(i);keep=left<=i<=right
  for j,seq in enumerate(proteins):
   y=[313,413][j];z=[342,384][j]
   aa1=seq[i-1-j*24];c=enc(aa1)
-  t(x,y,aa1,17,ink if keep else '#758796',0,'middle',True)
+  t(x,y,aa1,17,ink if keep or bh1[0][0]<=i<=bh1[0][1] else '#758796',0,'middle',True)
   if keep:tiles(x-w/2+.5,z,c,w)
   else:t(x,z,c,16,muted,0,'middle',True)
  if same(i):l(x,352,x,361,purple if keep else line,2)
@@ -95,9 +107,9 @@ for i in range(lo,hi+1):
 for y,name in [(313,'CED-9'),(342,'CED-9 H/P'),(384,'BCL2 H/P'),(413,'BCL2')]:t(294,y,name,16,ink,1)
 r(pos(left-.5),278,N*w,7,hot)
 t(294,286,'Retained',16,hot,1)
-dot(305,450,hot,5);t(317,456,'Best endpoint',16)
-l(452,441,452,460,stop,2,'5 3');t(464,456,'X-drop stop',16)
-t(592,456,'+1 match     −2 mismatch     X = 8',17,ink,1)
+dot(305,458,hot,5);t(317,464,'Best endpoint',16)
+l(452,449,452,468,stop,2,'5 3');t(464,464,'X-drop stop',16)
+t(592,464,'+1 match     −2 mismatch     X = 8',17,ink,1)
 x0=928;scale=.78
 a=x0+(left-1)*scale;b=x0+(left-25)*scale;ww=N*scale
 s.append(f'<polygon points="{a},162 {a+ww},162 {b+ww},249 {b},249" fill="{purple}" fill-opacity="0.18" stroke="{purple}" stroke-opacity="0.5"/>')
@@ -155,7 +167,7 @@ l(587,600,587,992)
 from pathlib import Path
 import sys
 fresh='--v060' in sys.argv
-prefix='Figure1-v060' if fresh else 'Figure1-v12'
+prefix='Figure1-v060' if fresh else 'Figure1-v13'
 ticks=[.01,.1,1,10,100]
 methods=['region_run_evalue','region_ka_evalue']
 if fresh:

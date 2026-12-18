@@ -1,17 +1,17 @@
 # Figure 1. Hydrophobic–polar patterns persist at low sequence identity
 
-**Working draft, v12.** [Vector PDF](Figure1-v12.pdf) · [Editable SVG](Figure1-v12.svg) · [Results and transition](results.md) · [Legend](caption.md) · [Remaining Sherlock work](Codex-Figure1bd-Sherlock-v12.md)
+**Working draft, v13.** [Vector PDF](Figure1-v13.pdf) · [Editable SVG](Figure1-v13.svg) · [Results and transition](results.md) · [Legend](caption.md) · [Remaining Sherlock work](Codex-Figure1bd-Sherlock-v12.md)
 
-![Figure 1 with a bidirectional extension from a shared CED-9 and BCL2 seed, amino acid alphabets, information per k-mer and draft calibration panels](Figure1-v12.svg)
+![Figure 1 with a bidirectional extension from a shared CED-9 and BCL2 seed, amino acid alphabets, information per k-mer and draft calibration panels](Figure1-v13.svg)
 
 [PR #248](https://github.com/seanome/2024-kmerseek-analysis/pull/248) supplies the 24-alphabet Pfam alignment analysis. The [source notes](results.md#source-and-scope-notes-for-the-authors) explain the Cys2 denominator and the difference between the two information measures.
 
 ## What the panels measure
 
-- **a** uses [the original example](../../figures/fig1_values.json) and [the two protein sequences](https://github.com/seanome/kmerseek/blob/main/docs/examples/ced9_vs_bcl2_pair_example.html). The first ten residues illustrate encoding. The score trace uses a different part of each protein, starting at CED-9 163 and BCL2 139. It applies [the explainer's extension rule](https://seanome.github.io/kmerseek/karlin_altschul_explainer.html) to a 17-mer. The orange region ends at the best scores, inside the two X-drop stops. The left and right scores both include the seed, giving 17 + 20 − 17 = 20. This is a calculation on a fixed pair. No search was launched. [Per-position trace](extension.tsv)
+- **a** uses [the original example](../../figures/fig1_values.json) and [the two protein sequences](https://github.com/seanome/kmerseek/blob/main/docs/examples/ced9_vs_bcl2_pair_example.html). The first ten residues illustrate encoding. The score trace uses a different part of each protein, starting at CED-9 163 and BCL2 139. It applies [the explainer's extension rule](https://seanome.github.io/kmerseek/karlin_altschul_explainer.html) to a 17-mer. Gold highlights mark the 20 BH1 residues in both sequence rows. The orange region ends at the best scores, inside the two X-drop stops. The left and right scores both include the seed, giving 17 + 20 − 17 = 20. This is a calculation on a fixed pair. No search was launched. [Per-position trace](extension.tsv)
 - **b** uses [Swiss-Prot 2026_03](../../notebooks/363_data/swissprot_2026_03_amino_acid_counts.tsv), historical [human frequencies, Table S1](https://www.princeton.edu/~akosmrlj/pdf/2008_Kosmrlj_PNAS.pdf), and uniform input probabilities of 1/20 before grouping. The UniRef and BFD columns are deliberately blank. Refresh these and the historical human values before submission. [Preview values](Figure1b-preview.tsv)
 - **c** uses the unrounded Swiss-Prot Protein20 seven-residue reference of 29.17656 bits. This explains the Cys2 length of 276 versus the human–mouse reference in [PR 214](https://github.com/seanome/2024-kmerseek-analysis/pull/214).
-- **d** is provisional. The left plot uses a cutoff subset of [PR 232](https://github.com/seanome/2024-kmerseek-analysis/pull/232) in check.tsv and 22 settings with both scores available. The right plot uses the default row of the [exact-search decoy experiment](https://github.com/seanome/kmerseek/blob/defb2b072eace01bcb809e4dd525c0acf3de007e/scripts/plot_run_evalue_step_decoys.py) in decoys.tsv. The extended-search totals in kept.tsv are background only. These experiments have different controls. A matched three-score v0.6 analysis remains outstanding. [Plotted setting ratios](Figure1-v12-values.tsv)
+- **d** is provisional. The left plot uses a cutoff subset of [PR 232](https://github.com/seanome/2024-kmerseek-analysis/pull/232) in check.tsv and 22 settings with both scores available. The right plot uses the default row of the [exact-search decoy experiment](https://github.com/seanome/kmerseek/blob/defb2b072eace01bcb809e4dd525c0acf3de007e/scripts/plot_run_evalue_step_decoys.py) in decoys.tsv. The extended-search totals in kept.tsv are background only. These experiments have different controls. A matched three-score v0.6 analysis remains outstanding. [Plotted setting ratios](Figure1-v13-values.tsv)
 
 ## Rebuild
 
@@ -45,3 +45,4 @@ These are reconstructed design milestones. The original data products remain lin
 | [v10](history/v10.svg) | Vertical bars and uniform amino acid reference. |
 | [v11](history/v11.svg) | Explicit mean information and entropy definition. |
 | [v12](Figure1-v12.svg) | Ten-residue previews and an actual X-drop trace. The 19-residue exact union in earlier revisions and the 26-residue extended region answer different questions. |
+| [v13](Figure1-v13.svg) | Panel a2 highlights both UniProt BH1 motifs and labels their shared 20 columns beneath the alignment. Panel a3 retains the full-protein maps. |
