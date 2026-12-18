@@ -65,6 +65,9 @@ def kmer_positions(enc, k):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fasta", type=Path, required=True)
+    ap.add_argument("--pairs", type=Path, default=REPO / "tables" / "scope40_kmerseek_only_pairs_detail.tsv")
+    ap.add_argument("--outdir", type=Path, default=REPO / "tables")
+    ap.add_argument("--expected-count", type=int, default=844)
     a = ap.parse_args()
     seqs, name = {}, None
     for line in a.fasta.open():
@@ -75,9 +78,9 @@ def main():
             seqs[name].append(line.strip())
     seqs = {k: "".join(v).lower() for k, v in seqs.items()}
     alph = alphabets()
-    pairs = pl.read_csv(REPO / "tables" / "scope40_kmerseek_only_pairs_detail.tsv", separator="\t").filter(
+    pairs = pl.read_csv(a.pairs, separator="\t").filter(
         pl.col("superfamily") == "c.37.1")
-    assert pairs.height == 844, pairs.height
+    assert pairs.height == a.expected_count, pairs.height
     rows, summ = [], []
     for r in pairs.iter_rows(named=True):
         q, t = seqs[r["query"]], seqs[r["target"]]
@@ -111,8 +114,8 @@ def main():
                          shared_kmer_on_walker_a_in_both=on_motif_both, q_desc=r["q_desc"], t_desc=r["t_desc"]))
     k = pl.DataFrame(rows, infer_schema_length=None)
     s = pl.DataFrame(summ, infer_schema_length=None)
-    k.write_csv(REPO / "tables" / "scope40_ploop_shared_kmers.tsv", separator="\t")
-    s.write_csv(REPO / "tables" / "scope40_ploop_pairs_summary.tsv", separator="\t")
+    k.write_csv(a.outdir / "scope40_ploop_shared_kmers.tsv", separator="\t")
+    s.write_csv(a.outdir / "scope40_ploop_pairs_summary.tsv", separator="\t")
     n = s.height
     both_motif = s.filter(pl.col("q_walker_a_start").is_not_null() & pl.col("t_walker_a_start").is_not_null()).height
     print(f"pairs {n}; with a shared k-mer {s['has_shared_kmer'].sum()}; Walker A pattern in query "

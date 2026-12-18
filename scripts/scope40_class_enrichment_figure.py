@@ -27,6 +27,7 @@ from figure_utils import ALPHABET_SIZE_GROUPS, alphabet_size, alphabet_size_grou
 TABLE = REPO / "tables" / "scope40_class_enrichment.tsv"
 NAMES = REPO / "tables" / "scope40_class_names.tsv"
 FIGURE = REPO / "figures" / "scope40_class_enrichment"
+VERSION = "0.5.0"
 LEVEL = "superfamily"
 TOOLS = {  # file name -> display name, as in scripts/scope40_roc_curves.py
     "foldseek": "Foldseek",
@@ -79,7 +80,7 @@ def panel_rows(table):
         members = [r for r in kmerseek if alphabet_size_group(r["alphabet"]) == group]
         if not members:
             continue
-        heading = f"kmerseek 0.5.0, alphabets of {lo} to {hi} letters" if lo != hi else f"{lo} letters"
+        heading = f"kmerseek {VERSION}, alphabets of {lo} to {hi} letters" if lo != hi else f"{lo} letters"
         for start in range(0, len(members), NCOLS):
             chunk = members[start:start + NCOLS]
             if current and len(current) + 1 + len(chunk) <= NCOLS:

@@ -90,7 +90,7 @@ def row_label(name):
     return "\n".join(lines)
 
 
-def draw(sf, real_by_n, foldseek, n_above, names):
+def draw(sf, real_by_n, foldseek, n_above, names, shuffled_available=True):
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
@@ -110,12 +110,13 @@ def draw(sf, real_by_n, foldseek, n_above, names):
     labels = [row_label(names[s]) for s in codes]
     labels.append("")  # the summed row has no name and code: its one label is drawn in the code column
     real = top["real_only"].to_list() + [rest["real_only"].sum()]
-    shuffled = top["shuffled_only"].to_list() + [rest["shuffled_only"].sum()]
+    shuffled = top["shuffled_only"].to_list() + [rest["shuffled_only"].sum()] if shuffled_available else []
     # Largest on top; a gap sets the summed row apart from the single superfamilies.
     y = [N_TOP - i for i in range(N_TOP)] + [-0.5]
     # Real just above the row's line and shuffled just below, so neither dot hides the other.
     dodge = 0.17
-    ax_a.scatter(shuffled, [v - dodge for v in y], s=11, zorder=3, clip_on=False, **open_kw)
+    if shuffled_available:
+        ax_a.scatter(shuffled, [v - dodge for v in y], s=11, zorder=3, clip_on=False, **open_kw)
     ax_a.scatter(real, [v + dodge for v in y], s=11, c=blue, linewidths=0, zorder=4, clip_on=False)
     for x, yy in zip(real, y):
         ax_a.annotate(f"{x:,}", (x, yy + dodge), xytext=(4, 0), textcoords="offset points",
@@ -143,12 +144,13 @@ def draw(sf, real_by_n, foldseek, n_above, names):
     ax_a.set_axisbelow(True)
 
     # b. how many alphabets agree
-    ax_b.scatter(list(SHUFFLED_BY_N_ALPHABETS), list(SHUFFLED_BY_N_ALPHABETS.values()), s=14, zorder=3, **open_kw)
+    if shuffled_available:
+        ax_b.scatter(list(SHUFFLED_BY_N_ALPHABETS), list(SHUFFLED_BY_N_ALPHABETS.values()), s=14, zorder=3, **open_kw)
     ax_b.scatter(list(real_by_n), list(real_by_n.values()), s=14, c=blue, linewidths=0, zorder=4)
     for n, v in real_by_n.items():
         ax_b.annotate(f"{v:,}", (n, v), xytext=(4, 0), textcoords="offset points",
                       va="center", ha="left", fontsize=NUMBER_PT)
-    for n, v in SHUFFLED_BY_N_ALPHABETS.items():
+    for n, v in (SHUFFLED_BY_N_ALPHABETS.items() if shuffled_available else []):
         ax_b.annotate(f"{v:,}", (n, v), xytext=(4, 0), textcoords="offset points",
                       va="center", ha="left", fontsize=NUMBER_PT)
     ax_b.set_yscale("log")
@@ -170,7 +172,8 @@ def draw(sf, real_by_n, foldseek, n_above, names):
             n = foldseek[lv][key]
             ax_c.barh(ypos[lv], n, left=left, color=colour, height=0.6, linewidth=0)
             if n and key != "above":
-                ax_c.text(left + n / 2, ypos[lv], f"{n:,}", ha="center", va="center", fontsize=NUMBER_PT)
+                ax_c.text(left + n / 2, ypos[lv], f"{n:,}", ha="center", va="center", fontsize=NUMBER_PT,
+                          rotation=90 if n < 180 else 0)
             elif n:  # too thin for a number inside: write it above the bar, with a line to the segment
                 ax_c.annotate(f"{n:,}", (left + n / 2, ypos[lv] + 0.3), xytext=(0, 7), textcoords="offset points",
                               ha="center", va="bottom", fontsize=NUMBER_PT,
@@ -180,7 +183,7 @@ def draw(sf, real_by_n, foldseek, n_above, names):
                       va="center", ha="left", fontsize=NUMBER_PT)
     ax_c.set_yticks(list(ypos.values()), list(ypos))
     ax_c.set_ylim(-0.6, len(LEVELS) - 0.4)
-    ax_c.set_xlim(0, 1176 * 1.32)
+    ax_c.set_xlim(0, max(sum(foldseek[lv].values()) for lv in LEVELS) * 1.32)
     ax_c.set_xlabel("True pairs only kmerseek finds (n)")
     ax_c.set_ylabel("Closest SCOP level the pair shares")
 
@@ -198,6 +201,8 @@ def draw(sf, real_by_n, foldseek, n_above, names):
         Patch(facecolor=grey, label="Foldseek did not report the pair"),
         Patch(facecolor=sky, label="Foldseek reported it, below its first different-fold hit"),
     ]
+    if not shuffled_available:
+        handles[1] = Line2D([], [], color="none", label="0.6 shuffled queries: not available")
     if n_above:
         handles.append(Patch(facecolor=above_colour, label="Foldseek ranked it level with its first different-fold hit (tie)"))
     fig.legend(handles=handles, loc="outside upper center", ncol=3)
