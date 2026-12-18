@@ -51,7 +51,7 @@ assert S==scores[left]+scores[right]-k
 with open('extension.tsv','w') as out:
  print('CED9','BCL2','CED9_AA','BCL2_AA','CED9_HP','BCL2_HP','score','seed','retained','stop',sep='\t',file=out)
  for i in sorted(scores):print(i,i-24,proteins[0][i-1],proteins[1][i-25],A[i-1],B[i-25],scores[i],163<=i<=179,left<=i<=right,i in (lo,hi),sep='\t',file=out)
-for x,txt in [(18,'1   Encode each protein'),(304,'2   Extend a shared 17-mer in both directions'),(924,'3   Map the best region')]:t(x,80,txt,20,ink,1)
+for x,txt in [(18,'1   Encode each protein'),(304,'2   Extend a shared 17-mer in both directions'),(924,'3   Map the match to BH1')]:t(x,80,txt,20,ink,1)
 for i,(name,seq) in enumerate(zip(['CED-9','BCL2'],proteins)):
  y=130+i*106
  t(18,y,name,19,ink,1);t(224,y+29,'…',18)
@@ -100,16 +100,22 @@ l(452,441,452,460,stop,2,'5 3');t(464,456,'X-drop stop',16)
 t(592,456,'+1 match     −2 mismatch     X = 8',17,ink,1)
 x0=928;scale=.78
 a=x0+(left-1)*scale;b=x0+(left-25)*scale;ww=N*scale
-s.append(f'<polygon points="{a},165 {a+ww},165 {b+ww},259 {b},259" fill="{hot}" fill-opacity="0.22" stroke="{hot}" stroke-opacity="0.5"/>')
-for name,n,start,x,y in [('CED-9',280,left,a,165),('BCL2',239,left-24,b,259)]:
- l(x0,y,x0+n*scale,y,muted,4);r(x,y-8,ww,16,hot)
- ty=y-22 if name=='CED-9' else y+32
- t(x0,ty,name,19,ink,1);t(x+ww/2,ty,f'{start}–{start+N-1}',18,hot,1,'middle')
+s.append(f'<polygon points="{a},162 {a+ww},162 {b+ww},249 {b},249" fill="{purple}" fill-opacity="0.18" stroke="{purple}" stroke-opacity="0.5"/>')
+for name,n,start,x,y,bh in [('CED-9',280,left,a,162,160),('BCL2',239,left-24,b,249,136)]:
+ direction=-1 if name=='CED-9' else 1
+ assert start-bh==3 and bh+19==start+k-1
+ l(x0,y,x0+n*scale,y,muted,4)
+ r(x,y-7,ww,14,'#b99adc');r(x,y-7,k*scale,14,purple)
+ r(x0+(bh-1)*scale,y+direction*15-5,20*scale,10,gold)
+ ty=y+direction*38+6
+ t(x0,ty,name,19,ink,1)
+ t(x0+72,ty,f'BH1 {bh}–{bh+19}',18,'#895700',1)
  t(x0+n*scale+6,y+6,n,16,muted)
-t(1050,341,'26 residues retained',21,hot,1,'middle')
-t(1050,376,'24 H/P matches',18,ink,0,'middle')
-t(1050,400,'2 H/P mismatches',18,ink,0,'middle')
-t(1050,444,'S = 24 − 2 × 2 = 20',21,ink,1,'middle')
+ t(x0,y-direction*24+6,f'{start}–{start+N-1}',17,purple,1)
+for i,(color,txt) in enumerate([(gold,'BH1 motif (20 aa)'),(purple,'Exact seed (17 aa)'),('#b99adc','Extension (+9 aa)')]):
+ r(936,313+i*26,16,13,color);t(961,326+i*26,txt,17,ink)
+t(1050,412,'24 of 26 H/P matches',19,ink,1,'middle')
+t(1050,446,'S = 24 − 2 × 2 = 20',20,ink,1,'middle')
 end();l(18,477,1182,477)
 import sys
 from pathlib import Path
