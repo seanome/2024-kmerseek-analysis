@@ -6,7 +6,6 @@ import csv
 import datetime
 import hashlib
 import json
-import math
 from pathlib import Path
 import polars as pl
 
@@ -44,7 +43,21 @@ def aggregate(hits, truth):
     )
 
 
-def hit_summary(path, truth, phmmer=False):
+def merge_counts(frames):
+    return (
+        pl.concat(frames)
+        .group_by("query_id")
+        .agg(
+            pl.col("n_regions").sum(),
+            pl.col("n_finite").sum(),
+            pl.col("best_e").min(),
+            pl.col("toxin_e").min(),
+            pl.col("other_e").min(),
+        )
+    )
+
+
+def hit_summary(path, truth, phmmer=False, batched=False):
     if not path.stat().st_size:
         return pl.DataFrame(
             schema={
@@ -67,6 +80,38 @@ def hit_summary(path, truth, phmmer=False):
         hits = pl.DataFrame(
             rows, schema=["query_id", "target", "evalue"], orient="row"
         ).lazy()
+    elif batched:
+        reader = pl.read_csv_batched(
+            path,
+            columns=["query_name", "target_name", "region_evalue"],
+            schema_overrides={
+                "query_name": pl.String,
+                "target_name": pl.String,
+                "region_evalue": pl.Float64,
+            },
+            batch_size=50_000,
+            low_memory=True,
+            n_threads=4,
+        )
+        total = None
+        while True:
+            batches = reader.next_batches(1)
+            if not batches:
+                break
+            hits = (
+                batches[0]
+                .lazy()
+                .select(
+                    pl.col("query_name").alias("query_id"),
+                    pl.col("target_name").str.split("|").list.get(1).alias("target"),
+                    pl.col("region_evalue").alias("evalue"),
+                )
+            )
+            part = aggregate(hits, truth)
+            total = part if total is None else merge_counts([total, part])
+        if total is None:
+            raise ValueError("Nonempty CSV has no records: " + str(path))
+        return total
     else:
         hits = pl.scan_csv(path, infer_schema_length=10000).select(
             pl.col("query_name").alias("query_id"),
@@ -76,7 +121,7 @@ def hit_summary(path, truth, phmmer=False):
     return aggregate(hits, truth)
 
 
-def summarize(run, queries, out):
+def summarize(run, queries, out, selection="midpoints", files=None):
     out.mkdir(parents=True, exist_ok=False)
     settings = list(csv.DictReader((run / "settings.csv").open()))
     qs = pl.read_csv(queries)
@@ -94,9 +139,25 @@ def summarize(run, queries, out):
     results = []
     provenance = []
     per_query = []
+    selected = []
     for alphabet in list(dict.fromkeys(r["alphabet"] for r in settings)) + ["phmmer"]:
         ks = [int(r["ksize"]) for r in settings if r["alphabet"] == alphabet]
-        k = (min(ks) + max(ks)) // 2 if ks else 0
+        chosen = (
+            sorted(set(ks))
+            if selection == "all"
+            else [(min(ks) + max(ks)) // 2] if ks else []
+        )
+        selected.extend((alphabet, k) for k in chosen or [0])
+    allowed = set(files.read_text().splitlines()) if files else None
+    # Freeze file availability before scanning, rather than adding newly published files.
+    available = {
+        p.name
+        for sub in ("kmerseek", "phmmer")
+        for p in (run / "results" / sub).glob("*")
+        if p.is_file()
+    }
+    missing = []
+    for alphabet, k in selected:
         for clade in CLADES:
             phmmer = alphabet == "phmmer"
             filename = (
@@ -104,11 +165,16 @@ def summarize(run, queries, out):
                 if phmmer
                 else "phylum.%s.%s.k%s.hits.csv" % (clade, alphabet, k)
             )
+            if allowed is not None and filename not in allowed:
+                continue
             path = run / "results" / ("phmmer" if phmmer else "kmerseek") / filename
-            if not path.exists():
-                raise ValueError("Selected completed output missing: " + str(path))
+            if filename not in available:
+                if selection == "midpoints":
+                    raise ValueError("Selected completed output missing: " + str(path))
+                missing.append(filename)
+                continue
             before = path.stat()
-            counts = hit_summary(path, refs[clade], phmmer)
+            counts = hit_summary(path, refs[clade], phmmer, batched=selection == "all")
             cohort = qs.filter(pl.col("phylum") == clade).select(
                 "query_id", "peptide_length"
             )
@@ -158,16 +224,18 @@ def summarize(run, queries, out):
                 cohort.height,
                 flush=True,
             )
-    pl.DataFrame(results).write_csv(out / "swissprot_midpoint_summary.csv")
+    prefix = "swissprot_all_k" if selection == "all" else "swissprot_midpoint"
+    pl.DataFrame(results).write_csv(out / (prefix + "_summary.csv"))
     pl.concat(per_query, how="diagonal_relaxed").write_parquet(
-        out / "swissprot_midpoint_per_query.parquet"
+        out / (prefix + "_per_query.parquet")
     )
     (out / "provenance.json").write_text(
         json.dumps(
             dict(
                 created=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 run=str(run),
-                selection="floor((minimum k + maximum k)/2), before reading results",
+                selection=selection,
+                missing=missing,
                 inputs=provenance,
                 queries_sha256=hashlib.sha256(queries.read_bytes()).hexdigest(),
             ),
@@ -182,5 +250,7 @@ if __name__ == "__main__":
     p.add_argument("--run", type=Path, required=True)
     p.add_argument("--queries", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--selection", choices=("midpoints", "all"), default="midpoints")
+    p.add_argument("--files", type=Path, help="Manifest of input basenames for a batch")
     a = p.parse_args()
-    summarize(a.run, a.queries, a.out)
+    summarize(a.run, a.queries, a.out, a.selection, a.files)

@@ -28,3 +28,18 @@ def test_phmmer_uses_full_sequence_evalue(tmp_path):
     assert hit_summary(p, {"T"}, True)["toxin_e"].to_list() == [0.5]
     p.write_text("")
     assert hit_summary(p, {"T"}).height == 0
+
+
+def test_batched_summary_matches_lazy_and_duplicate_query_merges(tmp_path):
+    from summarize_cys_rc1_preliminary import merge_counts
+
+    path = tmp_path / "input.csv"
+    path.write_text(
+        "query_name,target_name,region_evalue\nq1,sp|T|toxin,0.5\nq1,sp|N|other,0.01\nq2,sp|T|toxin,inf\n"
+    )
+    eager = hit_summary(path, {"T"})
+    batch = hit_summary(path, {"T"}, batched=True)
+    assert eager.sort("query_id").equals(batch.sort("query_id"))
+    merged = merge_counts([batch, batch])
+    assert merged.sort("query_id")["n_regions"].to_list() == [4, 2]
+    assert merged.sort("query_id")["toxin_e"].to_list() == [0.5, None]
