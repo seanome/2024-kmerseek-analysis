@@ -43,3 +43,16 @@ def test_batched_summary_matches_lazy_and_duplicate_query_merges(tmp_path):
     merged = merge_counts([batch, batch])
     assert merged.sort("query_id")["n_regions"].to_list() == [4, 2]
     assert merged.sort("query_id")["toxin_e"].to_list() == [0.5, None]
+
+
+def test_batched_summary_keeps_best_value_across_chunks(tmp_path):
+    path = tmp_path / "many.csv"
+    with path.open("w") as f:
+        f.write("query_name,target_name,region_evalue\n")
+        for _ in range(200_000):
+            f.write("q1,sp|T|toxin,100\n")
+        f.write("q1,sp|T|toxin,0.001\nq2,sp|T|toxin,inf\n")
+    result = hit_summary(path, {"T"}, batched=True).sort("query_id")
+    assert result["n_regions"].to_list() == [200_001, 1]
+    assert result["toxin_e"].to_list() == [0.001, None]
+    assert result["n_finite"].to_list() == [200_001, 0]

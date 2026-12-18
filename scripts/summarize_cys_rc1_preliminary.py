@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize predetermined midpoint settings; no setting selection by outcome."""
+"""Summarize all completed settings or predetermined range midpoints."""
 
 import argparse
 import csv
