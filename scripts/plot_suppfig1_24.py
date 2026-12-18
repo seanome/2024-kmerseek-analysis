@@ -1,0 +1,626 @@
+#!/usr/bin/env python3
+"""Rebuild the five-panel alphabet figure with all 24 amino-acid alphabets.
+
+Layout adapted from plot_suppfig1_alphabets.py at 79a38a65.
+Definitions: seanome/kmerseek at 22fc998a8d00e24faf9db6e4a6e25c8f95a727c3.
+Original 19 measurements: suppfig1 worktree at 2c9ecfad.
+Run this script with numpy, polars, matplotlib and seaborn installed.
+The original Pfam pair alignments are required at PFAM_PAIRS below.
+Missing human seed measurements remain null, displayed as an em dash.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+import sys
+from pathlib import Path
+
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import numpy as np
+import polars as pl
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch, Rectangle
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "notebooks"))
+import hp_conservation_utils as hc  # noqa: E402
+import pubfig as pf  # noqa: E402
+
+SWISSPROT_COUNTS = REPO / "tables/swissprot_2026_03_residue_counts.csv"
+PFAM_PAIRS = Path("/Users/olga/data/pfam/230_pfam_seed_pair_class_agreement.parquet")
+FIG = REPO / "figures"
+STANDARD = "ACDEFGHIKLMNPQRSTVWY"
+MIN_COLS = 50
+
+# Rows: size groups top to bottom, gap between groups; within a group, more letters first,
+# ties alphabetical.
+SIZE_GROUPS = [
+    ("20 letters", 20, 20),
+    ("12–18 letters", 12, 18),
+    ("4–8 letters", 4, 8),
+    ("2–3 letters", 2, 3),
+]
+
+# One meaning per colour, across the paper's figures: purple = a measured value of an
+# alphabet, coral = k*, grey = the log2(n) reference. Blues in a only separate neighbours.
+PURPLE = "#7B3294"
+CORAL = "#F07A5A"
+REF_GREY = "#8C8C8C"
+JOIN = "#CFCFCF"
+GUIDE = "#E6E6E6"
+CELL_GREY = "#D9D9D9"  # one square per k-size to test
+PRED_GREY = "#595959"  # a seed length predicted from Swiss-Prot bits
+BLUE_LIGHT = "#B9CCF0"
+BLUE_DARK = "#8FAAE0"
+GROUP_INK = "#595959"
+MONO = "Courier New"
+
+# Layout, mm at printed size (183 mm, two columns).
+W_MM = pf.TWO_COLUMN_MM
+COLS = {  # left edge, width
+    "a": (27.0, 51.0),
+    "b": (82.0, 21.0),
+    "c": (107.0, 27.0),
+    "d": (146.0, 15.5),
+    "e": (166.5, 15.5),
+}
+COUNT_X_MM = 3.5  # the "# k-sizes" column, this far right of panel c
+ROW_MM = 4.6
+GROUP_GAP_MM = 4.2
+TOP_MM = 33.5  # legend and column headers
+BOTTOM_MM = 9.0  # x axes
+BAR_MM = 3.0
+HUMAN_DY_MM = 1.2
+
+
+def check(ok: bool, msg: str) -> None:
+    if not ok:
+        raise SystemExit("STOP, figure not drawn: " + msg)
+
+
+# ---------------------------------------------------------------------------
+# Inputs
+# ---------------------------------------------------------------------------
+def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return c - h, c + h
+
+
+def order_rows(t: pl.DataFrame) -> pl.DataFrame:
+    group = pl.lit(None, dtype=pl.Int64)
+    for i, (_, lo, hi) in enumerate(SIZE_GROUPS):
+        group = pl.when(pl.col("n_letters").is_between(lo, hi)).then(i).otherwise(group)
+    return t.with_columns(group.alias("size_group")).sort(
+        ["size_group", "n_letters", "alphabet"], descending=[False, True, False]
+    )
+
+
+# ---------------------------------------------------------------------------
+# Figure
+# ---------------------------------------------------------------------------
+def row_positions(
+    t: pl.DataFrame,
+) -> tuple[list[float], list[tuple[str, float]], float]:
+    """y (mm from the top of the row block) of each row's centre, and of each group label."""
+    ys, labels, y, prev = [], [], 0.0, None
+    for g in t["size_group"].to_list():
+        if g != prev:
+            y += GROUP_GAP_MM
+            labels.append((SIZE_GROUPS[g][0], y - GROUP_GAP_MM / 2))
+            prev = g
+        ys.append(y + ROW_MM / 2)
+        y += ROW_MM
+    return ys, labels, y
+
+
+def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
+    pf.use_style()
+    ys, group_labels, block_mm = row_positions(t)
+    h_mm = TOP_MM + block_mm + BOTTOM_MM
+    fig = plt.figure(figsize=(W_MM * pf.MM, h_mm * pf.MM))
+    fig.set_layout_engine(None)
+
+    def ax_for(key: str):
+        x0, w = COLS[key]
+        a = fig.add_axes([x0 / W_MM, BOTTOM_MM / h_mm, w / W_MM, block_mm / h_mm])
+        a.set_ylim(block_mm, 0)
+        a.set_yticks(ys)
+        a.set_yticklabels([])
+        a.tick_params(axis="y", length=0)
+        a.spines["left"].set_visible(False)
+        return a
+
+    axes = {k: ax_for(k) for k in COLS}
+    names = t["alphabet"].to_list()
+
+    # Row labels and size groups, left of a.
+    ax_a = axes["a"]
+    for y, name in zip(ys, names):
+        ax_a.text(
+            -1.2 / COLS["a"][1],
+            y,
+            name,
+            transform=ax_a.get_yaxis_transform(),
+            ha="right",
+            va="center",
+            fontsize=6,
+        )
+    for text, y in group_labels:
+        ax_a.text(
+            -1.2 / COLS["a"][1],
+            y,
+            text,
+            transform=ax_a.get_yaxis_transform(),
+            ha="right",
+            va="center",
+            fontsize=5.5,
+            style="italic",
+            color=GROUP_INK,
+        )
+
+    # Row guides from each row across b, d, e (7c): every mark reads back to its label.
+    for k in "bde":
+        for y in ys:
+            axes[k].axhline(y, color=GUIDE, lw=0.3, zorder=0)
+
+    # a: class shares.
+    ax_a.set_xlim(0, 100)
+    ax_a.set_xticks([0, 25, 50, 75, 100])
+    ax_a.set_xlabel("Share of Swiss-Prot residues (%)")
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    mm_per_pct = COLS["a"][1] / 100
+    char_mm = 5.5 / 72 * 25.4 * 0.6  # Courier New advance is 0.6 em
+    out_char_mm = 5 / 72 * 25.4 * 0.6
+    for y, cls, shares in zip(ys, t["classes"].to_list(), t["class_shares"].to_list()):
+        x = 0.0
+        prev_right = -1.0  # right edge (in %) of the last label printed above this bar
+        for i, (c, q) in enumerate(zip(cls.split(), map(float, shares.split()))):
+            w = 100 * q
+            ax_a.add_patch(
+                Rectangle(
+                    (x, y - BAR_MM / 2),
+                    w,
+                    BAR_MM,
+                    facecolor=BLUE_LIGHT if i % 2 == 0 else BLUE_DARK,
+                    edgecolor="white",
+                    lw=0.4,
+                )
+            )
+            if len(c) * char_mm + 0.3 <= w * mm_per_pct:
+                ax_a.text(
+                    x + w / 2, y, c, ha="center", va="center", family=MONO, fontsize=5.5
+                )
+            else:
+                # Too narrow: print the residues just above the segment, moved right only
+                # as far as needed to clear the previous label above this bar.
+                half = len(c) * out_char_mm / mm_per_pct / 2
+                cx = min(
+                    max(x + w / 2, prev_right + 0.25 / mm_per_pct + half), 100 - half
+                )
+                check(
+                    abs(cx - (x + w / 2)) * mm_per_pct <= 1.5,
+                    f"label {c} in row {y} would sit {abs(cx - (x + w / 2)) * mm_per_pct:.1f} mm from its segment",
+                )
+                ax_a.text(
+                    cx,
+                    y - BAR_MM / 2 - 0.15,
+                    c,
+                    ha="center",
+                    va="bottom",
+                    family=MONO,
+                    fontsize=5,
+                )
+                prev_right = cx + half
+            x += w
+        check(abs(x - 100) < 1e-3, f"class shares do not sum to 100% in row {y}")
+
+    # b: bits per letter.
+    ax_b = axes["b"]
+    # The human-proteome value sits HUMAN_DY_MM under the row line: in the 2-letter rows the
+    # three values lie within 0.3 bits and would otherwise cover one another.
+    y_h = [y + HUMAN_DY_MM for y in ys]
+    ax_b.hlines(ys, t["bits_swissprot"], t["bits_log2_n"], color=JOIN, lw=1.0, zorder=1)
+    ax_b.hlines(
+        y_h,
+        t["bits_human_seed_counts"],
+        t["bits_swissprot"],
+        color=JOIN,
+        lw=0.6,
+        zorder=1,
+    )
+    ax_b.scatter(
+        t["bits_log2_n"],
+        ys,
+        s=16,
+        facecolor="white",
+        edgecolor=REF_GREY,
+        lw=0.8,
+        zorder=2,
+    )
+    ax_b.scatter(t["bits_swissprot"], ys, s=6, color=PURPLE, lw=0, zorder=3)
+    ax_b.scatter(
+        t["bits_human_seed_counts"],
+        y_h,
+        s=9,
+        marker="D",
+        facecolor=PURPLE,
+        edgecolor="white",
+        lw=0.3,
+        zorder=4,
+    )
+    ax_b.set_xlim(0, 4.5)
+    ax_b.set_xticks([0, 1, 2, 3, 4])
+    ax_b.set_xlabel("Bits per letter")
+
+    # c: the k-sizes to test, k_min to k_max, with the four seed lengths that set them.
+    # Where two coincide, the open mark is drawn larger behind the filled one.
+    ax_c = axes["c"]
+    for y, lo, hi in zip(ys, t["k_min"], t["k_max"]):
+        for k in (range(lo, hi + 1) if lo is not None and hi is not None else []):
+            ax_c.add_patch(
+                Rectangle(
+                    (k - 0.42, y - 0.75), 0.84, 1.5, facecolor=CELL_GREY, lw=0, zorder=1
+                )
+            )
+    ax_c.scatter(
+        t["k100_predicted"],
+        ys,
+        s=20,
+        marker="D",
+        facecolor="white",
+        edgecolor=PRED_GREY,
+        lw=0.7,
+        zorder=2,
+    )
+    ax_c.scatter(
+        t["k100_measured"],
+        ys,
+        s=8,
+        marker="D",
+        facecolor=PURPLE,
+        edgecolor="white",
+        lw=0.3,
+        zorder=3,
+    )
+    ax_c.scatter(
+        t["k_max"], ys, s=18, facecolor="white", edgecolor=CORAL, lw=0.9, zorder=2
+    )
+    ax_c.scatter(t["kstar"], ys, s=8, color=CORAL, lw=0, zorder=3)
+    for y, n in zip(ys, t["n_ksizes"]):
+        ax_c.text(
+            1 + COUNT_X_MM / COLS["c"][1],
+            y,
+            str(n) if n is not None else "—",
+            transform=ax_c.get_yaxis_transform(),
+            ha="right",
+            va="center",
+            fontsize=6,
+        )
+    ax_c.set_xscale("log")
+    ax_c.set_xlim(4, 1000)
+    ax_c.set_xticks([5, 20, 100, 700], ["5", "20", "100", "700"])
+    ax_c.set_xlabel("Seed length k (log scale)")
+
+    # d: kappa.
+    ax_d = axes["d"]
+    kap, klo, khi = (t[f"{ds}_kappa"], t[f"{ds}_kappa_lo"], t[f"{ds}_kappa_hi"])
+    ax_d.hlines(ys, klo, khi, color=PURPLE, lw=0.8, zorder=2)
+    ax_d.scatter(kap, ys, s=6, color=PURPLE, lw=0, zorder=3)
+    ax_d.set_xlim(0, 0.6)
+    ax_d.set_xticks([0, 0.2, 0.4, 0.6])
+    ax_d.set_xticklabels(["0", "0.2", "0.4", "0.6"])
+    ax_d.set_xlabel("Cohen's κ")
+
+    # e: share of pairs with a run >= k*.
+    ax_e = axes["e"]
+    sh = 100 * t[f"{ds}_share_reach_kstar"]
+    ax_e.hlines(
+        ys,
+        100 * t[f"{ds}_share_lo"],
+        100 * t[f"{ds}_share_hi"],
+        color=PURPLE,
+        lw=0.8,
+        zorder=2,
+    )
+    ax_e.scatter(sh, ys, s=6, color=PURPLE, lw=0, zorder=3)
+    e_max = 8
+    check(
+        float((100 * t[f"{ds}_share_hi"]).max()) < e_max - 1.6,
+        "panel e axis too short for its intervals and numbers",
+    )
+    for y, v, hi in zip(ys, sh, 100 * t[f"{ds}_share_hi"]):
+        ax_e.text(
+            hi + 0.25,
+            y,
+            f"{v:.1f}",
+            va="center",
+            ha="left",
+            fontsize=5.5,
+            color="black",
+        )
+    ax_e.set_xlim(0, e_max)
+    ax_e.set_xticks([0, 2, 4, 6, 8])
+    ax_e.set_xlabel("Pairs (%)")
+
+    # Column headers, panel letters.
+    n_pairs = t[f"{ds}_n_pairs"][0]
+    src = (
+        "Pfam-A 38.2 seed alignments"
+        if ds == "pfam"
+        else "SCOPe 2.08 40%, same superfamily"
+    )
+    headers = {
+        "a": "Classes; width = share of\nSwiss-Prot 2026_03 residues",
+        "b": "Information\nper letter",
+        "c": "Seed lengths to test,\n$k_\\mathrm{min}$ to $k_\\mathrm{max}$",
+        "d": "Class agreement\nabove chance",
+        "e": "Pairs with a\nrun ≥ k*",
+    }
+    y_head = (BOTTOM_MM + block_mm + 1.2) / h_mm
+    y_letter = (BOTTOM_MM + block_mm + 6.6) / h_mm
+    for k in axes:
+        x0 = COLS[k][0]
+        fig.text(
+            x0 / W_MM,
+            y_head,
+            headers[k],
+            ha="left",
+            va="bottom",
+            fontsize=6,
+            linespacing=1.1,
+        )
+        fig.text(
+            (1.0 if k == "a" else x0 - 2.5) / W_MM,
+            y_letter,
+            k,
+            fontsize=8,
+            fontweight="bold",
+            ha="left",
+            va="bottom",
+        )
+    fig.text(
+        (COLS["c"][0] + COLS["c"][1] + COUNT_X_MM) / W_MM,
+        y_head,
+        "#\nk-sizes",
+        ha="right",
+        va="bottom",
+        fontsize=6,
+        linespacing=1.1,
+    )
+    # Data source for d and e, above their panel letters, with a rule spanning both columns.
+    y_src = (BOTTOM_MM + block_mm + 11.0) / h_mm
+    x_d, x_e_end = COLS["d"][0] / W_MM, (COLS["e"][0] + COLS["e"][1]) / W_MM
+    fig.add_artist(
+        Line2D([x_d, x_e_end], [y_src - 0.5 / h_mm] * 2, color=GROUP_INK, lw=0.4)
+    )
+    fig.text(
+        x_d,
+        y_src,
+        f"{src}\n20–30% identity, n = {n_pairs:,} pairs\nκ for cys2: n = {t.filter(pl.col("alphabet") == "cys2")["pfam_n_kappa"][0]:,} defined pairs",
+        fontsize=6,
+        ha="left",
+        va="bottom",
+        color=GROUP_INK,
+        linespacing=1.1,
+    )
+
+    # Legend, above everything (read before the marks).
+    def mark(**kw):
+        return Line2D([], [], ls="", **kw)
+
+    handles = [
+        (
+            Patch(facecolor=BLUE_LIGHT, edgecolor="white"),
+            "class of residues (a); the two blues only separate neighbours",
+        ),
+        (
+            mark(marker="o", ms=4, mfc="white", mec=REF_GREY, mew=0.8),
+            "log2(n letters): bits if all letters were equally common (b)",
+        ),
+        (
+            Line2D([], [], color=JOIN, lw=1.0),
+            "grey line: joins the values of one alphabet (b)",
+        ),
+        (
+            mark(marker="o", ms=2.6, color=PURPLE),
+            "measured: Swiss-Prot composition (b), aligned pairs (d, e)",
+        ),
+        (
+            mark(marker="D", ms=3.2, mfc=PURPLE, mec="white", mew=0.3),
+            "measured in the human proteome: bits (b, below its row; — unavailable);"
+            "\nk at which a seed is shared by about 100 proteins (c)",
+        ),
+        (
+            mark(marker="D", ms=3.6, mfc="white", mec=PRED_GREY, mew=0.7),
+            "the same k, predicted from Swiss-Prot bits (c)",
+        ),
+        (
+            mark(marker="o", ms=2.6, color=CORAL),
+            "k*: one chance match expected in Swiss-Prot (c)",
+        ),
+        (
+            mark(marker="o", ms=3.6, mfc="white", mec=CORAL, mew=0.9),
+            "$k_\\mathrm{max}$: the same, with bits measured in the human proteome (c)",
+        ),
+        (
+            Patch(facecolor=CELL_GREY),
+            "one square per k-size to test, $k_\\mathrm{min}$ to $k_\\mathrm{max}$; # k-sizes counts them (c)",
+        ),
+        (
+            Line2D([], [], color=PURPLE, lw=0.8),
+            "95% interval: bootstrap (d), Wilson (e); — = unavailable",
+        ),
+        (mark(), "run (e): aligned columns in a row, no gap, same class in both"),
+    ]
+    fig.legend(
+        [h for h, _ in handles],
+        [l for _, l in handles],
+        loc="upper left",
+        ncol=2,
+        bbox_to_anchor=(COLS["a"][0] / W_MM - 0.12, 1 - 0.6 / h_mm),
+        frameon=False,
+        fontsize=6,
+        handlelength=1.4,
+        columnspacing=1.5,
+        borderaxespad=0,
+    )
+
+    for y, r in zip(ys, t.iter_rows(named=True)):
+        if r["bits_human_seed_counts"] is None:
+            axes["b"].text(0.18, y + HUMAN_DY_MM, "—", va="center", fontsize=5)
+    assert_no_text_collisions(fig)
+    pf.save(fig, stem, formats=("pdf", "svg", "png"))
+    print(f"wrote {stem}.pdf/.png/.svg ({W_MM} x {h_mm:.0f} mm)")
+
+
+def assert_no_text_collisions(fig) -> None:
+    """Every text inside the figure, and no two texts overlapping (7, 7b)."""
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    fb = fig.bbox
+    boxes = []
+    for t in fig.findobj(mpl.text.Text):
+        if not t.get_visible() or not t.get_text().strip():
+            continue
+        bb = t.get_window_extent(r)
+        check(
+            bb.x0 >= fb.x0 - 0.5
+            and bb.x1 <= fb.x1 + 0.5
+            and bb.y0 >= fb.y0 - 0.5
+            and bb.y1 <= fb.y1 + 0.5,
+            f"text leaves the canvas: {t.get_text()!r}",
+        )
+        boxes.append((t.get_text(), bb.shrunk(0.97, 0.80)))
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            if boxes[i][1].overlaps(boxes[j][1]):
+                raise SystemExit(
+                    f"STOP: text overlaps: {boxes[i][0]!r} and {boxes[j][0]!r}"
+                )
+
+
+def updated_table():
+    """Reuse the original measurements; compute the added alphabets on the same pairs."""
+    import json
+
+    old = pl.read_csv(REPO / "tables/suppfig1_19_values.csv")
+    source = (REPO / "tables/suppfig1_alphabets_source.rs").read_text()
+    classes = {}
+    for name, body in re.findall(
+        r"const (\w+)_CLUSTERS: &\[&str\] =\s*&\[(.*?)\];", source, re.S
+    ):
+        classes[name.lower()] = re.findall(r'"([A-Z]+)"', body)
+    classes["hp_pbotc_1st_ed_hpc3"] = ["AFILMPVWY", "DEGHKNQRST", "C"]
+    classes["cys2"] = ["C", "ADEFGHIKLMNPQRSTVWY"]
+    names = [
+        "massspec18",
+        "aro_hyd_chg_pol4",
+        "aro_hyd_arg_chg_pol5",
+        "hp_pbotc_1st_ed_hpc3",
+        "cys2",
+    ]
+    listed = re.search(
+        r"pub fn to_moltype.*?match self \{(.*?)\n        \}", source, re.S
+    ).group(1)
+    supported = set(re.findall(r'=> "([a-z0-9_]+)"', listed))
+    assert supported == set(old["alphabet"]) | set(names)
+    for row in old.iter_rows(named=True):
+        cl = row["classes"].split()
+        assert sorted("".join(cl)) == sorted(STANDARD)
+        if row["alphabet"] in classes:
+            assert {frozenset(c) for c in cl} == {
+                frozenset(c) for c in classes[row["alphabet"]]
+            }
+    counts = dict(pl.read_csv(SWISSPROT_COUNTS).iter_rows())
+    total = sum(counts.values())
+    pairs = pl.read_parquet(
+        PFAM_PAIRS.with_name("230_pfam_seed_pair_alignments.parquet")
+    ).filter((pl.col("seqid_ali") > 0.2) & (pl.col("seqid_ali") <= 0.3))
+    for name in names:
+        assert sorted("".join(classes[name])) == sorted(STANDARD)
+        hc.TABLES[name] = hc._table(classes[name])
+        hc.SIZES[name] = len(classes[name])
+    stats = {name: [] for name in names + ["protein20"]}
+    for q, t in pairs.select("qaln", "taln").iter_rows():
+        for row in hc.pair_stats(q, t, alphabets=list(stats), n_shuffle=1):
+            if row["n_cols"] >= MIN_COLS:
+                stats[row["alphabet"]].append(row)
+    original = old.filter(pl.col("alphabet") == "protein20").row(0, named=True)
+    check(
+        len(stats["protein20"]) == original["pfam_n_pairs"], "pair denominator differs"
+    )
+    check(
+        sum(r["longest_run"] >= original["kstar"] for r in stats["protein20"])
+        == original["pfam_n_reach_kstar"],
+        "protein20 reach differs",
+    )
+    check(
+        abs(np.mean([r["kappa"] for r in stats["protein20"]]) - original["pfam_kappa"])
+        < 1e-5,
+        "protein20 kappa differs",
+    )
+    rows = old.to_dicts()
+    for name in names:
+        cl = classes[name]
+        shares = [sum(counts[r] for r in c) / total for c in cl]
+        s2 = sum(q * q for q in shares)
+        bits = -math.log2(s2)
+        kstar = math.ceil(math.log2(total) / bits)
+        rr = stats[name]
+        n = len(rr)
+        hits = sum(r["longest_run"] >= kstar for r in rr)
+        lo, hi = wilson(hits, n)
+        values = np.array([r["kappa"] for r in rr])
+        mean, kl, kh = hc.bootstrap_mean_ci(values)
+        row = dict.fromkeys(old.columns)
+        row.update(
+            alphabet=name,
+            n_letters=len(cl),
+            classes=" ".join(cl),
+            class_shares=" ".join(f"{q:.6f}" for q in shares),
+            sum_sq_shares=s2,
+            bits_log2_n=math.log2(len(cl)),
+            bits_swissprot=bits,
+            kstar_exact=math.log2(total) / bits,
+            kstar=kstar,
+            pfam_n_pairs=n,
+            pfam_n_reach_kstar=hits,
+            pfam_share_reach_kstar=hits / n,
+            pfam_share_lo=lo,
+            pfam_share_hi=hi,
+            pfam_n_kappa=int(np.isfinite(values).sum()),
+            pfam_kappa=mean,
+            pfam_kappa_lo=kl,
+            pfam_kappa_hi=kh,
+        )
+        rows.append(row)
+        print(
+            name,
+            "pairs",
+            n,
+            "finite kappa",
+            row["pfam_n_kappa"],
+            "k*",
+            kstar,
+            "reach",
+            hits,
+            flush=True,
+        )
+    result = pl.DataFrame(rows, schema=old.schema)
+    check(
+        result.height == 24 and result["alphabet"].n_unique() == 24,
+        "expected 24 distinct alphabets",
+    )
+    result.write_csv(REPO / "tables/suppfig1_24_values.csv")
+    return order_rows(result), {"n_res": total}
+
+
+if __name__ == "__main__":
+    t, meta = updated_table()
+    draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets")
