@@ -63,6 +63,9 @@ HMMER  = 'quay.io/biocontainers/hmmer@sha256:7a2b317b8d2fd3650b4924a8482cddeb940
 MMSEQS = 'quay.io/biocontainers/mmseqs2@sha256:3503bfe576d560e550df2872af86a1ad1bcc1c06cfb7caadd3e7a95649f5f0ef'
 
 // kmerseek search filters: the dark-set run's values, so the two Figure 4 experiments match.
+// Opt in only after budgeting scratch for one extra raw CSV per concurrent task.
+// For annotation-independent ranking use the raw hits, never the transfers table.
+params.keep_raw_hits    = false
 params.threshold        = 0.0
 params.min_shared_kmers = 2
 params.max_query_pvalue = 0.05
@@ -283,9 +286,11 @@ process kmerseekSearch {
     output:
     path "${slug}.transfers.tsv.gz", emit: transfers
     path "${slug}.stats.tsv", emit: stats
+    path "${slug}.raw.csv.gz", optional: true, emit: raw_hits
 
     script:
     slug = "${alphabet}.k${ksize}.${arm}.${chunk_id}"
+    def capture = params.keep_raw_hits ? 'raw_hits.csv' : ''
     def xd = xdropFor(copt)
     // --ka-queries 0: the E-value comes from the fit stored at index time for this penalty
     // and X-drop, or the search is refused (handled below).
@@ -305,11 +310,13 @@ process kmerseekSearch {
         --threshold ${params.threshold} --min-shared-kmers ${params.min_shared_kmers} \\
         --max-query-pvalue ${params.max_query_pvalue} --min-region-score ${params.min_region_score} \\
         2> ${slug}.log \\
-      | tee >(wc -l > raw_rows.txt) \\
+      | tee ${capture} >(wc -l > raw_rows.txt) \\
       | awk -F, -v domains=${domains} -f ${compact_awk} \\
       | gzip -c > ${slug}.transfers.tsv.gz
     status=(\${PIPESTATUS[@]})
     set -e
+    # Detect tee write errors even if awk and gzip succeeded.
+    if [ "\${status[1]}" -ne 0 ]; then exit 1; fi
     fit=yes
     if [ "\${status[0]}" -ne 0 ]; then
         if grep -q "no Karlin-Altschul fit" ${slug}.log; then
@@ -327,6 +334,13 @@ process kmerseekSearch {
         # their region_evalue is the run E-value times the step factor. Kept, and the
         # setting recorded as unfitted.
         fit=no
+    fi
+    # A refused search cannot produce usable hits. Successful run_step searches
+    # may be marked unfitted and still have raw results.
+    if [ -n "${capture}" ] && [ "\${status[0]}" -eq 0 ]; then
+        test -s raw_hits.csv
+        gzip -n -c raw_hits.csv > ${slug}.raw.csv.gz
+        rm raw_hits.csv
     fi
     sleep 1  # let the wc in the process substitution finish writing
     rows=\$(zcat ${slug}.transfers.tsv.gz | tail -n +2 | wc -l)
