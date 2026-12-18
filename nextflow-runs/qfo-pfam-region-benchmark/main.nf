@@ -311,6 +311,7 @@ def ALL_ENCODINGS = [
 // k=6 would be 16.4 bits, under the 17.9-bit floor, which is the regime that OOM-killed
 // protein20 at k=4.
 def EXTRA_ENCODINGS = [
+    ['cys2', 'cys2', 12, 28],
     ['massspec18', 'massspec18', 5, 9],
     ['aro_hyd_arg_chg_pol5', 'aro_hyd_arg_chg_pol5', 10, 17],
     ['aro_hyd_chg_pol4', 'aro_hyd_chg_pol4', 10, 18],
@@ -4424,7 +4425,7 @@ workflow {
         // doubles the sweep, and it is the point: whether dropping low-complexity k-mers
         // helps is alphabet-dependent, so it has to be measured rather than chosen.
         combos = combos.collectMany { cli_flag, label, k ->
-            LC_TOGGLE.collect { lc -> tuple(cli_flag, label, k, lc) }
+            (label == 'cys2' ? [true] : LC_TOGGLE).collect { lc -> tuple(cli_flag, label, k, lc) }
         }
 
         // Every combo becomes one kmerseekIndex store entry per species, named

@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=qfo06-scope-215
+#SBATCH --job-name=qfo06-shared-224
 #SBATCH --partition=hns
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=384G
