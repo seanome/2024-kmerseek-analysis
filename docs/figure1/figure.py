@@ -1,0 +1,226 @@
+import csv, math, subprocess
+from html import escape
+from statistics import median
+ink='#152d40'; muted='#465d6e'; line='#d1dce2'; gold='#f6b846'; blue='#1672a0'; purple='#7044a5'; teal='#007961'; red='#b34b30'
+s=['<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="213.195mm" viewBox="0 0 1200 1398">']
+def t(x,y,v,z=21,c=ink,b=0,a='start',mono=False):
+ f='Liberation Mono' if mono else 'Liberation Sans'
+ s.append(f'<text x="{x}" y="{y}" font-family="{f}" font-size="{z}" font-weight="{700 if b else 400}" fill="{c}" text-anchor="{a}">{escape(str(v))}</text>')
+def l(x,y,u,v,c=line,w=1.5,d=''):
+ s.append(f'<line x1="{x}" y1="{y}" x2="{u}" y2="{v}" stroke="{c}" stroke-width="{w}" stroke-dasharray="{d or "none"}"/>')
+def r(x,y,w,h,c):
+ s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}"/>')
+def dot(x,y,c,r=6):
+ s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>')
+def title(x,y,label,txt):
+ s.append(f'<g id="panel-{label}">')
+ t(x,y,label,32,ink,1);t(x+38,y,txt,26,ink,1)
+def end():s.append('</g>')
+r(0,0,1200,1398,'white')
+title(18,36,'a','Kmerseek extends an exact seed in a reduced alphabet')
+q='QCPMSYGRLIGLISFGGFV';h='RDGVNWGRIVAFFEFGGVM'
+hp=['AFGILMPVWY','CDEHKNQRST']
+def enc(q):return ''.join('H' if x in hp[0] else 'P' for x in q)
+assert enc(q)==enc(h) and sum(x==y for x,y in zip(q,h))==5
+def tiles(x,y,word,w=18):
+ for j,c in enumerate(word):
+  r(x+j*w,y-19,w-1,25,gold if c=='H' else blue)
+  t(x+j*w+w/2-.5,y,c,min(19,w*1.4),ink if c=='H' else 'white',1,'middle',True)
+proteins=open("proteins.txt").read().splitlines()
+assert [len(p) for p in proteins]==[280,239]
+# 1-based CED-9 coordinates, with BCL2 position = CED-9 position - 24.
+A,B=map(enc,proteins)
+def same(i):return A[i-1]==B[i-25]
+k=17; C=2; X=8
+scores={i:k for i in range(163,180)}
+assert all(map(same,scores))
+def walk(i,d):
+ best=score=k; peak=i
+ while score>best-X:
+  i+=d
+  assert 25<=i<=min(len(A),len(B)+24)
+  score+=1 if same(i) else -C
+  scores[i]=score
+  if score>best:peak=i;best=score
+ return peak,i
+left,lo=walk(163,-1)
+right,hi=walk(179,1)
+N=right-left+1;M=sum(same(i) for i in range(left,right+1));S=M-C*(N-M)
+assert (lo,left,right,hi,N,M,S)==(156,163,188,192,26,24,20)
+assert S==scores[left]+scores[right]-k
+with open('extension.tsv','w') as out:
+ print('CED9','BCL2','CED9_AA','BCL2_AA','CED9_HP','BCL2_HP','score','seed','retained','stop',sep='\t',file=out)
+ for i in sorted(scores):print(i,i-24,proteins[0][i-1],proteins[1][i-25],A[i-1],B[i-25],scores[i],163<=i<=179,left<=i<=right,i in (lo,hi),sep='\t',file=out)
+for x,txt in [(18,'1   Encode each protein'),(304,'2   Extend a shared 17-mer in both directions'),(924,'3   Map the best region')]:t(x,80,txt,20,ink,1)
+for i,(name,seq) in enumerate(zip(['CED-9','BCL2'],proteins)):
+ y=130+i*106
+ t(18,y,name,19,ink,1);t(224,y+29,'…',18)
+ for j,c in enumerate(seq[:10]):t(27.5+20*j,y+29,c,21,ink,0,'middle',True)
+ tiles(18,y+60,enc(seq[:10]),20)
+ t(224,y+60,'…',18)
+for i,(c,word) in enumerate([('H','Hydrophobic'),('P','Polar')]):
+ tiles(18,350+33*i,c,23);t(51,350+33*i,word,18)
+t(18,429,'Lehninger H/P alphabet',17,muted)
+w=13.5
+pos=lambda i:398+w*(i-lo)
+Y=lambda v:261-(v-8)*10
+hot='#c05224';stop='#b42b62'
+t(304,116,'Score',17,ink,1)
+r(pos(162.5),130,k*w,143,'#e8e1f4')
+for v in [8,12,16,20]:
+ l(pos(lo)-7,Y(v),pos(hi)+7,Y(v),line,1)
+ t(378,Y(v)+5,v,15,muted,0,'end')
+t(pos(171),154,'Exact seed',17,purple,1,'middle')
+for side,start in [(-1,163),(1,179)]:
+ a=pos(start);b=a+side*65
+ l(a,111,b,111,purple,2)
+ l(b,111,b-side*8,106,purple,2);l(b,111,b-side*8,116,purple,2)
+t(pos(171),116,'17 H/P matches',16,purple,1,'middle')
+for i in [lo,hi]:l(pos(i),130,pos(i),275,stop,2.2,'6 4')
+for i in range(lo,hi):l(pos(i),Y(scores[i]),pos(i+1),Y(scores[i+1]),ink,3)
+for i in [left,right]:
+ l(pos(i),Y(scores[i]),pos(i),276,hot,1.3,'3 3')
+ dot(pos(i),Y(scores[i]),hot,5.8)
+ t(pos(i),Y(scores[i])-12,scores[i],16,hot,1,'middle')
+for i in range(lo,hi+1):
+ x=pos(i);keep=left<=i<=right
+ for j,seq in enumerate(proteins):
+  y=[313,413][j];z=[342,384][j]
+  aa1=seq[i-1-j*24];c=enc(aa1)
+  t(x,y,aa1,17,ink if keep else '#758796',0,'middle',True)
+  if keep:tiles(x-w/2+.5,z,c,w)
+  else:t(x,z,c,16,muted,0,'middle',True)
+ if same(i):l(x,352,x,361,purple if keep else line,2)
+ else:t(x,362,'×',17,stop if keep else muted,1,'middle')
+for y,name in [(313,'CED-9'),(342,'CED-9 H/P'),(384,'BCL2 H/P'),(413,'BCL2')]:t(294,y,name,16,ink,1)
+r(pos(left-.5),278,N*w,7,hot)
+t(294,286,'Retained',16,hot,1)
+dot(305,450,hot,5);t(317,456,'Best endpoint',16)
+l(452,441,452,460,stop,2,'5 3');t(464,456,'X-drop stop',16)
+t(592,456,'+1 match     −2 mismatch     X = 8',17,ink,1)
+x0=928;scale=.78
+a=x0+(left-1)*scale;b=x0+(left-25)*scale;ww=N*scale
+s.append(f'<polygon points="{a},165 {a+ww},165 {b+ww},259 {b},259" fill="{hot}" fill-opacity="0.22" stroke="{hot}" stroke-opacity="0.5"/>')
+for name,n,start,x,y in [('CED-9',280,left,a,165),('BCL2',239,left-24,b,259)]:
+ l(x0,y,x0+n*scale,y,muted,4);r(x,y-8,ww,16,hot)
+ ty=y-22 if name=='CED-9' else y+32
+ t(x0,ty,name,19,ink,1);t(x+ww/2,ty,f'{start}–{start+N-1}',18,hot,1,'middle')
+ t(x0+n*scale+6,y+6,n,16,muted)
+t(1050,341,'26 residues retained',21,hot,1,'middle')
+t(1050,376,'24 H/P matches',18,ink,0,'middle')
+t(1050,400,'2 H/P mismatches',18,ink,0,'middle')
+t(1050,444,'S = 24 − 2 × 2 = 20',21,ink,1,'middle')
+end();l(18,477,1182,477)
+import sys
+from pathlib import Path
+subprocess.run([sys.executable,'panel_b.py','--preview'],check=True)
+panel=Path('Figure1b-preview.svg').read_text()
+s.append('<g transform="translate(0 478)">'+panel[panel.index('<g id="panel-b"'):panel.index('</svg>')]+'</g>')
+s.append('<g transform="translate(0 390)">')
+l(18,575,1182,575)
+aa={a:int(n) for a,n,f in list(csv.reader(open('aa.tsv'),delimiter='\t'))[1:]}
+groups=[list(sorted(aa)),['C','AGPST','DENQ','HKR','ILMV','FWY'],hp,['C','ADEFGHIKLMNPQRSTVWY']]
+names=['Protein20','Dayhoff6','H/P','Cys2'];cols=[ink,teal,purple,red]
+bits=[]
+for g in groups:
+ p=[sum(aa[c] for c in a)/sum(aa.values()) for a in g]
+ bits.append(-sum(v*math.log2(v) for v in p))
+title(18,616,'c','How long is a 29.2-bit k-mer?')
+t(18,650,'Independent draws from Swiss-Prot residue frequencies',19,muted)
+X=lambda k:88+k*14
+Y=lambda v:923-v*6.45
+for v in [0,10,20,30,40]:
+ y=Y(v);l(88,y,536,y);t(74,y+6,v,18,muted,0,'end')
+for k in range(0,33,4):t(X(k),949,k,18,muted,0,'middle')
+t(310,986,'k-mer length (residues)',21,ink,0,'middle')
+s.append('<g transform="translate(28,796) rotate(-90)">');t(0,0,'Mean bits per k-mer',20,ink,0,'middle');end()
+target=bits[0]*7
+l(88,Y(target),536,Y(target),muted,1.8,'7 5')
+for i,B in enumerate(bits):
+ k=round(target/B);stop=min(32,38/B);print(names[i],B,k)
+ l(X(0),Y(0),X(stop),Y(stop*B),cols[i],4)
+ if i<3:
+  dot(X(k),Y(B*k),cols[i],7)
+  t(X(k)-18,Y(B*k)-14,k,21,cols[i],1,'end')
+for x,y,i in [(94,693,0),(243,794,1),(383,837,2),(281,892,3)]:
+ t(x,y,names[i]+('   k = 276 →' if i==3 else ''),19,cols[i],1)
+end()
+l(587,600,587,992)
+from pathlib import Path
+import sys
+fresh='--v060' in sys.argv
+prefix='Figure1-v060' if fresh else 'Figure1-v12'
+ticks=[.01,.1,1,10,100]
+methods=['region_run_evalue','region_ka_evalue']
+if fresh:
+ data=[]
+ for slug in Path('tasks.txt').read_text().splitlines():
+  for method in methods:
+   name=f'kmerseek.{slug}.by_{method}'
+   for row in csv.DictReader(open(f'curves/{name}.evalue_check.tsv'),delimiter='\t'):
+    assert int(row['n_queries'])==5713
+    data.append(dict(row,name=name))
+else:
+ data=list(csv.DictReader(open('check.tsv'),delimiter='\t'))
+D={}
+for row in data:
+ name,_,method=row['name'].partition('.by_')
+ e=float(row['reported_evalue'])
+ if method in methods and int(row['n_hits_with_score']) and e in ticks:
+  assert abs(int(row['n_fp'])/5713-float(row['measured_fp_per_query']))<1e-8
+  D[name,method,e]=int(row['n_fp'])/5713/e
+settings=sorted({n for n,m,e in D if all((n,v,x) in D for v in methods for x in ticks)})
+assert settings
+if not fresh:assert len(settings)==22
+with open(prefix+'-values.tsv','w') as out:
+ print('setting','cutoff','run_ratio','ka_ratio',sep='\t',file=out)
+ for name in settings:
+  for e in ticks:print(name,e,*[D[name,m,e] for m in methods],sep='\t',file=out)
+title(610,616,'d','E-value calibration')
+def mark(x,y,i):
+ if i==0:dot(x,y,purple,5.6)
+ else:r(x-5,y-5,10,10,teal if i==1 else red)
+def legend(x,y,i,label):
+ mark(x,y-6,i);t(x+11,y,label,17)
+version='0.6.0-rc1' if fresh else '0.5.0'
+center=930 if fresh else 798
+t(center,656,'SCOPe40  ·  v'+version,20,ink,1,'middle')
+t(center,683,f'{len(settings)} settings, 5,713 queries',18,muted,0,'middle')
+legend(center-111,717,0,'Run');legend(center-40,717,1,'Karlin–Altschul')
+if not fresh:
+ t(1065,656,'Shuffled decoys  ·  v0.6',20,ink,1,'middle')
+ t(1065,683,'25 queries, E ≤ 10',18,muted,0,'middle')
+ legend(958,717,0,'Run');legend(1021,717,2,'Step-adjusted')
+ l(938,636,938,992)
+Y=lambda v:912-v*153
+for v in [0,.25,.5,.75,1]:
+ y=Y(v);t(666,y+6,f'{v:g}',17,muted,0,'end')
+ for a,b in ([(678,1170)] if fresh else [(678,921),(952,1182)]):
+  l(a,y,b,y,muted if v==1 else line,1.6,'6 4' if v==1 else '')
+s.append('<g transform="translate(613,834) rotate(-90)">');t(0,0,'Observed / expected',19,ink,0,'middle');end()
+for i,m in enumerate(methods):
+ pts=[]
+ for j,e in enumerate(ticks):
+  x=center+(j-2)*(108 if fresh else 52)
+  vals=[D[n,m,e] for n in settings]
+  y=Y(median(vals))
+  assert y>=730,'Expand calibration axis'
+  if not i:t(x,939,f'{e:g}',17,muted,0,'middle')
+  if pts:l(*pts[-1],x,y,[purple,teal][i],2.6)
+  pts.append((x,y))
+  if e==1:print(m,median(vals),sum(.5<=v<=2 for v in vals))
+ for x,y in pts:mark(x,y,i)
+t(center,977,'E-value cutoff',20,ink,0,'middle')
+if not fresh:
+ for j,a in enumerate(csv.DictReader(open('decoys.tsv'),delimiter='\t')):
+  x=986+j*78
+  for i,m in enumerate(['run','step']):
+   n=int(a[m]);y=Y(n/240);xx=x+(-12 if not i else 12)
+   r(xx-10,y,20,912-y,[purple,red][i])
+  t(x,939,a['alphabet'],16,ink,0,'middle');t(x,966,'k = '+a['k'],17,muted,0,'middle')
+end()
+end()
+open(prefix+'.svg','w').write('\n'.join(s+['</svg>']))
+if '--svg-only' not in sys.argv:
+ for opt in [['--export-filename='+prefix+'.pdf'],['--export-filename='+prefix+'.png','--export-width=4320']]:
+  subprocess.run(['inkscape',prefix+'.svg']+opt,check=True)
