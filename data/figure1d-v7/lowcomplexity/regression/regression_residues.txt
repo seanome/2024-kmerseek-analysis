@@ -1,0 +1,623 @@
+DSPP decoy x TBC1D10B, fixedK, pair: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, fixedK, pair: 56 of 407 identical, 358 of 407 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     46 PGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGIS 105
+                 |        |   |         |        |            ||   |       
+  target   870 MPGLGMVPPPPPPLPGMTVPTLPSTAIPQPPPLQGTEMLPPPPPPLPGAGIPPPPPLPGA 929
+  hp        46 hhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhp
+               ||||||||||||||||| || ||  |||||||| |  |||||||||||||||||||||| 
+  hp       870 hhhhhhhhhhhhhhhhhphhphhpphhhphhhhphpphhhhhhhhhhhhhhhhhhhhhhh
+
+  query    106 PRPGVPAAACGVGARKYGVAAFAAKAPGALGGPGGPRPYGLGVPGVPGVPGVPGAKYGGG 165
+                    |                |   |  | | | | |  |   | |  |  |||     
+  target   930 GILPLPPLPGAGIPPPPPLPGAAIPPPPPLPGAGIPLPPPLPGAGIPPPPPLPGAGIPPP 989
+  hp       106 hphhhhhhhphhhhpphhhhhhhhphhhhhhhhhhhphhhhhhhhhhhhhhhhhhphhhh
+               | ||||||| ||||  |||||||| ||||||||||| |||||||||||||||||| ||||
+  hp       930 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    166 VAQAAAAKAAGVLGVGRVPGYPGVGAAAYGVGVGVGGKAAVPFGIGVPGVFPGPGGGLGA 225
+                    |         |     |     |          |  |     ||    |   |  
+  target   990 PPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPG 1049
+  hp       166 hhphhhhphhhhhhhhphhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhh
+               || |||| |||||||| |||||||||||||||||||| ||||||||||||||||||||||
+  hp       990 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    226 GAAKPGVLPGTPGVAGVPGYKYPGAALGVGGVRKAKAAKLLVGYPYGAKYGAPGVGVAPG 285
+                   |       |    |     |                                  | 
+  target  1050 AGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGVGIPP 1109
+  hp       226 hhhphhhhhhphhhhhhhhhphhhhhhhhhhhpphphhphhhhhhhhhphhhhhhhhhhh
+               ||| |||||| ||||||||| |||||||||||  | || ||||||||| |||||||||||
+  hp      1050 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    286 VSQFGVPGALGVVKAAAAKSAADEAAAGPVPAAAAQFGAFGGAGAGGGGAAAGTGVGIPQ 345
+                      |         |         |            |         |         
+  target  1110 PPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLP 1169
+  hp       286 hpphhhhhhhhhhphhhhpphhpphhhhhhhhhhhphhhhhhhhhhhhhhhhhphhhhhp
+               |  |||||||||| ||||  ||  ||||||||||| || |||||||||||||| ||||| 
+  hp      1110 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhh
+
+  query    346 PGVGVGGVSIPIPGTGGLVGVGIPGVGAGFGVPGVPVGVGVGAGVGGVTGGLLGLGAAGA 405
+                         |  |          |       ||            |             
+  target  1170 GAGIPPPPPLPGVGIPPPPPLPGVGIPPPPPLPGAGIPPPPPLPGMGIPPAPAPPLPPPG 1229
+  hp       346 hhhhhhhhphhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhh
+               |||||||| ||||| ||||||||||||||||||||||||||||||||| |||||||||||
+  hp      1170 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    406 KAGLGAPGLGVPGAGVPGVKAKREAAAGGGLPEGVVGIPGVPAGVGG 452
+                     | | | |                         |    | | 
+  target  1230 TGIPPPPLLPVSGPPLLPQVGSSTLPTPQVCGFLPPPLPSGLFGLGM 1276
+  hp       406 phhhhhhhhhhhhhhhhhhphppphhhhhhhhphhhhhhhhhhhhhh
+               ||||||||||| ||||||  |||||| | | | |||||| |||||||
+  hp      1230 phhhhhhhhhhphhhhhhphhppphhphphphhhhhhhhphhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, fixedK, pair: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, fixedK, region: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, fixedK, region: 56 of 407 identical, 358 of 407 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     46 PGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGIS 105
+                 |        |   |         |        |            ||   |       
+  target   870 MPGLGMVPPPPPPLPGMTVPTLPSTAIPQPPPLQGTEMLPPPPPPLPGAGIPPPPPLPGA 929
+  hp        46 hhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhp
+               ||||||||||||||||| || ||  |||||||| |  |||||||||||||||||||||| 
+  hp       870 hhhhhhhhhhhhhhhhhphhphhpphhhphhhhphpphhhhhhhhhhhhhhhhhhhhhhh
+
+  query    106 PRPGVPAAACGVGARKYGVAAFAAKAPGALGGPGGPRPYGLGVPGVPGVPGVPGAKYGGG 165
+                    |                |   |  | | | | |  |   | |  |  |||     
+  target   930 GILPLPPLPGAGIPPPPPLPGAAIPPPPPLPGAGIPLPPPLPGAGIPPPPPLPGAGIPPP 989
+  hp       106 hphhhhhhhphhhhpphhhhhhhhphhhhhhhhhhhphhhhhhhhhhhhhhhhhhphhhh
+               | ||||||| ||||  |||||||| ||||||||||| |||||||||||||||||| ||||
+  hp       930 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    166 VAQAAAAKAAGVLGVGRVPGYPGVGAAAYGVGVGVGGKAAVPFGIGVPGVFPGPGGGLGA 225
+                    |         |     |     |          |  |     ||    |   |  
+  target   990 PPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPG 1049
+  hp       166 hhphhhhphhhhhhhhphhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhh
+               || |||| |||||||| |||||||||||||||||||| ||||||||||||||||||||||
+  hp       990 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    226 GAAKPGVLPGTPGVAGVPGYKYPGAALGVGGVRKAKAAKLLVGYPYGAKYGAPGVGVAPG 285
+                   |       |    |     |                                  | 
+  target  1050 AGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGVGIPP 1109
+  hp       226 hhhphhhhhhphhhhhhhhhphhhhhhhhhhhpphphhphhhhhhhhhphhhhhhhhhhh
+               ||| |||||| ||||||||| |||||||||||  | || ||||||||| |||||||||||
+  hp      1050 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    286 VSQFGVPGALGVVKAAAAKSAADEAAAGPVPAAAAQFGAFGGAGAGGGGAAAGTGVGIPQ 345
+                      |         |         |            |         |         
+  target  1110 PPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLP 1169
+  hp       286 hpphhhhhhhhhhphhhhpphhpphhhhhhhhhhhphhhhhhhhhhhhhhhhhphhhhhp
+               |  |||||||||| ||||  ||  ||||||||||| || |||||||||||||| ||||| 
+  hp      1110 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhh
+
+  query    346 PGVGVGGVSIPIPGTGGLVGVGIPGVGAGFGVPGVPVGVGVGAGVGGVTGGLLGLGAAGA 405
+                         |  |          |       ||            |             
+  target  1170 GAGIPPPPPLPGVGIPPPPPLPGVGIPPPPPLPGAGIPPPPPLPGMGIPPAPAPPLPPPG 1229
+  hp       346 hhhhhhhhphhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhh
+               |||||||| ||||| ||||||||||||||||||||||||||||||||| |||||||||||
+  hp      1170 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    406 KAGLGAPGLGVPGAGVPGVKAKREAAAGGGLPEGVVGIPGVPAGVGG 452
+                     | | | |                         |    | | 
+  target  1230 TGIPPPPLLPVSGPPLLPQVGSSTLPTPQVCGFLPPPLPSGLFGLGM 1276
+  hp       406 phhhhhhhhhhhhhhhhhhphppphhhhhhhhphhhhhhhhhhhhhh
+               ||||||||||| ||||||  |||||| | | | |||||| |||||||
+  hp      1230 phhhhhhhhhhphhhhhhphhppphhphphphhhhhhhhphhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, fixedK, region: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, fixedK, region-scaled: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, fixedK, region-scaled: 56 of 407 identical, 358 of 407 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     46 PGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGIS 105
+                 |        |   |         |        |            ||   |       
+  target   870 MPGLGMVPPPPPPLPGMTVPTLPSTAIPQPPPLQGTEMLPPPPPPLPGAGIPPPPPLPGA 929
+  hp        46 hhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhp
+               ||||||||||||||||| || ||  |||||||| |  |||||||||||||||||||||| 
+  hp       870 hhhhhhhhhhhhhhhhhphhphhpphhhphhhhphpphhhhhhhhhhhhhhhhhhhhhhh
+
+  query    106 PRPGVPAAACGVGARKYGVAAFAAKAPGALGGPGGPRPYGLGVPGVPGVPGVPGAKYGGG 165
+                    |                |   |  | | | | |  |   | |  |  |||     
+  target   930 GILPLPPLPGAGIPPPPPLPGAAIPPPPPLPGAGIPLPPPLPGAGIPPPPPLPGAGIPPP 989
+  hp       106 hphhhhhhhphhhhpphhhhhhhhphhhhhhhhhhhphhhhhhhhhhhhhhhhhhphhhh
+               | ||||||| ||||  |||||||| ||||||||||| |||||||||||||||||| ||||
+  hp       930 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    166 VAQAAAAKAAGVLGVGRVPGYPGVGAAAYGVGVGVGGKAAVPFGIGVPGVFPGPGGGLGA 225
+                    |         |     |     |          |  |     ||    |   |  
+  target   990 PPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPG 1049
+  hp       166 hhphhhhphhhhhhhhphhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhh
+               || |||| |||||||| |||||||||||||||||||| ||||||||||||||||||||||
+  hp       990 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    226 GAAKPGVLPGTPGVAGVPGYKYPGAALGVGGVRKAKAAKLLVGYPYGAKYGAPGVGVAPG 285
+                   |       |    |     |                                  | 
+  target  1050 AGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGVGIPP 1109
+  hp       226 hhhphhhhhhphhhhhhhhhphhhhhhhhhhhpphphhphhhhhhhhhphhhhhhhhhhh
+               ||| |||||| ||||||||| |||||||||||  | || ||||||||| |||||||||||
+  hp      1050 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    286 VSQFGVPGALGVVKAAAAKSAADEAAAGPVPAAAAQFGAFGGAGAGGGGAAAGTGVGIPQ 345
+                      |         |         |            |         |         
+  target  1110 PPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLP 1169
+  hp       286 hpphhhhhhhhhhphhhhpphhpphhhhhhhhhhhphhhhhhhhhhhhhhhhhphhhhhp
+               |  |||||||||| ||||  ||  ||||||||||| || |||||||||||||| ||||| 
+  hp      1110 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhh
+
+  query    346 PGVGVGGVSIPIPGTGGLVGVGIPGVGAGFGVPGVPVGVGVGAGVGGVTGGLLGLGAAGA 405
+                         |  |          |       ||            |             
+  target  1170 GAGIPPPPPLPGVGIPPPPPLPGVGIPPPPPLPGAGIPPPPPLPGMGIPPAPAPPLPPPG 1229
+  hp       346 hhhhhhhhphhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhh
+               |||||||| ||||| ||||||||||||||||||||||||||||||||| |||||||||||
+  hp      1170 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    406 KAGLGAPGLGVPGAGVPGVKAKREAAAGGGLPEGVVGIPGVPAGVGG 452
+                     | | | |                         |    | | 
+  target  1230 TGIPPPPLLPVSGPPLLPQVGSSTLPTPQVCGFLPPPLPSGLFGLGM 1276
+  hp       406 phhhhhhhhhhhhhhhhhhphppphhhhhhhhphhhhhhhhhhhhhh
+               ||||||||||| ||||||  |||||| | | | |||||| |||||||
+  hp      1230 phhhhhhhhhhphhhhhhphhppphhphphphhhhhhhhphhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, fixedK, region-scaled: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, fixedK, region-length-scaled: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, fixedK, region-length-scaled: 56 of 407 identical, 358 of 407 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     46 PGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGIS 105
+                 |        |   |         |        |            ||   |       
+  target   870 MPGLGMVPPPPPPLPGMTVPTLPSTAIPQPPPLQGTEMLPPPPPPLPGAGIPPPPPLPGA 929
+  hp        46 hhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhp
+               ||||||||||||||||| || ||  |||||||| |  |||||||||||||||||||||| 
+  hp       870 hhhhhhhhhhhhhhhhhphhphhpphhhphhhhphpphhhhhhhhhhhhhhhhhhhhhhh
+
+  query    106 PRPGVPAAACGVGARKYGVAAFAAKAPGALGGPGGPRPYGLGVPGVPGVPGVPGAKYGGG 165
+                    |                |   |  | | | | |  |   | |  |  |||     
+  target   930 GILPLPPLPGAGIPPPPPLPGAAIPPPPPLPGAGIPLPPPLPGAGIPPPPPLPGAGIPPP 989
+  hp       106 hphhhhhhhphhhhpphhhhhhhhphhhhhhhhhhhphhhhhhhhhhhhhhhhhhphhhh
+               | ||||||| ||||  |||||||| ||||||||||| |||||||||||||||||| ||||
+  hp       930 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    166 VAQAAAAKAAGVLGVGRVPGYPGVGAAAYGVGVGVGGKAAVPFGIGVPGVFPGPGGGLGA 225
+                    |         |     |     |          |  |     ||    |   |  
+  target   990 PPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPG 1049
+  hp       166 hhphhhhphhhhhhhhphhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhh
+               || |||| |||||||| |||||||||||||||||||| ||||||||||||||||||||||
+  hp       990 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    226 GAAKPGVLPGTPGVAGVPGYKYPGAALGVGGVRKAKAAKLLVGYPYGAKYGAPGVGVAPG 285
+                   |       |    |     |                                  | 
+  target  1050 AGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGVGIPP 1109
+  hp       226 hhhphhhhhhphhhhhhhhhphhhhhhhhhhhpphphhphhhhhhhhhphhhhhhhhhhh
+               ||| |||||| ||||||||| |||||||||||  | || ||||||||| |||||||||||
+  hp      1050 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    286 VSQFGVPGALGVVKAAAAKSAADEAAAGPVPAAAAQFGAFGGAGAGGGGAAAGTGVGIPQ 345
+                      |         |         |            |         |         
+  target  1110 PPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLP 1169
+  hp       286 hpphhhhhhhhhhphhhhpphhpphhhhhhhhhhhphhhhhhhhhhhhhhhhhphhhhhp
+               |  |||||||||| ||||  ||  ||||||||||| || |||||||||||||| ||||| 
+  hp      1110 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhh
+
+  query    346 PGVGVGGVSIPIPGTGGLVGVGIPGVGAGFGVPGVPVGVGVGAGVGGVTGGLLGLGAAGA 405
+                         |  |          |       ||            |             
+  target  1170 GAGIPPPPPLPGVGIPPPPPLPGVGIPPPPPLPGAGIPPPPPLPGMGIPPAPAPPLPPPG 1229
+  hp       346 hhhhhhhhphhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhh
+               |||||||| ||||| ||||||||||||||||||||||||||||||||| |||||||||||
+  hp      1170 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    406 KAGLGAPGLGVPGAGVPGVKAKREAAAGGGLPEGVVGIPGVPAGVGG 452
+                     | | | |                         |    | | 
+  target  1230 TGIPPPPLLPVSGPPLLPQVGSSTLPTPQVCGFLPPPLPSGLFGLGM 1276
+  hp       406 phhhhhhhhhhhhhhhhhhphppphhhhhhhhphhhhhhhhhhhhhh
+               ||||||||||| ||||||  |||||| | | | |||||| |||||||
+  hp      1230 phhhhhhhhhhphhhhhhphhppphhphphphhhhhhhhphhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, fixedK, region-length-scaled: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, ownfit, pair: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, ownfit, pair: 56 of 407 identical, 358 of 407 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     46 PGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGIS 105
+                 |        |   |         |        |            ||   |       
+  target   870 MPGLGMVPPPPPPLPGMTVPTLPSTAIPQPPPLQGTEMLPPPPPPLPGAGIPPPPPLPGA 929
+  hp        46 hhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhp
+               ||||||||||||||||| || ||  |||||||| |  |||||||||||||||||||||| 
+  hp       870 hhhhhhhhhhhhhhhhhphhphhpphhhphhhhphpphhhhhhhhhhhhhhhhhhhhhhh
+
+  query    106 PRPGVPAAACGVGARKYGVAAFAAKAPGALGGPGGPRPYGLGVPGVPGVPGVPGAKYGGG 165
+                    |                |   |  | | | | |  |   | |  |  |||     
+  target   930 GILPLPPLPGAGIPPPPPLPGAAIPPPPPLPGAGIPLPPPLPGAGIPPPPPLPGAGIPPP 989
+  hp       106 hphhhhhhhphhhhpphhhhhhhhphhhhhhhhhhhphhhhhhhhhhhhhhhhhhphhhh
+               | ||||||| ||||  |||||||| ||||||||||| |||||||||||||||||| ||||
+  hp       930 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    166 VAQAAAAKAAGVLGVGRVPGYPGVGAAAYGVGVGVGGKAAVPFGIGVPGVFPGPGGGLGA 225
+                    |         |     |     |          |  |     ||    |   |  
+  target   990 PPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPG 1049
+  hp       166 hhphhhhphhhhhhhhphhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhh
+               || |||| |||||||| |||||||||||||||||||| ||||||||||||||||||||||
+  hp       990 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    226 GAAKPGVLPGTPGVAGVPGYKYPGAALGVGGVRKAKAAKLLVGYPYGAKYGAPGVGVAPG 285
+                   |       |    |     |                                  | 
+  target  1050 AGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGVGIPP 1109
+  hp       226 hhhphhhhhhphhhhhhhhhphhhhhhhhhhhpphphhphhhhhhhhhphhhhhhhhhhh
+               ||| |||||| ||||||||| |||||||||||  | || ||||||||| |||||||||||
+  hp      1050 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    286 VSQFGVPGALGVVKAAAAKSAADEAAAGPVPAAAAQFGAFGGAGAGGGGAAAGTGVGIPQ 345
+                      |         |         |            |         |         
+  target  1110 PPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLP 1169
+  hp       286 hpphhhhhhhhhhphhhhpphhpphhhhhhhhhhhphhhhhhhhhhhhhhhhhphhhhhp
+               |  |||||||||| ||||  ||  ||||||||||| || |||||||||||||| ||||| 
+  hp      1110 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhh
+
+  query    346 PGVGVGGVSIPIPGTGGLVGVGIPGVGAGFGVPGVPVGVGVGAGVGGVTGGLLGLGAAGA 405
+                         |  |          |       ||            |             
+  target  1170 GAGIPPPPPLPGVGIPPPPPLPGVGIPPPPPLPGAGIPPPPPLPGMGIPPAPAPPLPPPG 1229
+  hp       346 hhhhhhhhphhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhh
+               |||||||| ||||| ||||||||||||||||||||||||||||||||| |||||||||||
+  hp      1170 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    406 KAGLGAPGLGVPGAGVPGVKAKREAAAGGGLPEGVVGIPGVPAGVGG 452
+                     | | | |                         |    | | 
+  target  1230 TGIPPPPLLPVSGPPLLPQVGSSTLPTPQVCGFLPPPLPSGLFGLGM 1276
+  hp       406 phhhhhhhhhhhhhhhhhhphppphhhhhhhhphhhhhhhhhhhhhh
+               ||||||||||| ||||||  |||||| | | | |||||| |||||||
+  hp      1230 phhhhhhhhhhphhhhhhphhppphhphphphhhhhhhhphhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, ownfit, pair: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, ownfit, region: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, ownfit, region: 56 of 407 identical, 358 of 407 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     46 PGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGIS 105
+                 |        |   |         |        |            ||   |       
+  target   870 MPGLGMVPPPPPPLPGMTVPTLPSTAIPQPPPLQGTEMLPPPPPPLPGAGIPPPPPLPGA 929
+  hp        46 hhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhp
+               ||||||||||||||||| || ||  |||||||| |  |||||||||||||||||||||| 
+  hp       870 hhhhhhhhhhhhhhhhhphhphhpphhhphhhhphpphhhhhhhhhhhhhhhhhhhhhhh
+
+  query    106 PRPGVPAAACGVGARKYGVAAFAAKAPGALGGPGGPRPYGLGVPGVPGVPGVPGAKYGGG 165
+                    |                |   |  | | | | |  |   | |  |  |||     
+  target   930 GILPLPPLPGAGIPPPPPLPGAAIPPPPPLPGAGIPLPPPLPGAGIPPPPPLPGAGIPPP 989
+  hp       106 hphhhhhhhphhhhpphhhhhhhhphhhhhhhhhhhphhhhhhhhhhhhhhhhhhphhhh
+               | ||||||| ||||  |||||||| ||||||||||| |||||||||||||||||| ||||
+  hp       930 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    166 VAQAAAAKAAGVLGVGRVPGYPGVGAAAYGVGVGVGGKAAVPFGIGVPGVFPGPGGGLGA 225
+                    |         |     |     |          |  |     ||    |   |  
+  target   990 PPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPG 1049
+  hp       166 hhphhhhphhhhhhhhphhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhh
+               || |||| |||||||| |||||||||||||||||||| ||||||||||||||||||||||
+  hp       990 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    226 GAAKPGVLPGTPGVAGVPGYKYPGAALGVGGVRKAKAAKLLVGYPYGAKYGAPGVGVAPG 285
+                   |       |    |     |                                  | 
+  target  1050 AGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGVGIPP 1109
+  hp       226 hhhphhhhhhphhhhhhhhhphhhhhhhhhhhpphphhphhhhhhhhhphhhhhhhhhhh
+               ||| |||||| ||||||||| |||||||||||  | || ||||||||| |||||||||||
+  hp      1050 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    286 VSQFGVPGALGVVKAAAAKSAADEAAAGPVPAAAAQFGAFGGAGAGGGGAAAGTGVGIPQ 345
+                      |         |         |            |         |         
+  target  1110 PPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLP 1169
+  hp       286 hpphhhhhhhhhhphhhhpphhpphhhhhhhhhhhphhhhhhhhhhhhhhhhhphhhhhp
+               |  |||||||||| ||||  ||  ||||||||||| || |||||||||||||| ||||| 
+  hp      1110 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhh
+
+  query    346 PGVGVGGVSIPIPGTGGLVGVGIPGVGAGFGVPGVPVGVGVGAGVGGVTGGLLGLGAAGA 405
+                         |  |          |       ||            |             
+  target  1170 GAGIPPPPPLPGVGIPPPPPLPGVGIPPPPPLPGAGIPPPPPLPGMGIPPAPAPPLPPPG 1229
+  hp       346 hhhhhhhhphhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhh
+               |||||||| ||||| ||||||||||||||||||||||||||||||||| |||||||||||
+  hp      1170 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    406 KAGLGAPGLGVPGAGVPGVKAKREAAAGGGLPEGVVGIPGVPAGVGG 452
+                     | | | |                         |    | | 
+  target  1230 TGIPPPPLLPVSGPPLLPQVGSSTLPTPQVCGFLPPPLPSGLFGLGM 1276
+  hp       406 phhhhhhhhhhhhhhhhhhphppphhhhhhhhphhhhhhhhhhhhhh
+               ||||||||||| ||||||  |||||| | | | |||||| |||||||
+  hp      1230 phhhhhhhhhhphhhhhhphhppphhphphphhhhhhhhphhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, ownfit, region: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, ownfit, region-scaled: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, ownfit, region-scaled: 56 of 407 identical, 358 of 407 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     46 PGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGIS 105
+                 |        |   |         |        |            ||   |       
+  target   870 MPGLGMVPPPPPPLPGMTVPTLPSTAIPQPPPLQGTEMLPPPPPPLPGAGIPPPPPLPGA 929
+  hp        46 hhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhp
+               ||||||||||||||||| || ||  |||||||| |  |||||||||||||||||||||| 
+  hp       870 hhhhhhhhhhhhhhhhhphhphhpphhhphhhhphpphhhhhhhhhhhhhhhhhhhhhhh
+
+  query    106 PRPGVPAAACGVGARKYGVAAFAAKAPGALGGPGGPRPYGLGVPGVPGVPGVPGAKYGGG 165
+                    |                |   |  | | | | |  |   | |  |  |||     
+  target   930 GILPLPPLPGAGIPPPPPLPGAAIPPPPPLPGAGIPLPPPLPGAGIPPPPPLPGAGIPPP 989
+  hp       106 hphhhhhhhphhhhpphhhhhhhhphhhhhhhhhhhphhhhhhhhhhhhhhhhhhphhhh
+               | ||||||| ||||  |||||||| ||||||||||| |||||||||||||||||| ||||
+  hp       930 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    166 VAQAAAAKAAGVLGVGRVPGYPGVGAAAYGVGVGVGGKAAVPFGIGVPGVFPGPGGGLGA 225
+                    |         |     |     |          |  |     ||    |   |  
+  target   990 PPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPG 1049
+  hp       166 hhphhhhphhhhhhhhphhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhh
+               || |||| |||||||| |||||||||||||||||||| ||||||||||||||||||||||
+  hp       990 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    226 GAAKPGVLPGTPGVAGVPGYKYPGAALGVGGVRKAKAAKLLVGYPYGAKYGAPGVGVAPG 285
+                   |       |    |     |                                  | 
+  target  1050 AGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGVGIPP 1109
+  hp       226 hhhphhhhhhphhhhhhhhhphhhhhhhhhhhpphphhphhhhhhhhhphhhhhhhhhhh
+               ||| |||||| ||||||||| |||||||||||  | || ||||||||| |||||||||||
+  hp      1050 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    286 VSQFGVPGALGVVKAAAAKSAADEAAAGPVPAAAAQFGAFGGAGAGGGGAAAGTGVGIPQ 345
+                      |         |         |            |         |         
+  target  1110 PPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLP 1169
+  hp       286 hpphhhhhhhhhhphhhhpphhpphhhhhhhhhhhphhhhhhhhhhhhhhhhhphhhhhp
+               |  |||||||||| ||||  ||  ||||||||||| || |||||||||||||| ||||| 
+  hp      1110 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhh
+
+  query    346 PGVGVGGVSIPIPGTGGLVGVGIPGVGAGFGVPGVPVGVGVGAGVGGVTGGLLGLGAAGA 405
+                         |  |          |       ||            |             
+  target  1170 GAGIPPPPPLPGVGIPPPPPLPGVGIPPPPPLPGAGIPPPPPLPGMGIPPAPAPPLPPPG 1229
+  hp       346 hhhhhhhhphhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhh
+               |||||||| ||||| ||||||||||||||||||||||||||||||||| |||||||||||
+  hp      1170 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    406 KAGLGAPGLGVPGAGVPGVKAKREAAAGGGLPEGVVGIPGVPAGVGG 452
+                     | | | |                         |    | | 
+  target  1230 TGIPPPPLLPVSGPPLLPQVGSSTLPTPQVCGFLPPPLPSGLFGLGM 1276
+  hp       406 phhhhhhhhhhhhhhhhhhphppphhhhhhhhphhhhhhhhhhhhhh
+               ||||||||||| ||||||  |||||| | | | |||||| |||||||
+  hp      1230 phhhhhhhhhhphhhhhhphhppphhphphphhhhhhhhphhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, ownfit, region-scaled: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, ownfit, region-length-scaled: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, ownfit, region-length-scaled: 56 of 407 identical, 358 of 407 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     46 PGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGIS 105
+                 |        |   |         |        |            ||   |       
+  target   870 MPGLGMVPPPPPPLPGMTVPTLPSTAIPQPPPLQGTEMLPPPPPPLPGAGIPPPPPLPGA 929
+  hp        46 hhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhp
+               ||||||||||||||||| || ||  |||||||| |  |||||||||||||||||||||| 
+  hp       870 hhhhhhhhhhhhhhhhhphhphhpphhhphhhhphpphhhhhhhhhhhhhhhhhhhhhhh
+
+  query    106 PRPGVPAAACGVGARKYGVAAFAAKAPGALGGPGGPRPYGLGVPGVPGVPGVPGAKYGGG 165
+                    |                |   |  | | | | |  |   | |  |  |||     
+  target   930 GILPLPPLPGAGIPPPPPLPGAAIPPPPPLPGAGIPLPPPLPGAGIPPPPPLPGAGIPPP 989
+  hp       106 hphhhhhhhphhhhpphhhhhhhhphhhhhhhhhhhphhhhhhhhhhhhhhhhhhphhhh
+               | ||||||| ||||  |||||||| ||||||||||| |||||||||||||||||| ||||
+  hp       930 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    166 VAQAAAAKAAGVLGVGRVPGYPGVGAAAYGVGVGVGGKAAVPFGIGVPGVFPGPGGGLGA 225
+                    |         |     |     |          |  |     ||    |   |  
+  target   990 PPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPG 1049
+  hp       166 hhphhhhphhhhhhhhphhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhh
+               || |||| |||||||| |||||||||||||||||||| ||||||||||||||||||||||
+  hp       990 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    226 GAAKPGVLPGTPGVAGVPGYKYPGAALGVGGVRKAKAAKLLVGYPYGAKYGAPGVGVAPG 285
+                   |       |    |     |                                  | 
+  target  1050 AGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPGVGIPP 1109
+  hp       226 hhhphhhhhhphhhhhhhhhphhhhhhhhhhhpphphhphhhhhhhhhphhhhhhhhhhh
+               ||| |||||| ||||||||| |||||||||||  | || ||||||||| |||||||||||
+  hp      1050 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    286 VSQFGVPGALGVVKAAAAKSAADEAAAGPVPAAAAQFGAFGGAGAGGGGAAAGTGVGIPQ 345
+                      |         |         |            |         |         
+  target  1110 PPPLPGAGIPPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLP 1169
+  hp       286 hpphhhhhhhhhhphhhhpphhpphhhhhhhhhhhphhhhhhhhhhhhhhhhhphhhhhp
+               |  |||||||||| ||||  ||  ||||||||||| || |||||||||||||| ||||| 
+  hp      1110 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhh
+
+  query    346 PGVGVGGVSIPIPGTGGLVGVGIPGVGAGFGVPGVPVGVGVGAGVGGVTGGLLGLGAAGA 405
+                         |  |          |       ||            |             
+  target  1170 GAGIPPPPPLPGVGIPPPPPLPGVGIPPPPPLPGAGIPPPPPLPGMGIPPAPAPPLPPPG 1229
+  hp       346 hhhhhhhhphhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhh
+               |||||||| ||||| ||||||||||||||||||||||||||||||||| |||||||||||
+  hp      1170 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+  query    406 KAGLGAPGLGVPGAGVPGVKAKREAAAGGGLPEGVVGIPGVPAGVGG 452
+                     | | | |                         |    | | 
+  target  1230 TGIPPPPLLPVSGPPLLPQVGSSTLPTPQVCGFLPPPLPSGLFGLGM 1276
+  hp       406 phhhhhhhhhhhhhhhhhhphppphhhhhhhhphhhhhhhhhhhhhh
+               ||||||||||| ||||||  |||||| | | | |||||| |||||||
+  hp      1230 phhhhhhhhhhphhhhhhphhppphhphphphhhhhhhhphhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, ownfit, region-length-scaled: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, exact, pair: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, exact, pair: 10 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     45 FPGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGI 104
+                |   |||||  |                        |  ||                  
+  target  1119 PPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLPGAGIPPPPP 1178
+  hp        45 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp      1119 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, exact, pair: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, exact, region: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, exact, region: 10 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     45 FPGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGI 104
+                |   |||||  |                        |  ||                  
+  target  1119 PPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLPGAGIPPPPP 1178
+  hp        45 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp      1119 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, exact, region: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, exact, region-scaled: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, exact, region-scaled: 10 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     45 FPGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGI 104
+                |   |||||  |                        |  ||                  
+  target  1119 PPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLPGAGIPPPPP 1178
+  hp        45 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp      1119 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, exact, region-scaled: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+
+DSPP decoy x TBC1D10B, exact, region-length-scaled: 2 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query   1058 ITDSDSQRESDSSDSNSSDSDSSESNSSDDSSDSDSDSDSSSDSDSSSDSSDSSSDSTIQ 1117
+                                      |                                   |
+  target   716 GSSKETRKQEKERQKQEKERQKQEKEREKERQKQEKEREKQEKEREKQEKERQKQEKKAQ 775
+  hp      1058 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp       716 hppppppppppppppppppppppppppppppppppppppppppppppppppppppppphp
+
+elastin decoy x FMN2, exact, region-length-scaled: 10 of 60 identical, 60 of 60 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query     45 FPGGVLPGAGAAPGGLGVLGVVGAAAAAADAAGGFGLPGAGAAGLLGVGAAAGPGLGVGI 104
+                |   |||||  |                        |  ||                  
+  target  1119 PPPPPLPGAGIPPPPPLPGAGIPPPPPLPRVGIPPPPPLPGAGIPPPPPLPGAGIPPPPP 1178
+  hp        45 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+               ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+  hp      1119 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhphhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+
+A0A0G2JKW9 decoy x SRSF11, exact, region-length-scaled: 2 of 33 identical, 33 of 33 same class (h: AFGILMPVWY, p: CDEHKNQRST)
+  query      4 PPPGLAPPSPPPGEKPKWVEPLGWLQGGGPPGV 36
+                               |    |           
+  target   104 ALIVVPYAEGVIPDEAKALSLLAPANAVAGLLP 136
+  hp         4 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
+               |||||||||||||||||||||||||||||||||
+  hp       104 hhhhhhhhphhhhpphphhphhhhhphhhhhhh
