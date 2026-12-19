@@ -310,7 +310,7 @@ process kmerseekSearch {
         --threshold ${params.threshold} --min-shared-kmers ${params.min_shared_kmers} \\
         --max-query-pvalue ${params.max_query_pvalue} --min-region-score ${params.min_region_score} \\
         2> ${slug}.log \\
-      | tee ${capture} >(wc -l > raw_rows.txt) \\
+      | tee ${capture} >(tail -n +2 | wc -l > raw_rows.txt) \\
       | awk -F, -v domains=${domains} -f ${compact_awk} \\
       | gzip -c > ${slug}.transfers.tsv.gz
     status=(\${PIPESTATUS[@]})
