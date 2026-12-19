@@ -1090,8 +1090,10 @@ def penaltyString = { double c ->
     s.replaceAll(/0+$/, '').replaceAll(/\.$/, '')
 }
 
-// The mismatch penalty C for one alphabet, as a string, or '' when extension is off or the
-// alphabet has no measured kappa.
+// The mismatch penalty C for one alphabet, as a string. '' when extension is off. An alphabet
+// with no measured kappa gets params.kmerseek_unmeasured_penalty, which is '' unless a run
+// sets it; a set value also gives an unmeasured alphabet that ran exact-only before, such as
+// funcgroups8, a C arm.
 params.kmerseek_unmeasured_penalty = ''
 def extendPenalty = { label ->
     if (!params.kmerseek_extend) return ''
