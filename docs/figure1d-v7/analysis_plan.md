@@ -171,3 +171,12 @@ region-length and low-complexity tables.
   1,000 regions were searched in it (`MIN_REGIONS` in `plot_composition.py`); the tables keep
   every bin with its count. Display only; no number in the tables changes.
 - Results of the composition-rule study are in `docs/figure1d-v7/composition-rules.md`.
+
+### 2026-12-19: composition-rule figure, row c draws zero bins in a strip below the log axis
+
+- Row c had a symlog axis, which drew bins with 0 chance hits at a "0" tick on what reads as a
+  log axis: in effect a pseudocount. Rates above 0 now go on a plain log axis, and bins with 0
+  hits go as markers in a separate strip below it, labelled "0 hits", slightly offset so the
+  four series stay visible. Lines join only neighbouring bins that both have hits. Every
+  plotted value is the exact rate. The legend says row c shows region-scaled and
+  region-length-scaled only. Display only; no table changes. Reason: coordinator review.

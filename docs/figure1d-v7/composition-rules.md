@@ -181,8 +181,9 @@ of those top queries is 0, as for all queries. The excess is not carried by a fe
 - One shuffle seed (seed 1) for the rule study; the main run has seeds 1 to 3.
 - The shuffle keeps composition but not the placement of low-complexity tracts. A control that
   shuffles only outside SEG tracts was not run.
-- Panel c shows an A / k bin only when at least 1,000 regions were searched in it; the tables
-  keep every bin.
+- Panel c shows region-scaled and region-length-scaled only. It shows an A / k bin only when at
+  least 1,000 regions were searched in it; the tables keep every bin. Rates above 0 are on a log
+  axis; bins with 0 chance hits are drawn in a separate strip below it, labelled "0 hits".
 
 ## Reproduce
 

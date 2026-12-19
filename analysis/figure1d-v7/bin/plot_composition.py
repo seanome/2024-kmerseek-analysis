@@ -26,6 +26,7 @@ from pathlib import Path
 
 import matplotlib.lines as mlines
 import matplotlib.patches as mpatches
+import matplotlib.ticker as mticker
 import numpy as np
 import polars as pl
 
@@ -119,30 +120,58 @@ def main():
             ax.set_ylabel("Chance hits per shuffled\nquery at E ≤ 1")
 
     # ---- c: per 1,000 regions searched, by A/k and SEG --------------------------------------
+    # Only region-scaled and region-length-scaled are drawn here. Rates above 0 go on a log axis;
+    # a bin with 0 chance hits goes in a strip below it, so no value is moved onto the log scale.
     for j, s in enumerate(SETTINGS):
         ax = axs[2, j]
+        strip = ax.inset_axes([0, -0.2, 1, 0.12], sharex=ax)
         sub = a_seg.filter((pl.col("query_set") == "shuffled_seed1") & (pl.col("setting") == s))
+        series = 0
         for rule in ("region-scaled", "region-length-scaled"):
             r = sub.filter(pl.col("rule") == rule)
-            if r.height == 0:
-                continue
             for masked, fill in ((True, True), (False, False)):
+                dx = (series - 1.5) * 0.1
+                series += 1
+                if r.height == 0:
+                    continue
                 rr = r.filter(pl.col("seg_bin").is_in(["(0,0.5)", ">=0.5"]) if masked else pl.col("seg_bin") == "0")
                 g = rr.group_by("a_over_k").agg(pl.col("n_regions").sum(), pl.col("n_step_le1").sum())
                 d = dict((k, (n, h)) for k, n, h in g.select("a_over_k", "n_regions", "n_step_le1").iter_rows())
-                xs, ys = [], []
+                style = dict(color=RULE_COLOUR[rule], marker="o", ms=3, mfc=RULE_COLOUR[rule] if fill else "white")
+                run_x, run_y = [], []
                 for xi, b in enumerate(A_BINS):
-                    if b in d and d[b][0] >= MIN_REGIONS:  # fewer regions: a rate per 1,000 is too coarse to show
-                        xs.append(xi)
-                        ys.append(1000 * d[b][1] / d[b][0])
-                ax.plot(xs, ys, color=RULE_COLOUR[rule], marker="o", ms=3,
-                        mfc=RULE_COLOUR[rule] if fill else "white", lw=0.8)
-        ax.set_yscale("symlog", linthresh=0.01)
+                    if b not in d or d[b][0] < MIN_REGIONS:  # fewer regions: a rate per 1,000 is too coarse
+                        hits = None
+                    else:
+                        hits = d[b][1]
+                    if hits:
+                        run_x.append(xi)
+                        run_y.append(1000 * hits / d[b][0])
+                        continue
+                    if run_x:  # a line joins only neighbouring bins that both have hits
+                        ax.plot(run_x, run_y, lw=0.8, **style)
+                    run_x, run_y = [], []
+                    if hits == 0:
+                        strip.plot(xi + dx, 0, ls="none", **style)
+                if run_x:
+                    ax.plot(run_x, run_y, lw=0.8, **style)
+        ax.set_yscale("log")
+        lo, hi = ax.get_ylim()
+        subs = (1.0, 2.0, 5.0) if math.log10(hi / lo) < 1.5 else (1.0,)  # short range: label 2 and 5 too
+        ax.yaxis.set_major_locator(mticker.LogLocator(base=10, subs=subs))
+        ax.yaxis.set_minor_formatter(mticker.NullFormatter())
         ax.yaxis.set_major_formatter(lambda v, _: f"{v:g}")
-        ax.set_xticks(range(len(A_BINS)), A_LABELS)
-        ax.set_xlabel("Agreeing positions A / k")
+        ax.tick_params(axis="x", labelbottom=False)
+        ax.set_xticks(range(len(A_BINS)))
+        ax.set_xlim(-0.5, len(A_BINS) - 0.5)
+        strip.set_ylim(-1, 1)
+        strip.set_yticks([0], ["0 hits"])
+        strip.set_xticks(range(len(A_BINS)), A_LABELS)
+        strip.spines["top"].set_visible(False)
+        strip.spines["right"].set_visible(False)
+        strip.set_xlabel("Agreeing positions A / k")
         if j == 0:
-            ax.set_ylabel("Chance hits at E ≤ 1 per\n1,000 regions searched")
+            ax.set_ylabel("Chance hits per 1,000\nregions, E ≤ 1")
 
     # ---- d: notebook 344 decoys, and matched burden ------------------------------------------
     for j, (case, title) in enumerate(CASES):
@@ -189,7 +218,8 @@ def main():
     rule_h = [mlines.Line2D([], [], color=RULE_COLOUR[r], label=f"Pr(same) rule: {r}") for r in RULES]
     e1 = [mlines.Line2D([], [], color="#000000", marker="o", ls="none", ms=3, label="a: nominal E = 1")]
     seg_h = [mpatches.Patch(facecolor=SEG_COLOUR[k], edgecolor="#555555", label=f"b: {SEG_LABEL[k]}") for k in SEG_COLOUR]
-    c_h = [mlines.Line2D([], [], color="#555555", marker="o", ms=3, label="c: SEG masks part of the region"),
+    c_h = [mlines.Line2D([], [], ls="none", label="c: region-scaled and region-length-scaled only"),
+           mlines.Line2D([], [], color="#555555", marker="o", ms=3, label="c: SEG masks part of the region"),
            mlines.Line2D([], [], color="#555555", marker="o", ms=3, mfc="white", label="c: SEG masks none of it (bins of ≥ 1,000 regions)")]
     d_h = [mlines.Line2D([], [], color=c, marker=m, ls="none", ms=3.5, label=f"d: {lab}") for c, m, lab in SCORE_STYLE.values()]
     d_h.append(mlines.Line2D([], [], color="#999999", marker="x", ls="none", ms=3, label="d: no Karlin-Altschul E-value for this region"))
