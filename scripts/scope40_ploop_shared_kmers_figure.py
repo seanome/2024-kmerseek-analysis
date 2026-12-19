@@ -40,17 +40,18 @@ ELSEWHERE = "Motif in both proteins, shared k-mers elsewhere"
 NO_MOTIF = "Motif pattern not found in one or both proteins"
 
 
-def pair_counts(summary):
+def pair_counts(summary, expected=(625, 68, 151)):
     both = pl.col("q_walker_a_start").is_not_null() & pl.col("t_walker_a_start").is_not_null()
     on_motif = summary.filter(pl.col("shared_kmer_on_walker_a_in_both")).height
     elsewhere = summary.filter(both & ~pl.col("shared_kmer_on_walker_a_in_both")).height
     no_motif = summary.filter(~both).height
-    assert (on_motif, elsewhere, no_motif) == (625, 68, 151), (on_motif, elsewhere, no_motif)
-    assert on_motif + elsewhere + no_motif == summary.height == 844
+    if expected is not None:
+        assert (on_motif, elsewhere, no_motif) == expected
+    assert on_motif + elsewhere + no_motif == summary.height
     return {ON_MOTIF: on_motif, ELSEWHERE: elsewhere, NO_MOTIF: no_motif}
 
 
-def draw(summary, kmers):
+def draw(summary, kmers, expected=(625, 68, 151), example_reference=None):
     import matplotlib.pyplot as plt
     from matplotlib.colors import to_rgb
     from matplotlib.lines import Line2D
@@ -69,7 +70,7 @@ def draw(summary, kmers):
     ax_c = bottom.subplots()
 
     # a: the 844 pairs in three groups
-    counts = pair_counts(summary)
+    counts = pair_counts(summary, expected)
     left = 0
     for label, n in counts.items():
         ax_a.barh(0, n, left=left, height=0.5, color=fills[label], linewidth=0)
@@ -80,7 +81,7 @@ def draw(summary, kmers):
     ax_a.set_ylim(-1, 1)
     ax_a.set_yticks([])
     ax_a.spines["left"].set_visible(False)
-    ax_a.set_xticks([0, 200, 400, 600, 844])
+    ax_a.set_xticks([0, 200, 400, 600, 844] if expected is not None else np.linspace(0, left, 5).round().astype(int))
     ax_a.set_xlabel("P-loop pairs only kmerseek finds (n)")
     pf.panel_label(ax_a, "a", dx_pt=-10)
 
@@ -103,10 +104,16 @@ def draw(summary, kmers):
 
     # c: six pairs, each protein a line, the motif a box on it, shared k-mers above it
     rows = {(r["query"], r["target"]): r for r in summary.iter_rows(named=True)}
+    eligible = set(rows)
+    if example_reference is not None:
+        for r in example_reference.iter_rows(named=True):
+            rows.setdefault((r["query"], r["target"]), r)
     longest = max(max(rows[q, t]["q_len"], rows[q, t]["t_len"]) for q, t, _ in EXAMPLES)
     yticks, ylabels = [], []
     for i, (q, t, name) in enumerate(EXAMPLES):
         r = rows[q, t]
+        if (q, t) not in eligible:
+            ax_c.text(0, -2.7 * i + 0.65, "Original example: not a 0.6-only pair", fontsize=6)
         k = kmers.filter((pl.col("query") == q) & (pl.col("target") == t))
         for side, y in (("q", -2.7 * i), ("t", -2.7 * i - 1)):
             ax_c.plot([0, r[f"{side}_len"]], [y, y], color="black", linewidth=0.6, solid_capstyle="butt", zorder=1)

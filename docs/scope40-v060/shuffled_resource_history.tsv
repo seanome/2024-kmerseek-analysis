@@ -1,0 +1,17 @@
+setting	status	peak_rss	realtime	previous_memory	previous_time	suggested_memory_gb	suggested_time_hours
+dayhoff6.k6.c_max	COMPLETED	80.6 GB	6h 55m 23s	134.1 GB	12h	135	21
+dayhoff6.k8.c_max	COMPLETED	8.4 GB	19m 28s	13.2 GB	1h	14	1
+hp_thomas_dill2.k16.c2	COMPLETED	21 GB	43m 56s	31.8 GB	3h	32	3
+hp_thomas_dill2.k18.c2	COMPLETED	5.9 GB	11m 32s	9.2 GB	1h	10	1
+hsdm17.k4.c_max	COMPLETED	69.7 GB	4h 58m 43s	120 GB	15h	120	15
+hsdm17.k5.c_max	COMPLETED	10.8 GB	27m 43s	16.7 GB	2h	17	2
+mmseqs12.k5.c_max	COMPLETED	24.1 GB	1h 26m 38s	37.5 GB	6h	38	6
+mmseqs12.k6.c_max	COMPLETED	2 GB	4m 43s	4 GB	1h	4	1
+protein20.k4.c_max	COMPLETED	14.1 GB	36m 36s	21.3 GB	2h	22	2
+protein20.k5.c_max	COMPLETED	977.6 MB	58.4s	4 GB	1h	4	1
+sdm12.k5.c_max	COMPLETED	53.1 GB	4h 9m 32s	90.5 GB	15h	91	15
+sdm12.k7.c_max	COMPLETED	1.2 GB	2m 2s	4 GB	1h	4	1
+uniprot18.k4.c_max	COMPLETED	27.4 GB	1h 19m 18s	42 GB	8h	42	8
+uniprot18.k5.c_max	COMPLETED	1.2 GB	2m 22s	4 GB	1h	4	1
+wass14.k4.c_max	COMPLETED	63.7 GB	4h 1m 19s	105.8 GB	10h	106	13
+wwmj5.k9.c_max	COMPLETED	2.1 GB	4m 30s	4.3 GB	1h	5	1

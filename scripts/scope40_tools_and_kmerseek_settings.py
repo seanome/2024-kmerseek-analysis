@@ -42,6 +42,7 @@ from figure_utils import ALPHABET_SIZE_GROUPS, alphabet_size, alphabet_size_grou
 
 TABLE = REPO / "tables" / "scope40_tools_and_kmerseek_settings.tsv"
 FIGURE = REPO / "figures" / "scope40_tools_and_kmerseek_settings"
+VERSION = "0.5.0"
 LEVELS = ["family", "superfamily", "fold"]
 # display name, input, per-query file, the paper's own file
 TOOLS = [
@@ -88,7 +89,7 @@ def collect(tools_dir, kmerseek_tsv, paper_dir):
     assert k.select("alphabet", "ksize", "setting", "level").is_unique().all()
     assert (k["n_queries_ref"] == 5713).all()
     for r in k.sort("alphabet", "ksize", "setting", "level").iter_rows(named=True):
-        rows.append(dict(kind="kmerseek 0.5.0", name="kmerseek", input="sequence", alphabet=r["alphabet"],
+        rows.append(dict(kind=f"kmerseek {VERSION}", name="kmerseek", input="sequence", alphabet=r["alphabet"],
                          ksize=r["ksize"], setting=r["setting"], ranked_by=r["score"], level=r["level"],
                          n_queries=5713, sensitivity=r["auc_ref_db"], paper_file=None))
     out = pl.DataFrame(rows, schema_overrides={"alphabet": pl.Utf8, "ksize": pl.Int64, "setting": pl.Utf8,
@@ -106,7 +107,7 @@ def draw(t, sort_level):
     # one colour per alphabet size group, smallest alphabets first
     group_colour = [pf.OKABE_ITO[c] for c in ("orange", "bluish_green", "blue", "reddish_purple")]
     colour = lambda a: group_colour[alphabet_size_group(a)]  # noqa: E731
-    km = t.filter(pl.col("kind") == "kmerseek 0.5.0")
+    km = t.filter(pl.col("kind") == f"kmerseek {VERSION}")
     tools = t.filter(pl.col("kind") == "other tool")
     # rows from best to worst at the level sorted by: a tool by its score, an alphabet by its best search
     tv = dict(tools.filter(pl.col("level") == sort_level).select("name", "sensitivity").iter_rows())
@@ -145,7 +146,7 @@ def draw(t, sort_level):
     labels = [f"{a} ({alphabet_size(a)})" for a in pos] + [f"{n} ({kinds[n]})" for n in tool_pos]
     axs[0].set_yticks(ticks, labels)
     axs[0].set_ylim(-0.7, max(tool_pos.values()) + 0.7)
-    axs[0].set_ylabel(f"Other tool (input) or kmerseek 0.5.0 alphabet (letters),\nbest at {sort_level} level on top")
+    axs[0].set_ylabel(f"Other tool (input) or kmerseek {VERSION} alphabet (letters),\nbest at {sort_level} level on top")
     axs[LEVELS.index(sort_level)].set_title("rows sorted by this panel", fontsize=6, loc="right")
     handles = [
         Line2D([], [], marker="D", color="black", linestyle="", markersize=3, label="Other tool, rerun here"),
@@ -178,7 +179,7 @@ def main():
         draw(t, sort_level)
     tl = t.filter(pl.col("kind") == "other tool").pivot(on="level", index="name", values="sensitivity")
     print(tl)
-    km = t.filter(pl.col("kind") == "kmerseek 0.5.0")
+    km = t.filter(pl.col("kind") == f"kmerseek {VERSION}")
     for lv in LEVELS:
         print(lv, km.filter(pl.col("level") == lv).sort("sensitivity", descending=True)
               .select("alphabet", "ksize", "setting", "sensitivity").head(3).rows())
