@@ -311,6 +311,11 @@ def ALL_ENCODINGS = [
 // k=6 would be 16.4 bits, under the 17.9-bit floor, which is the regime that OOM-killed
 // protein20 at k=4.
 def EXTRA_ENCODINGS = [
+    ['cys2', 'cys2', 12, 28],
+    ['massspec18', 'massspec18', 5, 9],
+    ['aro_hyd_arg_chg_pol5', 'aro_hyd_arg_chg_pol5', 10, 17],
+    ['aro_hyd_chg_pol4', 'aro_hyd_chg_pol4', 10, 18],
+    ['hp_pbotc_1st_ed_hpc3', 'hp_pbotc_1st_ed_hpc3', 17, 31],
     ['polarity4', 'polarity4', 10, 19],                     // 1.787 bits/sym, 10 ksizes
     ['funcgroups8', 'funcgroups8', 7, 16],                  // 2.727 bits/sym, 10 ksizes
 ]
@@ -1085,10 +1090,14 @@ def penaltyString = { double c ->
     s.replaceAll(/0+$/, '').replaceAll(/\.$/, '')
 }
 
-// The mismatch penalty C for one alphabet, as a string, or '' when extension is off or the
-// alphabet has no measured kappa.
+// The mismatch penalty C for one alphabet, as a string. '' when extension is off. An alphabet
+// with no measured kappa gets params.kmerseek_unmeasured_penalty, which is '' unless a run
+// sets it; a set value also gives an unmeasured alphabet that ran exact-only before, such as
+// funcgroups8, a C arm.
+params.kmerseek_unmeasured_penalty = ''
 def extendPenalty = { label ->
-    if (!params.kmerseek_extend || !KAPPA.containsKey(label)) return ''
+    if (!params.kmerseek_extend) return ''
+    if (!KAPPA.containsKey(label)) return params.kmerseek_unmeasured_penalty.toString()
     double kappa = KAPPA[label]
     int n = alphabetClasses(label)
     penaltyString(-Math.log(1.0d - kappa) / Math.log(1.0d + kappa * n - kappa))
@@ -4418,7 +4427,7 @@ workflow {
         // doubles the sweep, and it is the point: whether dropping low-complexity k-mers
         // helps is alphabet-dependent, so it has to be measured rather than chosen.
         combos = combos.collectMany { cli_flag, label, k ->
-            LC_TOGGLE.collect { lc -> tuple(cli_flag, label, k, lc) }
+            (label == 'cys2' ? [true] : LC_TOGGLE).collect { lc -> tuple(cli_flag, label, k, lc) }
         }
 
         // Every combo becomes one kmerseekIndex store entry per species, named

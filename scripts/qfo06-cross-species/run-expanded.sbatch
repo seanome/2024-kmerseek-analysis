@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=qfo06-cross-79
+#SBATCH --job-name=qfo06-shared-224
 #SBATCH --partition=hns
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=384G
@@ -9,6 +9,7 @@ repo=${SLURM_SUBMIT_DIR:?}
 out=${1:?Pilot output directory required}
 base="$SCRATCH/2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark/data"
 module load devel python/3.12.1 biology nextflow/25.04.7
+python3 "$repo/scripts/benchmark_grid.py" --check
 export NXF_OPTS='-Xms512m -Xmx4g -XX:ActiveProcessorCount=2'
 export TMPDIR="${L_SCRATCH_JOB:?}"
 export POLARS_MAX_THREADS=2
@@ -18,7 +19,7 @@ if [[ -f "$out/mouse_vs_human/region-retention-prepared.json" ]]; then
     echo 'This run has prepared or completed region cleanup; inspect its saved retention records before resuming.' >&2
     exit 1
 fi
-combos=$(python3 -c 'import json,sys; print(",".join(f"{a}:{k}" for a,k in json.load(open(sys.argv[1]))))' "$repo/scripts/qfo06-cross-species/settings79.json")
+combos=$(python3 -c 'import json,sys; print(",".join(f"{a}:{k}" for a,k in json.load(open(sys.argv[1]))))' "$repo/scripts/qfo06-cross-species/settings_scope.json")
 # A failed retry must never retain a previous PASS marker.
 command rm -f "$out/validation.status"
 for pair in mouse_vs_human; do
@@ -42,7 +43,7 @@ for pair in mouse:human; do
       -c "$repo/scripts/qfo06-cross-species/expanded.config" -resume \
       --cross_species true --query_species "$query" --target_species "$target" \
       --kmerseek_image docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2 \
-      --kmerseek_combos "$combos" --kmerseek_extend true \
+      --kmerseek_combos "$combos" --kmerseek_extend true --kmerseek_unmeasured_penalty 2 \
       --skip_baselines true --skip_multiqc true --skip_metapredict true \
       --run_hmmscan false --swissprot_dat "$out/NO_SWISSPROT" \
       --qfo_dir "$base/qfo" --annotations "$base/annotations" --structures "$out/NO_STRUCTURES" \
@@ -54,7 +55,7 @@ for pair in mouse:human; do
     apptainer exec --bind "$SCRATCH:$SCRATCH" \
       "$SCRATCH/apptainer-cache/docker.io-olgabot-kmerseek@sha256-f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2.img" \
       python3 "$repo/scripts/qfo06-cross-species/check_pair.py" "$launch" "$query" "$target" \
-      --settings-json "$repo/scripts/qfo06-cross-species/settings79.json"
+      --settings-json "$repo/scripts/qfo06-cross-species/settings_scope.json"
     apptainer exec --bind "$SCRATCH:$SCRATCH" \
       "$SCRATCH/apptainer-cache/docker.io-olgabot-kmerseek@sha256-f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2.img" \
       python3 "$repo/scripts/qfo06-cross-species/discard_regions.py" "$launch"

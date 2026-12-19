@@ -43,7 +43,7 @@ def run_nf(plan,launch,query,target,settings,index_root,meta,entry=None):
     command=[NF,'run',str(Path(plan['repo'])/'nextflow-runs/qfo-pfam-region-benchmark/main.nf'),
         '-profile','sherlock','-c',str(cfg),'-resume',
         '--cross_species','true','--query_species',query,'--target_species',target,
-        '--kmerseek_image',plan['image'],'--kmerseek_combos',','.join(f'{a}:{k}' for a,k in settings),
+        '--kmerseek_image',plan['image'],'--kmerseek_unmeasured_penalty','2','--kmerseek_combos',','.join(f'{a}:{k}' for a,k in settings),
         '--kmerseek_extend','true','--skip_baselines','true','--skip_multiqc','true','--skip_metapredict','true',
         '--run_hmmscan','false','--allow_dead_arms','true','--swissprot_dat',str(launch/'NO_SWISSPROT'),
         '--qfo_dir',str(Path(plan['data'])/'qfo'),'--annotations',str(Path(plan['data'])/'annotations'),
