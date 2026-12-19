@@ -12,7 +12,7 @@ result as searching all against all.
 
 "Sensitivity" is, per query, the share of its true matches found before the first hit from
 another fold, averaged over the queries. The table uses Foldseek's denominators, the scale of
-the TEA authors' `.rocx` files; `results/mmseqs2_scope40_runs.tsv` also has the scale the rest
+the TEA authors' `.rocx` files; `tables/mmseqs2_scope40_runs.tsv` also has the scale the rest
 of the repo reports (`*_repo_lol`, LoL-align's denominators).
 
 ## Result
@@ -30,7 +30,7 @@ Scored by `../scope40-hitlists/bin/score_hitlist.py`. Foldseek's own `bench.nose
 which takes hits in the order MMseqs2 wrote them instead of breaking bit-score ties against
 the tool, gives up to 0.009 more on every row (`*_awk` columns).
 
-![MMseqs2 SCOPe40 runs](results/mmseqs2_scope40_runs.png)
+![MMseqs2 SCOPe40 runs](tables/mmseqs2_scope40_runs.png)
 
 What this shows:
 
@@ -41,7 +41,7 @@ What this shows:
 3. The no-prefilter run reproduces the TEA authors' MMseqs2 file: 0.409 against 0.403 at
    family, 0.172 against 0.172 at superfamily. Query by query, 80% of family values are
    identical (Pearson r 0.97); for the prefilter-on runs, 53% (r 0.86)
-   (`results/mmseqs2_scope40_agreement_with_tea_file.tsv`). So their file was most likely made
+   (`tables/mmseqs2_scope40_agreement_with_tea_file.tsv`). So their file was most likely made
    without the prefilter, or with something close to it.
 4. The Foldseek paper's own MMseqs2 run kept the prefilter on
    (`scopbenchmark/scripts/runMMseqs.sh` in steineggerlab/foldseek-analysis), on a different
@@ -61,7 +61,7 @@ make pilot     # 200 queries, every setting: 25 s on 16 cores
 make full      # 5,713 queries, every setting: 2 min 20 s on 16 cores, peak 4.8 GB
 # laptop
 make fetch     # hit lists into ./hits (no_prefilter is 169 MB; not committed)
-make compare   # results/*.tsv and the figure
+make compare   # tables/*.tsv and the figure
 ```
 
 Measured on Sherlock, 2026-12-19, 16 cores: `--prefilter-mode 2` took 71 s and 0.6 GB for

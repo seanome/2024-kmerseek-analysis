@@ -28,4 +28,4 @@ fetch:
 
 compare: bench.noselfhit.awk
 	$(PY) compare_mmseqs2_runs.py --runs runs.tsv --domains $(DOMAINS) --awk bench.noselfhit.awk \
-	    --queries-rocx ../../data/tea_scope40_rocx_files/foldseek.rocx --hits-dir $(HITS) --out-dir results
+	    --queries-rocx ../../data/tea_scope40_rocx_files/foldseek.rocx --hits-dir $(HITS) --out-dir tables

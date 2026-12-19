@@ -18,7 +18,7 @@ A run with no hit list of ours (the TEA authors' mmseqs.rocx) enters with its .r
 Usage:
   compare_mmseqs2_runs.py --runs runs.tsv --domains scope_domains.tsv \
       --awk bench.noselfhit.awk --queries-rocx ../../data/tea_scope40_rocx_files/foldseek.rocx \
-      --hits-dir $SCRATCH/scope/results-scope40-mmseqs2-baselines/full --out-dir results/
+      --hits-dir $SCRATCH/scope/results-scope40-mmseqs2-baselines/full --out-dir tables/
 runs.tsv columns: run, label, hits (file name in --hits-dir, or empty), rocx (path from the repo
   root, or empty), mmseqs_version, domains, command, source.
 """
