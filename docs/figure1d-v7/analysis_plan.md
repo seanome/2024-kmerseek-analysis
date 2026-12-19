@@ -101,6 +101,17 @@ RC1, so the indexes and KA fits are reused after a parity check (step 1 below).
 
 ## Changes after this commit
 
+- 2026-12-19, before any new search output was read. Bin edges the plan named but did not
+  fix: w = alpha/(A+alpha) in [0, 0.05), [0.05, 0.1), [0.1, 0.25), [0.25, 0.5), [0.5, 1];
+  region span on the query in residues <30, [30, 60), [60, 120), [120, 240), >= 240. The w
+  edges are set by the range w can take (at most 4/19 = 0.21 under the HP settings, up to
+  0.91 under protein20 k = 4), not by any result. Code: `scripts/figure1d-v7/lowcomplexity/bins.py`.
+- 2026-12-19. The notebook 344 regression case is its third printed region, the
+  A0A0G2JKW9 dipeptide decoy against SRSF11 (decoy 4-36, target 104-136; SEG below 5%),
+  which kmerseek's own tests do not pin. DSPP and elastin are notebook 344's other two
+  printed regions. All three are searched against notebook 344's database (QfO 2020_04
+  human proteome), hp_lehninger2 k = 19, so the E-values are on notebook 344's scale.
+
 ### 2026-12-19: seeds 2 and 3, and the 8 robustness settings, are run
 
 Reason: measured cost from the gate-2 pilot (`parity-pilot.md`). The release search with the streaming
@@ -116,3 +127,56 @@ reducer takes about 12 s per 200 queries for hp_lehninger2.k15.c2 on 8 threads, 
 
 The seed-1 primary searches already running are not repeated; the new tasks run as a second Nextflow
 run (`tasks_extra.tsv`, launch dir `runs-extra`).
+
+### 2026-12-19: composition-rule study searches use one index per rule
+
+Reason: kmerseek 0.6.0 keeps Karlin-Altschul fits for one Pr(same) rule per index (`calibrate`
+refuses another rule, main.rs:697-716; `search` ignores the stored K when the rule differs,
+main.rs:766-782). The shared SCOPe40 indexes store region-length-scaled only, so under
+`--ka-queries 0` the pair, region and region-scaled searches would have no KA E-value at all.
+Each of the four settings gets a new index per rule (16), built with the release image from the
+same FASTA by the v060 pipeline's index command (`--scaled 1`, 500 fit queries, x-drop 4 C), fit
+at the setting's penalty only (`jobs/composition_indexes.sbatch`). The shared indexes are not
+opened for writing. region-length-scaled is rebuilt as well, so all four rules are searched the
+same way; its fit file is compared byte for byte with the shared index's. Outputs:
+`$SCRATCH/scope/results-scope40-v060-release-fig1d/composition-rules/`. Searches stream into
+`bin/reduce_regions_lc.py`, which writes `reduce_regions.py`'s tables by the same code plus the
+region-length and low-complexity tables.
+
+### 2026-12-19: definitions for the composition-rule tables, fixed before any rule-study output
+
+- Low-complexity class of a hit: the SEG overlap of the region that gives the pair its minimum for
+  that score, on the more-masked side, in the bins 0, (0, 0.5), >= 0.5. A low-complexity hit is
+  one with overlap > 0; "mostly masked" is >= 0.5.
+- Low complexity SEG misses after alphabet reduction: a hit whose minimising region has SEG
+  overlap 0 on both sides but whose compared positions are mostly one class symbol, share of the
+  most common symbol on the more biased side in [0, 0.6), [0.6, 0.8), >= 0.8.
+- Rule contrasts: each rule against region-length-scaled (kmerseek's default), at nominal E <= 1
+  and at matched burden. A relative "rescued" by rule X is a family or superfamily pair within
+  the cut-off under X and not under region-length-scaled; a chance match "suppressed" is a
+  shuffled-query pair within the cut-off under region-length-scaled and not under X, and the
+  reverse for each.
+- Concentration of chance hits: share of all shuffled-query hits at E <= 1 and 10 coming from the
+  top 1% of queries (57 of 5,713) and the top 10, and the observed/expected ratio after removing
+  that 1%.
+- Scores compared across rules are the operational minima (run_o, step_o, ka_o): the matched
+  set changes with the rule, because KA exists only where lambda > 0. Matched minima are
+  tabulated too.
+
+### 2026-12-19: composition-rule figure hides A / k bins with fewer than 1,000 regions
+
+- Panel c of `composition_rules_scope40` plots chance hits per 1,000 regions searched. In a bin
+  with a few hundred regions one hit moves the rate by several units and zero hits sits at the
+  bottom of the axis, which read as a real drop. The figure now draws a bin only when at least
+  1,000 regions were searched in it (`MIN_REGIONS` in `plot_composition.py`); the tables keep
+  every bin with its count. Display only; no number in the tables changes.
+- Results of the composition-rule study are in `docs/figure1d-v7/composition-rules.md`.
+
+### 2026-12-19: composition-rule figure, row c draws zero bins in a strip below the log axis
+
+- Row c had a symlog axis, which drew bins with 0 chance hits at a "0" tick on what reads as a
+  log axis: in effect a pseudocount. Rates above 0 now go on a plain log axis, and bins with 0
+  hits go as markers in a separate strip below it, labelled "0 hits", slightly offset so the
+  four series stay visible. Lines join only neighbouring bins that both have hits. Every
+  plotted value is the exact rate. The legend says row c shows region-scaled and
+  region-length-scaled only. Display only; no table changes. Reason: coordinator review.

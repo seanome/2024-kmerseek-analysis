@@ -1,0 +1,1081 @@
+setting	rule	score_col	operating_point	kind	n_rule	n_rls	only_rule	only_rls
+hp_lehninger2.k15.c2	pair	run_o	E<=1	relatives	288	289	5	6
+hp_lehninger2.k15.c2	pair	run_o	E<=1	chance	2593	2381	383	171
+hp_lehninger2.k15.c2	pair	run_o	E<=1	real_false	2754	2573	375	194
+hp_lehninger2.k15.c2	pair	run_o	burden 0.01 (shuffled)	relatives	64	70	2	8
+hp_lehninger2.k15.c2	pair	run_o	burden 0.01 (shuffled)	chance	59	56	12	9
+hp_lehninger2.k15.c2	pair	run_o	burden 0.1 (shuffled)	relatives	153	153	5	5
+hp_lehninger2.k15.c2	pair	run_o	burden 0.1 (shuffled)	chance	576	576	59	59
+hp_lehninger2.k15.c2	pair	run_o	burden 1.0 (shuffled)	relatives	355	379	4	28
+hp_lehninger2.k15.c2	pair	run_o	burden 1.0 (shuffled)	chance	5705	5728	612	635
+hp_lehninger2.k15.c2	pair	run_o	burden 0.01 (real_different_fold)	relatives	67	62	7	2
+hp_lehninger2.k15.c2	pair	run_o	burden 0.01 (real_different_fold)	chance	66	54	18	6
+hp_lehninger2.k15.c2	pair	run_o	burden 0.1 (real_different_fold)	relatives	151	153	3	5
+hp_lehninger2.k15.c2	pair	run_o	burden 0.1 (real_different_fold)	chance	557	581	45	69
+hp_lehninger2.k15.c2	pair	run_o	burden 1.0 (real_different_fold)	relatives	349	367	4	22
+hp_lehninger2.k15.c2	pair	run_o	burden 1.0 (real_different_fold)	chance	5407	5264	648	505
+hp_lehninger2.k15.c2	pair	step_o	E<=1	relatives	311	317	6	12
+hp_lehninger2.k15.c2	pair	step_o	E<=1	chance	3661	3300	575	214
+hp_lehninger2.k15.c2	pair	step_o	E<=1	real_false	3901	3638	517	254
+hp_lehninger2.k15.c2	pair	step_o	burden 0.01 (shuffled)	relatives	64	70	2	8
+hp_lehninger2.k15.c2	pair	step_o	burden 0.01 (shuffled)	chance	59	56	12	9
+hp_lehninger2.k15.c2	pair	step_o	burden 0.1 (shuffled)	relatives	153	153	5	5
+hp_lehninger2.k15.c2	pair	step_o	burden 0.1 (shuffled)	chance	575	579	57	61
+hp_lehninger2.k15.c2	pair	step_o	burden 1.0 (shuffled)	relatives	354	379	4	29
+hp_lehninger2.k15.c2	pair	step_o	burden 1.0 (shuffled)	chance	5705	5724	627	646
+hp_lehninger2.k15.c2	pair	step_o	burden 0.01 (real_different_fold)	relatives	67	62	7	2
+hp_lehninger2.k15.c2	pair	step_o	burden 0.01 (real_different_fold)	chance	66	54	18	6
+hp_lehninger2.k15.c2	pair	step_o	burden 0.1 (real_different_fold)	relatives	151	152	3	4
+hp_lehninger2.k15.c2	pair	step_o	burden 0.1 (real_different_fold)	chance	555	580	45	70
+hp_lehninger2.k15.c2	pair	step_o	burden 1.0 (real_different_fold)	relatives	348	367	4	23
+hp_lehninger2.k15.c2	pair	step_o	burden 1.0 (real_different_fold)	chance	5398	5262	652	516
+hp_lehninger2.k15.c2	pair	ka_o	E<=1	relatives	2196	2221	54	79
+hp_lehninger2.k15.c2	pair	ka_o	E<=1	chance	3326	3124	612	410
+hp_lehninger2.k15.c2	pair	ka_o	E<=1	real_false	3408	3250	597	439
+hp_lehninger2.k15.c2	pair	ka_o	burden 0.01 (shuffled)	relatives	1052	1080	35	63
+hp_lehninger2.k15.c2	pair	ka_o	burden 0.01 (shuffled)	chance	56	56	13	13
+hp_lehninger2.k15.c2	pair	ka_o	burden 0.1 (shuffled)	relatives	1601	1636	52	87
+hp_lehninger2.k15.c2	pair	ka_o	burden 0.1 (shuffled)	chance	566	571	100	105
+hp_lehninger2.k15.c2	pair	ka_o	burden 1.0 (shuffled)	relatives	2440	2517	50	127
+hp_lehninger2.k15.c2	pair	ka_o	burden 1.0 (shuffled)	chance	5713	5707	879	873
+hp_lehninger2.k15.c2	pair	ka_o	burden 0.01 (real_different_fold)	relatives	1008	1050	26	68
+hp_lehninger2.k15.c2	pair	ka_o	burden 0.01 (real_different_fold)	chance	40	49	7	16
+hp_lehninger2.k15.c2	pair	ka_o	burden 0.1 (real_different_fold)	relatives	1609	1622	58	71
+hp_lehninger2.k15.c2	pair	ka_o	burden 0.1 (real_different_fold)	chance	573	545	114	86
+hp_lehninger2.k15.c2	pair	ka_o	burden 1.0 (real_different_fold)	relatives	2420	2493	45	118
+hp_lehninger2.k15.c2	pair	ka_o	burden 1.0 (real_different_fold)	chance	5449	5413	846	810
+hp_lehninger2.k15.c2	pair	run_m	E<=1	relatives	266	268	4	6
+hp_lehninger2.k15.c2	pair	run_m	E<=1	chance	2578	2368	381	171
+hp_lehninger2.k15.c2	pair	run_m	E<=1	real_false	2742	2561	374	193
+hp_lehninger2.k15.c2	pair	run_m	burden 0.01 (shuffled)	relatives	60	65	3	8
+hp_lehninger2.k15.c2	pair	run_m	burden 0.01 (shuffled)	chance	59	56	12	9
+hp_lehninger2.k15.c2	pair	run_m	burden 0.1 (shuffled)	relatives	146	143	8	5
+hp_lehninger2.k15.c2	pair	run_m	burden 0.1 (shuffled)	chance	575	577	57	59
+hp_lehninger2.k15.c2	pair	run_m	burden 1.0 (shuffled)	relatives	330	353	5	28
+hp_lehninger2.k15.c2	pair	run_m	burden 1.0 (shuffled)	chance	5720	5722	629	631
+hp_lehninger2.k15.c2	pair	run_m	burden 0.01 (real_different_fold)	relatives	63	58	7	2
+hp_lehninger2.k15.c2	pair	run_m	burden 0.01 (real_different_fold)	chance	66	54	18	6
+hp_lehninger2.k15.c2	pair	run_m	burden 0.1 (real_different_fold)	relatives	142	143	4	5
+hp_lehninger2.k15.c2	pair	run_m	burden 0.1 (real_different_fold)	chance	555	579	45	69
+hp_lehninger2.k15.c2	pair	run_m	burden 1.0 (real_different_fold)	relatives	324	341	5	22
+hp_lehninger2.k15.c2	pair	run_m	burden 1.0 (real_different_fold)	chance	5396	5262	641	507
+hp_lehninger2.k15.c2	pair	step_m	E<=1	relatives	287	294	5	12
+hp_lehninger2.k15.c2	pair	step_m	E<=1	chance	3639	3279	573	213
+hp_lehninger2.k15.c2	pair	step_m	E<=1	real_false	3877	3616	514	253
+hp_lehninger2.k15.c2	pair	step_m	burden 0.01 (shuffled)	relatives	60	65	3	8
+hp_lehninger2.k15.c2	pair	step_m	burden 0.01 (shuffled)	chance	59	56	12	9
+hp_lehninger2.k15.c2	pair	step_m	burden 0.1 (shuffled)	relatives	144	143	6	5
+hp_lehninger2.k15.c2	pair	step_m	burden 0.1 (shuffled)	chance	575	577	57	59
+hp_lehninger2.k15.c2	pair	step_m	burden 1.0 (shuffled)	relatives	330	353	5	28
+hp_lehninger2.k15.c2	pair	step_m	burden 1.0 (shuffled)	chance	5710	5712	640	642
+hp_lehninger2.k15.c2	pair	step_m	burden 0.01 (real_different_fold)	relatives	63	58	7	2
+hp_lehninger2.k15.c2	pair	step_m	burden 0.01 (real_different_fold)	chance	66	54	18	6
+hp_lehninger2.k15.c2	pair	step_m	burden 0.1 (real_different_fold)	relatives	142	142	4	4
+hp_lehninger2.k15.c2	pair	step_m	burden 0.1 (real_different_fold)	chance	556	578	46	68
+hp_lehninger2.k15.c2	pair	step_m	burden 1.0 (real_different_fold)	relatives	324	342	4	22
+hp_lehninger2.k15.c2	pair	step_m	burden 1.0 (real_different_fold)	chance	5394	5258	649	513
+hp_lehninger2.k15.c2	pair	ka_m	E<=1	relatives	2196	2221	54	79
+hp_lehninger2.k15.c2	pair	ka_m	E<=1	chance	3326	3124	612	410
+hp_lehninger2.k15.c2	pair	ka_m	E<=1	real_false	3408	3250	597	439
+hp_lehninger2.k15.c2	pair	ka_m	burden 0.01 (shuffled)	relatives	1052	1080	35	63
+hp_lehninger2.k15.c2	pair	ka_m	burden 0.01 (shuffled)	chance	56	56	13	13
+hp_lehninger2.k15.c2	pair	ka_m	burden 0.1 (shuffled)	relatives	1601	1636	52	87
+hp_lehninger2.k15.c2	pair	ka_m	burden 0.1 (shuffled)	chance	566	571	100	105
+hp_lehninger2.k15.c2	pair	ka_m	burden 1.0 (shuffled)	relatives	2440	2517	50	127
+hp_lehninger2.k15.c2	pair	ka_m	burden 1.0 (shuffled)	chance	5713	5707	879	873
+hp_lehninger2.k15.c2	pair	ka_m	burden 0.01 (real_different_fold)	relatives	1008	1050	26	68
+hp_lehninger2.k15.c2	pair	ka_m	burden 0.01 (real_different_fold)	chance	40	49	7	16
+hp_lehninger2.k15.c2	pair	ka_m	burden 0.1 (real_different_fold)	relatives	1609	1622	58	71
+hp_lehninger2.k15.c2	pair	ka_m	burden 0.1 (real_different_fold)	chance	573	545	114	86
+hp_lehninger2.k15.c2	pair	ka_m	burden 1.0 (real_different_fold)	relatives	2420	2493	45	118
+hp_lehninger2.k15.c2	pair	ka_m	burden 1.0 (real_different_fold)	chance	5449	5413	846	810
+hp_lehninger2.k15.c2	region	run_o	E<=1	relatives	289	289	0	0
+hp_lehninger2.k15.c2	region	run_o	E<=1	chance	2351	2381	0	30
+hp_lehninger2.k15.c2	region	run_o	E<=1	real_false	2543	2573	0	30
+hp_lehninger2.k15.c2	region	run_o	burden 0.01 (shuffled)	relatives	69	70	0	1
+hp_lehninger2.k15.c2	region	run_o	burden 0.01 (shuffled)	chance	56	56	0	0
+hp_lehninger2.k15.c2	region	run_o	burden 0.1 (shuffled)	relatives	153	153	0	0
+hp_lehninger2.k15.c2	region	run_o	burden 0.1 (shuffled)	chance	573	576	1	4
+hp_lehninger2.k15.c2	region	run_o	burden 1.0 (shuffled)	relatives	379	379	1	1
+hp_lehninger2.k15.c2	region	run_o	burden 1.0 (shuffled)	chance	5719	5728	35	44
+hp_lehninger2.k15.c2	region	run_o	burden 0.01 (real_different_fold)	relatives	62	62	0	0
+hp_lehninger2.k15.c2	region	run_o	burden 0.01 (real_different_fold)	chance	55	54	1	0
+hp_lehninger2.k15.c2	region	run_o	burden 0.1 (real_different_fold)	relatives	154	153	1	0
+hp_lehninger2.k15.c2	region	run_o	burden 0.1 (real_different_fold)	chance	586	581	8	3
+hp_lehninger2.k15.c2	region	run_o	burden 1.0 (real_different_fold)	relatives	369	367	2	0
+hp_lehninger2.k15.c2	region	run_o	burden 1.0 (real_different_fold)	chance	5264	5264	34	34
+hp_lehninger2.k15.c2	region	step_o	E<=1	relatives	315	317	0	2
+hp_lehninger2.k15.c2	region	step_o	E<=1	chance	3255	3300	0	45
+hp_lehninger2.k15.c2	region	step_o	E<=1	real_false	3596	3638	0	42
+hp_lehninger2.k15.c2	region	step_o	burden 0.01 (shuffled)	relatives	70	70	0	0
+hp_lehninger2.k15.c2	region	step_o	burden 0.01 (shuffled)	chance	56	56	0	0
+hp_lehninger2.k15.c2	region	step_o	burden 0.1 (shuffled)	relatives	153	153	0	0
+hp_lehninger2.k15.c2	region	step_o	burden 0.1 (shuffled)	chance	574	579	4	9
+hp_lehninger2.k15.c2	region	step_o	burden 1.0 (shuffled)	relatives	379	379	1	1
+hp_lehninger2.k15.c2	region	step_o	burden 1.0 (shuffled)	chance	5722	5724	38	40
+hp_lehninger2.k15.c2	region	step_o	burden 0.01 (real_different_fold)	relatives	62	62	0	0
+hp_lehninger2.k15.c2	region	step_o	burden 0.01 (real_different_fold)	chance	55	54	1	0
+hp_lehninger2.k15.c2	region	step_o	burden 0.1 (real_different_fold)	relatives	154	152	2	0
+hp_lehninger2.k15.c2	region	step_o	burden 0.1 (real_different_fold)	chance	584	580	9	5
+hp_lehninger2.k15.c2	region	step_o	burden 1.0 (real_different_fold)	relatives	369	367	2	0
+hp_lehninger2.k15.c2	region	step_o	burden 1.0 (real_different_fold)	chance	5271	5262	41	32
+hp_lehninger2.k15.c2	region	ka_o	E<=1	relatives	2212	2221	0	9
+hp_lehninger2.k15.c2	region	ka_o	E<=1	chance	3085	3124	0	39
+hp_lehninger2.k15.c2	region	ka_o	E<=1	real_false	3194	3250	0	56
+hp_lehninger2.k15.c2	region	ka_o	burden 0.01 (shuffled)	relatives	1080	1080	0	0
+hp_lehninger2.k15.c2	region	ka_o	burden 0.01 (shuffled)	chance	56	56	0	0
+hp_lehninger2.k15.c2	region	ka_o	burden 0.1 (shuffled)	relatives	1636	1636	0	0
+hp_lehninger2.k15.c2	region	ka_o	burden 0.1 (shuffled)	chance	567	571	1	5
+hp_lehninger2.k15.c2	region	ka_o	burden 1.0 (shuffled)	relatives	2518	2517	2	1
+hp_lehninger2.k15.c2	region	ka_o	burden 1.0 (shuffled)	chance	5712	5707	39	34
+hp_lehninger2.k15.c2	region	ka_o	burden 0.01 (real_different_fold)	relatives	1052	1050	2	0
+hp_lehninger2.k15.c2	region	ka_o	burden 0.01 (real_different_fold)	chance	49	49	0	0
+hp_lehninger2.k15.c2	region	ka_o	burden 0.1 (real_different_fold)	relatives	1623	1622	1	0
+hp_lehninger2.k15.c2	region	ka_o	burden 0.1 (real_different_fold)	chance	550	545	8	3
+hp_lehninger2.k15.c2	region	ka_o	burden 1.0 (real_different_fold)	relatives	2488	2493	2	7
+hp_lehninger2.k15.c2	region	ka_o	burden 1.0 (real_different_fold)	chance	5418	5413	44	39
+hp_lehninger2.k15.c2	region	run_m	E<=1	relatives	268	268	0	0
+hp_lehninger2.k15.c2	region	run_m	E<=1	chance	2337	2368	0	31
+hp_lehninger2.k15.c2	region	run_m	E<=1	real_false	2531	2561	0	30
+hp_lehninger2.k15.c2	region	run_m	burden 0.01 (shuffled)	relatives	64	65	0	1
+hp_lehninger2.k15.c2	region	run_m	burden 0.01 (shuffled)	chance	56	56	0	0
+hp_lehninger2.k15.c2	region	run_m	burden 0.1 (shuffled)	relatives	143	143	0	0
+hp_lehninger2.k15.c2	region	run_m	burden 0.1 (shuffled)	chance	574	577	3	6
+hp_lehninger2.k15.c2	region	run_m	burden 1.0 (shuffled)	relatives	353	353	1	1
+hp_lehninger2.k15.c2	region	run_m	burden 1.0 (shuffled)	chance	5717	5722	41	46
+hp_lehninger2.k15.c2	region	run_m	burden 0.01 (real_different_fold)	relatives	58	58	0	0
+hp_lehninger2.k15.c2	region	run_m	burden 0.01 (real_different_fold)	chance	55	54	1	0
+hp_lehninger2.k15.c2	region	run_m	burden 0.1 (real_different_fold)	relatives	144	143	1	0
+hp_lehninger2.k15.c2	region	run_m	burden 0.1 (real_different_fold)	chance	584	579	8	3
+hp_lehninger2.k15.c2	region	run_m	burden 1.0 (real_different_fold)	relatives	344	341	3	0
+hp_lehninger2.k15.c2	region	run_m	burden 1.0 (real_different_fold)	chance	5259	5262	31	34
+hp_lehninger2.k15.c2	region	step_m	E<=1	relatives	292	294	0	2
+hp_lehninger2.k15.c2	region	step_m	E<=1	chance	3233	3279	0	46
+hp_lehninger2.k15.c2	region	step_m	E<=1	real_false	3574	3616	0	42
+hp_lehninger2.k15.c2	region	step_m	burden 0.01 (shuffled)	relatives	65	65	0	0
+hp_lehninger2.k15.c2	region	step_m	burden 0.01 (shuffled)	chance	56	56	0	0
+hp_lehninger2.k15.c2	region	step_m	burden 0.1 (shuffled)	relatives	143	143	0	0
+hp_lehninger2.k15.c2	region	step_m	burden 0.1 (shuffled)	chance	576	577	6	7
+hp_lehninger2.k15.c2	region	step_m	burden 1.0 (shuffled)	relatives	354	353	2	1
+hp_lehninger2.k15.c2	region	step_m	burden 1.0 (shuffled)	chance	5717	5712	47	42
+hp_lehninger2.k15.c2	region	step_m	burden 0.01 (real_different_fold)	relatives	58	58	0	0
+hp_lehninger2.k15.c2	region	step_m	burden 0.01 (real_different_fold)	chance	55	54	1	0
+hp_lehninger2.k15.c2	region	step_m	burden 0.1 (real_different_fold)	relatives	144	142	2	0
+hp_lehninger2.k15.c2	region	step_m	burden 0.1 (real_different_fold)	chance	582	578	9	5
+hp_lehninger2.k15.c2	region	step_m	burden 1.0 (real_different_fold)	relatives	344	342	3	1
+hp_lehninger2.k15.c2	region	step_m	burden 1.0 (real_different_fold)	chance	5261	5258	39	36
+hp_lehninger2.k15.c2	region	ka_m	E<=1	relatives	2212	2221	0	9
+hp_lehninger2.k15.c2	region	ka_m	E<=1	chance	3085	3124	0	39
+hp_lehninger2.k15.c2	region	ka_m	E<=1	real_false	3194	3250	0	56
+hp_lehninger2.k15.c2	region	ka_m	burden 0.01 (shuffled)	relatives	1080	1080	0	0
+hp_lehninger2.k15.c2	region	ka_m	burden 0.01 (shuffled)	chance	56	56	0	0
+hp_lehninger2.k15.c2	region	ka_m	burden 0.1 (shuffled)	relatives	1636	1636	0	0
+hp_lehninger2.k15.c2	region	ka_m	burden 0.1 (shuffled)	chance	567	571	1	5
+hp_lehninger2.k15.c2	region	ka_m	burden 1.0 (shuffled)	relatives	2518	2517	2	1
+hp_lehninger2.k15.c2	region	ka_m	burden 1.0 (shuffled)	chance	5712	5707	39	34
+hp_lehninger2.k15.c2	region	ka_m	burden 0.01 (real_different_fold)	relatives	1052	1050	2	0
+hp_lehninger2.k15.c2	region	ka_m	burden 0.01 (real_different_fold)	chance	49	49	0	0
+hp_lehninger2.k15.c2	region	ka_m	burden 0.1 (real_different_fold)	relatives	1623	1622	1	0
+hp_lehninger2.k15.c2	region	ka_m	burden 0.1 (real_different_fold)	chance	550	545	8	3
+hp_lehninger2.k15.c2	region	ka_m	burden 1.0 (real_different_fold)	relatives	2488	2493	2	7
+hp_lehninger2.k15.c2	region	ka_m	burden 1.0 (real_different_fold)	chance	5418	5413	44	39
+hp_lehninger2.k15.c2	region-scaled	run_o	E<=1	relatives	292	289	3	0
+hp_lehninger2.k15.c2	region-scaled	run_o	E<=1	chance	2664	2381	283	0
+hp_lehninger2.k15.c2	region-scaled	run_o	E<=1	real_false	2879	2573	306	0
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 0.01 (shuffled)	relatives	64	70	1	7
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 0.01 (shuffled)	chance	56	56	5	5
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 0.1 (shuffled)	relatives	151	153	1	3
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 0.1 (shuffled)	chance	579	576	27	24
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 1.0 (shuffled)	relatives	370	379	3	12
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 1.0 (shuffled)	chance	5714	5728	299	313
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 0.01 (real_different_fold)	relatives	64	62	2	0
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 0.01 (real_different_fold)	chance	60	54	8	2
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 0.1 (real_different_fold)	relatives	151	153	1	3
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 0.1 (real_different_fold)	chance	562	581	20	39
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 1.0 (real_different_fold)	relatives	362	367	3	8
+hp_lehninger2.k15.c2	region-scaled	run_o	burden 1.0 (real_different_fold)	chance	5346	5264	321	239
+hp_lehninger2.k15.c2	region-scaled	step_o	E<=1	relatives	322	317	5	0
+hp_lehninger2.k15.c2	region-scaled	step_o	E<=1	chance	3677	3300	377	0
+hp_lehninger2.k15.c2	region-scaled	step_o	E<=1	real_false	4051	3638	413	0
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 0.01 (shuffled)	relatives	64	70	1	7
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 0.01 (shuffled)	chance	56	56	5	5
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 0.1 (shuffled)	relatives	151	153	1	3
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 0.1 (shuffled)	chance	580	579	26	25
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 1.0 (shuffled)	relatives	370	379	3	12
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 1.0 (shuffled)	chance	5713	5724	311	322
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 0.01 (real_different_fold)	relatives	64	62	2	0
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 0.01 (real_different_fold)	chance	60	54	8	2
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 0.1 (real_different_fold)	relatives	151	152	1	2
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 0.1 (real_different_fold)	chance	564	580	23	39
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 1.0 (real_different_fold)	relatives	363	367	3	7
+hp_lehninger2.k15.c2	region-scaled	step_o	burden 1.0 (real_different_fold)	chance	5352	5262	329	239
+hp_lehninger2.k15.c2	region-scaled	ka_o	E<=1	relatives	2194	2221	16	43
+hp_lehninger2.k15.c2	region-scaled	ka_o	E<=1	chance	3128	3124	275	271
+hp_lehninger2.k15.c2	region-scaled	ka_o	E<=1	real_false	3224	3250	288	314
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 0.01 (shuffled)	relatives	1061	1080	7	26
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 0.01 (shuffled)	chance	56	56	6	6
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 0.1 (shuffled)	relatives	1606	1636	12	42
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 0.1 (shuffled)	chance	571	571	63	63
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 1.0 (shuffled)	relatives	2477	2517	19	59
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 1.0 (shuffled)	chance	5713	5707	494	488
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 0.01 (real_different_fold)	relatives	1019	1050	2	33
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 0.01 (real_different_fold)	chance	43	49	4	10
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 0.1 (real_different_fold)	relatives	1609	1622	13	26
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 0.1 (real_different_fold)	chance	559	545	64	50
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 1.0 (real_different_fold)	relatives	2459	2493	20	54
+hp_lehninger2.k15.c2	region-scaled	ka_o	burden 1.0 (real_different_fold)	chance	5481	5413	515	447
+hp_lehninger2.k15.c2	region-scaled	run_m	E<=1	relatives	272	268	4	0
+hp_lehninger2.k15.c2	region-scaled	run_m	E<=1	chance	2651	2368	283	0
+hp_lehninger2.k15.c2	region-scaled	run_m	E<=1	real_false	2867	2561	306	0
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 0.01 (shuffled)	relatives	60	65	1	6
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 0.01 (shuffled)	chance	56	56	5	5
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 0.1 (shuffled)	relatives	142	143	2	3
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 0.1 (shuffled)	chance	579	577	25	23
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 1.0 (shuffled)	relatives	346	353	4	11
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 1.0 (shuffled)	chance	5718	5722	311	315
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 0.01 (real_different_fold)	relatives	60	58	2	0
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 0.01 (real_different_fold)	chance	60	54	8	2
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 0.1 (real_different_fold)	relatives	142	143	2	3
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 0.1 (real_different_fold)	chance	560	579	20	39
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 1.0 (real_different_fold)	relatives	339	341	4	6
+hp_lehninger2.k15.c2	region-scaled	run_m	burden 1.0 (real_different_fold)	chance	5342	5262	322	242
+hp_lehninger2.k15.c2	region-scaled	step_m	E<=1	relatives	300	294	6	0
+hp_lehninger2.k15.c2	region-scaled	step_m	E<=1	chance	3654	3279	375	0
+hp_lehninger2.k15.c2	region-scaled	step_m	E<=1	real_false	4026	3616	410	0
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 0.01 (shuffled)	relatives	60	65	1	6
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 0.01 (shuffled)	chance	56	56	5	5
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 0.1 (shuffled)	relatives	142	143	2	3
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 0.1 (shuffled)	chance	579	577	27	25
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 1.0 (shuffled)	relatives	346	353	4	11
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 1.0 (shuffled)	chance	5707	5712	317	322
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 0.01 (real_different_fold)	relatives	60	58	2	0
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 0.01 (real_different_fold)	chance	60	54	8	2
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 0.1 (real_different_fold)	relatives	142	142	2	2
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 0.1 (real_different_fold)	chance	562	578	23	39
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 1.0 (real_different_fold)	relatives	338	342	3	7
+hp_lehninger2.k15.c2	region-scaled	step_m	burden 1.0 (real_different_fold)	chance	5348	5258	327	237
+hp_lehninger2.k15.c2	region-scaled	ka_m	E<=1	relatives	2194	2221	16	43
+hp_lehninger2.k15.c2	region-scaled	ka_m	E<=1	chance	3128	3124	275	271
+hp_lehninger2.k15.c2	region-scaled	ka_m	E<=1	real_false	3224	3250	288	314
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 0.01 (shuffled)	relatives	1061	1080	7	26
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 0.01 (shuffled)	chance	56	56	6	6
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 0.1 (shuffled)	relatives	1606	1636	12	42
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 0.1 (shuffled)	chance	571	571	63	63
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 1.0 (shuffled)	relatives	2477	2517	19	59
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 1.0 (shuffled)	chance	5713	5707	494	488
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 0.01 (real_different_fold)	relatives	1019	1050	2	33
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 0.01 (real_different_fold)	chance	43	49	4	10
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 0.1 (real_different_fold)	relatives	1609	1622	13	26
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 0.1 (real_different_fold)	chance	559	545	64	50
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 1.0 (real_different_fold)	relatives	2459	2493	20	54
+hp_lehninger2.k15.c2	region-scaled	ka_m	burden 1.0 (real_different_fold)	chance	5481	5413	515	447
+gbmr4.k13.c_max	pair	run_o	E<=1	relatives	903	2677	24	1798
+gbmr4.k13.c_max	pair	run_o	E<=1	chance	1977	4658	1049	3730
+gbmr4.k13.c_max	pair	run_o	E<=1	real_false	2358	5993	1285	4920
+gbmr4.k13.c_max	pair	run_o	burden 0.01 (shuffled)	relatives	272	687	9	424
+gbmr4.k13.c_max	pair	run_o	burden 0.01 (shuffled)	chance	55	61	37	43
+gbmr4.k13.c_max	pair	run_o	burden 0.1 (shuffled)	relatives	594	1336	27	769
+gbmr4.k13.c_max	pair	run_o	burden 0.1 (shuffled)	chance	574	571	387	384
+gbmr4.k13.c_max	pair	run_o	burden 1.0 (shuffled)	relatives	1305	2869	94	1658
+gbmr4.k13.c_max	pair	run_o	burden 1.0 (shuffled)	chance	5724	5706	3681	3663
+gbmr4.k13.c_max	pair	run_o	burden 0.01 (real_different_fold)	relatives	248	622	10	384
+gbmr4.k13.c_max	pair	run_o	burden 0.01 (real_different_fold)	chance	47	41	34	28
+gbmr4.k13.c_max	pair	run_o	burden 0.1 (real_different_fold)	relatives	555	1235	30	710
+gbmr4.k13.c_max	pair	run_o	burden 0.1 (real_different_fold)	chance	491	437	343	289
+gbmr4.k13.c_max	pair	run_o	burden 1.0 (real_different_fold)	relatives	1211	2645	78	1512
+gbmr4.k13.c_max	pair	run_o	burden 1.0 (real_different_fold)	chance	4726	4488	3078	2840
+gbmr4.k13.c_max	pair	step_o	E<=1	relatives	1037	3092	31	2086
+gbmr4.k13.c_max	pair	step_o	E<=1	chance	3044	7185	1652	5793
+gbmr4.k13.c_max	pair	step_o	E<=1	real_false	3659	9258	1981	7580
+gbmr4.k13.c_max	pair	step_o	burden 0.01 (shuffled)	relatives	270	688	9	427
+gbmr4.k13.c_max	pair	step_o	burden 0.01 (shuffled)	chance	55	58	38	41
+gbmr4.k13.c_max	pair	step_o	burden 0.1 (shuffled)	relatives	593	1340	26	773
+gbmr4.k13.c_max	pair	step_o	burden 0.1 (shuffled)	chance	577	571	391	385
+gbmr4.k13.c_max	pair	step_o	burden 1.0 (shuffled)	relatives	1301	2886	96	1681
+gbmr4.k13.c_max	pair	step_o	burden 1.0 (shuffled)	chance	5743	5698	3738	3693
+gbmr4.k13.c_max	pair	step_o	burden 0.01 (real_different_fold)	relatives	248	620	10	382
+gbmr4.k13.c_max	pair	step_o	burden 0.01 (real_different_fold)	chance	47	42	34	29
+gbmr4.k13.c_max	pair	step_o	burden 0.1 (real_different_fold)	relatives	554	1251	29	726
+gbmr4.k13.c_max	pair	step_o	burden 0.1 (real_different_fold)	chance	491	444	345	298
+gbmr4.k13.c_max	pair	step_o	burden 1.0 (real_different_fold)	relatives	1214	2661	80	1527
+gbmr4.k13.c_max	pair	step_o	burden 1.0 (real_different_fold)	chance	4727	4507	3102	2882
+gbmr4.k13.c_max	pair	ka_o	E<=1	relatives	4794	1404	3390	0
+gbmr4.k13.c_max	pair	ka_o	E<=1	chance	2142	0	2142	0
+gbmr4.k13.c_max	pair	ka_o	E<=1	real_false	2519	0	2519	0
+gbmr4.k13.c_max	pair	ka_o	burden 0.01 (shuffled)	relatives	2955	3756	238	1039
+gbmr4.k13.c_max	pair	ka_o	burden 0.01 (shuffled)	chance	56	54	46	44
+gbmr4.k13.c_max	pair	ka_o	burden 0.1 (shuffled)	relatives	3995	5179	281	1465
+gbmr4.k13.c_max	pair	ka_o	burden 0.1 (shuffled)	chance	574	576	486	488
+gbmr4.k13.c_max	pair	ka_o	burden 1.0 (shuffled)	relatives	5481	7028	355	1902
+gbmr4.k13.c_max	pair	ka_o	burden 1.0 (shuffled)	chance	5714	5775	4572	4633
+gbmr4.k13.c_max	pair	ka_o	burden 0.01 (real_different_fold)	relatives	2745	3555	204	1014
+gbmr4.k13.c_max	pair	ka_o	burden 0.01 (real_different_fold)	chance	31	30	26	25
+gbmr4.k13.c_max	pair	ka_o	burden 0.1 (real_different_fold)	relatives	3842	4970	274	1402
+gbmr4.k13.c_max	pair	ka_o	burden 0.1 (real_different_fold)	chance	450	392	388	330
+gbmr4.k13.c_max	pair	ka_o	burden 1.0 (real_different_fold)	relatives	5354	6810	358	1814
+gbmr4.k13.c_max	pair	ka_o	burden 1.0 (real_different_fold)	chance	4881	4629	3955	3703
+gbmr4.k13.c_max	pair	run_m	E<=1	relatives	781	2417	21	1657
+gbmr4.k13.c_max	pair	run_m	E<=1	chance	1975	4649	1047	3721
+gbmr4.k13.c_max	pair	run_m	E<=1	real_false	2350	5980	1280	4910
+gbmr4.k13.c_max	pair	run_m	burden 0.01 (shuffled)	relatives	218	597	5	384
+gbmr4.k13.c_max	pair	run_m	burden 0.01 (shuffled)	chance	55	61	37	43
+gbmr4.k13.c_max	pair	run_m	burden 0.1 (shuffled)	relatives	502	1184	23	705
+gbmr4.k13.c_max	pair	run_m	burden 0.1 (shuffled)	chance	574	571	387	384
+gbmr4.k13.c_max	pair	run_m	burden 1.0 (shuffled)	relatives	1149	2600	88	1539
+gbmr4.k13.c_max	pair	run_m	burden 1.0 (shuffled)	chance	5724	5710	3683	3669
+gbmr4.k13.c_max	pair	run_m	burden 0.01 (real_different_fold)	relatives	197	543	6	352
+gbmr4.k13.c_max	pair	run_m	burden 0.01 (real_different_fold)	chance	47	41	34	28
+gbmr4.k13.c_max	pair	run_m	burden 0.1 (real_different_fold)	relatives	467	1097	26	656
+gbmr4.k13.c_max	pair	run_m	burden 0.1 (real_different_fold)	chance	491	441	343	293
+gbmr4.k13.c_max	pair	run_m	burden 1.0 (real_different_fold)	relatives	1066	2385	72	1391
+gbmr4.k13.c_max	pair	run_m	burden 1.0 (real_different_fold)	chance	4731	4490	3080	2839
+gbmr4.k13.c_max	pair	step_m	E<=1	relatives	905	2816	25	1936
+gbmr4.k13.c_max	pair	step_m	E<=1	chance	3041	7171	1650	5780
+gbmr4.k13.c_max	pair	step_m	E<=1	real_false	3646	9237	1974	7565
+gbmr4.k13.c_max	pair	step_m	burden 0.01 (shuffled)	relatives	217	599	5	387
+gbmr4.k13.c_max	pair	step_m	burden 0.01 (shuffled)	chance	55	58	38	41
+gbmr4.k13.c_max	pair	step_m	burden 0.1 (shuffled)	relatives	501	1186	22	707
+gbmr4.k13.c_max	pair	step_m	burden 0.1 (shuffled)	chance	577	571	391	385
+gbmr4.k13.c_max	pair	step_m	burden 1.0 (shuffled)	relatives	1147	2617	91	1561
+gbmr4.k13.c_max	pair	step_m	burden 1.0 (shuffled)	chance	5739	5700	3733	3694
+gbmr4.k13.c_max	pair	step_m	burden 0.01 (real_different_fold)	relatives	198	541	6	349
+gbmr4.k13.c_max	pair	step_m	burden 0.01 (real_different_fold)	chance	47	42	34	29
+gbmr4.k13.c_max	pair	step_m	burden 0.1 (real_different_fold)	relatives	467	1110	26	669
+gbmr4.k13.c_max	pair	step_m	burden 0.1 (real_different_fold)	chance	492	445	346	299
+gbmr4.k13.c_max	pair	step_m	burden 1.0 (real_different_fold)	relatives	1068	2404	74	1410
+gbmr4.k13.c_max	pair	step_m	burden 1.0 (real_different_fold)	chance	4729	4516	3100	2887
+gbmr4.k13.c_max	pair	ka_m	E<=1	relatives	4794	1404	3390	0
+gbmr4.k13.c_max	pair	ka_m	E<=1	chance	2142	0	2142	0
+gbmr4.k13.c_max	pair	ka_m	E<=1	real_false	2519	0	2519	0
+gbmr4.k13.c_max	pair	ka_m	burden 0.01 (shuffled)	relatives	2955	3756	238	1039
+gbmr4.k13.c_max	pair	ka_m	burden 0.01 (shuffled)	chance	56	54	46	44
+gbmr4.k13.c_max	pair	ka_m	burden 0.1 (shuffled)	relatives	3995	5179	281	1465
+gbmr4.k13.c_max	pair	ka_m	burden 0.1 (shuffled)	chance	574	576	486	488
+gbmr4.k13.c_max	pair	ka_m	burden 1.0 (shuffled)	relatives	5481	7028	355	1902
+gbmr4.k13.c_max	pair	ka_m	burden 1.0 (shuffled)	chance	5714	5775	4572	4633
+gbmr4.k13.c_max	pair	ka_m	burden 0.01 (real_different_fold)	relatives	2745	3555	204	1014
+gbmr4.k13.c_max	pair	ka_m	burden 0.01 (real_different_fold)	chance	31	30	26	25
+gbmr4.k13.c_max	pair	ka_m	burden 0.1 (real_different_fold)	relatives	3842	4970	274	1402
+gbmr4.k13.c_max	pair	ka_m	burden 0.1 (real_different_fold)	chance	450	392	388	330
+gbmr4.k13.c_max	pair	ka_m	burden 1.0 (real_different_fold)	relatives	5354	6810	358	1814
+gbmr4.k13.c_max	pair	ka_m	burden 1.0 (real_different_fold)	chance	4881	4629	3955	3703
+gbmr4.k13.c_max	region	run_o	E<=1	relatives	2650	2677	0	27
+gbmr4.k13.c_max	region	run_o	E<=1	chance	4399	4658	0	259
+gbmr4.k13.c_max	region	run_o	E<=1	real_false	5686	5993	0	307
+gbmr4.k13.c_max	region	run_o	burden 0.01 (shuffled)	relatives	701	687	16	2
+gbmr4.k13.c_max	region	run_o	burden 0.01 (shuffled)	chance	60	61	1	2
+gbmr4.k13.c_max	region	run_o	burden 0.1 (shuffled)	relatives	1344	1336	13	5
+gbmr4.k13.c_max	region	run_o	burden 0.1 (shuffled)	chance	569	571	8	10
+gbmr4.k13.c_max	region	run_o	burden 1.0 (shuffled)	relatives	2898	2869	32	3
+gbmr4.k13.c_max	region	run_o	burden 1.0 (shuffled)	chance	5698	5706	89	97
+gbmr4.k13.c_max	region	run_o	burden 0.01 (real_different_fold)	relatives	627	622	5	0
+gbmr4.k13.c_max	region	run_o	burden 0.01 (real_different_fold)	chance	41	41	0	0
+gbmr4.k13.c_max	region	run_o	burden 0.1 (real_different_fold)	relatives	1251	1235	16	0
+gbmr4.k13.c_max	region	run_o	burden 0.1 (real_different_fold)	chance	439	437	9	7
+gbmr4.k13.c_max	region	run_o	burden 1.0 (real_different_fold)	relatives	2668	2645	27	4
+gbmr4.k13.c_max	region	run_o	burden 1.0 (real_different_fold)	chance	4463	4488	74	99
+gbmr4.k13.c_max	region	step_o	E<=1	relatives	3058	3092	0	34
+gbmr4.k13.c_max	region	step_o	E<=1	chance	6794	7185	0	391
+gbmr4.k13.c_max	region	step_o	E<=1	real_false	8742	9258	0	516
+gbmr4.k13.c_max	region	step_o	burden 0.01 (shuffled)	relatives	704	688	16	0
+gbmr4.k13.c_max	region	step_o	burden 0.01 (shuffled)	chance	59	58	1	0
+gbmr4.k13.c_max	region	step_o	burden 0.1 (shuffled)	relatives	1346	1340	11	5
+gbmr4.k13.c_max	region	step_o	burden 0.1 (shuffled)	chance	570	571	9	10
+gbmr4.k13.c_max	region	step_o	burden 1.0 (shuffled)	relatives	2909	2886	27	4
+gbmr4.k13.c_max	region	step_o	burden 1.0 (shuffled)	chance	5722	5698	131	107
+gbmr4.k13.c_max	region	step_o	burden 0.01 (real_different_fold)	relatives	625	620	5	0
+gbmr4.k13.c_max	region	step_o	burden 0.01 (real_different_fold)	chance	41	42	0	1
+gbmr4.k13.c_max	region	step_o	burden 0.1 (real_different_fold)	relatives	1271	1251	20	0
+gbmr4.k13.c_max	region	step_o	burden 0.1 (real_different_fold)	chance	448	444	9	5
+gbmr4.k13.c_max	region	step_o	burden 1.0 (real_different_fold)	relatives	2694	2661	36	3
+gbmr4.k13.c_max	region	step_o	burden 1.0 (real_different_fold)	chance	4467	4507	64	104
+gbmr4.k13.c_max	region	ka_o	E<=1	relatives	1260	1404	0	144
+gbmr4.k13.c_max	region	ka_o	E<=1	chance	0	0	0	0
+gbmr4.k13.c_max	region	ka_o	E<=1	real_false	0	0	0	0
+gbmr4.k13.c_max	region	ka_o	burden 0.01 (shuffled)	relatives	3743	3756	11	24
+gbmr4.k13.c_max	region	ka_o	burden 0.01 (shuffled)	chance	55	54	3	2
+gbmr4.k13.c_max	region	ka_o	burden 0.1 (shuffled)	relatives	5155	5179	9	33
+gbmr4.k13.c_max	region	ka_o	burden 0.1 (shuffled)	chance	589	576	22	9
+gbmr4.k13.c_max	region	ka_o	burden 1.0 (shuffled)	relatives	6978	7028	11	61
+gbmr4.k13.c_max	region	ka_o	burden 1.0 (shuffled)	chance	5788	5775	181	168
+gbmr4.k13.c_max	region	ka_o	burden 0.01 (real_different_fold)	relatives	3538	3555	9	26
+gbmr4.k13.c_max	region	ka_o	burden 0.01 (real_different_fold)	chance	30	30	1	1
+gbmr4.k13.c_max	region	ka_o	burden 0.1 (real_different_fold)	relatives	4933	4970	6	43
+gbmr4.k13.c_max	region	ka_o	burden 0.1 (real_different_fold)	chance	390	392	12	14
+gbmr4.k13.c_max	region	ka_o	burden 1.0 (real_different_fold)	relatives	6787	6810	22	45
+gbmr4.k13.c_max	region	ka_o	burden 1.0 (real_different_fold)	chance	4650	4629	158	137
+gbmr4.k13.c_max	region	run_m	E<=1	relatives	2389	2417	0	28
+gbmr4.k13.c_max	region	run_m	E<=1	chance	4390	4649	0	259
+gbmr4.k13.c_max	region	run_m	E<=1	real_false	5673	5980	0	307
+gbmr4.k13.c_max	region	run_m	burden 0.01 (shuffled)	relatives	605	597	10	2
+gbmr4.k13.c_max	region	run_m	burden 0.01 (shuffled)	chance	60	61	1	2
+gbmr4.k13.c_max	region	run_m	burden 0.1 (shuffled)	relatives	1192	1184	13	5
+gbmr4.k13.c_max	region	run_m	burden 0.1 (shuffled)	chance	569	571	8	10
+gbmr4.k13.c_max	region	run_m	burden 1.0 (shuffled)	relatives	2629	2600	32	3
+gbmr4.k13.c_max	region	run_m	burden 1.0 (shuffled)	chance	5698	5710	88	100
+gbmr4.k13.c_max	region	run_m	burden 0.01 (real_different_fold)	relatives	546	543	3	0
+gbmr4.k13.c_max	region	run_m	burden 0.01 (real_different_fold)	chance	41	41	0	0
+gbmr4.k13.c_max	region	run_m	burden 0.1 (real_different_fold)	relatives	1109	1097	12	0
+gbmr4.k13.c_max	region	run_m	burden 0.1 (real_different_fold)	chance	441	441	9	9
+gbmr4.k13.c_max	region	run_m	burden 1.0 (real_different_fold)	relatives	2410	2385	29	4
+gbmr4.k13.c_max	region	run_m	burden 1.0 (real_different_fold)	chance	4464	4490	74	100
+gbmr4.k13.c_max	region	step_m	E<=1	relatives	2782	2816	0	34
+gbmr4.k13.c_max	region	step_m	E<=1	chance	6780	7171	0	391
+gbmr4.k13.c_max	region	step_m	E<=1	real_false	8723	9237	0	514
+gbmr4.k13.c_max	region	step_m	burden 0.01 (shuffled)	relatives	608	599	9	0
+gbmr4.k13.c_max	region	step_m	burden 0.01 (shuffled)	chance	59	58	1	0
+gbmr4.k13.c_max	region	step_m	burden 0.1 (shuffled)	relatives	1194	1186	11	3
+gbmr4.k13.c_max	region	step_m	burden 0.1 (shuffled)	chance	570	571	9	10
+gbmr4.k13.c_max	region	step_m	burden 1.0 (shuffled)	relatives	2643	2617	29	3
+gbmr4.k13.c_max	region	step_m	burden 1.0 (shuffled)	chance	5727	5700	133	106
+gbmr4.k13.c_max	region	step_m	burden 0.01 (real_different_fold)	relatives	545	541	4	0
+gbmr4.k13.c_max	region	step_m	burden 0.01 (real_different_fold)	chance	41	42	0	1
+gbmr4.k13.c_max	region	step_m	burden 0.1 (real_different_fold)	relatives	1130	1110	20	0
+gbmr4.k13.c_max	region	step_m	burden 0.1 (real_different_fold)	chance	449	445	9	5
+gbmr4.k13.c_max	region	step_m	burden 1.0 (real_different_fold)	relatives	2436	2404	35	3
+gbmr4.k13.c_max	region	step_m	burden 1.0 (real_different_fold)	chance	4466	4516	64	114
+gbmr4.k13.c_max	region	ka_m	E<=1	relatives	1260	1404	0	144
+gbmr4.k13.c_max	region	ka_m	E<=1	chance	0	0	0	0
+gbmr4.k13.c_max	region	ka_m	E<=1	real_false	0	0	0	0
+gbmr4.k13.c_max	region	ka_m	burden 0.01 (shuffled)	relatives	3743	3756	11	24
+gbmr4.k13.c_max	region	ka_m	burden 0.01 (shuffled)	chance	55	54	3	2
+gbmr4.k13.c_max	region	ka_m	burden 0.1 (shuffled)	relatives	5155	5179	9	33
+gbmr4.k13.c_max	region	ka_m	burden 0.1 (shuffled)	chance	589	576	22	9
+gbmr4.k13.c_max	region	ka_m	burden 1.0 (shuffled)	relatives	6978	7028	11	61
+gbmr4.k13.c_max	region	ka_m	burden 1.0 (shuffled)	chance	5788	5775	181	168
+gbmr4.k13.c_max	region	ka_m	burden 0.01 (real_different_fold)	relatives	3538	3555	9	26
+gbmr4.k13.c_max	region	ka_m	burden 0.01 (real_different_fold)	chance	30	30	1	1
+gbmr4.k13.c_max	region	ka_m	burden 0.1 (real_different_fold)	relatives	4933	4970	6	43
+gbmr4.k13.c_max	region	ka_m	burden 0.1 (real_different_fold)	chance	390	392	12	14
+gbmr4.k13.c_max	region	ka_m	burden 1.0 (real_different_fold)	relatives	6787	6810	22	45
+gbmr4.k13.c_max	region	ka_m	burden 1.0 (real_different_fold)	chance	4650	4629	158	137
+gbmr4.k13.c_max	region-scaled	run_o	E<=1	relatives	2767	2677	90	0
+gbmr4.k13.c_max	region-scaled	run_o	E<=1	chance	5494	4658	836	0
+gbmr4.k13.c_max	region-scaled	run_o	E<=1	real_false	7093	5993	1100	0
+gbmr4.k13.c_max	region-scaled	run_o	burden 0.01 (shuffled)	relatives	659	687	2	30
+gbmr4.k13.c_max	region-scaled	run_o	burden 0.01 (shuffled)	chance	61	61	7	7
+gbmr4.k13.c_max	region-scaled	run_o	burden 0.1 (shuffled)	relatives	1309	1336	13	40
+gbmr4.k13.c_max	region-scaled	run_o	burden 0.1 (shuffled)	chance	569	571	35	37
+gbmr4.k13.c_max	region-scaled	run_o	burden 1.0 (shuffled)	relatives	2812	2869	23	80
+gbmr4.k13.c_max	region-scaled	run_o	burden 1.0 (shuffled)	chance	5715	5706	352	343
+gbmr4.k13.c_max	region-scaled	run_o	burden 0.01 (real_different_fold)	relatives	600	622	2	24
+gbmr4.k13.c_max	region-scaled	run_o	burden 0.01 (real_different_fold)	chance	38	41	2	5
+gbmr4.k13.c_max	region-scaled	run_o	burden 0.1 (real_different_fold)	relatives	1200	1235	15	50
+gbmr4.k13.c_max	region-scaled	run_o	burden 0.1 (real_different_fold)	chance	439	437	29	27
+gbmr4.k13.c_max	region-scaled	run_o	burden 1.0 (real_different_fold)	relatives	2584	2645	15	76
+gbmr4.k13.c_max	region-scaled	run_o	burden 1.0 (real_different_fold)	chance	4494	4488	251	245
+gbmr4.k13.c_max	region-scaled	step_o	E<=1	relatives	3189	3092	97	0
+gbmr4.k13.c_max	region-scaled	step_o	E<=1	chance	8455	7185	1270	0
+gbmr4.k13.c_max	region-scaled	step_o	E<=1	real_false	10826	9258	1568	0
+gbmr4.k13.c_max	region-scaled	step_o	burden 0.01 (shuffled)	relatives	663	688	4	29
+gbmr4.k13.c_max	region-scaled	step_o	burden 0.01 (shuffled)	chance	56	58	5	7
+gbmr4.k13.c_max	region-scaled	step_o	burden 0.1 (shuffled)	relatives	1310	1340	13	43
+gbmr4.k13.c_max	region-scaled	step_o	burden 0.1 (shuffled)	chance	570	571	35	36
+gbmr4.k13.c_max	region-scaled	step_o	burden 1.0 (shuffled)	relatives	2830	2886	25	81
+gbmr4.k13.c_max	region-scaled	step_o	burden 1.0 (shuffled)	chance	5716	5698	336	318
+gbmr4.k13.c_max	region-scaled	step_o	burden 0.01 (real_different_fold)	relatives	599	620	3	24
+gbmr4.k13.c_max	region-scaled	step_o	burden 0.01 (real_different_fold)	chance	38	42	0	4
+gbmr4.k13.c_max	region-scaled	step_o	burden 0.1 (real_different_fold)	relatives	1213	1251	16	54
+gbmr4.k13.c_max	region-scaled	step_o	burden 0.1 (real_different_fold)	chance	444	444	27	27
+gbmr4.k13.c_max	region-scaled	step_o	burden 1.0 (real_different_fold)	relatives	2597	2661	14	78
+gbmr4.k13.c_max	region-scaled	step_o	burden 1.0 (real_different_fold)	chance	4504	4507	256	259
+gbmr4.k13.c_max	region-scaled	ka_o	E<=1	relatives	6461	1404	5057	0
+gbmr4.k13.c_max	region-scaled	ka_o	E<=1	chance	2223	0	2223	0
+gbmr4.k13.c_max	region-scaled	ka_o	E<=1	real_false	2888	0	2888	0
+gbmr4.k13.c_max	region-scaled	ka_o	burden 0.01 (shuffled)	relatives	3966	3756	301	91
+gbmr4.k13.c_max	region-scaled	ka_o	burden 0.01 (shuffled)	chance	56	54	20	18
+gbmr4.k13.c_max	region-scaled	ka_o	burden 0.1 (shuffled)	relatives	5356	5179	363	186
+gbmr4.k13.c_max	region-scaled	ka_o	burden 0.1 (shuffled)	chance	570	576	202	208
+gbmr4.k13.c_max	region-scaled	ka_o	burden 1.0 (shuffled)	relatives	7355	7028	561	234
+gbmr4.k13.c_max	region-scaled	ka_o	burden 1.0 (shuffled)	chance	5694	5775	2002	2083
+gbmr4.k13.c_max	region-scaled	ka_o	burden 0.01 (real_different_fold)	relatives	3811	3555	319	63
+gbmr4.k13.c_max	region-scaled	ka_o	burden 0.01 (real_different_fold)	chance	35	30	14	9
+gbmr4.k13.c_max	region-scaled	ka_o	burden 0.1 (real_different_fold)	relatives	5146	4970	347	171
+gbmr4.k13.c_max	region-scaled	ka_o	burden 0.1 (real_different_fold)	chance	408	392	150	134
+gbmr4.k13.c_max	region-scaled	ka_o	burden 1.0 (real_different_fold)	relatives	7112	6810	524	222
+gbmr4.k13.c_max	region-scaled	ka_o	burden 1.0 (real_different_fold)	chance	4550	4629	1614	1693
+gbmr4.k13.c_max	region-scaled	run_m	E<=1	relatives	2501	2417	84	0
+gbmr4.k13.c_max	region-scaled	run_m	E<=1	chance	5483	4649	834	0
+gbmr4.k13.c_max	region-scaled	run_m	E<=1	real_false	7077	5980	1097	0
+gbmr4.k13.c_max	region-scaled	run_m	burden 0.01 (shuffled)	relatives	578	597	1	20
+gbmr4.k13.c_max	region-scaled	run_m	burden 0.01 (shuffled)	chance	61	61	7	7
+gbmr4.k13.c_max	region-scaled	run_m	burden 0.1 (shuffled)	relatives	1160	1184	9	33
+gbmr4.k13.c_max	region-scaled	run_m	burden 0.1 (shuffled)	chance	569	571	35	37
+gbmr4.k13.c_max	region-scaled	run_m	burden 1.0 (shuffled)	relatives	2548	2600	24	76
+gbmr4.k13.c_max	region-scaled	run_m	burden 1.0 (shuffled)	chance	5714	5710	352	348
+gbmr4.k13.c_max	region-scaled	run_m	burden 0.01 (real_different_fold)	relatives	523	543	1	21
+gbmr4.k13.c_max	region-scaled	run_m	burden 0.01 (real_different_fold)	chance	38	41	2	5
+gbmr4.k13.c_max	region-scaled	run_m	burden 0.1 (real_different_fold)	relatives	1066	1097	14	45
+gbmr4.k13.c_max	region-scaled	run_m	burden 0.1 (real_different_fold)	chance	442	441	27	26
+gbmr4.k13.c_max	region-scaled	run_m	burden 1.0 (real_different_fold)	relatives	2333	2385	15	67
+gbmr4.k13.c_max	region-scaled	run_m	burden 1.0 (real_different_fold)	chance	4495	4490	251	246
+gbmr4.k13.c_max	region-scaled	step_m	E<=1	relatives	2907	2816	91	0
+gbmr4.k13.c_max	region-scaled	step_m	E<=1	chance	8437	7171	1266	0
+gbmr4.k13.c_max	region-scaled	step_m	E<=1	real_false	10804	9237	1567	0
+gbmr4.k13.c_max	region-scaled	step_m	burden 0.01 (shuffled)	relatives	579	599	3	23
+gbmr4.k13.c_max	region-scaled	step_m	burden 0.01 (shuffled)	chance	56	58	5	7
+gbmr4.k13.c_max	region-scaled	step_m	burden 0.1 (shuffled)	relatives	1162	1186	12	36
+gbmr4.k13.c_max	region-scaled	step_m	burden 0.1 (shuffled)	chance	570	571	35	36
+gbmr4.k13.c_max	region-scaled	step_m	burden 1.0 (shuffled)	relatives	2565	2617	25	77
+gbmr4.k13.c_max	region-scaled	step_m	burden 1.0 (shuffled)	chance	5718	5700	336	318
+gbmr4.k13.c_max	region-scaled	step_m	burden 0.01 (real_different_fold)	relatives	522	541	2	21
+gbmr4.k13.c_max	region-scaled	step_m	burden 0.01 (real_different_fold)	chance	38	42	0	4
+gbmr4.k13.c_max	region-scaled	step_m	burden 0.1 (real_different_fold)	relatives	1078	1110	15	47
+gbmr4.k13.c_max	region-scaled	step_m	burden 0.1 (real_different_fold)	chance	444	445	27	28
+gbmr4.k13.c_max	region-scaled	step_m	burden 1.0 (real_different_fold)	relatives	2348	2404	14	70
+gbmr4.k13.c_max	region-scaled	step_m	burden 1.0 (real_different_fold)	chance	4503	4516	249	262
+gbmr4.k13.c_max	region-scaled	ka_m	E<=1	relatives	6461	1404	5057	0
+gbmr4.k13.c_max	region-scaled	ka_m	E<=1	chance	2223	0	2223	0
+gbmr4.k13.c_max	region-scaled	ka_m	E<=1	real_false	2888	0	2888	0
+gbmr4.k13.c_max	region-scaled	ka_m	burden 0.01 (shuffled)	relatives	3966	3756	301	91
+gbmr4.k13.c_max	region-scaled	ka_m	burden 0.01 (shuffled)	chance	56	54	20	18
+gbmr4.k13.c_max	region-scaled	ka_m	burden 0.1 (shuffled)	relatives	5356	5179	363	186
+gbmr4.k13.c_max	region-scaled	ka_m	burden 0.1 (shuffled)	chance	570	576	202	208
+gbmr4.k13.c_max	region-scaled	ka_m	burden 1.0 (shuffled)	relatives	7355	7028	561	234
+gbmr4.k13.c_max	region-scaled	ka_m	burden 1.0 (shuffled)	chance	5694	5775	2002	2083
+gbmr4.k13.c_max	region-scaled	ka_m	burden 0.01 (real_different_fold)	relatives	3811	3555	319	63
+gbmr4.k13.c_max	region-scaled	ka_m	burden 0.01 (real_different_fold)	chance	35	30	14	9
+gbmr4.k13.c_max	region-scaled	ka_m	burden 0.1 (real_different_fold)	relatives	5146	4970	347	171
+gbmr4.k13.c_max	region-scaled	ka_m	burden 0.1 (real_different_fold)	chance	408	392	150	134
+gbmr4.k13.c_max	region-scaled	ka_m	burden 1.0 (real_different_fold)	relatives	7112	6810	524	222
+gbmr4.k13.c_max	region-scaled	ka_m	burden 1.0 (real_different_fold)	chance	4550	4629	1614	1693
+protein20.k4.c_max	pair	run_o	E<=1	relatives	1785	1756	75	46
+protein20.k4.c_max	pair	run_o	E<=1	chance	1908	1375	550	17
+protein20.k4.c_max	pair	run_o	E<=1	real_false	2359	1707	675	23
+protein20.k4.c_max	pair	run_o	burden 0.01 (shuffled)	relatives	718	757	2	41
+protein20.k4.c_max	pair	run_o	burden 0.01 (shuffled)	chance	57	58	6	7
+protein20.k4.c_max	pair	run_o	burden 0.1 (shuffled)	relatives	1450	1501	17	68
+protein20.k4.c_max	pair	run_o	burden 0.1 (shuffled)	chance	578	577	49	48
+protein20.k4.c_max	pair	run_o	burden 1.0 (shuffled)	relatives	2751	2881	32	162
+protein20.k4.c_max	pair	run_o	burden 1.0 (shuffled)	chance	5665	5682	209	226
+protein20.k4.c_max	pair	run_o	burden 0.01 (real_different_fold)	relatives	698	724	1	27
+protein20.k4.c_max	pair	run_o	burden 0.01 (real_different_fold)	chance	41	37	8	4
+protein20.k4.c_max	pair	run_o	burden 0.1 (real_different_fold)	relatives	1348	1425	11	88
+protein20.k4.c_max	pair	run_o	burden 0.1 (real_different_fold)	chance	443	426	34	17
+protein20.k4.c_max	pair	run_o	burden 1.0 (real_different_fold)	relatives	2475	2654	22	201
+protein20.k4.c_max	pair	run_o	burden 1.0 (real_different_fold)	chance	4757	4827	195	265
+protein20.k4.c_max	pair	step_o	E<=1	relatives	2700	2628	132	60
+protein20.k4.c_max	pair	step_o	E<=1	chance	5525	4693	856	24
+protein20.k4.c_max	pair	step_o	E<=1	real_false	6614	5517	1123	26
+protein20.k4.c_max	pair	step_o	burden 0.01 (shuffled)	relatives	717	760	1	44
+protein20.k4.c_max	pair	step_o	burden 0.01 (shuffled)	chance	57	59	6	8
+protein20.k4.c_max	pair	step_o	burden 0.1 (shuffled)	relatives	1432	1500	15	83
+protein20.k4.c_max	pair	step_o	burden 0.1 (shuffled)	chance	575	572	51	48
+protein20.k4.c_max	pair	step_o	burden 1.0 (shuffled)	relatives	2741	2877	31	167
+protein20.k4.c_max	pair	step_o	burden 1.0 (shuffled)	chance	5665	5688	218	241
+protein20.k4.c_max	pair	step_o	burden 0.01 (real_different_fold)	relatives	696	724	1	29
+protein20.k4.c_max	pair	step_o	burden 0.01 (real_different_fold)	chance	41	39	7	5
+protein20.k4.c_max	pair	step_o	burden 0.1 (real_different_fold)	relatives	1346	1426	12	92
+protein20.k4.c_max	pair	step_o	burden 0.1 (real_different_fold)	chance	444	433	34	23
+protein20.k4.c_max	pair	step_o	burden 1.0 (real_different_fold)	relatives	2471	2651	25	205
+protein20.k4.c_max	pair	step_o	burden 1.0 (real_different_fold)	chance	4759	4834	195	270
+protein20.k4.c_max	pair	ka_o	E<=1	relatives	7042	7327	81	366
+protein20.k4.c_max	pair	ka_o	E<=1	chance	1937	1875	290	228
+protein20.k4.c_max	pair	ka_o	E<=1	real_false	2323	2263	354	294
+protein20.k4.c_max	pair	ka_o	burden 0.01 (shuffled)	relatives	4351	4650	53	352
+protein20.k4.c_max	pair	ka_o	burden 0.01 (shuffled)	chance	58	55	13	10
+protein20.k4.c_max	pair	ka_o	burden 0.1 (shuffled)	relatives	5983	6258	74	349
+protein20.k4.c_max	pair	ka_o	burden 0.1 (shuffled)	chance	573	574	94	95
+protein20.k4.c_max	pair	ka_o	burden 1.0 (shuffled)	relatives	8221	8504	79	362
+protein20.k4.c_max	pair	ka_o	burden 1.0 (shuffled)	chance	5706	5718	757	769
+protein20.k4.c_max	pair	ka_o	burden 0.01 (real_different_fold)	relatives	4228	4446	72	290
+protein20.k4.c_max	pair	ka_o	burden 0.01 (real_different_fold)	chance	45	40	11	6
+protein20.k4.c_max	pair	ka_o	burden 0.1 (real_different_fold)	relatives	5818	6063	90	335
+protein20.k4.c_max	pair	ka_o	burden 0.1 (real_different_fold)	chance	456	442	75	61
+protein20.k4.c_max	pair	ka_o	burden 1.0 (real_different_fold)	relatives	8053	8349	84	380
+protein20.k4.c_max	pair	ka_o	burden 1.0 (real_different_fold)	chance	4866	4924	626	684
+protein20.k4.c_max	pair	run_m	E<=1	relatives	1169	1145	59	35
+protein20.k4.c_max	pair	run_m	E<=1	chance	1899	1368	548	17
+protein20.k4.c_max	pair	run_m	E<=1	real_false	2339	1689	673	23
+protein20.k4.c_max	pair	run_m	burden 0.01 (shuffled)	relatives	420	438	3	21
+protein20.k4.c_max	pair	run_m	burden 0.01 (shuffled)	chance	57	59	4	6
+protein20.k4.c_max	pair	run_m	burden 0.1 (shuffled)	relatives	909	946	16	53
+protein20.k4.c_max	pair	run_m	burden 0.1 (shuffled)	chance	578	576	50	48
+protein20.k4.c_max	pair	run_m	burden 1.0 (shuffled)	relatives	1855	1938	20	103
+protein20.k4.c_max	pair	run_m	burden 1.0 (shuffled)	chance	5667	5672	218	223
+protein20.k4.c_max	pair	run_m	burden 0.01 (real_different_fold)	relatives	406	416	2	12
+protein20.k4.c_max	pair	run_m	burden 0.01 (real_different_fold)	chance	41	39	8	6
+protein20.k4.c_max	pair	run_m	burden 0.1 (real_different_fold)	relatives	833	880	9	56
+protein20.k4.c_max	pair	run_m	burden 0.1 (real_different_fold)	chance	441	426	33	18
+protein20.k4.c_max	pair	run_m	burden 1.0 (real_different_fold)	relatives	1666	1775	18	127
+protein20.k4.c_max	pair	run_m	burden 1.0 (real_different_fold)	chance	4765	4836	186	257
+protein20.k4.c_max	pair	step_m	E<=1	relatives	1808	1741	96	29
+protein20.k4.c_max	pair	step_m	E<=1	chance	5487	4662	848	23
+protein20.k4.c_max	pair	step_m	E<=1	real_false	6552	5464	1113	25
+protein20.k4.c_max	pair	step_m	burden 0.01 (shuffled)	relatives	419	439	2	22
+protein20.k4.c_max	pair	step_m	burden 0.01 (shuffled)	chance	56	58	6	8
+protein20.k4.c_max	pair	step_m	burden 0.1 (shuffled)	relatives	897	942	16	61
+protein20.k4.c_max	pair	step_m	burden 0.1 (shuffled)	chance	575	574	50	49
+protein20.k4.c_max	pair	step_m	burden 1.0 (shuffled)	relatives	1845	1935	18	108
+protein20.k4.c_max	pair	step_m	burden 1.0 (shuffled)	chance	5669	5686	221	238
+protein20.k4.c_max	pair	step_m	burden 0.01 (real_different_fold)	relatives	405	417	2	14
+protein20.k4.c_max	pair	step_m	burden 0.01 (real_different_fold)	chance	41	38	8	5
+protein20.k4.c_max	pair	step_m	burden 0.1 (real_different_fold)	relatives	827	880	10	63
+protein20.k4.c_max	pair	step_m	burden 0.1 (real_different_fold)	chance	442	430	34	22
+protein20.k4.c_max	pair	step_m	burden 1.0 (real_different_fold)	relatives	1662	1769	19	126
+protein20.k4.c_max	pair	step_m	burden 1.0 (real_different_fold)	chance	4784	4848	192	256
+protein20.k4.c_max	pair	ka_m	E<=1	relatives	7042	7327	81	366
+protein20.k4.c_max	pair	ka_m	E<=1	chance	1937	1875	290	228
+protein20.k4.c_max	pair	ka_m	E<=1	real_false	2323	2263	354	294
+protein20.k4.c_max	pair	ka_m	burden 0.01 (shuffled)	relatives	4351	4650	53	352
+protein20.k4.c_max	pair	ka_m	burden 0.01 (shuffled)	chance	58	55	13	10
+protein20.k4.c_max	pair	ka_m	burden 0.1 (shuffled)	relatives	5983	6258	74	349
+protein20.k4.c_max	pair	ka_m	burden 0.1 (shuffled)	chance	573	574	94	95
+protein20.k4.c_max	pair	ka_m	burden 1.0 (shuffled)	relatives	8221	8504	79	362
+protein20.k4.c_max	pair	ka_m	burden 1.0 (shuffled)	chance	5706	5718	757	769
+protein20.k4.c_max	pair	ka_m	burden 0.01 (real_different_fold)	relatives	4228	4446	72	290
+protein20.k4.c_max	pair	ka_m	burden 0.01 (real_different_fold)	chance	45	40	11	6
+protein20.k4.c_max	pair	ka_m	burden 0.1 (real_different_fold)	relatives	5818	6063	90	335
+protein20.k4.c_max	pair	ka_m	burden 0.1 (real_different_fold)	chance	456	442	75	61
+protein20.k4.c_max	pair	ka_m	burden 1.0 (real_different_fold)	relatives	8053	8349	84	380
+protein20.k4.c_max	pair	ka_m	burden 1.0 (real_different_fold)	chance	4866	4924	626	684
+protein20.k4.c_max	region	run_o	E<=1	relatives	1553	1756	0	203
+protein20.k4.c_max	region	run_o	E<=1	chance	511	1375	0	864
+protein20.k4.c_max	region	run_o	E<=1	real_false	661	1707	0	1046
+protein20.k4.c_max	region	run_o	burden 0.01 (shuffled)	relatives	808	757	55	4
+protein20.k4.c_max	region	run_o	burden 0.01 (shuffled)	chance	57	58	12	13
+protein20.k4.c_max	region	run_o	burden 0.1 (shuffled)	relatives	1588	1501	99	12
+protein20.k4.c_max	region	run_o	burden 0.1 (shuffled)	chance	576	577	94	95
+protein20.k4.c_max	region	run_o	burden 1.0 (shuffled)	relatives	3067	2881	196	10
+protein20.k4.c_max	region	run_o	burden 1.0 (shuffled)	chance	5723	5682	418	377
+protein20.k4.c_max	region	run_o	burden 0.01 (real_different_fold)	relatives	751	724	33	6
+protein20.k4.c_max	region	run_o	burden 0.01 (real_different_fold)	chance	38	37	7	6
+protein20.k4.c_max	region	run_o	burden 0.1 (real_different_fold)	relatives	1513	1425	89	1
+protein20.k4.c_max	region	run_o	burden 0.1 (real_different_fold)	chance	446	426	53	33
+protein20.k4.c_max	region	run_o	burden 1.0 (real_different_fold)	relatives	2833	2654	208	29
+protein20.k4.c_max	region	run_o	burden 1.0 (real_different_fold)	chance	4748	4827	382	461
+protein20.k4.c_max	region	step_o	E<=1	relatives	2262	2628	0	366
+protein20.k4.c_max	region	step_o	E<=1	chance	2534	4693	0	2159
+protein20.k4.c_max	region	step_o	E<=1	real_false	3117	5517	0	2400
+protein20.k4.c_max	region	step_o	burden 0.01 (shuffled)	relatives	809	760	55	6
+protein20.k4.c_max	region	step_o	burden 0.01 (shuffled)	chance	57	59	13	15
+protein20.k4.c_max	region	step_o	burden 0.1 (shuffled)	relatives	1588	1500	100	12
+protein20.k4.c_max	region	step_o	burden 0.1 (shuffled)	chance	577	572	99	94
+protein20.k4.c_max	region	step_o	burden 1.0 (shuffled)	relatives	3069	2877	203	11
+protein20.k4.c_max	region	step_o	burden 1.0 (shuffled)	chance	5719	5688	441	410
+protein20.k4.c_max	region	step_o	burden 0.01 (real_different_fold)	relatives	752	724	34	6
+protein20.k4.c_max	region	step_o	burden 0.01 (real_different_fold)	chance	39	39	7	7
+protein20.k4.c_max	region	step_o	burden 0.1 (real_different_fold)	relatives	1511	1426	88	3
+protein20.k4.c_max	region	step_o	burden 0.1 (real_different_fold)	chance	443	433	52	42
+protein20.k4.c_max	region	step_o	burden 1.0 (real_different_fold)	relatives	2831	2651	215	35
+protein20.k4.c_max	region	step_o	burden 1.0 (real_different_fold)	chance	4755	4834	404	483
+protein20.k4.c_max	region	ka_o	E<=1	relatives	7402	7327	281	206
+protein20.k4.c_max	region	ka_o	E<=1	chance	1795	1875	352	432
+protein20.k4.c_max	region	ka_o	E<=1	real_false	2183	2263	406	486
+protein20.k4.c_max	region	ka_o	burden 0.01 (shuffled)	relatives	4732	4650	219	137
+protein20.k4.c_max	region	ka_o	burden 0.01 (shuffled)	chance	60	55	14	9
+protein20.k4.c_max	region	ka_o	burden 0.1 (shuffled)	relatives	6327	6258	234	165
+protein20.k4.c_max	region	ka_o	burden 0.1 (shuffled)	chance	577	574	120	117
+protein20.k4.c_max	region	ka_o	burden 1.0 (shuffled)	relatives	8661	8504	376	219
+protein20.k4.c_max	region	ka_o	burden 1.0 (shuffled)	chance	5727	5718	1126	1117
+protein20.k4.c_max	region	ka_o	burden 0.01 (real_different_fold)	relatives	4599	4446	246	93
+protein20.k4.c_max	region	ka_o	burden 0.01 (real_different_fold)	chance	48	40	17	9
+protein20.k4.c_max	region	ka_o	burden 0.1 (real_different_fold)	relatives	6174	6063	247	136
+protein20.k4.c_max	region	ka_o	burden 0.1 (real_different_fold)	chance	458	442	103	87
+protein20.k4.c_max	region	ka_o	burden 1.0 (real_different_fold)	relatives	8461	8349	340	228
+protein20.k4.c_max	region	ka_o	burden 1.0 (real_different_fold)	chance	4891	4924	975	1008
+protein20.k4.c_max	region	run_m	E<=1	relatives	975	1145	0	170
+protein20.k4.c_max	region	run_m	E<=1	chance	507	1368	0	861
+protein20.k4.c_max	region	run_m	E<=1	real_false	656	1689	0	1033
+protein20.k4.c_max	region	run_m	burden 0.01 (shuffled)	relatives	465	438	33	6
+protein20.k4.c_max	region	run_m	burden 0.01 (shuffled)	chance	56	59	12	15
+protein20.k4.c_max	region	run_m	burden 0.1 (shuffled)	relatives	1000	946	69	15
+protein20.k4.c_max	region	run_m	burden 0.1 (shuffled)	chance	575	576	94	95
+protein20.k4.c_max	region	run_m	burden 1.0 (shuffled)	relatives	2063	1938	139	14
+protein20.k4.c_max	region	run_m	burden 1.0 (shuffled)	chance	5722	5672	426	376
+protein20.k4.c_max	region	run_m	burden 0.01 (real_different_fold)	relatives	433	416	25	8
+protein20.k4.c_max	region	run_m	burden 0.01 (real_different_fold)	chance	38	39	6	7
+protein20.k4.c_max	region	run_m	burden 0.1 (real_different_fold)	relatives	940	880	64	4
+protein20.k4.c_max	region	run_m	burden 0.1 (real_different_fold)	chance	446	426	55	35
+protein20.k4.c_max	region	run_m	burden 1.0 (real_different_fold)	relatives	1899	1775	152	28
+protein20.k4.c_max	region	run_m	burden 1.0 (real_different_fold)	chance	4750	4836	373	459
+protein20.k4.c_max	region	step_m	E<=1	relatives	1452	1741	0	289
+protein20.k4.c_max	region	step_m	E<=1	chance	2519	4662	0	2143
+protein20.k4.c_max	region	step_m	E<=1	real_false	3090	5464	0	2374
+protein20.k4.c_max	region	step_m	burden 0.01 (shuffled)	relatives	463	439	33	9
+protein20.k4.c_max	region	step_m	burden 0.01 (shuffled)	chance	57	58	14	15
+protein20.k4.c_max	region	step_m	burden 0.1 (shuffled)	relatives	999	942	73	16
+protein20.k4.c_max	region	step_m	burden 0.1 (shuffled)	chance	575	574	96	95
+protein20.k4.c_max	region	step_m	burden 1.0 (shuffled)	relatives	2061	1935	141	15
+protein20.k4.c_max	region	step_m	burden 1.0 (shuffled)	chance	5719	5686	438	405
+protein20.k4.c_max	region	step_m	burden 0.01 (real_different_fold)	relatives	432	417	23	8
+protein20.k4.c_max	region	step_m	burden 0.01 (real_different_fold)	chance	39	38	8	7
+protein20.k4.c_max	region	step_m	burden 0.1 (real_different_fold)	relatives	940	880	66	6
+protein20.k4.c_max	region	step_m	burden 0.1 (real_different_fold)	chance	439	430	51	42
+protein20.k4.c_max	region	step_m	burden 1.0 (real_different_fold)	relatives	1896	1769	159	32
+protein20.k4.c_max	region	step_m	burden 1.0 (real_different_fold)	chance	4760	4848	388	476
+protein20.k4.c_max	region	ka_m	E<=1	relatives	7402	7327	281	206
+protein20.k4.c_max	region	ka_m	E<=1	chance	1795	1875	352	432
+protein20.k4.c_max	region	ka_m	E<=1	real_false	2183	2263	406	486
+protein20.k4.c_max	region	ka_m	burden 0.01 (shuffled)	relatives	4732	4650	219	137
+protein20.k4.c_max	region	ka_m	burden 0.01 (shuffled)	chance	60	55	14	9
+protein20.k4.c_max	region	ka_m	burden 0.1 (shuffled)	relatives	6327	6258	234	165
+protein20.k4.c_max	region	ka_m	burden 0.1 (shuffled)	chance	577	574	120	117
+protein20.k4.c_max	region	ka_m	burden 1.0 (shuffled)	relatives	8661	8504	376	219
+protein20.k4.c_max	region	ka_m	burden 1.0 (shuffled)	chance	5727	5718	1126	1117
+protein20.k4.c_max	region	ka_m	burden 0.01 (real_different_fold)	relatives	4599	4446	246	93
+protein20.k4.c_max	region	ka_m	burden 0.01 (real_different_fold)	chance	48	40	17	9
+protein20.k4.c_max	region	ka_m	burden 0.1 (real_different_fold)	relatives	6174	6063	247	136
+protein20.k4.c_max	region	ka_m	burden 0.1 (real_different_fold)	chance	458	442	103	87
+protein20.k4.c_max	region	ka_m	burden 1.0 (real_different_fold)	relatives	8461	8349	340	228
+protein20.k4.c_max	region	ka_m	burden 1.0 (real_different_fold)	chance	4891	4924	975	1008
+protein20.k4.c_max	region-scaled	run_o	E<=1	relatives	1843	1756	87	0
+protein20.k4.c_max	region-scaled	run_o	E<=1	chance	1657	1375	282	0
+protein20.k4.c_max	region-scaled	run_o	E<=1	real_false	2080	1707	373	0
+protein20.k4.c_max	region-scaled	run_o	burden 0.01 (shuffled)	relatives	752	757	7	12
+protein20.k4.c_max	region-scaled	run_o	burden 0.01 (shuffled)	chance	61	58	5	2
+protein20.k4.c_max	region-scaled	run_o	burden 0.1 (shuffled)	relatives	1501	1501	17	17
+protein20.k4.c_max	region-scaled	run_o	burden 0.1 (shuffled)	chance	576	577	24	25
+protein20.k4.c_max	region-scaled	run_o	burden 1.0 (shuffled)	relatives	2845	2881	9	45
+protein20.k4.c_max	region-scaled	run_o	burden 1.0 (shuffled)	chance	5685	5682	112	109
+protein20.k4.c_max	region-scaled	run_o	burden 0.01 (real_different_fold)	relatives	723	724	3	4
+protein20.k4.c_max	region-scaled	run_o	burden 0.01 (real_different_fold)	chance	41	37	6	2
+protein20.k4.c_max	region-scaled	run_o	burden 0.1 (real_different_fold)	relatives	1410	1425	10	25
+protein20.k4.c_max	region-scaled	run_o	burden 0.1 (real_different_fold)	chance	420	426	10	16
+protein20.k4.c_max	region-scaled	run_o	burden 1.0 (real_different_fold)	relatives	2652	2654	28	30
+protein20.k4.c_max	region-scaled	run_o	burden 1.0 (real_different_fold)	chance	4805	4827	107	129
+protein20.k4.c_max	region-scaled	step_o	E<=1	relatives	2725	2628	97	0
+protein20.k4.c_max	region-scaled	step_o	E<=1	chance	5126	4693	433	0
+protein20.k4.c_max	region-scaled	step_o	E<=1	real_false	6044	5517	527	0
+protein20.k4.c_max	region-scaled	step_o	burden 0.01 (shuffled)	relatives	756	760	6	10
+protein20.k4.c_max	region-scaled	step_o	burden 0.01 (shuffled)	chance	61	59	4	2
+protein20.k4.c_max	region-scaled	step_o	burden 0.1 (shuffled)	relatives	1497	1500	18	21
+protein20.k4.c_max	region-scaled	step_o	burden 0.1 (shuffled)	chance	571	572	27	28
+protein20.k4.c_max	region-scaled	step_o	burden 1.0 (shuffled)	relatives	2839	2877	9	47
+protein20.k4.c_max	region-scaled	step_o	burden 1.0 (shuffled)	chance	5678	5688	125	135
+protein20.k4.c_max	region-scaled	step_o	burden 0.01 (real_different_fold)	relatives	723	724	4	5
+protein20.k4.c_max	region-scaled	step_o	burden 0.01 (real_different_fold)	chance	41	39	5	3
+protein20.k4.c_max	region-scaled	step_o	burden 0.1 (real_different_fold)	relatives	1408	1426	9	27
+protein20.k4.c_max	region-scaled	step_o	burden 0.1 (real_different_fold)	chance	429	433	12	16
+protein20.k4.c_max	region-scaled	step_o	burden 1.0 (real_different_fold)	relatives	2642	2651	27	36
+protein20.k4.c_max	region-scaled	step_o	burden 1.0 (real_different_fold)	chance	4806	4834	104	132
+protein20.k4.c_max	region-scaled	ka_o	E<=1	relatives	7288	7327	57	96
+protein20.k4.c_max	region-scaled	ka_o	E<=1	chance	1910	1875	151	116
+protein20.k4.c_max	region-scaled	ka_o	E<=1	real_false	2345	2263	206	124
+protein20.k4.c_max	region-scaled	ka_o	burden 0.01 (shuffled)	relatives	4607	4650	50	93
+protein20.k4.c_max	region-scaled	ka_o	burden 0.01 (shuffled)	chance	56	55	7	6
+protein20.k4.c_max	region-scaled	ka_o	burden 0.1 (shuffled)	relatives	6203	6258	59	114
+protein20.k4.c_max	region-scaled	ka_o	burden 0.1 (shuffled)	chance	575	574	53	52
+protein20.k4.c_max	region-scaled	ka_o	burden 1.0 (shuffled)	relatives	8465	8504	64	103
+protein20.k4.c_max	region-scaled	ka_o	burden 1.0 (shuffled)	chance	5717	5718	388	389
+protein20.k4.c_max	region-scaled	ka_o	burden 0.01 (real_different_fold)	relatives	4397	4446	47	96
+protein20.k4.c_max	region-scaled	ka_o	burden 0.01 (real_different_fold)	chance	39	40	3	4
+protein20.k4.c_max	region-scaled	ka_o	burden 0.1 (real_different_fold)	relatives	6025	6063	58	96
+protein20.k4.c_max	region-scaled	ka_o	burden 0.1 (real_different_fold)	chance	459	442	44	27
+protein20.k4.c_max	region-scaled	ka_o	burden 1.0 (real_different_fold)	relatives	8253	8349	43	139
+protein20.k4.c_max	region-scaled	ka_o	burden 1.0 (real_different_fold)	chance	4910	4924	311	325
+protein20.k4.c_max	region-scaled	run_m	E<=1	relatives	1203	1145	58	0
+protein20.k4.c_max	region-scaled	run_m	E<=1	chance	1648	1368	280	0
+protein20.k4.c_max	region-scaled	run_m	E<=1	real_false	2062	1689	373	0
+protein20.k4.c_max	region-scaled	run_m	burden 0.01 (shuffled)	relatives	434	438	5	9
+protein20.k4.c_max	region-scaled	run_m	burden 0.01 (shuffled)	chance	60	59	4	3
+protein20.k4.c_max	region-scaled	run_m	burden 0.1 (shuffled)	relatives	944	946	16	18
+protein20.k4.c_max	region-scaled	run_m	burden 0.1 (shuffled)	chance	573	576	23	26
+protein20.k4.c_max	region-scaled	run_m	burden 1.0 (shuffled)	relatives	1912	1938	7	33
+protein20.k4.c_max	region-scaled	run_m	burden 1.0 (shuffled)	chance	5674	5672	115	113
+protein20.k4.c_max	region-scaled	run_m	burden 0.01 (real_different_fold)	relatives	417	416	2	1
+protein20.k4.c_max	region-scaled	run_m	burden 0.01 (real_different_fold)	chance	40	39	5	4
+protein20.k4.c_max	region-scaled	run_m	burden 0.1 (real_different_fold)	relatives	865	880	9	24
+protein20.k4.c_max	region-scaled	run_m	burden 0.1 (real_different_fold)	chance	422	426	12	16
+protein20.k4.c_max	region-scaled	run_m	burden 1.0 (real_different_fold)	relatives	1764	1775	20	31
+protein20.k4.c_max	region-scaled	run_m	burden 1.0 (real_different_fold)	chance	4809	4836	103	130
+protein20.k4.c_max	region-scaled	step_m	E<=1	relatives	1812	1741	71	0
+protein20.k4.c_max	region-scaled	step_m	E<=1	chance	5091	4662	429	0
+protein20.k4.c_max	region-scaled	step_m	E<=1	real_false	5986	5464	522	0
+protein20.k4.c_max	region-scaled	step_m	burden 0.01 (shuffled)	relatives	435	439	4	8
+protein20.k4.c_max	region-scaled	step_m	burden 0.01 (shuffled)	chance	60	58	4	2
+protein20.k4.c_max	region-scaled	step_m	burden 0.1 (shuffled)	relatives	941	942	16	17
+protein20.k4.c_max	region-scaled	step_m	burden 0.1 (shuffled)	chance	570	574	26	30
+protein20.k4.c_max	region-scaled	step_m	burden 1.0 (shuffled)	relatives	1903	1935	7	39
+protein20.k4.c_max	region-scaled	step_m	burden 1.0 (shuffled)	chance	5672	5686	119	133
+protein20.k4.c_max	region-scaled	step_m	burden 0.01 (real_different_fold)	relatives	419	417	4	2
+protein20.k4.c_max	region-scaled	step_m	burden 0.01 (real_different_fold)	chance	40	38	5	3
+protein20.k4.c_max	region-scaled	step_m	burden 0.1 (real_different_fold)	relatives	865	880	8	23
+protein20.k4.c_max	region-scaled	step_m	burden 0.1 (real_different_fold)	chance	431	430	15	14
+protein20.k4.c_max	region-scaled	step_m	burden 1.0 (real_different_fold)	relatives	1759	1769	19	29
+protein20.k4.c_max	region-scaled	step_m	burden 1.0 (real_different_fold)	chance	4819	4848	101	130
+protein20.k4.c_max	region-scaled	ka_m	E<=1	relatives	7288	7327	57	96
+protein20.k4.c_max	region-scaled	ka_m	E<=1	chance	1910	1875	151	116
+protein20.k4.c_max	region-scaled	ka_m	E<=1	real_false	2345	2263	206	124
+protein20.k4.c_max	region-scaled	ka_m	burden 0.01 (shuffled)	relatives	4607	4650	50	93
+protein20.k4.c_max	region-scaled	ka_m	burden 0.01 (shuffled)	chance	56	55	7	6
+protein20.k4.c_max	region-scaled	ka_m	burden 0.1 (shuffled)	relatives	6203	6258	59	114
+protein20.k4.c_max	region-scaled	ka_m	burden 0.1 (shuffled)	chance	575	574	53	52
+protein20.k4.c_max	region-scaled	ka_m	burden 1.0 (shuffled)	relatives	8465	8504	64	103
+protein20.k4.c_max	region-scaled	ka_m	burden 1.0 (shuffled)	chance	5717	5718	388	389
+protein20.k4.c_max	region-scaled	ka_m	burden 0.01 (real_different_fold)	relatives	4397	4446	47	96
+protein20.k4.c_max	region-scaled	ka_m	burden 0.01 (real_different_fold)	chance	39	40	3	4
+protein20.k4.c_max	region-scaled	ka_m	burden 0.1 (real_different_fold)	relatives	6025	6063	58	96
+protein20.k4.c_max	region-scaled	ka_m	burden 0.1 (real_different_fold)	chance	459	442	44	27
+protein20.k4.c_max	region-scaled	ka_m	burden 1.0 (real_different_fold)	relatives	8253	8349	43	139
+protein20.k4.c_max	region-scaled	ka_m	burden 1.0 (real_different_fold)	chance	4910	4924	311	325
+dayhoff6.k6.c_max	pair	run_o	E<=1	relatives	1266	1665	48	447
+dayhoff6.k6.c_max	pair	run_o	E<=1	chance	2160	1588	922	350
+dayhoff6.k6.c_max	pair	run_o	E<=1	real_false	2414	1925	928	439
+dayhoff6.k6.c_max	pair	run_o	burden 0.01 (shuffled)	relatives	457	626	20	189
+dayhoff6.k6.c_max	pair	run_o	burden 0.01 (shuffled)	chance	59	57	26	24
+dayhoff6.k6.c_max	pair	run_o	burden 0.1 (shuffled)	relatives	849	1219	16	386
+dayhoff6.k6.c_max	pair	run_o	burden 0.1 (shuffled)	chance	581	573	215	207
+dayhoff6.k6.c_max	pair	run_o	burden 1.0 (shuffled)	relatives	1785	2379	52	646
+dayhoff6.k6.c_max	pair	run_o	burden 1.0 (shuffled)	chance	5730	5738	1729	1737
+dayhoff6.k6.c_max	pair	run_o	burden 0.01 (real_different_fold)	relatives	395	545	16	166
+dayhoff6.k6.c_max	pair	run_o	burden 0.01 (real_different_fold)	chance	34	31	17	14
+dayhoff6.k6.c_max	pair	run_o	burden 0.1 (real_different_fold)	relatives	809	1136	16	343
+dayhoff6.k6.c_max	pair	run_o	burden 0.1 (real_different_fold)	chance	478	487	171	180
+dayhoff6.k6.c_max	pair	run_o	burden 1.0 (real_different_fold)	relatives	1726	2290	48	612
+dayhoff6.k6.c_max	pair	run_o	burden 1.0 (real_different_fold)	chance	5154	4957	1644	1447
+dayhoff6.k6.c_max	pair	step_o	E<=1	relatives	1595	2041	53	499
+dayhoff6.k6.c_max	pair	step_o	E<=1	chance	4198	3171	1733	706
+dayhoff6.k6.c_max	pair	step_o	E<=1	real_false	4736	3692	1911	867
+dayhoff6.k6.c_max	pair	step_o	burden 0.01 (shuffled)	relatives	456	628	20	192
+dayhoff6.k6.c_max	pair	step_o	burden 0.01 (shuffled)	chance	58	57	25	24
+dayhoff6.k6.c_max	pair	step_o	burden 0.1 (shuffled)	relatives	846	1224	17	395
+dayhoff6.k6.c_max	pair	step_o	burden 0.1 (shuffled)	chance	580	571	218	209
+dayhoff6.k6.c_max	pair	step_o	burden 1.0 (shuffled)	relatives	1783	2390	51	658
+dayhoff6.k6.c_max	pair	step_o	burden 1.0 (shuffled)	chance	5737	5737	1784	1784
+dayhoff6.k6.c_max	pair	step_o	burden 0.01 (real_different_fold)	relatives	393	548	16	171
+dayhoff6.k6.c_max	pair	step_o	burden 0.01 (real_different_fold)	chance	34	31	17	14
+dayhoff6.k6.c_max	pair	step_o	burden 0.1 (real_different_fold)	relatives	809	1148	16	355
+dayhoff6.k6.c_max	pair	step_o	burden 0.1 (real_different_fold)	chance	468	492	167	191
+dayhoff6.k6.c_max	pair	step_o	burden 1.0 (real_different_fold)	relatives	1722	2308	45	631
+dayhoff6.k6.c_max	pair	step_o	burden 1.0 (real_different_fold)	chance	5151	4962	1674	1485
+dayhoff6.k6.c_max	pair	ka_o	E<=1	relatives	9517	10847	419	1749
+dayhoff6.k6.c_max	pair	ka_o	E<=1	chance	3145	3574	1453	1882
+dayhoff6.k6.c_max	pair	ka_o	E<=1	real_false	3605	4162	1564	2121
+dayhoff6.k6.c_max	pair	ka_o	burden 0.01 (shuffled)	relatives	5949	6692	260	1003
+dayhoff6.k6.c_max	pair	ka_o	burden 0.01 (shuffled)	chance	57	58	37	38
+dayhoff6.k6.c_max	pair	ka_o	burden 0.1 (shuffled)	relatives	7634	8502	366	1234
+dayhoff6.k6.c_max	pair	ka_o	burden 0.1 (shuffled)	chance	565	570	298	303
+dayhoff6.k6.c_max	pair	ka_o	burden 1.0 (shuffled)	relatives	10334	11522	536	1724
+dayhoff6.k6.c_max	pair	ka_o	burden 1.0 (shuffled)	chance	5718	5714	2782	2778
+dayhoff6.k6.c_max	pair	ka_o	burden 0.01 (real_different_fold)	relatives	5684	6430	239	985
+dayhoff6.k6.c_max	pair	ka_o	burden 0.01 (real_different_fold)	chance	31	30	21	20
+dayhoff6.k6.c_max	pair	ka_o	burden 0.1 (real_different_fold)	relatives	7474	8408	338	1272
+dayhoff6.k6.c_max	pair	ka_o	burden 0.1 (real_different_fold)	chance	466	514	242	290
+dayhoff6.k6.c_max	pair	ka_o	burden 1.0 (real_different_fold)	relatives	10175	11299	528	1652
+dayhoff6.k6.c_max	pair	ka_o	burden 1.0 (real_different_fold)	chance	5069	4934	2497	2362
+dayhoff6.k6.c_max	pair	run_m	E<=1	relatives	1078	1415	42	379
+dayhoff6.k6.c_max	pair	run_m	E<=1	chance	2141	1569	918	346
+dayhoff6.k6.c_max	pair	run_m	E<=1	real_false	2384	1896	920	432
+dayhoff6.k6.c_max	pair	run_m	burden 0.01 (shuffled)	relatives	411	549	20	158
+dayhoff6.k6.c_max	pair	run_m	burden 0.01 (shuffled)	chance	59	57	26	24
+dayhoff6.k6.c_max	pair	run_m	burden 0.1 (shuffled)	relatives	735	1035	22	322
+dayhoff6.k6.c_max	pair	run_m	burden 0.1 (shuffled)	chance	586	573	219	206
+dayhoff6.k6.c_max	pair	run_m	burden 1.0 (shuffled)	relatives	1510	2003	50	543
+dayhoff6.k6.c_max	pair	run_m	burden 1.0 (shuffled)	chance	5737	5749	1738	1750
+dayhoff6.k6.c_max	pair	run_m	burden 0.01 (real_different_fold)	relatives	356	488	17	149
+dayhoff6.k6.c_max	pair	run_m	burden 0.01 (real_different_fold)	chance	34	35	16	17
+dayhoff6.k6.c_max	pair	run_m	burden 0.1 (real_different_fold)	relatives	704	968	23	287
+dayhoff6.k6.c_max	pair	run_m	burden 0.1 (real_different_fold)	chance	476	491	169	184
+dayhoff6.k6.c_max	pair	run_m	burden 1.0 (real_different_fold)	relatives	1468	1929	48	509
+dayhoff6.k6.c_max	pair	run_m	burden 1.0 (real_different_fold)	chance	5154	4991	1632	1469
+dayhoff6.k6.c_max	pair	step_m	E<=1	relatives	1353	1724	52	423
+dayhoff6.k6.c_max	pair	step_m	E<=1	chance	4160	3136	1724	700
+dayhoff6.k6.c_max	pair	step_m	E<=1	real_false	4683	3647	1898	862
+dayhoff6.k6.c_max	pair	step_m	burden 0.01 (shuffled)	relatives	409	551	20	162
+dayhoff6.k6.c_max	pair	step_m	burden 0.01 (shuffled)	chance	58	57	25	24
+dayhoff6.k6.c_max	pair	step_m	burden 0.1 (shuffled)	relatives	734	1042	22	330
+dayhoff6.k6.c_max	pair	step_m	burden 0.1 (shuffled)	chance	582	572	222	212
+dayhoff6.k6.c_max	pair	step_m	burden 1.0 (shuffled)	relatives	1513	2008	50	545
+dayhoff6.k6.c_max	pair	step_m	burden 1.0 (shuffled)	chance	5734	5736	1786	1788
+dayhoff6.k6.c_max	pair	step_m	burden 0.01 (real_different_fold)	relatives	354	490	17	153
+dayhoff6.k6.c_max	pair	step_m	burden 0.01 (real_different_fold)	chance	34	34	16	16
+dayhoff6.k6.c_max	pair	step_m	burden 0.1 (real_different_fold)	relatives	700	985	22	307
+dayhoff6.k6.c_max	pair	step_m	burden 0.1 (real_different_fold)	chance	469	492	166	189
+dayhoff6.k6.c_max	pair	step_m	burden 1.0 (real_different_fold)	relatives	1465	1939	46	520
+dayhoff6.k6.c_max	pair	step_m	burden 1.0 (real_different_fold)	chance	5156	4962	1681	1487
+dayhoff6.k6.c_max	pair	ka_m	E<=1	relatives	9517	10847	419	1749
+dayhoff6.k6.c_max	pair	ka_m	E<=1	chance	3145	3574	1453	1882
+dayhoff6.k6.c_max	pair	ka_m	E<=1	real_false	3605	4162	1564	2121
+dayhoff6.k6.c_max	pair	ka_m	burden 0.01 (shuffled)	relatives	5949	6692	260	1003
+dayhoff6.k6.c_max	pair	ka_m	burden 0.01 (shuffled)	chance	57	58	37	38
+dayhoff6.k6.c_max	pair	ka_m	burden 0.1 (shuffled)	relatives	7634	8502	366	1234
+dayhoff6.k6.c_max	pair	ka_m	burden 0.1 (shuffled)	chance	565	570	298	303
+dayhoff6.k6.c_max	pair	ka_m	burden 1.0 (shuffled)	relatives	10334	11522	536	1724
+dayhoff6.k6.c_max	pair	ka_m	burden 1.0 (shuffled)	chance	5718	5714	2782	2778
+dayhoff6.k6.c_max	pair	ka_m	burden 0.01 (real_different_fold)	relatives	5684	6430	239	985
+dayhoff6.k6.c_max	pair	ka_m	burden 0.01 (real_different_fold)	chance	31	30	21	20
+dayhoff6.k6.c_max	pair	ka_m	burden 0.1 (real_different_fold)	relatives	7474	8408	338	1272
+dayhoff6.k6.c_max	pair	ka_m	burden 0.1 (real_different_fold)	chance	466	514	242	290
+dayhoff6.k6.c_max	pair	ka_m	burden 1.0 (real_different_fold)	relatives	10175	11299	528	1652
+dayhoff6.k6.c_max	pair	ka_m	burden 1.0 (real_different_fold)	chance	5069	4934	2497	2362
+dayhoff6.k6.c_max	region	run_o	E<=1	relatives	1637	1665	0	28
+dayhoff6.k6.c_max	region	run_o	E<=1	chance	1380	1588	0	208
+dayhoff6.k6.c_max	region	run_o	E<=1	real_false	1654	1925	0	271
+dayhoff6.k6.c_max	region	run_o	burden 0.01 (shuffled)	relatives	638	626	14	2
+dayhoff6.k6.c_max	region	run_o	burden 0.01 (shuffled)	chance	56	57	1	2
+dayhoff6.k6.c_max	region	run_o	burden 0.1 (shuffled)	relatives	1249	1219	34	4
+dayhoff6.k6.c_max	region	run_o	burden 0.1 (shuffled)	chance	572	573	26	27
+dayhoff6.k6.c_max	region	run_o	burden 1.0 (shuffled)	relatives	2451	2379	75	3
+dayhoff6.k6.c_max	region	run_o	burden 1.0 (shuffled)	chance	5739	5738	229	228
+dayhoff6.k6.c_max	region	run_o	burden 0.01 (real_different_fold)	relatives	552	545	8	1
+dayhoff6.k6.c_max	region	run_o	burden 0.01 (real_different_fold)	chance	29	31	1	3
+dayhoff6.k6.c_max	region	run_o	burden 0.1 (real_different_fold)	relatives	1182	1136	47	1
+dayhoff6.k6.c_max	region	run_o	burden 0.1 (real_different_fold)	chance	478	487	20	29
+dayhoff6.k6.c_max	region	run_o	burden 1.0 (real_different_fold)	relatives	2348	2290	61	3
+dayhoff6.k6.c_max	region	run_o	burden 1.0 (real_different_fold)	chance	4942	4957	196	211
+dayhoff6.k6.c_max	region	step_o	E<=1	relatives	2001	2041	0	40
+dayhoff6.k6.c_max	region	step_o	E<=1	chance	2695	3171	0	476
+dayhoff6.k6.c_max	region	step_o	E<=1	real_false	3190	3692	0	502
+dayhoff6.k6.c_max	region	step_o	burden 0.01 (shuffled)	relatives	643	628	16	1
+dayhoff6.k6.c_max	region	step_o	burden 0.01 (shuffled)	chance	57	57	2	2
+dayhoff6.k6.c_max	region	step_o	burden 0.1 (shuffled)	relatives	1258	1224	37	3
+dayhoff6.k6.c_max	region	step_o	burden 0.1 (shuffled)	chance	579	571	28	20
+dayhoff6.k6.c_max	region	step_o	burden 1.0 (shuffled)	relatives	2463	2390	77	4
+dayhoff6.k6.c_max	region	step_o	burden 1.0 (shuffled)	chance	5742	5737	240	235
+dayhoff6.k6.c_max	region	step_o	burden 0.01 (real_different_fold)	relatives	553	548	8	3
+dayhoff6.k6.c_max	region	step_o	burden 0.01 (real_different_fold)	chance	28	31	1	4
+dayhoff6.k6.c_max	region	step_o	burden 0.1 (real_different_fold)	relatives	1196	1148	48	0
+dayhoff6.k6.c_max	region	step_o	burden 0.1 (real_different_fold)	chance	477	492	15	30
+dayhoff6.k6.c_max	region	step_o	burden 1.0 (real_different_fold)	relatives	2362	2308	58	4
+dayhoff6.k6.c_max	region	step_o	burden 1.0 (real_different_fold)	chance	4952	4962	215	225
+dayhoff6.k6.c_max	region	ka_o	E<=1	relatives	10860	10847	79	66
+dayhoff6.k6.c_max	region	ka_o	E<=1	chance	3508	3574	144	210
+dayhoff6.k6.c_max	region	ka_o	E<=1	real_false	4087	4162	158	233
+dayhoff6.k6.c_max	region	ka_o	burden 0.01 (shuffled)	relatives	6708	6692	50	34
+dayhoff6.k6.c_max	region	ka_o	burden 0.01 (shuffled)	chance	58	58	3	3
+dayhoff6.k6.c_max	region	ka_o	burden 0.1 (shuffled)	relatives	8517	8502	57	42
+dayhoff6.k6.c_max	region	ka_o	burden 0.1 (shuffled)	chance	566	570	27	31
+dayhoff6.k6.c_max	region	ka_o	burden 1.0 (shuffled)	relatives	11571	11522	110	61
+dayhoff6.k6.c_max	region	ka_o	burden 1.0 (shuffled)	chance	5714	5714	273	273
+dayhoff6.k6.c_max	region	ka_o	burden 0.01 (real_different_fold)	relatives	6462	6430	57	25
+dayhoff6.k6.c_max	region	ka_o	burden 0.01 (real_different_fold)	chance	32	30	3	1
+dayhoff6.k6.c_max	region	ka_o	burden 0.1 (real_different_fold)	relatives	8439	8408	68	37
+dayhoff6.k6.c_max	region	ka_o	burden 0.1 (real_different_fold)	chance	515	514	23	22
+dayhoff6.k6.c_max	region	ka_o	burden 1.0 (real_different_fold)	relatives	11333	11299	102	68
+dayhoff6.k6.c_max	region	ka_o	burden 1.0 (real_different_fold)	chance	4910	4934	229	253
+dayhoff6.k6.c_max	region	run_m	E<=1	relatives	1389	1415	0	26
+dayhoff6.k6.c_max	region	run_m	E<=1	chance	1366	1569	0	203
+dayhoff6.k6.c_max	region	run_m	E<=1	real_false	1628	1896	1	269
+dayhoff6.k6.c_max	region	run_m	burden 0.01 (shuffled)	relatives	558	549	11	2
+dayhoff6.k6.c_max	region	run_m	burden 0.01 (shuffled)	chance	56	57	1	2
+dayhoff6.k6.c_max	region	run_m	burden 0.1 (shuffled)	relatives	1060	1035	30	5
+dayhoff6.k6.c_max	region	run_m	burden 0.1 (shuffled)	chance	578	573	26	21
+dayhoff6.k6.c_max	region	run_m	burden 1.0 (shuffled)	relatives	2053	2003	58	8
+dayhoff6.k6.c_max	region	run_m	burden 1.0 (shuffled)	chance	5743	5749	228	234
+dayhoff6.k6.c_max	region	run_m	burden 0.01 (real_different_fold)	relatives	500	488	14	2
+dayhoff6.k6.c_max	region	run_m	burden 0.01 (real_different_fold)	chance	34	35	1	2
+dayhoff6.k6.c_max	region	run_m	burden 0.1 (real_different_fold)	relatives	1008	968	41	1
+dayhoff6.k6.c_max	region	run_m	burden 0.1 (real_different_fold)	chance	482	491	21	30
+dayhoff6.k6.c_max	region	run_m	burden 1.0 (real_different_fold)	relatives	1970	1929	47	6
+dayhoff6.k6.c_max	region	run_m	burden 1.0 (real_different_fold)	chance	4946	4991	178	223
+dayhoff6.k6.c_max	region	step_m	E<=1	relatives	1691	1724	0	33
+dayhoff6.k6.c_max	region	step_m	E<=1	chance	2664	3136	2	474
+dayhoff6.k6.c_max	region	step_m	E<=1	real_false	3151	3647	1	497
+dayhoff6.k6.c_max	region	step_m	burden 0.01 (shuffled)	relatives	562	551	12	1
+dayhoff6.k6.c_max	region	step_m	burden 0.01 (shuffled)	chance	57	57	2	2
+dayhoff6.k6.c_max	region	step_m	burden 0.1 (shuffled)	relatives	1065	1042	27	4
+dayhoff6.k6.c_max	region	step_m	burden 0.1 (shuffled)	chance	579	572	25	18
+dayhoff6.k6.c_max	region	step_m	burden 1.0 (shuffled)	relatives	2065	2008	65	8
+dayhoff6.k6.c_max	region	step_m	burden 1.0 (shuffled)	chance	5742	5736	241	235
+dayhoff6.k6.c_max	region	step_m	burden 0.01 (real_different_fold)	relatives	498	490	11	3
+dayhoff6.k6.c_max	region	step_m	burden 0.01 (real_different_fold)	chance	33	34	2	3
+dayhoff6.k6.c_max	region	step_m	burden 0.1 (real_different_fold)	relatives	1013	985	30	2
+dayhoff6.k6.c_max	region	step_m	burden 0.1 (real_different_fold)	chance	479	492	15	28
+dayhoff6.k6.c_max	region	step_m	burden 1.0 (real_different_fold)	relatives	1979	1939	46	6
+dayhoff6.k6.c_max	region	step_m	burden 1.0 (real_different_fold)	chance	4954	4962	209	217
+dayhoff6.k6.c_max	region	ka_m	E<=1	relatives	10860	10847	79	66
+dayhoff6.k6.c_max	region	ka_m	E<=1	chance	3508	3574	144	210
+dayhoff6.k6.c_max	region	ka_m	E<=1	real_false	4087	4162	158	233
+dayhoff6.k6.c_max	region	ka_m	burden 0.01 (shuffled)	relatives	6708	6692	50	34
+dayhoff6.k6.c_max	region	ka_m	burden 0.01 (shuffled)	chance	58	58	3	3
+dayhoff6.k6.c_max	region	ka_m	burden 0.1 (shuffled)	relatives	8517	8502	57	42
+dayhoff6.k6.c_max	region	ka_m	burden 0.1 (shuffled)	chance	566	570	27	31
+dayhoff6.k6.c_max	region	ka_m	burden 1.0 (shuffled)	relatives	11571	11522	110	61
+dayhoff6.k6.c_max	region	ka_m	burden 1.0 (shuffled)	chance	5714	5714	273	273
+dayhoff6.k6.c_max	region	ka_m	burden 0.01 (real_different_fold)	relatives	6462	6430	57	25
+dayhoff6.k6.c_max	region	ka_m	burden 0.01 (real_different_fold)	chance	32	30	3	1
+dayhoff6.k6.c_max	region	ka_m	burden 0.1 (real_different_fold)	relatives	8439	8408	68	37
+dayhoff6.k6.c_max	region	ka_m	burden 0.1 (real_different_fold)	chance	515	514	23	22
+dayhoff6.k6.c_max	region	ka_m	burden 1.0 (real_different_fold)	relatives	11333	11299	102	68
+dayhoff6.k6.c_max	region	ka_m	burden 1.0 (real_different_fold)	chance	4910	4934	229	253
+dayhoff6.k6.c_max	region-scaled	run_o	E<=1	relatives	1712	1665	47	0
+dayhoff6.k6.c_max	region-scaled	run_o	E<=1	chance	1978	1588	391	1
+dayhoff6.k6.c_max	region-scaled	run_o	E<=1	real_false	2379	1925	454	0
+dayhoff6.k6.c_max	region-scaled	run_o	burden 0.01 (shuffled)	relatives	604	626	2	24
+dayhoff6.k6.c_max	region-scaled	run_o	burden 0.01 (shuffled)	chance	59	57	7	5
+dayhoff6.k6.c_max	region-scaled	run_o	burden 0.1 (shuffled)	relatives	1168	1219	9	60
+dayhoff6.k6.c_max	region-scaled	run_o	burden 0.1 (shuffled)	chance	574	573	31	30
+dayhoff6.k6.c_max	region-scaled	run_o	burden 1.0 (shuffled)	relatives	2313	2379	8	74
+dayhoff6.k6.c_max	region-scaled	run_o	burden 1.0 (shuffled)	chance	5740	5738	314	312
+dayhoff6.k6.c_max	region-scaled	run_o	burden 0.01 (real_different_fold)	relatives	530	545	4	19
+dayhoff6.k6.c_max	region-scaled	run_o	burden 0.01 (real_different_fold)	chance	36	31	7	2
+dayhoff6.k6.c_max	region-scaled	run_o	burden 0.1 (real_different_fold)	relatives	1103	1136	9	42
+dayhoff6.k6.c_max	region-scaled	run_o	burden 0.1 (real_different_fold)	chance	477	487	20	30
+dayhoff6.k6.c_max	region-scaled	run_o	burden 1.0 (real_different_fold)	relatives	2230	2290	7	67
+dayhoff6.k6.c_max	region-scaled	run_o	burden 1.0 (real_different_fold)	chance	4981	4957	312	288
+dayhoff6.k6.c_max	region-scaled	step_o	E<=1	relatives	2110	2041	71	2
+dayhoff6.k6.c_max	region-scaled	step_o	E<=1	chance	3961	3171	790	0
+dayhoff6.k6.c_max	region-scaled	step_o	E<=1	real_false	4555	3692	863	0
+dayhoff6.k6.c_max	region-scaled	step_o	burden 0.01 (shuffled)	relatives	602	628	2	28
+dayhoff6.k6.c_max	region-scaled	step_o	burden 0.01 (shuffled)	chance	57	57	5	5
+dayhoff6.k6.c_max	region-scaled	step_o	burden 0.1 (shuffled)	relatives	1182	1224	7	49
+dayhoff6.k6.c_max	region-scaled	step_o	burden 0.1 (shuffled)	chance	572	571	32	31
+dayhoff6.k6.c_max	region-scaled	step_o	burden 1.0 (shuffled)	relatives	2329	2390	9	70
+dayhoff6.k6.c_max	region-scaled	step_o	burden 1.0 (shuffled)	chance	5718	5737	316	335
+dayhoff6.k6.c_max	region-scaled	step_o	burden 0.01 (real_different_fold)	relatives	530	548	4	22
+dayhoff6.k6.c_max	region-scaled	step_o	burden 0.01 (real_different_fold)	chance	36	31	7	2
+dayhoff6.k6.c_max	region-scaled	step_o	burden 0.1 (real_different_fold)	relatives	1112	1148	10	46
+dayhoff6.k6.c_max	region-scaled	step_o	burden 0.1 (real_different_fold)	chance	476	492	23	39
+dayhoff6.k6.c_max	region-scaled	step_o	burden 1.0 (real_different_fold)	relatives	2239	2308	6	75
+dayhoff6.k6.c_max	region-scaled	step_o	burden 1.0 (real_different_fold)	chance	4978	4962	307	291
+dayhoff6.k6.c_max	region-scaled	ka_o	E<=1	relatives	10532	10847	31	346
+dayhoff6.k6.c_max	region-scaled	ka_o	E<=1	chance	3288	3574	277	563
+dayhoff6.k6.c_max	region-scaled	ka_o	E<=1	real_false	3860	4162	344	646
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 0.01 (shuffled)	relatives	6627	6692	57	122
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 0.01 (shuffled)	chance	58	58	9	9
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 0.1 (shuffled)	relatives	8337	8502	44	209
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 0.1 (shuffled)	chance	566	570	64	68
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 1.0 (shuffled)	relatives	11313	11522	66	275
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 1.0 (shuffled)	chance	5692	5714	632	654
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 0.01 (real_different_fold)	relatives	6374	6430	50	106
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 0.01 (real_different_fold)	chance	35	30	8	3
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 0.1 (real_different_fold)	relatives	8245	8408	45	208
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 0.1 (real_different_fold)	chance	509	514	61	66
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 1.0 (real_different_fold)	relatives	11089	11299	61	271
+dayhoff6.k6.c_max	region-scaled	ka_o	burden 1.0 (real_different_fold)	chance	4919	4934	555	570
+dayhoff6.k6.c_max	region-scaled	run_m	E<=1	relatives	1452	1415	39	2
+dayhoff6.k6.c_max	region-scaled	run_m	E<=1	chance	1952	1569	385	2
+dayhoff6.k6.c_max	region-scaled	run_m	E<=1	real_false	2341	1896	446	1
+dayhoff6.k6.c_max	region-scaled	run_m	burden 0.01 (shuffled)	relatives	529	549	2	22
+dayhoff6.k6.c_max	region-scaled	run_m	burden 0.01 (shuffled)	chance	59	57	7	5
+dayhoff6.k6.c_max	region-scaled	run_m	burden 0.1 (shuffled)	relatives	991	1035	5	49
+dayhoff6.k6.c_max	region-scaled	run_m	burden 0.1 (shuffled)	chance	574	573	28	27
+dayhoff6.k6.c_max	region-scaled	run_m	burden 1.0 (shuffled)	relatives	1944	2003	2	61
+dayhoff6.k6.c_max	region-scaled	run_m	burden 1.0 (shuffled)	chance	5746	5749	316	319
+dayhoff6.k6.c_max	region-scaled	run_m	burden 0.01 (real_different_fold)	relatives	472	488	1	17
+dayhoff6.k6.c_max	region-scaled	run_m	burden 0.01 (real_different_fold)	chance	36	35	7	6
+dayhoff6.k6.c_max	region-scaled	run_m	burden 0.1 (real_different_fold)	relatives	945	968	8	31
+dayhoff6.k6.c_max	region-scaled	run_m	burden 0.1 (real_different_fold)	chance	479	491	23	35
+dayhoff6.k6.c_max	region-scaled	run_m	burden 1.0 (real_different_fold)	relatives	1872	1929	3	60
+dayhoff6.k6.c_max	region-scaled	run_m	burden 1.0 (real_different_fold)	chance	4999	4991	303	295
+dayhoff6.k6.c_max	region-scaled	step_m	E<=1	relatives	1770	1724	50	4
+dayhoff6.k6.c_max	region-scaled	step_m	E<=1	chance	3917	3136	783	2
+dayhoff6.k6.c_max	region-scaled	step_m	E<=1	real_false	4489	3647	846	4
+dayhoff6.k6.c_max	region-scaled	step_m	burden 0.01 (shuffled)	relatives	528	551	2	25
+dayhoff6.k6.c_max	region-scaled	step_m	burden 0.01 (shuffled)	chance	57	57	5	5
+dayhoff6.k6.c_max	region-scaled	step_m	burden 0.1 (shuffled)	relatives	1003	1042	3	42
+dayhoff6.k6.c_max	region-scaled	step_m	burden 0.1 (shuffled)	chance	577	572	35	30
+dayhoff6.k6.c_max	region-scaled	step_m	burden 1.0 (shuffled)	relatives	1956	2008	4	56
+dayhoff6.k6.c_max	region-scaled	step_m	burden 1.0 (shuffled)	chance	5732	5736	321	325
+dayhoff6.k6.c_max	region-scaled	step_m	burden 0.01 (real_different_fold)	relatives	473	490	1	18
+dayhoff6.k6.c_max	region-scaled	step_m	burden 0.01 (real_different_fold)	chance	36	34	6	4
+dayhoff6.k6.c_max	region-scaled	step_m	burden 0.1 (real_different_fold)	relatives	950	985	7	42
+dayhoff6.k6.c_max	region-scaled	step_m	burden 0.1 (real_different_fold)	chance	474	492	21	39
+dayhoff6.k6.c_max	region-scaled	step_m	burden 1.0 (real_different_fold)	relatives	1879	1939	4	64
+dayhoff6.k6.c_max	region-scaled	step_m	burden 1.0 (real_different_fold)	chance	5000	4962	325	287
+dayhoff6.k6.c_max	region-scaled	ka_m	E<=1	relatives	10532	10847	31	346
+dayhoff6.k6.c_max	region-scaled	ka_m	E<=1	chance	3288	3574	277	563
+dayhoff6.k6.c_max	region-scaled	ka_m	E<=1	real_false	3860	4162	344	646
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 0.01 (shuffled)	relatives	6627	6692	57	122
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 0.01 (shuffled)	chance	58	58	9	9
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 0.1 (shuffled)	relatives	8337	8502	44	209
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 0.1 (shuffled)	chance	566	570	64	68
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 1.0 (shuffled)	relatives	11313	11522	66	275
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 1.0 (shuffled)	chance	5692	5714	632	654
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 0.01 (real_different_fold)	relatives	6374	6430	50	106
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 0.01 (real_different_fold)	chance	35	30	8	3
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 0.1 (real_different_fold)	relatives	8245	8408	45	208
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 0.1 (real_different_fold)	chance	509	514	61	66
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 1.0 (real_different_fold)	relatives	11089	11299	61	271
+dayhoff6.k6.c_max	region-scaled	ka_m	burden 1.0 (real_different_fold)	chance	4919	4934	555	570
