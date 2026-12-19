@@ -1,0 +1,11 @@
+{
+  "family": "PF26733.1",
+  "training_regions": 151,
+  "excluded_taxid": 147545,
+  "excluded_name": "Eurotiomycetes",
+  "kept": 130,
+  "removed": 21,
+  "known_excluded_seed": "A0A0D2IQE1_9EURO/415-535",
+  "remaining_example": "A0AAE0WWU8_9PEZI/450-571",
+  "hmmbuild_run": false
+}

@@ -1,0 +1,235 @@
+label	query_taxid	proteome	query_fasta	excluded_rank	excluded_taxid	excluded_name	model_key	status
+hsalinarum	64091	UP000000554	Archaea/UP000000554_64091.fasta	order	2235	Halobacteriales	taxid_2235	planned
+hsalinarum	64091	UP000000554	Archaea/UP000000554_64091.fasta	class	183963	Halobacteria	taxid_183963	planned
+hsalinarum	64091	UP000000554	Archaea/UP000000554_64091.fasta	subphylum				unavailable_rank
+kcryptofilum	374847	UP000001686	Archaea/UP000001686_374847.fasta	order	3342181	Candidatus Korarchaeales	taxid_3342181	planned
+kcryptofilum	374847	UP000001686	Archaea/UP000001686_374847.fasta	class	3342163	Candidatus Korarchaeia	taxid_3342163	planned
+kcryptofilum	374847	UP000001686	Archaea/UP000001686_374847.fasta	subphylum				unavailable_rank
+macetivorans	188937	UP000002487	Archaea/UP000002487_188937.fasta	order	94695	Methanosarcinales	taxid_94695	planned
+macetivorans	188937	UP000002487	Archaea/UP000002487_188937.fasta	class	224756	Methanomicrobia	taxid_224756	planned
+macetivorans	188937	UP000002487	Archaea/UP000002487_188937.fasta	subphylum				unavailable_rank
+mjannaschii	243232	UP000000805	Archaea/UP000000805_243232.fasta	order	2182	Methanococcales	taxid_2182	planned
+mjannaschii	243232	UP000000805	Archaea/UP000000805_243232.fasta	class	183939	Methanococci	taxid_183939	planned
+mjannaschii	243232	UP000000805	Archaea/UP000000805_243232.fasta	subphylum				unavailable_rank
+nmaritimus	436308	UP000000792	Archaea/UP000000792_436308.fasta	order	31932	Nitrosopumilales	taxid_31932	planned
+nmaritimus	436308	UP000000792	Archaea/UP000000792_436308.fasta	class	1643678	Nitrososphaeria	taxid_1643678	planned
+nmaritimus	436308	UP000000792	Archaea/UP000000792_436308.fasta	subphylum				unavailable_rank
+ssolfataricus	273057	UP000001974	Archaea/UP000001974_273057.fasta	order	2281	Sulfolobales	taxid_2281	planned
+ssolfataricus	273057	UP000001974	Archaea/UP000001974_273057.fasta	class	183924	Thermoprotei	taxid_183924	planned
+ssolfataricus	273057	UP000001974	Archaea/UP000001974_273057.fasta	subphylum				unavailable_rank
+tkodakarensis	69014	UP000000536	Archaea/UP000000536_69014.fasta	order	2258	Thermococcales	taxid_2258	planned
+tkodakarensis	69014	UP000000536	Archaea/UP000000536_69014.fasta	class	183968	Thermococci	taxid_183968	planned
+tkodakarensis	69014	UP000000536	Archaea/UP000000536_69014.fasta	subphylum				unavailable_rank
+aaeolicus	224324	UP000000798	Bacteria/UP000000798_224324.fasta	order	32069	Aquificales	taxid_32069	planned
+aaeolicus	224324	UP000000798	Bacteria/UP000000798_224324.fasta	class	187857	Aquificia	taxid_187857	planned
+aaeolicus	224324	UP000000798	Bacteria/UP000000798_224324.fasta	subphylum				unavailable_rank
+bdiazoefficiens	224911	UP000002526	Bacteria/UP000002526_224911.fasta	order	356	Hyphomicrobiales	taxid_356	planned
+bdiazoefficiens	224911	UP000002526	Bacteria/UP000002526_224911.fasta	class	28211	Alphaproteobacteria	taxid_28211	planned
+bdiazoefficiens	224911	UP000002526	Bacteria/UP000002526_224911.fasta	subphylum				unavailable_rank
+bsubtilis	224308	UP000001570	Bacteria/UP000001570_224308.fasta	order	1385	Caryophanales	taxid_1385	planned
+bsubtilis	224308	UP000001570	Bacteria/UP000001570_224308.fasta	class	91061	Bacilli	taxid_91061	planned
+bsubtilis	224308	UP000001570	Bacteria/UP000001570_224308.fasta	subphylum				unavailable_rank
+bthetaiotaomicron	226186	UP000001414	Bacteria/UP000001414_226186.fasta	order	171549	Bacteroidales	taxid_171549	planned
+bthetaiotaomicron	226186	UP000001414	Bacteria/UP000001414_226186.fasta	class	200643	Bacteroidia	taxid_200643	planned
+bthetaiotaomicron	226186	UP000001414	Bacteria/UP000001414_226186.fasta	subphylum				unavailable_rank
+caurantiacus	324602	UP000002008	Bacteria/UP000002008_324602.fasta	order	32064	Chloroflexales	taxid_32064	planned
+caurantiacus	324602	UP000002008	Bacteria/UP000002008_324602.fasta	class	32061	Chloroflexia	taxid_32061	planned
+caurantiacus	324602	UP000002008	Bacteria/UP000002008_324602.fasta	subphylum				unavailable_rank
+ctrachomatis	272561	UP000000431	Bacteria/UP000000431_272561.fasta	order	51291	Chlamydiales	taxid_51291	planned
+ctrachomatis	272561	UP000000431	Bacteria/UP000000431_272561.fasta	class	204429	Chlamydiia	taxid_204429	planned
+ctrachomatis	272561	UP000000431	Bacteria/UP000000431_272561.fasta	subphylum				unavailable_rank
+dradiodurans	243230	UP000002524	Bacteria/UP000002524_243230.fasta	order	118964	Deinococcales	taxid_118964	planned
+dradiodurans	243230	UP000002524	Bacteria/UP000002524_243230.fasta	class	188787	Deinococci	taxid_188787	planned
+dradiodurans	243230	UP000002524	Bacteria/UP000002524_243230.fasta	subphylum				unavailable_rank
+dturgidum	515635	UP000007719	Bacteria/UP000007719_515635.fasta	order	203487	Dictyoglomales	taxid_203487	planned
+dturgidum	515635	UP000007719	Bacteria/UP000007719_515635.fasta	class	203486	Dictyoglomia	taxid_203486	planned
+dturgidum	515635	UP000007719	Bacteria/UP000007719_515635.fasta	subphylum				unavailable_rank
+ecoli	83333	UP000000625	Bacteria/UP000000625_83333.fasta	order	91347	Enterobacterales	taxid_91347	planned
+ecoli	83333	UP000000625	Bacteria/UP000000625_83333.fasta	class	1236	Gammaproteobacteria	taxid_1236	planned
+ecoli	83333	UP000000625	Bacteria/UP000000625_83333.fasta	subphylum				unavailable_rank
+fnucleatum	190304	UP000002521	Bacteria/UP000002521_190304.fasta	order	203491	Fusobacteriales	taxid_203491	planned
+fnucleatum	190304	UP000002521	Bacteria/UP000002521_190304.fasta	class	203490	Fusobacteriia	taxid_203490	planned
+fnucleatum	190304	UP000002521	Bacteria/UP000002521_190304.fasta	subphylum				unavailable_rank
+gsulfurreducens	243231	UP000000577	Bacteria/UP000000577_243231.fasta	order	3031668	Geobacterales	taxid_3031668	planned
+gsulfurreducens	243231	UP000000577	Bacteria/UP000000577_243231.fasta	class	3031651	Desulfuromonadia	taxid_3031651	planned
+gsulfurreducens	243231	UP000000577	Bacteria/UP000000577_243231.fasta	subphylum				unavailable_rank
+gviolaceus	251221	UP000000557	Bacteria/UP000000557_251221.fasta	order	307595	Gloeobacterales	taxid_307595	planned
+gviolaceus	251221	UP000000557	Bacteria/UP000000557_251221.fasta	class	3028117	Cyanophyceae	taxid_3028117	planned
+gviolaceus	251221	UP000000557	Bacteria/UP000000557_251221.fasta	subphylum				unavailable_rank
+hpylori	85962	UP000000429	Bacteria/UP000000429_85962.fasta	order	213849	Campylobacterales	taxid_213849	planned
+hpylori	85962	UP000000429	Bacteria/UP000000429_85962.fasta	class	3031852	Epsilonproteobacteria	taxid_3031852	planned
+hpylori	85962	UP000000429	Bacteria/UP000000429_85962.fasta	subphylum				unavailable_rank
+linterrogans	189518	UP000001408	Bacteria/UP000001408_189518.fasta	order	1643688	Leptospirales	taxid_1643688	planned
+linterrogans	189518	UP000001408	Bacteria/UP000001408_189518.fasta	class	3118682	Leptospiria	taxid_3118682	planned
+linterrogans	189518	UP000001408	Bacteria/UP000001408_189518.fasta	subphylum				unavailable_rank
+mgenitalium	243273	UP000000807	Bacteria/UP000000807_243273.fasta	order	2790996	Mycoplasmoidales	taxid_2790996	planned
+mgenitalium	243273	UP000000807	Bacteria/UP000000807_243273.fasta	class				unavailable_rank
+mgenitalium	243273	UP000000807	Bacteria/UP000000807_243273.fasta	subphylum				unavailable_rank
+mtuberculosis	83332	UP000001584	Bacteria/UP000001584_83332.fasta	order	85007	Mycobacteriales	taxid_85007	planned
+mtuberculosis	83332	UP000001584	Bacteria/UP000001584_83332.fasta	class	1760	Actinomycetes	taxid_1760	planned
+mtuberculosis	83332	UP000001584	Bacteria/UP000001584_83332.fasta	subphylum				unavailable_rank
+nmeningitidis	122586	UP000000425	Bacteria/UP000000425_122586.fasta	order	206351	Neisseriales	taxid_206351	planned
+nmeningitidis	122586	UP000000425	Bacteria/UP000000425_122586.fasta	class	28216	Betaproteobacteria	taxid_28216	planned
+nmeningitidis	122586	UP000000425	Bacteria/UP000000425_122586.fasta	subphylum				unavailable_rank
+paeruginosa	208964	UP000002438	Bacteria/UP000002438_208964.fasta	order	72274	Pseudomonadales	taxid_72274	planned
+paeruginosa	208964	UP000002438	Bacteria/UP000002438_208964.fasta	class	1236	Gammaproteobacteria	taxid_1236	planned
+paeruginosa	208964	UP000002438	Bacteria/UP000002438_208964.fasta	subphylum				unavailable_rank
+rbaltica	243090	UP000001025	Bacteria/UP000001025_243090.fasta	order	2691354	Pirellulales	taxid_2691354	planned
+rbaltica	243090	UP000001025	Bacteria/UP000001025_243090.fasta	class	203683	Planctomycetia	taxid_203683	planned
+rbaltica	243090	UP000001025	Bacteria/UP000001025_243090.fasta	subphylum				unavailable_rank
+scoelicolor	100226	UP000001973	Bacteria/UP000001973_100226.fasta	order	85011	Kitasatosporales	taxid_85011	planned
+scoelicolor	100226	UP000001973	Bacteria/UP000001973_100226.fasta	class	1760	Actinomycetes	taxid_1760	planned
+scoelicolor	100226	UP000001973	Bacteria/UP000001973_100226.fasta	subphylum				unavailable_rank
+synechocystis	1111708	UP000001425	Bacteria/UP000001425_1111708.fasta	order	1890424	Synechococcales	taxid_1890424	planned
+synechocystis	1111708	UP000001425	Bacteria/UP000001425_1111708.fasta	class	3028117	Cyanophyceae	taxid_3028117	planned
+synechocystis	1111708	UP000001425	Bacteria/UP000001425_1111708.fasta	subphylum				unavailable_rank
+tmaritima	243274	UP000008183	Bacteria/UP000008183_243274.fasta	order	2419	Thermotogales	taxid_2419	planned
+tmaritima	243274	UP000008183	Bacteria/UP000008183_243274.fasta	class	188708	Thermotogae	taxid_188708	planned
+tmaritima	243274	UP000008183	Bacteria/UP000008183_243274.fasta	subphylum				unavailable_rank
+tyellowstonii	289376	UP000000718	Bacteria/UP000000718_289376.fasta	order	2811503	Thermodesulfovibrionales	taxid_2811503	planned
+tyellowstonii	289376	UP000000718	Bacteria/UP000000718_289376.fasta	class	2811502	Thermodesulfovibrionia	taxid_2811502	planned
+tyellowstonii	289376	UP000000718	Bacteria/UP000000718_289376.fasta	subphylum				unavailable_rank
+agambiae	7165	UP000007062	Eukaryota/UP000007062_7165.fasta	order	7147	Diptera	taxid_7147	planned
+agambiae	7165	UP000007062	Eukaryota/UP000007062_7165.fasta	class	50557	Insecta	taxid_50557	planned
+agambiae	7165	UP000007062	Eukaryota/UP000007062_7165.fasta	subphylum	6960	Hexapoda	taxid_6960	planned
+arabidopsis	3702	UP000006548	Eukaryota/UP000006548_3702.fasta	order	3699	Brassicales	taxid_3699	planned
+arabidopsis	3702	UP000006548	Eukaryota/UP000006548_3702.fasta	class	3398	Magnoliopsida	taxid_3398	planned
+arabidopsis	3702	UP000006548	Eukaryota/UP000006548_3702.fasta	subphylum	131221	Streptophytina	taxid_131221	planned
+bdendrobatidis	684364	UP000007241	Eukaryota/UP000007241_684364.fasta	order	451442	Rhizophydiales	taxid_451442	planned
+bdendrobatidis	684364	UP000007241	Eukaryota/UP000007241_684364.fasta	class	451435	Chytridiomycetes	taxid_451435	planned
+bdendrobatidis	684364	UP000007241	Eukaryota/UP000007241_684364.fasta	subphylum	3705883	Chytridiomycotina	taxid_3705883	planned
+bfloridae	7739	UP000001554	Eukaryota/UP000001554_7739.fasta	order	2682553	Amphioxiformes	taxid_2682553	planned
+bfloridae	7739	UP000001554	Eukaryota/UP000001554_7739.fasta	class	2682552	Leptocardii	taxid_2682552	planned
+bfloridae	7739	UP000001554	Eukaryota/UP000001554_7739.fasta	subphylum	7735	Cephalochordata	taxid_7735	planned
+btaurus	9913	UP000009136	Eukaryota/UP000009136_9913.fasta	order	91561	Artiodactyla	taxid_91561	planned
+btaurus	9913	UP000009136	Eukaryota/UP000009136_9913.fasta	class	40674	Mammalia	taxid_40674	planned
+btaurus	9913	UP000009136	Eukaryota/UP000009136_9913.fasta	subphylum	89593	Craniata	taxid_89593	planned
+calbicans	237561	UP000000559	Eukaryota/UP000000559_237561.fasta	order	2916678	Serinales	taxid_2916678	planned
+calbicans	237561	UP000000559	Eukaryota/UP000000559_237561.fasta	class	3239874	Pichiomycetes	taxid_3239874	planned
+calbicans	237561	UP000000559	Eukaryota/UP000000559_237561.fasta	subphylum	147537	Saccharomycotina	taxid_147537	planned
+chicken	9031	UP000000539	Eukaryota/UP000000539_9031.fasta	order	8976	Galliformes	taxid_8976	planned
+chicken	9031	UP000000539	Eukaryota/UP000000539_9031.fasta	class	8782	Aves	taxid_8782	planned
+chicken	9031	UP000000539	Eukaryota/UP000000539_9031.fasta	subphylum	89593	Craniata	taxid_89593	planned
+ciona	7719	UP000008144	Eukaryota/UP000008144_7719.fasta	order	7716	Phlebobranchia	taxid_7716	planned
+ciona	7719	UP000008144	Eukaryota/UP000008144_7719.fasta	class	7713	Ascidiacea	taxid_7713	planned
+ciona	7719	UP000008144	Eukaryota/UP000008144_7719.fasta	subphylum	7712	Tunicata	taxid_7712	planned
+clupus	9615	UP000002254	Eukaryota/UP000002254_9615.fasta	order	33554	Carnivora	taxid_33554	planned
+clupus	9615	UP000002254	Eukaryota/UP000002254_9615.fasta	class	40674	Mammalia	taxid_40674	planned
+clupus	9615	UP000002254	Eukaryota/UP000002254_9615.fasta	subphylum	89593	Craniata	taxid_89593	planned
+cneoformans	214684	UP000002149	Eukaryota/UP000002149_214684.fasta	order	5234	Tremellales	taxid_5234	planned
+cneoformans	214684	UP000002149	Eukaryota/UP000002149_214684.fasta	class	155616	Tremellomycetes	taxid_155616	planned
+cneoformans	214684	UP000002149	Eukaryota/UP000002149_214684.fasta	subphylum	5302	Agaricomycotina	taxid_5302	planned
+creinhardtii	3055	UP000006906	Eukaryota/UP000006906_3055.fasta	order	3042	Chlamydomonadales	taxid_3042	planned
+creinhardtii	3055	UP000006906	Eukaryota/UP000006906_3055.fasta	class	3166	Chlorophyceae	taxid_3166	planned
+creinhardtii	3055	UP000006906	Eukaryota/UP000006906_3055.fasta	subphylum				unavailable_rank
+ddiscoideum	44689	UP000002195	Eukaryota/UP000002195_44689.fasta	order	2058949	Dictyosteliales	taxid_2058949	planned
+ddiscoideum	44689	UP000002195	Eukaryota/UP000002195_44689.fasta	class	142796	Eumycetozoa	taxid_142796	planned
+ddiscoideum	44689	UP000002195	Eukaryota/UP000002195_44689.fasta	subphylum				unavailable_rank
+fly	7227	UP000000803	Eukaryota/UP000000803_7227.fasta	order	7147	Diptera	taxid_7147	planned
+fly	7227	UP000000803	Eukaryota/UP000000803_7227.fasta	class	50557	Insecta	taxid_50557	planned
+fly	7227	UP000000803	Eukaryota/UP000000803_7227.fasta	subphylum	6960	Hexapoda	taxid_6960	planned
+ggorilla	9595	UP000001519	Eukaryota/UP000001519_9595.fasta	order	9443	Primates	taxid_9443	planned
+ggorilla	9595	UP000001519	Eukaryota/UP000001519_9595.fasta	class	40674	Mammalia	taxid_40674	planned
+ggorilla	9595	UP000001519	Eukaryota/UP000001519_9595.fasta	subphylum	89593	Craniata	taxid_89593	planned
+gintestinalis	184922	UP000001548	Eukaryota/UP000001548_184922.fasta	order	5738	Diplomonadida	taxid_5738	planned
+gintestinalis	184922	UP000001548	Eukaryota/UP000001548_184922.fasta	class				unavailable_rank
+gintestinalis	184922	UP000001548	Eukaryota/UP000001548_184922.fasta	subphylum				unavailable_rank
+hrobusta	6412	UP000015101	Eukaryota/UP000015101_6412.fasta	order	6406	Rhynchobdellida	taxid_6406	planned
+hrobusta	6412	UP000015101	Eukaryota/UP000015101_6412.fasta	class	42113	Clitellata	taxid_42113	planned
+hrobusta	6412	UP000015101	Eukaryota/UP000015101_6412.fasta	subphylum				unavailable_rank
+human	9606	UP000005640	Eukaryota/UP000005640_9606.fasta	order	9443	Primates	taxid_9443	planned
+human	9606	UP000005640	Eukaryota/UP000005640_9606.fasta	class	40674	Mammalia	taxid_40674	planned
+human	9606	UP000005640	Eukaryota/UP000005640_9606.fasta	subphylum	89593	Craniata	taxid_89593	planned
+iscapularis	6945	UP000001555	Eukaryota/UP000001555_6945.fasta	order	6935	Ixodida	taxid_6935	planned
+iscapularis	6945	UP000001555	Eukaryota/UP000001555_6945.fasta	class	6854	Arachnida	taxid_6854	planned
+iscapularis	6945	UP000001555	Eukaryota/UP000001555_6945.fasta	subphylum	6843	Chelicerata	taxid_6843	planned
+lmajor	5664	UP000000542	Eukaryota/UP000000542_5664.fasta	order	2704949	Trypanosomatida	taxid_2704949	planned
+lmajor	5664	UP000000542	Eukaryota/UP000000542_5664.fasta	class	5653	Kinetoplastea	taxid_5653	planned
+lmajor	5664	UP000000542	Eukaryota/UP000000542_5664.fasta	subphylum				unavailable_rank
+loculatus	7918	UP000018468	Eukaryota/UP000018468_7918.fasta	order	7914	Semionotiformes	taxid_7914	planned
+loculatus	7918	UP000018468	Eukaryota/UP000018468_7918.fasta	class	186623	Actinopteri	taxid_186623	planned
+loculatus	7918	UP000018468	Eukaryota/UP000018468_7918.fasta	subphylum	89593	Craniata	taxid_89593	planned
+mbrevicollis	81824	UP000001357	Eukaryota/UP000001357_81824.fasta	order	1924738	Craspedida	taxid_1924738	planned
+mbrevicollis	81824	UP000001357	Eukaryota/UP000001357_81824.fasta	class	28009	Choanoflagellata	taxid_28009	planned
+mbrevicollis	81824	UP000001357	Eukaryota/UP000001357_81824.fasta	subphylum				unavailable_rank
+mdomestica	13616	UP000002280	Eukaryota/UP000002280_13616.fasta	order	38605	Didelphimorphia	taxid_38605	planned
+mdomestica	13616	UP000002280	Eukaryota/UP000002280_13616.fasta	class	40674	Mammalia	taxid_40674	planned
+mdomestica	13616	UP000002280	Eukaryota/UP000002280_13616.fasta	subphylum	89593	Craniata	taxid_89593	planned
+mouse	10090	UP000000589	Eukaryota/UP000000589_10090.fasta	order	9989	Rodentia	taxid_9989	planned
+mouse	10090	UP000000589	Eukaryota/UP000000589_10090.fasta	class	40674	Mammalia	taxid_40674	planned
+mouse	10090	UP000000589	Eukaryota/UP000000589_10090.fasta	subphylum	89593	Craniata	taxid_89593	planned
+ncrassa	367110	UP000001805	Eukaryota/UP000001805_367110.fasta	order	5139	Sordariales	taxid_5139	planned
+ncrassa	367110	UP000001805	Eukaryota/UP000001805_367110.fasta	class	147550	Sordariomycetes	taxid_147550	planned
+ncrassa	367110	UP000001805	Eukaryota/UP000001805_367110.fasta	subphylum	147538	Pezizomycotina	taxid_147538	planned
+nfumigata	330879	UP000002530	Eukaryota/UP000002530_330879.fasta	order	5042	Eurotiales	taxid_5042	planned
+nfumigata	330879	UP000002530	Eukaryota/UP000002530_330879.fasta	class	147545	Eurotiomycetes	taxid_147545	planned
+nfumigata	330879	UP000002530	Eukaryota/UP000002530_330879.fasta	subphylum	147538	Pezizomycotina	taxid_147538	planned
+nvectensis	45351	UP000001593	Eukaryota/UP000001593_45351.fasta	order	6103	Actiniaria	taxid_6103	planned
+nvectensis	45351	UP000001593	Eukaryota/UP000001593_45351.fasta	class	6101	Anthozoa	taxid_6101	planned
+nvectensis	45351	UP000001593	Eukaryota/UP000001593_45351.fasta	subphylum				unavailable_rank
+olatipes	8090	UP000001038	Eukaryota/UP000001038_8090.fasta	order	76071	Beloniformes	taxid_76071	planned
+olatipes	8090	UP000001038	Eukaryota/UP000001038_8090.fasta	class	186623	Actinopteri	taxid_186623	planned
+olatipes	8090	UP000001038	Eukaryota/UP000001038_8090.fasta	subphylum	89593	Craniata	taxid_89593	planned
+osativa	39947	UP000059680	Eukaryota/UP000059680_39947.fasta	order	38820	Poales	taxid_38820	planned
+osativa	39947	UP000059680	Eukaryota/UP000059680_39947.fasta	class	3398	Magnoliopsida	taxid_3398	planned
+osativa	39947	UP000059680	Eukaryota/UP000059680_39947.fasta	subphylum	131221	Streptophytina	taxid_131221	planned
+pfalciparum	36329	UP000001450	Eukaryota/UP000001450_36329.fasta	order	5819	Haemosporida	taxid_5819	planned
+pfalciparum	36329	UP000001450	Eukaryota/UP000001450_36329.fasta	class	422676	Aconoidasida	taxid_422676	planned
+pfalciparum	36329	UP000001450	Eukaryota/UP000001450_36329.fasta	subphylum				unavailable_rank
+pgraminis	418459	UP000008783	Eukaryota/UP000008783_418459.fasta	order	5258	Pucciniales	taxid_5258	planned
+pgraminis	418459	UP000008783	Eukaryota/UP000008783_418459.fasta	class	162484	Pucciniomycetes	taxid_162484	planned
+pgraminis	418459	UP000008783	Eukaryota/UP000008783_418459.fasta	subphylum	29000	Pucciniomycotina	taxid_29000	planned
+pnodorum	321614	UP000001055	Eukaryota/UP000001055_321614.fasta	order	92860	Pleosporales	taxid_92860	planned
+pnodorum	321614	UP000001055	Eukaryota/UP000001055_321614.fasta	class	147541	Dothideomycetes	taxid_147541	planned
+pnodorum	321614	UP000001055	Eukaryota/UP000001055_321614.fasta	subphylum	147538	Pezizomycotina	taxid_147538	planned
+ppatens	3218	UP000006727	Eukaryota/UP000006727_3218.fasta	order	3215	Funariales	taxid_3215	planned
+ppatens	3218	UP000006727	Eukaryota/UP000006727_3218.fasta	class	3214	Bryopsida	taxid_3214	planned
+ppatens	3218	UP000006727	Eukaryota/UP000006727_3218.fasta	subphylum	131221	Streptophytina	taxid_131221	planned
+pramorum	164328	UP000005238	Eukaryota/UP000005238_164328.fasta	order	4776	Peronosporales	taxid_4776	planned
+pramorum	164328	UP000005238	Eukaryota/UP000005238_164328.fasta	class	3418804	Peronosporomycetes	taxid_3418804	planned
+pramorum	164328	UP000005238	Eukaryota/UP000005238_164328.fasta	subphylum				unavailable_rank
+ptetraurelia	5888	UP000000600	Eukaryota/UP000000600_5888.fasta	order	33825	Peniculida	taxid_33825	planned
+ptetraurelia	5888	UP000000600	Eukaryota/UP000000600_5888.fasta	class	6020	Oligohymenophorea	taxid_6020	planned
+ptetraurelia	5888	UP000000600	Eukaryota/UP000000600_5888.fasta	subphylum	431838	Intramacronucleata	taxid_431838	planned
+ptroglodytes	9598	UP000002277	Eukaryota/UP000002277_9598.fasta	order	9443	Primates	taxid_9443	planned
+ptroglodytes	9598	UP000002277	Eukaryota/UP000002277_9598.fasta	class	40674	Mammalia	taxid_40674	planned
+ptroglodytes	9598	UP000002277	Eukaryota/UP000002277_9598.fasta	subphylum	89593	Craniata	taxid_89593	planned
+rnorvegicus	10116	UP000002494	Eukaryota/UP000002494_10116.fasta	order	9989	Rodentia	taxid_9989	planned
+rnorvegicus	10116	UP000002494	Eukaryota/UP000002494_10116.fasta	class	40674	Mammalia	taxid_40674	planned
+rnorvegicus	10116	UP000002494	Eukaryota/UP000002494_10116.fasta	subphylum	89593	Craniata	taxid_89593	planned
+spombe	284812	UP000002485	Eukaryota/UP000002485_284812.fasta	order	34346	Schizosaccharomycetales	taxid_34346	planned
+spombe	284812	UP000002485	Eukaryota/UP000002485_284812.fasta	class	147554	Schizosaccharomycetes	taxid_147554	planned
+spombe	284812	UP000002485	Eukaryota/UP000002485_284812.fasta	subphylum	451866	Taphrinomycotina	taxid_451866	planned
+ssclerotiorum	665079	UP000001312	Eukaryota/UP000001312_665079.fasta	order	5178	Helotiales	taxid_5178	planned
+ssclerotiorum	665079	UP000001312	Eukaryota/UP000001312_665079.fasta	class	147548	Leotiomycetes	taxid_147548	planned
+ssclerotiorum	665079	UP000001312	Eukaryota/UP000001312_665079.fasta	subphylum	147538	Pezizomycotina	taxid_147538	planned
+tcastaneum	7070	UP000007266	Eukaryota/UP000007266_7070.fasta	order	7041	Coleoptera	taxid_7041	planned
+tcastaneum	7070	UP000007266	Eukaryota/UP000007266_7070.fasta	class	50557	Insecta	taxid_50557	planned
+tcastaneum	7070	UP000007266	Eukaryota/UP000007266_7070.fasta	subphylum	6960	Hexapoda	taxid_6960	planned
+tpseudonana	35128	UP000001449	Eukaryota/UP000001449_35128.fasta	order	33847	Thalassiosirales	taxid_33847	planned
+tpseudonana	35128	UP000001449	Eukaryota/UP000001449_35128.fasta	class	589449	Thalassiosirophyceae	taxid_589449	planned
+tpseudonana	35128	UP000001449	Eukaryota/UP000001449_35128.fasta	subphylum				unavailable_rank
+tvaginalis	5722	UP000001542	Eukaryota/UP000001542_5722.fasta	order	37104	Trichomonadida	taxid_37104	planned
+tvaginalis	5722	UP000001542	Eukaryota/UP000001542_5722.fasta	class				unavailable_rank
+tvaginalis	5722	UP000001542	Eukaryota/UP000001542_5722.fasta	subphylum				unavailable_rank
+umaydis	237631	UP000000561	Eukaryota/UP000000561_237631.fasta	order	5267	Ustilaginales	taxid_5267	planned
+umaydis	237631	UP000000561	Eukaryota/UP000000561_237631.fasta	class	5257	Ustilaginomycetes	taxid_5257	planned
+umaydis	237631	UP000000561	Eukaryota/UP000000561_237631.fasta	subphylum	452284	Ustilaginomycotina	taxid_452284	planned
+worm	6239	UP000001940	Eukaryota/UP000001940_6239.fasta	order	6236	Rhabditida	taxid_6236	planned
+worm	6239	UP000001940	Eukaryota/UP000001940_6239.fasta	class	119089	Chromadorea	taxid_119089	planned
+worm	6239	UP000001940	Eukaryota/UP000001940_6239.fasta	subphylum				unavailable_rank
+xtropicalis	8364	UP000008143	Eukaryota/UP000008143_8364.fasta	order	8342	Anura	taxid_8342	planned
+xtropicalis	8364	UP000008143	Eukaryota/UP000008143_8364.fasta	class	8292	Amphibia	taxid_8292	planned
+xtropicalis	8364	UP000008143	Eukaryota/UP000008143_8364.fasta	subphylum	89593	Craniata	taxid_89593	planned
+yeast	559292	UP000002311	Eukaryota/UP000002311_559292.fasta	order	4892	Saccharomycetales	taxid_4892	planned
+yeast	559292	UP000002311	Eukaryota/UP000002311_559292.fasta	class	4891	Saccharomycetes	taxid_4891	planned
+yeast	559292	UP000002311	Eukaryota/UP000002311_559292.fasta	subphylum	147537	Saccharomycotina	taxid_147537	planned
+ylipolytica	284591	UP000001300	Eukaryota/UP000001300_284591.fasta	order	3243772	Dipodascales	taxid_3243772	planned
+ylipolytica	284591	UP000001300	Eukaryota/UP000001300_284591.fasta	class	3239873	Dipodascomycetes	taxid_3239873	planned
+ylipolytica	284591	UP000001300	Eukaryota/UP000001300_284591.fasta	subphylum	147537	Saccharomycotina	taxid_147537	planned
+zebrafish	7955	UP000000437	Eukaryota/UP000000437_7955.fasta	order	7952	Cypriniformes	taxid_7952	planned
+zebrafish	7955	UP000000437	Eukaryota/UP000000437_7955.fasta	class	186623	Actinopteri	taxid_186623	planned
+zebrafish	7955	UP000000437	Eukaryota/UP000000437_7955.fasta	subphylum	89593	Craniata	taxid_89593	planned
+zmays	4577	UP000007305	Eukaryota/UP000007305_4577.fasta	order	38820	Poales	taxid_38820	planned
+zmays	4577	UP000007305	Eukaryota/UP000007305_4577.fasta	class	3398	Magnoliopsida	taxid_3398	planned
+zmays	4577	UP000007305	Eukaryota/UP000007305_4577.fasta	subphylum	131221	Streptophytina	taxid_131221	planned
