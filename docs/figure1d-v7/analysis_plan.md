@@ -101,4 +101,13 @@ RC1, so the indexes and KA fits are reused after a parity check (step 1 below).
 
 ## Changes after this commit
 
-(none yet)
+- 2026-12-19, before any new search output was read. Bin edges the plan named but did not
+  fix: w = alpha/(A+alpha) in [0, 0.05), [0.05, 0.1), [0.1, 0.25), [0.25, 0.5), [0.5, 1];
+  region span on the query in residues <30, [30, 60), [60, 120), [120, 240), >= 240. The w
+  edges are set by the range w can take (at most 4/19 = 0.21 under the HP settings, up to
+  0.91 under protein20 k = 4), not by any result. Code: `scripts/figure1d-v7/lowcomplexity/bins.py`.
+- 2026-12-19. The notebook 344 regression case is its third printed region, the
+  A0A0G2JKW9 dipeptide decoy against SRSF11 (decoy 4-36, target 104-136; SEG below 5%),
+  which kmerseek's own tests do not pin. DSPP and elastin are notebook 344's other two
+  printed regions. All three are searched against notebook 344's database (QfO 2020_04
+  human proteome), hp_lehninger2 k = 19, so the E-values are on notebook 344's scale.
