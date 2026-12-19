@@ -142,3 +142,23 @@ same way; its fit file is compared byte for byte with the shared index's. Output
 `$SCRATCH/scope/results-scope40-v060-release-fig1d/composition-rules/`. Searches stream into
 `bin/reduce_regions_lc.py`, which writes `reduce_regions.py`'s tables by the same code plus the
 region-length and low-complexity tables.
+
+### 2026-12-19: definitions for the composition-rule tables, fixed before any rule-study output
+
+- Low-complexity class of a hit: the SEG overlap of the region that gives the pair its minimum for
+  that score, on the more-masked side, in the bins 0, (0, 0.5), >= 0.5. A low-complexity hit is
+  one with overlap > 0; "mostly masked" is >= 0.5.
+- Low complexity SEG misses after alphabet reduction: a hit whose minimising region has SEG
+  overlap 0 on both sides but whose compared positions are mostly one class symbol, share of the
+  most common symbol on the more biased side in [0, 0.6), [0.6, 0.8), >= 0.8.
+- Rule contrasts: each rule against region-length-scaled (kmerseek's default), at nominal E <= 1
+  and at matched burden. A relative "rescued" by rule X is a family or superfamily pair within
+  the cut-off under X and not under region-length-scaled; a chance match "suppressed" is a
+  shuffled-query pair within the cut-off under region-length-scaled and not under X, and the
+  reverse for each.
+- Concentration of chance hits: share of all shuffled-query hits at E <= 1 and 10 coming from the
+  top 1% of queries (57 of 5,713) and the top 10, and the observed/expected ratio after removing
+  that 1%.
+- Scores compared across rules are the operational minima (run_o, step_o, ka_o): the matched
+  set changes with the rule, because KA exists only where lambda > 0. Matched minima are
+  tabulated too.

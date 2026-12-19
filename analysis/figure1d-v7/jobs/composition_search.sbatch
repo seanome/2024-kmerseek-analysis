@@ -27,8 +27,8 @@ OUT=$BASE/composition-rules/searches/$rule/$query_set
 if [ -n "${PILOT:-}" ]; then
     OUT=$BASE/composition-rules/pilot/$rule/$query_set
     mkdir -p "$OUT"
-    "$PY" "$code/bin/subset_fasta.py" --fasta "$QUERY" --ids "$code/pilot_queries_200.txt" --out "$OUT/queries.fa"
-    QUERY=$OUT/queries.fa
+    "$PY" "$code/bin/subset_fasta.py" --fasta "$QUERY" --ids "$code/pilot_queries_200.txt" --out "$OUT/$setting.queries.fa"
+    QUERY=$OUT/$setting.queries.fa
 fi
 case $query_set in real) labels=real ;; shuffled_seed1) labels=shuffled ;; *) echo "no SEG labels for $query_set" >&2; exit 1 ;; esac
 test -e "$IDX.done"
