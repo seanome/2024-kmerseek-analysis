@@ -273,3 +273,17 @@ def test_region_class_makeup(setup):
             ent = -sum(v / len(enc) * math.log2(v / len(enc)) for v in c.values())
             assert r[f"entropy_{side}"] == pytest.approx(ent, abs=1e-12)
         assert r["dominant_max"] == max(r["dominant_q"], r["dominant_t"])
+
+
+def test_threshold_sorted_matches_calibration():
+    import calibration as cal
+    from analyze_composition import threshold_sorted
+    rng = np.random.default_rng(5)
+    for _ in range(300):
+        n = int(rng.integers(0, 60))
+        v = np.round(rng.exponential(2.0, n), 1)  # rounded, so ties are common
+        nq = int(rng.integers(1, 40))
+        b = float(rng.choice([0.01, 0.1, 0.5, 1.0, 2.0]))
+        t_ref, _, st_ref = cal.threshold_for_burden(v, nq, b, 1000.0)
+        t, st = threshold_sorted(np.sort(v[v <= 1000.0]), nq, b, 1000.0)
+        assert (t, st) == (t_ref, st_ref)

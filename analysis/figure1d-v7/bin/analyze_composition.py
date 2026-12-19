@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -266,12 +267,48 @@ def hits_lc(base, domains, queries, totals, out):
     return tab
 
 
+def threshold_sorted(v: np.ndarray, n_queries: int, burden: float, cap: float):
+    """cal.threshold_for_burden on values already sorted, finite and <= cap: the largest
+    cut-off t with count(v <= t) <= burden x n_queries. Reads only the smallest values, so it
+    is fast on millions of pairs. Returns (t, status)."""
+    allowed = burden * n_queries
+    if v.size <= allowed:
+        return cap, "censored"
+    first_over = v[int(math.floor(allowed))]  # the (floor(allowed) + 1)-th smallest value
+    i = int(np.searchsorted(v, first_over, side="left")) - 1
+    if i < 0:
+        return 0.0, "unreachable"
+    return float(v[i]), "ok"
+
+
+class SortedScores:
+    """One score column of one pair table, sorted by value, with what each pair is."""
+
+    def __init__(self, df: pl.DataFrame, col: str, seg_col: str | None, q_group: dict):
+        d = df.filter(pl.col(col).is_not_null() & pl.col(col).is_finite() & (pl.col(col) <= CAP)).sort(col)
+        self.v = d[col].to_numpy()
+        self.group = d["query"].replace_strict(q_group, return_dtype=pl.Int64).to_numpy()
+        self.rel = d["relation"].to_numpy() if "relation" in d.columns else None
+        self.seg = d[seg_col].fill_null(0.0).to_numpy() if seg_col else None
+        self.query = d["query"]
+        self.target = d["target"]
+
+    def train(self, g: int) -> np.ndarray:
+        return self.v[self.group != g]
+
+    def within(self, g: int, t: float) -> np.ndarray:
+        """Row indices of group g with value <= t."""
+        end = int(np.searchsorted(self.v, t, side="right"))
+        return np.nonzero(self.group[:end] == g)[0]
+
+
 def matched_burden(base, domains, queries, totals, out):
     """Thresholds fit on 4 fold groups, tested on the 5th; retained pairs kept for the contrasts."""
     fold_of = dict(domains.select("domain_id", "scop_fold").iter_rows())
     groups = cal.fold_groups(sorted({fold_of[q] for q in queries}), k=5, seed=SEED)
     q_group = {q: groups[fold_of[q]] for q in queries}
     n_group = np.bincount([q_group[q] for q in queries], minlength=5)
+    nq = len(queries)
     rows, kept = [], {}
     for setting in SETTINGS:
         for rule in RULES:
@@ -279,48 +316,53 @@ def matched_burden(base, domains, queries, totals, out):
             if not (complete(fr) and complete(fs)):
                 continue
             real = cal.classify_pairs(load_pairs(fr), domains).filter(pl.col("relation") != "self")
-            real = real.with_columns(pl.col("query").replace_strict(q_group).alias("group"))
-            shuf = load_pairs(fs).filter(pl.col("query") != pl.col("target")).with_columns(
-                pl.col("query").replace_strict(q_group).alias("group"))
-            fp = real.filter(pl.col("relation") == "different_fold")
+            shuf = load_pairs(fs).filter(pl.col("query") != pl.col("target"))
             for col in O_COLS + M_COLS:
                 s = col.split("_")[0]
-                for src in ("shuffled", "real_different_fold"):
+                seg_col = f"{s}_seg_max" if col in O_COLS else None
+                R = SortedScores(real, col, seg_col, q_group)
+                S = SortedScores(shuf, col, seg_col, q_group)
+                F = SortedScores(real.filter(pl.col("relation") == "different_fold"), col, None, q_group)
+                for src, pool in (("shuffled", S), ("real_different_fold", F)):
+                    trains = [pool.train(g) for g in range(5)]
                     for b in BURDENS:
-                        acc = {"tp": dict.fromkeys(LEVELS, 0), "fp": 0, "fp_lc": 0, "sh": 0, "sh_lc": 0,
-                               "status": [], "t": []}
-                        retained = []
+                        tp = dict.fromkeys(LEVELS, 0)
+                        fp = fp_lc = sh = sh_lc = 0
+                        status, ts, rel_idx, sh_idx = [], [], [], []
                         for g in range(5):
-                            train_n = int(n_group.sum() - n_group[g])
-                            pool = shuf if src == "shuffled" else fp
-                            vals = pool.filter(pl.col("group") != g)[col].to_numpy()
-                            t, _, st = cal.threshold_for_burden(vals, train_n, b, CAP)
-                            acc["status"].append(st)
-                            acc["t"].append(f"{t:.3g}")
-                            test = real.filter((pl.col("group") == g) & (pl.col(col) <= t))
+                            t, st = threshold_sorted(trains[g], int(n_group.sum() - n_group[g]), b, CAP)
+                            status.append(st)
+                            ts.append(f"{t:.3g}")
+                            ri = R.within(g, t)
+                            rel = R.rel[ri]
                             for lvl in LEVELS:
-                                acc["tp"][lvl] += int((test["relation"] == lvl).sum())
-                            tf = test.filter(pl.col("relation") == "different_fold")
-                            sh = shuf.filter((pl.col("group") == g) & (pl.col(col) <= t))
-                            acc["fp"] += tf.height
-                            acc["sh"] += sh.height
-                            if col in O_COLS:
-                                acc["fp_lc"] += int((tf[f"{s}_seg_max"] > 0).sum())
-                                acc["sh_lc"] += int((sh[f"{s}_seg_max"] > 0).sum())
-                            retained.append(test.filter(pl.col("relation").is_in(["family", "superfamily"]))
-                                            .select("query", "target"))
-                            retained.append(sh.select("query", "target").with_columns(pl.lit(True).alias("chance")))
-                        kept[(setting, rule, col, src, b)] = pl.concat(retained, how="diagonal_relaxed")
-                        nq = len(queries)
+                                tp[lvl] += int((rel == lvl).sum())
+                            df_mask = rel == "different_fold"
+                            fp += int(df_mask.sum())
+                            si = S.within(g, t)
+                            sh += si.size
+                            if seg_col:
+                                fp_lc += int((R.seg[ri][df_mask] > 0).sum())
+                                sh_lc += int((S.seg[si] > 0).sum())
+                            rel_idx.append(ri[np.isin(rel, ["family", "superfamily"])])
+                            sh_idx.append(si)
+                        ri = np.concatenate(rel_idx)
+                        si = np.concatenate(sh_idx)
+                        kept[(setting, rule, col, src, b)] = pl.concat([
+                            pl.DataFrame({"query": R.query.gather(ri), "target": R.target.gather(ri),
+                                          "chance": pl.Series([None] * ri.size, dtype=pl.Boolean)}),
+                            pl.DataFrame({"query": S.query.gather(si), "target": S.target.gather(si),
+                                          "chance": pl.Series([True] * si.size, dtype=pl.Boolean)}),
+                        ])
                         rows.append({
                             "setting": setting, "rule": rule, "score_col": col, "burden_from": src, "target_burden": b,
-                            "heldout_real_false_hits_per_query": acc["fp"] / nq,
-                            "heldout_real_false_hits_lc_per_query": acc["fp_lc"] / nq if col in O_COLS else None,
-                            "heldout_shuffled_hits_per_query": acc["sh"] / nq,
-                            "heldout_shuffled_hits_lc_per_query": acc["sh_lc"] / nq if col in O_COLS else None,
-                            **{f"sens_{lvl}": acc["tp"][lvl] / totals[lvl] for lvl in LEVELS},
-                            **{f"n_{lvl}": acc["tp"][lvl] for lvl in LEVELS},
-                            "fold_statuses": ",".join(acc["status"]), "thresholds": ",".join(acc["t"]),
+                            "heldout_real_false_hits_per_query": fp / nq,
+                            "heldout_real_false_hits_lc_per_query": fp_lc / nq if seg_col else None,
+                            "heldout_shuffled_hits_per_query": sh / nq,
+                            "heldout_shuffled_hits_lc_per_query": sh_lc / nq if seg_col else None,
+                            **{f"sens_{lvl}": tp[lvl] / totals[lvl] for lvl in LEVELS},
+                            **{f"n_{lvl}": tp[lvl] for lvl in LEVELS},
+                            "fold_statuses": ",".join(status), "thresholds": ",".join(ts),
                         })
     pl.DataFrame(rows, infer_schema_length=None).write_csv(out / "matched_burden.tsv", separator="\t")
     return kept
