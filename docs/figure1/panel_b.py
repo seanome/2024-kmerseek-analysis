@@ -1,7 +1,13 @@
 import csv, math, subprocess
 from html import escape
 from statistics import median
-ink='#152d40'; muted='#465d6e'; line='#d1dce2'; gold='#f6b846'; blue='#1672a0'; purple='#7044a5'; teal='#007961'; red='#b34b30'
+# One colour, one meaning, across all four panels (Okabe-Ito, per the seanome-style skill).
+ink='#152d40'; muted='#465d6e'; line='#d1dce2'
+hyd='#E69F00'; pol='#56B4E9'  # residue classes: hydrophobic, polar
+hpc='#CC79A7'; teal='#009E73'; red='#D55E00'  # alphabets H/P, Dayhoff6, Cys2 (Protein20 is ink)
+bh1c='#0072B2'  # UniProt BH1 motif
+seedc='#F0E442'; seedline='#b8ab00'  # exact seed (fill) and extension (outline)
+runc='#5a5a5a'; kac='#b0b0b0'  # E-value methods: run, Karlin-Altschul; step-adjusted is white with a runc outline
 s=['<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="73.505mm" viewBox="0 0 1200 482">']
 def t(x,y,v,z=21,c=ink,b=0,a='start',mono=False):
  f='Liberation Mono' if mono else 'Liberation Sans'
@@ -20,7 +26,7 @@ hp=['AFGILMPVWY','CDEHKNQRST']
 aa={a:int(n) for a,n,f in list(csv.reader(open('aa.tsv'),delimiter='\t'))[1:]}
 assert sum(aa.values())==209008777
 groups=[list(sorted(aa)),['C','AGPST','DENQ','HKR','ILMV','FWY'],hp,['C','ADEFGHIKLMNPQRSTVWY']]
-names=['Protein20','Dayhoff6','H/P','Cys2'];cols=[ink,teal,purple,red]
+names=['Protein20','Dayhoff6','H/P','Cys2'];cols=[ink,teal,hpc,red]
 from pathlib import Path
 dbs=['UniRef100','UniRef90','UniRef50','BFD','Swiss-Prot','Human']
 import sys
@@ -61,8 +67,9 @@ with open(base+'.tsv','w') as out:
   x=150
   for j,a in enumerate(g):
    w=len(a)*11+ (5 if i==0 else 12)
-   r(x,y-47,w-1.5,26,([gold,blue][j] if i==2 else ['#e5edf1','#d0dee6'][j%2]))
-   t(x+w/2-.75,y-28,a,17,'white' if i==2 and j==1 else ink,1,'middle',True)
+   r(x,y-47,w-1.5,26,([hyd,pol][j] if i==2 else ['#e5edf1','#d0dee6'][j%2]))
+   t(x+w/2-.75,y-28,a,17,ink,1,'middle',True)
+   if i==2:t(x+w/2-.75,y-54,['Hydrophobic','Polar'][j],15,ink,1,'middle')
    x+=w
   for k in [0,2,4]:
    l(507,y-13*k,1180,y-13*k,'#bacbd3' if not k else '#dbe4ea',1.2)

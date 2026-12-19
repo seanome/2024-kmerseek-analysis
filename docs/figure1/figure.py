@@ -1,7 +1,14 @@
 import csv, math, subprocess
 from html import escape
 from statistics import median
-ink='#152d40'; muted='#465d6e'; line='#d1dce2'; gold='#f6b846'; blue='#1672a0'; purple='#7044a5'; teal='#007961'; red='#b34b30'
+# One colour, one meaning, across all four panels (Okabe-Ito, per the seanome-style skill).
+ink='#152d40'; muted='#465d6e'; line='#d1dce2'
+hyd='#E69F00'; pol='#56B4E9'  # residue classes: hydrophobic, polar
+hpc='#CC79A7'; teal='#009E73'; red='#D55E00'  # alphabets H/P, Dayhoff6, Cys2 (Protein20 is ink)
+bh1c='#0072B2'  # UniProt BH1 motif
+seedc='#F0E442'; seedline='#b8ab00'  # exact seed (fill) and extension (outline)
+runc='#5a5a5a'; kac='#b0b0b0'  # E-value methods: run, Karlin-Altschul; step-adjusted is white with a runc outline
+ICON={'search': 'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z', 'database': 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z'}
 s=['<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="213.195mm" viewBox="0 0 1200 1398">']
 def t(x,y,v,z=21,c=ink,b=0,a='start',mono=False):
  f='Liberation Mono' if mono else 'Liberation Sans'
@@ -10,6 +17,13 @@ def l(x,y,u,v,c=line,w=1.5,d=''):
  s.append(f'<line x1="{x}" y1="{y}" x2="{u}" y2="{v}" stroke="{c}" stroke-width="{w}" stroke-dasharray="{d or "none"}"/>')
 def r(x,y,w,h,c):
  s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}"/>')
+def box(x,y,w,h,fill,stroke,sw=2):
+ s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
+def icon(name,x,y,size=20,c=ink):
+ # Material Symbols Outlined (Apache 2.0), 960-unit viewBox with y from -960 to 0.
+ s.append(f'<path transform="translate({x} {y}) scale({size/960}) translate(0 960)" d="{ICON[name]}" fill="{c}"/>')
+def ring(x,y,c,r=6):
+ s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="white" stroke="{c}" stroke-width="2.4"/>')
 def dot(x,y,c,r=6):
  s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>')
 def title(x,y,label,txt):
@@ -24,8 +38,8 @@ def enc(q):return ''.join('H' if x in hp[0] else 'P' for x in q)
 assert enc(q)==enc(h) and sum(x==y for x,y in zip(q,h))==5
 def tiles(x,y,word,w=18):
  for j,c in enumerate(word):
-  r(x+j*w,y-19,w-1,25,gold if c=='H' else blue)
-  t(x+j*w+w/2-.5,y,c,min(19,w*1.4),ink if c=='H' else 'white',1,'middle',True)
+  r(x+j*w,y-19,w-1,25,hyd if c=='H' else pol)
+  t(x+j*w+w/2-.5,y,c,min(19,w*1.4),ink,1,'middle',True)
 proteins=open("proteins.txt").read().splitlines()
 assert [len(p) for p in proteins]==[280,239]
 # 1-based CED-9 coordinates, with BCL2 position = CED-9 position - 24.
@@ -55,6 +69,8 @@ for x,txt in [(18,'1   Encode each protein'),(304,'2   Extend a shared 17-mer in
 for i,(name,seq) in enumerate(zip(['CED-9','BCL2'],proteins)):
  y=130+i*106
  t(18,y,name,19,ink,1);t(224,y+29,'…',18)
+ icon(['search','database'][i],88,y-16,20)
+ t(113,y,['Query','Target, in a database'][i],16,muted)
  for j,c in enumerate(seq[:10]):t(27.5+20*j,y+29,c,21,ink,0,'middle',True)
  tiles(18,y+60,enc(seq[:10]),20)
  t(224,y+60,'…',18)
@@ -64,24 +80,23 @@ t(18,429,'Lehninger H/P alphabet',17,muted)
 w=13.5
 pos=lambda i:398+w*(i-lo)
 Y=lambda v:261-(v-8)*10
-hot='#c05224';stop='#b42b62'
 t(304,116,'Score',17,ink,1)
-r(pos(162.5),130,k*w,143,'#e8e1f4')
+s.append(f'<rect x="{pos(162.5)}" y="130" width="{k*w}" height="143" fill="{seedc}" fill-opacity="0.45"/>')
 for v in [8,12,16,20]:
  l(pos(lo)-7,Y(v),pos(hi)+7,Y(v),line,1)
  t(378,Y(v)+5,v,15,muted,0,'end')
-t(pos(171),154,'Exact seed',17,purple,1,'middle')
+t(pos(171),154,'Exact seed',17,ink,1,'middle')
 for side,start in [(-1,163),(1,179)]:
  a=pos(start);b=a+side*65
- l(a,111,b,111,purple,2)
- l(b,111,b-side*8,106,purple,2);l(b,111,b-side*8,116,purple,2)
-t(pos(171),116,'17 H/P matches',16,purple,1,'middle')
-for i in [lo,hi]:l(pos(i),130,pos(i),275,stop,2.2,'6 4')
-for i in range(lo,hi):l(pos(i),Y(scores[i]),pos(i+1),Y(scores[i+1]),ink,3)
+ l(a,111,b,111,ink,2)
+ l(b,111,b-side*8,106,ink,2);l(b,111,b-side*8,116,ink,2)
+t(pos(171),116,'17 H/P matches',16,ink,1,'middle')
+for i in [lo,hi]:l(pos(i),130,pos(i),275,ink,2,'2 3')
+for i in range(lo,hi):l(pos(i),Y(scores[i]),pos(i+1),Y(scores[i+1]),hpc,3)
 for i in [left,right]:
- l(pos(i),Y(scores[i]),pos(i),276,hot,1.3,'3 3')
- dot(pos(i),Y(scores[i]),hot,5.8)
- t(pos(i),Y(scores[i])-12,scores[i],16,hot,1,'middle')
+ l(pos(i),Y(scores[i]),pos(i),276,'#b9c4cb',1.2)
+ ring(pos(i),Y(scores[i]),hpc,5.8)
+ t(pos(i),Y(scores[i])-12,scores[i],16,ink,1,'middle')
 # UniProt BH1 annotations share columns on this ungapped alignment.
 bh1 = ((160,179),(136,155))
 assert tuple(i+24 for i in bh1[1]) == bh1[0]
@@ -90,9 +105,9 @@ s.append('<g id="bh1-alignment">')
 for j,(start,finish) in enumerate(bh1):
  x=pos(start+24*j-.5)
  width=(finish-start+1)*w
- r(x,[297,397][j],width,20,'#ffedbd')
-r(x,420,width,20,gold)
-t(x+width/2,435,'BH1 motif (20 aa)',16,ink,1,'middle')
+ box(x,[297,397][j],width,20,'none',bh1c,2)
+r(x,420,width,20,bh1c)
+t(x+width/2,435,'BH1 motif (20 aa)',16,'white',1,'middle')
 end()
 for i in range(lo,hi+1):
  x=pos(i);keep=left<=i<=right
@@ -102,30 +117,30 @@ for i in range(lo,hi+1):
   t(x,y,aa1,17,ink if keep or bh1[0][0]<=i<=bh1[0][1] else '#758796',0,'middle',True)
   if keep:tiles(x-w/2+.5,z,c,w)
   else:t(x,z,c,16,muted,0,'middle',True)
- if same(i):l(x,352,x,361,purple if keep else line,2)
- else:t(x,362,'×',17,stop if keep else muted,1,'middle')
+ if same(i):l(x,352,x,361,ink if keep else line,2)
+ else:t(x,362,'×',17,ink if keep else muted,1,'middle')
 for y,name in [(313,'CED-9'),(342,'CED-9 H/P'),(384,'BCL2 H/P'),(413,'BCL2')]:t(294,y,name,16,ink,1)
-r(pos(left-.5),278,N*w,7,hot)
-t(294,286,'Retained',16,hot,1)
-dot(305,458,hot,5);t(317,464,'Best endpoint',16)
-l(452,449,452,468,stop,2,'5 3');t(464,464,'X-drop stop',16)
+box(pos(left-.5),278,N*w,7,'white',seedline,1.6);r(pos(162.5),278,k*w,7,seedc)
+t(294,286,'Kept',16,ink,1)
+ring(305,458,hpc,5);t(317,464,'Best endpoint',16)
+l(452,449,452,468,ink,2,'2 3');t(464,464,'X-drop stop',16)
 t(592,464,'+1 match     −2 mismatch     X = 8',17,ink,1)
 x0=928;scale=.78
 a=x0+(left-1)*scale;b=x0+(left-25)*scale;ww=N*scale
-s.append(f'<polygon points="{a},162 {a+ww},162 {b+ww},249 {b},249" fill="{purple}" fill-opacity="0.18" stroke="{purple}" stroke-opacity="0.5"/>')
+s.append(f'<polygon points="{a},162 {a+ww},162 {b+ww},249 {b},249" fill="{line}" fill-opacity="0.6" stroke="none"/>')
 for name,n,start,x,y,bh in [('CED-9',280,left,a,162,160),('BCL2',239,left-24,b,249,136)]:
  direction=-1 if name=='CED-9' else 1
  assert start-bh==3 and bh+19==start+k-1
  l(x0,y,x0+n*scale,y,muted,4)
- r(x,y-7,ww,14,'#b99adc');r(x,y-7,k*scale,14,purple)
- r(x0+(bh-1)*scale,y+direction*15-5,20*scale,10,gold)
+ box(x,y-7,ww,14,'white',seedline,1.6);box(x,y-7,k*scale,14,seedc,seedline,1.6)
+ r(x0+(bh-1)*scale,y+direction*15-5,20*scale,10,bh1c)
  ty=y+direction*38+6
  t(x0,ty,name,19,ink,1)
- t(x0+72,ty,f'BH1 {bh}–{bh+19}',18,'#895700',1)
+ t(x0+72,ty,f'BH1 {bh}–{bh+19}',18,bh1c,1)
  t(x0+n*scale+6,y+6,n,16,muted)
- t(x0,y-direction*24+6,f'{start}–{start+N-1}',17,purple,1)
-for i,(color,txt) in enumerate([(gold,'BH1 motif (20 aa)'),(purple,'Exact seed (17 aa)'),('#b99adc','Extension (+9 aa)')]):
- r(936,313+i*26,16,13,color);t(961,326+i*26,txt,17,ink)
+ t(x0,y-direction*24+6,f'{start}–{start+N-1}',17,ink,1)
+for i,(fill,edge,txt) in enumerate([(bh1c,bh1c,'BH1 motif (20 aa)'),(seedc,seedline,'Exact seed (17 aa)'),('white',seedline,'Extension (+9 aa)')]):
+ box(937,314+i*26,14,11,fill,edge,1.6);t(961,326+i*26,txt,17,ink)
 t(1050,412,'24 of 26 H/P matches',19,ink,1,'middle')
 t(1050,446,'S = 24 − 2 × 2 = 20',20,ink,1,'middle')
 end();l(18,477,1182,477)
@@ -138,7 +153,7 @@ s.append('<g transform="translate(0 390)">')
 l(18,575,1182,575)
 aa={a:int(n) for a,n,f in list(csv.reader(open('aa.tsv'),delimiter='\t'))[1:]}
 groups=[list(sorted(aa)),['C','AGPST','DENQ','HKR','ILMV','FWY'],hp,['C','ADEFGHIKLMNPQRSTVWY']]
-names=['Protein20','Dayhoff6','H/P','Cys2'];cols=[ink,teal,purple,red]
+names=['Protein20','Dayhoff6','H/P','Cys2'];cols=[ink,teal,hpc,red]
 bits=[]
 for g in groups:
  p=[sum(aa[c] for c in a)/sum(aa.values()) for a in g]
@@ -153,7 +168,7 @@ for k in range(0,33,4):t(X(k),949,k,18,muted,0,'middle')
 t(310,986,'k-mer length (residues)',21,ink,0,'middle')
 s.append('<g transform="translate(28,796) rotate(-90)">');t(0,0,'Mean bits per k-mer',20,ink,0,'middle');end()
 target=bits[0]*7
-l(88,Y(target),536,Y(target),muted,1.8,'7 5')
+l(88,Y(target),536,Y(target),'#8c9ba5',1.8,'7 5')
 for i,B in enumerate(bits):
  k=round(target/B);stop=min(32,38/B);print(names[i],B,k)
  l(X(0),Y(0),X(stop),Y(stop*B),cols[i],4)
@@ -167,7 +182,7 @@ l(587,600,587,992)
 from pathlib import Path
 import sys
 fresh='--v060' in sys.argv
-prefix='Figure1-v060' if fresh else 'Figure1-v13'
+prefix='Figure1-v060' if fresh else 'Figure1-v14'
 ticks=[.01,.1,1,10,100]
 methods=['region_run_evalue','region_ka_evalue']
 if fresh:
@@ -196,8 +211,10 @@ with open(prefix+'-values.tsv','w') as out:
   for e in ticks:print(name,e,*[D[name,m,e] for m in methods],sep='\t',file=out)
 title(610,616,'d','E-value calibration')
 def mark(x,y,i):
- if i==0:dot(x,y,purple,5.6)
- else:r(x-5,y-5,10,10,teal if i==1 else red)
+ if i==0:dot(x,y,runc,5.6)
+ elif i==3:r(x-5,y-5,10,10,runc)
+ elif i==1:r(x-5,y-5,10,10,kac)
+ else:box(x-5,y-5,10,10,'white',runc,1.6)
 def legend(x,y,i,label):
  mark(x,y-6,i);t(x+11,y,label,17)
 version='0.6.0-rc1' if fresh else '0.5.0'
@@ -208,13 +225,13 @@ legend(center-111,717,0,'Run');legend(center-40,717,1,'Karlin–Altschul')
 if not fresh:
  t(1065,656,'Shuffled decoys  ·  v0.6',20,ink,1,'middle')
  t(1065,683,'25 queries, E ≤ 10',18,muted,0,'middle')
- legend(958,717,0,'Run');legend(1021,717,2,'Step-adjusted')
+ legend(958,717,3,'Run');legend(1021,717,2,'Step-adjusted')
  l(938,636,938,992)
 Y=lambda v:912-v*153
 for v in [0,.25,.5,.75,1]:
  y=Y(v);t(666,y+6,f'{v:g}',17,muted,0,'end')
  for a,b in ([(678,1170)] if fresh else [(678,921),(952,1182)]):
-  l(a,y,b,y,muted if v==1 else line,1.6,'6 4' if v==1 else '')
+  l(a,y,b,y,'#8c9ba5' if v==1 else line,1.6,'6 4' if v==1 else '')
 s.append('<g transform="translate(613,834) rotate(-90)">');t(0,0,'Observed / expected',19,ink,0,'middle');end()
 for i,m in enumerate(methods):
  pts=[]
@@ -224,7 +241,7 @@ for i,m in enumerate(methods):
   y=Y(median(vals))
   assert y>=730,'Expand calibration axis'
   if not i:t(x,939,f'{e:g}',17,muted,0,'middle')
-  if pts:l(*pts[-1],x,y,[purple,teal][i],2.6)
+  if pts:l(*pts[-1],x,y,[runc,kac][i],2.6)
   pts.append((x,y))
   if e==1:print(m,median(vals),sum(.5<=v<=2 for v in vals))
  for x,y in pts:mark(x,y,i)
@@ -234,7 +251,7 @@ if not fresh:
   x=986+j*78
   for i,m in enumerate(['run','step']):
    n=int(a[m]);y=Y(n/240);xx=x+(-12 if not i else 12)
-   r(xx-10,y,20,912-y,[purple,red][i])
+   (r(xx-10,y,20,912-y,runc) if not i else box(xx-9,y+1,18,910-y,'white',runc,2))
   t(x,939,a['alphabet'],16,ink,0,'middle');t(x,966,'k = '+a['k'],17,muted,0,'middle')
 end()
 end()
