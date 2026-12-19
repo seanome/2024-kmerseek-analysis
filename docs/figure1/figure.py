@@ -5,7 +5,7 @@ from statistics import median
 ink='#152d40'; muted='#465d6e'; line='#d1dce2'
 hyd='#E69F00'; pol='#56B4E9'  # residue classes: hydrophobic, polar
 hpc='#CC79A7'; teal='#009E73'; red='#D55E00'  # alphabets H/P, Dayhoff6, Cys2 (Protein20 is ink)
-bh1c='#0072B2'  # UniProt BH1 motif
+bh1c=ink  # UniProt BH1 motif: drawn as an outline box with no fill, so it shares no colour with a data class
 seedc='#F0E442'; seedline='#b8ab00'  # exact seed (fill) and extension (outline)
 runc='#5a5a5a'; kac='#b0b0b0'  # E-value methods: run, Karlin-Altschul; step-adjusted is white with a runc outline
 ICON={'search': 'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z', 'database': 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z'}
@@ -106,8 +106,8 @@ for j,(start,finish) in enumerate(bh1):
  x=pos(start+24*j-.5)
  width=(finish-start+1)*w
  box(x,[297,397][j],width,20,'none',bh1c,2)
-r(x,420,width,20,bh1c)
-t(x+width/2,435,'BH1 motif (20 aa)',16,'white',1,'middle')
+box(x,420,width,20,'none',bh1c,2)
+t(x+width/2,435,'BH1 motif (20 aa)',16,ink,1,'middle')
 end()
 for i in range(lo,hi+1):
  x=pos(i);keep=left<=i<=right
@@ -133,13 +133,13 @@ for name,n,start,x,y,bh in [('CED-9',280,left,a,162,160),('BCL2',239,left-24,b,2
  assert start-bh==3 and bh+19==start+k-1
  l(x0,y,x0+n*scale,y,muted,4)
  box(x,y-7,ww,14,'white',seedline,1.6);box(x,y-7,k*scale,14,seedc,seedline,1.6)
- r(x0+(bh-1)*scale,y+direction*15-5,20*scale,10,bh1c)
+ box(x0+(bh-1)*scale,y+direction*15-5,20*scale,10,'none',bh1c,1.8)
  ty=y+direction*38+6
  t(x0,ty,name,19,ink,1)
  t(x0+72,ty,f'BH1 {bh}–{bh+19}',18,bh1c,1)
  t(x0+n*scale+6,y+6,n,16,muted)
  t(x0,y-direction*24+6,f'{start}–{start+N-1}',17,ink,1)
-for i,(fill,edge,txt) in enumerate([(bh1c,bh1c,'BH1 motif (20 aa)'),(seedc,seedline,'Exact seed (17 aa)'),('white',seedline,'Extension (+9 aa)')]):
+for i,(fill,edge,txt) in enumerate([('none',bh1c,'BH1 motif (20 aa)'),(seedc,seedline,'Exact seed (17 aa)'),('white',seedline,'Extension (+9 aa)')]):
  box(937,314+i*26,14,11,fill,edge,1.6);t(961,326+i*26,txt,17,ink)
 t(1050,412,'24 of 26 H/P matches',19,ink,1,'middle')
 t(1050,446,'S = 24 − 2 × 2 = 20',20,ink,1,'middle')

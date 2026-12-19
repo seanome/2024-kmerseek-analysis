@@ -146,10 +146,10 @@
 <circle cx="830.0" cy="141" r="5.8" fill="white" stroke="#CC79A7" stroke-width="2.4"/>
 <text x="830.0" y="129" font-family="Liberation Sans" font-size="16" font-weight="700" fill="#152d40" text-anchor="middle">20</text>
 <g id="bh1-alignment">
-<rect x="445.25" y="297" width="270.0" height="20" fill="none" stroke="#0072B2" stroke-width="2"/>
-<rect x="445.25" y="397" width="270.0" height="20" fill="none" stroke="#0072B2" stroke-width="2"/>
-<rect x="445.25" y="420" width="270.0" height="20" fill="#0072B2"/>
-<text x="580.25" y="435" font-family="Liberation Sans" font-size="16" font-weight="700" fill="white" text-anchor="middle">BH1 motif (20 aa)</text>
+<rect x="445.25" y="297" width="270.0" height="20" fill="none" stroke="#152d40" stroke-width="2"/>
+<rect x="445.25" y="397" width="270.0" height="20" fill="none" stroke="#152d40" stroke-width="2"/>
+<rect x="445.25" y="420" width="270.0" height="20" fill="none" stroke="#152d40" stroke-width="2"/>
+<text x="580.25" y="435" font-family="Liberation Sans" font-size="16" font-weight="700" fill="#152d40" text-anchor="middle">BH1 motif (20 aa)</text>
 </g>
 <text x="398.0" y="313" font-family="Liberation Mono" font-size="17" font-weight="400" fill="#758796" text-anchor="middle">V</text>
 <text x="398.0" y="342" font-family="Liberation Mono" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">H</text>
@@ -404,20 +404,20 @@
 <line x1="928" y1="162" x2="1146.4" y2="162" stroke="#465d6e" stroke-width="4" stroke-dasharray="none"/>
 <rect x="1054.36" y="155" width="20.28" height="14" fill="white" stroke="#b8ab00" stroke-width="1.6"/>
 <rect x="1054.36" y="155" width="13.26" height="14" fill="#F0E442" stroke="#b8ab00" stroke-width="1.6"/>
-<rect x="1052.02" y="142" width="15.600000000000001" height="10" fill="#0072B2"/>
+<rect x="1052.02" y="142" width="15.600000000000001" height="10" fill="none" stroke="#152d40" stroke-width="1.8"/>
 <text x="928" y="130" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="start">CED-9</text>
-<text x="1000" y="130" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#0072B2" text-anchor="start">BH1 160–179</text>
+<text x="1000" y="130" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#152d40" text-anchor="start">BH1 160–179</text>
 <text x="1152.4" y="168" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">280</text>
 <text x="928" y="192" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#152d40" text-anchor="start">163–188</text>
 <line x1="928" y1="249" x2="1114.42" y2="249" stroke="#465d6e" stroke-width="4" stroke-dasharray="none"/>
 <rect x="1035.64" y="242" width="20.28" height="14" fill="white" stroke="#b8ab00" stroke-width="1.6"/>
 <rect x="1035.64" y="242" width="13.26" height="14" fill="#F0E442" stroke="#b8ab00" stroke-width="1.6"/>
-<rect x="1033.3" y="259" width="15.600000000000001" height="10" fill="#0072B2"/>
+<rect x="1033.3" y="259" width="15.600000000000001" height="10" fill="none" stroke="#152d40" stroke-width="1.8"/>
 <text x="928" y="293" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="start">BCL2</text>
-<text x="1000" y="293" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#0072B2" text-anchor="start">BH1 136–155</text>
+<text x="1000" y="293" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#152d40" text-anchor="start">BH1 136–155</text>
 <text x="1120.42" y="255" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">239</text>
 <text x="928" y="231" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#152d40" text-anchor="start">139–164</text>
-<rect x="937" y="314" width="14" height="11" fill="#0072B2" stroke="#0072B2" stroke-width="1.6"/>
+<rect x="937" y="314" width="14" height="11" fill="none" stroke="#152d40" stroke-width="1.6"/>
 <text x="961" y="326" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#152d40" text-anchor="start">BH1 motif (20 aa)</text>
 <rect x="937" y="340" width="14" height="11" fill="#F0E442" stroke="#b8ab00" stroke-width="1.6"/>
 <text x="961" y="352" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#152d40" text-anchor="start">Exact seed (17 aa)</text>
