@@ -176,7 +176,7 @@ mmseqs-one-round:
 	  $$M createdb $$W/queries.fasta qdb > /dev/null; $$M createdb $(RUN_DIR)/inputs/reference/reference.fasta tdb > /dev/null; \
 	  $$M search qdb tdb res tmp -s 7 --num-iterations 1 -e 10.0 --threads 4 > search.log; \
 	  $$M convertalis qdb tdb res out.tsv --format-output "query,target,qstart,qend,tstart,tend,pident,bits,evalue" > /dev/null; \
-	  gzip -c out.tsv > $$W/chunk.mmseqs2.tsv.gz; cd $$W; command rm -rf tmp; \
+	  gzip -c out.tsv > $$W/chunk001.mmseqs2.tsv.gz; cd $$W; command rm -rf tmp; \
 	  O=$$R/scores-partial-mmseqs-one-round; command rm -rf $$O; mkdir -p $$O; \
 	  $(PY) $(MAKEFILE_DIR)/bin/score_transfers.py --kmerseek $$R/kmerseek --stats $$R/kmerseek \
 	    --mmseqs2 $$W --phmmer $$R/phmmer --hmmscan $$R/hmmscan --inputs $(RUN_DIR)/inputs/pilot \
