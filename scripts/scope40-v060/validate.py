@@ -78,9 +78,9 @@ def main():
     assert curves["name"].n_unique() == 30
     assert curves.group_by("name").agg(pl.struct("curve", "level").n_unique().alias("n"))["n"].eq(6).all()
     result = dict(
-        settings=1696,
-        alphabets=23,
-        scored_searches=31,
+        settings=scores.select("alphabet", "ksize", "setting").n_unique(),
+        alphabets=scores["alphabet"].n_unique(),
+        scored_searches=sum(1 for line in (OUT / "tasks.txt").read_text().splitlines() if line.strip()),
         curve_series=30,
         unique_pairs=pairs.height,
         ploop_pairs=summary.height,
@@ -88,7 +88,6 @@ def main():
         enrichment_formula_max_error=error,
         exports=exports,
         missing_original_examples=json.loads((OUT / "missing_original_examples.json").read_text()),
-        original_scorer_tests="8 passed",
         shuffled_controls="not available",
     )
     (OUT / "validation.json").write_text(json.dumps(result, indent=2) + "\n")
