@@ -251,3 +251,25 @@ def test_chunking_gives_same_counts(setup, monkeypatch):
     small = rf.region_features(df, qt, tt)
     assert big.equals(small)
     assert np.array_equal(big["A"].to_numpy(), np.array([t[4].n_agree for t in truth]))
+
+
+def test_region_class_makeup(setup):
+    import math
+    from collections import Counter
+    tmp, rng, qseqs, tseqs, _, _ = setup
+    alphabet = "hp_lehninger2"
+    rows, truth = kmerseek_like_rows(rng, qseqs, tseqs, alphabet, "region")
+    ends = [int(r.split(",")[HEADER.index("region_end")]) for r in rows]
+    df = pl.DataFrame({"query_name": [t[0] for t in truth], "target_name": [t[1] for t in truth],
+                       "region_start": [t[2] for t in truth], "region_end": ends,
+                       "target_start": [t[3] for t in truth],
+                       "target_end": [t[3] + e - t[2] for t, e in zip(truth, ends)]})
+    f = rf.region_features(df, rf.SequenceTable(qseqs, alphabet), rf.SequenceTable(tseqs, alphabet))
+    for (q, t, qs, ts, _), e, r in zip(truth, ends, f.iter_rows(named=True)):
+        for side, seq, s0 in (("q", qseqs[q], qs), ("t", tseqs[t], ts)):
+            enc = kps.class_sequence(seq, alphabet)[s0:s0 + (e - qs)]
+            c = Counter(enc)
+            assert r[f"dominant_{side}"] == pytest.approx(max(c.values()) / len(enc))
+            ent = -sum(v / len(enc) * math.log2(v / len(enc)) for v in c.values())
+            assert r[f"entropy_{side}"] == pytest.approx(ent, abs=1e-12)
+        assert r["dominant_max"] == max(r["dominant_q"], r["dominant_t"])

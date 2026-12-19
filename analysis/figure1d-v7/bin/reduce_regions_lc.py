@@ -15,6 +15,8 @@ sequences (scripts/figure1d-v7/lowcomplexity/region_features.py):
   p       Pr(same) under the searched rule, checked against kmerseek's region_pr_same
   seg     share of the query span and of the target span masked by SEG; seg_max is the
           more-masked side
+  dominant, entropy  share of the most common class symbol, and entropy in bits, of the
+          compared positions on each side (low complexity after alphabet reduction)
 
 and writes:
 
@@ -88,7 +90,7 @@ def add_bins(df: pl.DataFrame) -> pl.DataFrame:
 
 BIN_KEYS = ["chained", "a_over_k", "l_over_k", "w_bin", "span_bin", "seg_bin"]
 FEATURES = ["A", "region_run_length", "w", "alpha", "B", "span", "region_pr_same", "seg_q", "seg_t",
-            "seg_max", "region_n_chained", "region_start", "region_end", "target_start", "target_end"]
+            "seg_max", "dominant_q", "dominant_t", "dominant_max", "entropy_q", "entropy_t", "region_n_chained", "region_start", "region_end", "target_start", "target_end"]
 
 
 def lc_bins(df: pl.DataFrame) -> pl.DataFrame:

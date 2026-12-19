@@ -16,6 +16,11 @@ The arithmetic is kmerseek_pr_same.region_parts (pure Python, checked against km
   p        pair: sum_c f_q,c f_t,c; region: p_region; region-scaled: min(1, p_region B);
            region-length-scaled: min(1, p_region B^w)
 
+The class make-up of the compared positions on each side is summarised by the share of its most
+common class symbol (dominant_q, dominant_t; dominant_max is the larger) and its Shannon entropy in
+bits (entropy_q, entropy_t). These measure low complexity after alphabet reduction, which SEG on
+the 20 amino acids can miss.
+
 SEG overlap of a region is the share of its query span [region_start, region_end), or of its
 target span [target_start, target_end), that segmasker masked; the "more-masked side" is the
 larger of the two.
@@ -114,10 +119,13 @@ def seg_fraction(tab: SequenceTable, i: np.ndarray, start: np.ndarray, end: np.n
 
 
 def _agree_counts(qtab, ttab, qi, ti, qs, ts, span, lut, n_cols):
-    """A and a_c per row, comparing positions in pieces of at most MAX_POSITIONS."""
+    """A and a_c per row, plus the class counts of the compared query and target positions
+    (qn, tn), comparing positions in pieces of at most MAX_POSITIONS."""
     rows = qi.size
     A = np.zeros(rows, dtype=np.int64)
     ac = np.zeros((rows, n_cols), dtype=np.float64)
+    qn = np.zeros((rows, n_cols), dtype=np.float64)
+    tn = np.zeros((rows, n_cols), dtype=np.float64)
     ends = np.cumsum(span)
     start_row = 0
     while start_row < rows:
@@ -134,12 +142,26 @@ def _agree_counts(qtab, ttab, qi, ti, qs, ts, span, lut, n_cols):
             qpos = np.repeat(qtab.offsets[qi[sl]] + qs[sl], sp) + within
             tpos = np.repeat(ttab.offsets[ti[sl]] + ts[sl], sp) + within
             qc = qtab.codes[qpos]
-            eq = qc == ttab.codes[tpos]
+            tc = ttab.codes[tpos]
+            eq = qc == tc
+            size = (stop - start_row) * n_cols
             A[sl] = np.bincount(local[eq], minlength=stop - start_row)
             flat = local[eq] * n_cols + lut[qc[eq]]
-            ac[sl] = np.bincount(flat, minlength=(stop - start_row) * n_cols).reshape(-1, n_cols)
+            ac[sl] = np.bincount(flat, minlength=size).reshape(-1, n_cols)
+            qn[sl] = np.bincount(local * n_cols + lut[qc], minlength=size).reshape(-1, n_cols)
+            tn[sl] = np.bincount(local * n_cols + lut[tc], minlength=size).reshape(-1, n_cols)
         start_row = stop
-    return A, ac
+    return A, ac, qn, tn
+
+
+def _composition_stats(counts: np.ndarray, span: np.ndarray):
+    """Share of the most common class symbol, and Shannon entropy in bits, of each row."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        f = counts / span[:, None]
+        dominant = np.where(span > 0, counts.max(1) / span, np.nan)
+        logs = np.where(f > 0, np.log2(np.where(f > 0, f, 1.0)), 0.0)
+        entropy = np.where(span > 0, -(f * logs).sum(1), np.nan)
+    return dominant, entropy
 
 
 def region_features(df: pl.DataFrame, qtab: SequenceTable, ttab: SequenceTable) -> pl.DataFrame:
@@ -161,7 +183,9 @@ def region_features(df: pl.DataFrame, qtab: SequenceTable, ttab: SequenceTable) 
     cols = np.nonzero(present)[0]
     lut = np.zeros(256, dtype=np.int64)
     lut[cols] = np.arange(cols.size)
-    A, ac = _agree_counts(qtab, ttab, qi, ti, qs, ts, span, lut, cols.size)
+    A, ac, qn, tn = _agree_counts(qtab, ttab, qi, ti, qs, ts, span, lut, cols.size)
+    dom_q, ent_q = _composition_stats(qn, span)
+    dom_t, ent_t = _composition_stats(tn, span)
 
     fq = qtab.shares[:, cols][qi]
     ft = ttab.shares[:, cols][ti]
@@ -192,7 +216,12 @@ def region_features(df: pl.DataFrame, qtab: SequenceTable, ttab: SequenceTable) 
         "p_length_scaled": np.where(ok, p_rls, nan),
         "seg_q": seg_fraction(qtab, qi, qs, qe),
         "seg_t": seg_fraction(ttab, ti, ts, te),
+        "dominant_q": dom_q,
+        "dominant_t": dom_t,
+        "entropy_q": ent_q,
+        "entropy_t": ent_t,
     }).with_columns(
+        pl.max_horizontal(pl.col("dominant_q").fill_nan(None), pl.col("dominant_t").fill_nan(None)).alias("dominant_max"),
         pl.when(pl.col("A") < 0).then(None).otherwise(pl.col("A")).alias("A"),
         pl.when(pl.col("n_classes") < 0).then(None).otherwise(pl.col("n_classes")).alias("n_classes"),
         pl.max_horizontal(pl.col("seg_q").fill_nan(None), pl.col("seg_t").fill_nan(None)).alias("seg_max"),
