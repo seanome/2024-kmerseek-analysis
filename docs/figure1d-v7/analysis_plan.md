@@ -101,8 +101,6 @@ RC1, so the indexes and KA fits are reused after a parity check (step 1 below).
 
 ## Changes after this commit
 
-(none yet)
-
 ### 2026-12-19: seeds 2 and 3, and the 8 robustness settings, are run
 
 Reason: measured cost from the gate-2 pilot (`parity-pilot.md`). The release search with the streaming
