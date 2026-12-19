@@ -91,7 +91,7 @@ def main() -> None:
         )
 
     clade = args.exclude_clade.strip()
-    fasta_path = args.out_prefix.with_suffix(".fasta")
+    fasta_path = Path(str(args.out_prefix) + ".fasta")
     acc_path = Path(str(args.out_prefix) + "_accessions.txt")
 
     kept = excluded = 0
