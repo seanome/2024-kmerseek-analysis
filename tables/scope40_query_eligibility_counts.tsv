@@ -1,0 +1,24 @@
+what	count	out_of
+all domains, SCOPe 2.08 ASTRAL 40%	15177	15177
+check 1: another domain in the same family	12723	15177
+check 2: a domain in the same superfamily, other family	13275	15177
+check 3: a domain in the same fold, other superfamily	7409	15177
+checks 1 and 2	11636	15177
+checks 1, 2 and 3 (benchmark queries)	5737	15177
+benchmark queries in foldseek.rocx	5713	15177
+checks 1/2/3 = pass/pass/fail	5899	15177
+checks 1/2/3 = pass/pass/pass	5737	15177
+checks 1/2/3 = fail/pass/fail	844	15177
+checks 1/2/3 = fail/pass/pass	795	15177
+checks 1/2/3 = pass/fail/fail	564	15177
+checks 1/2/3 = pass/fail/pass	523	15177
+checks 1/2/3 = fail/fail/fail	461	15177
+checks 1/2/3 = fail/fail/pass	354	15177
+class a (All alpha proteins): queries	1018	2644
+class b (All beta proteins): queries	1748	3059
+class c (Alpha and beta proteins (a/b)): queries	1635	4463
+class d (Alpha and beta proteins (a+b)): queries	1109	3653
+class e (Multi-domain proteins (alpha and beta)): queries	0	304
+class f (Membrane and cell surface proteins): queries	69	332
+class g (Small proteins): queries	158	722
+foldseek.rocx queries also in the Foldseek paper's SCOPe 2.01 40% set	2426	5713
