@@ -9,7 +9,12 @@ if [ "${NF_IN_TMUX:-0}" != 1 ]; then
     printf -v command 'env NF_IN_TMUX=1 NF_SOCKET=%q NF_STATUS_FILE=%q bash %q' "$sock" "$status_file" "$repo/scripts/dark-clade-06/pilot.sh"
     tmux -S "$sock" new-session -d -s nextflow "$command"
     trap 'tmux -S "$sock" send-keys -t nextflow C-c 2>/dev/null || true' TERM
-    tmux -S "$sock" wait-for finished
+    # Wait in the background: bash runs a trap only after a foreground child exits.
+    tmux -S "$sock" wait-for finished &
+    waiter=$!
+    while kill -0 "$waiter" 2>/dev/null; do
+        wait "$waiter" 2>/dev/null || true
+    done
     test -f "$status_file" || exit 1
     exit "$(cat "$status_file")"
 fi
