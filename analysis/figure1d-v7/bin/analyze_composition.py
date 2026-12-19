@@ -18,7 +18,8 @@ Writes (TSV):
   bins_long.tsv             region counts and chance hits by A/k, L/k, w, span and SEG bin
                             (one dimension at a time), with the at-risk denominators
   bins_a_by_seg.tsv         A/k by SEG bin, the two-way table for the supplement
-  hits_lc.tsv               per query set, setting, rule, score and cut-off: hits per query,
+  hits_lc.tsv               per query set, setting, rule, score and cut-off (quarter decades
+                            from 0.001 to 10): hits per query,
                             split by the SEG bin and class make-up of the minimising region,
                             and family, superfamily and fold recovery
   matched_burden.tsv        held-out recovery at matched false hits per query (5 fold groups)
@@ -76,7 +77,10 @@ def files(base: Path, rule: str, qs: str, setting: str) -> dict[str, Path]:
 
 
 def complete(f: dict[str, Path]) -> bool:
-    return f["summary.json"].exists() and f["lc_summary.json"].exists()
+    """Both summaries written and both programs exited 0 (a failed kmerseek still leaves an
+    empty-stream summary behind)."""
+    return (f["summary.json"].exists() and f["lc_summary.json"].exists() and f["status"].exists()
+            and f["status"].read_text().startswith("kmerseek=0 reducer=0"))
 
 
 def load_pairs(f: dict[str, Path]) -> pl.DataFrame:
@@ -236,7 +240,7 @@ def hits_lc(base, domains, queries, totals, out):
                     false = p
                 for col in O_COLS + M_COLS:
                     s = col.split("_")[0]
-                    for x in TABLE_CUTS:
+                    for x in CUTS:
                         t = 10.0 ** x
                         hit = false.filter(pl.col(col) <= t)
                         row = {"query_set": qs, "setting": setting, "rule": rule, "score_col": col, "cutoff": t,
