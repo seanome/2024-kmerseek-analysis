@@ -81,33 +81,24 @@ def hit_summary(path, truth, phmmer=False, batched=False):
             rows, schema=["query_id", "target", "evalue"], orient="row"
         ).lazy()
     elif batched:
-        reader = pl.read_csv_batched(
-            path,
-            columns=["query_name", "target_name", "region_evalue"],
-            schema_overrides={
-                "query_name": pl.String,
-                "target_name": pl.String,
-                "region_evalue": pl.Float64,
-            },
-            batch_size=50_000,
-            low_memory=True,
-            n_threads=4,
+        lazy_hits = (
+            pl.scan_csv(
+                path,
+                schema_overrides={
+                    "query_name": pl.String,
+                    "target_name": pl.String,
+                    "region_evalue": pl.Float64,
+                },
+            )
+            .select(
+                pl.col("query_name").alias("query_id"),
+                pl.col("target_name").str.split("|").list.get(1).alias("target"),
+                pl.col("region_evalue").alias("evalue"),
+            )
         )
         total = None
-        while True:
-            batches = reader.next_batches(1)
-            if not batches:
-                break
-            hits = (
-                batches[0]
-                .lazy()
-                .select(
-                    pl.col("query_name").alias("query_id"),
-                    pl.col("target_name").str.split("|").list.get(1).alias("target"),
-                    pl.col("region_evalue").alias("evalue"),
-                )
-            )
-            part = aggregate(hits, truth)
+        for chunk in lazy_hits.collect_batches(chunk_size=50_000):
+            part = aggregate(chunk.lazy(), truth)
             total = part if total is None else merge_counts([total, part])
         if total is None:
             raise ValueError("Nonempty CSV has no records: " + str(path))
