@@ -138,8 +138,8 @@ def main() -> None:
                                    **class_stats(class_sequence(seq, alphabet))})
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    seq_df = pl.DataFrame(seq_rows).sort(["set", "domain_id"])
-    class_df = pl.DataFrame(class_rows).sort(["set", "domain_id", "alphabet"])
+    seq_df = pl.DataFrame(seq_rows, infer_schema_length=None).sort(["set", "domain_id"])
+    class_df = pl.DataFrame(class_rows, infer_schema_length=None).sort(["set", "domain_id", "alphabet"])
     seq_df.write_parquet(args.out_dir / "scope40_seg_by_sequence.parquet")
     seq_df.write_csv(args.out_dir / "scope40_seg_by_sequence.tsv", separator="\t")
     class_df.write_parquet(args.out_dir / "scope40_class_complexity.parquet")
