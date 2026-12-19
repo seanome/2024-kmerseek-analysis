@@ -112,7 +112,9 @@ import pubfig as pf
 
 pf.use_style()
 pl.Config.set_tbl_rows(60)
-pl.Config.set_tbl_width_chars(170)
+pl.Config.set_tbl_width_chars(260)
+# Every column of every table is printed, so a number in the text can be read off one.
+pl.Config.set_tbl_cols(-1)
 pl.Config.set_fmt_str_lengths(60)
 
 DATA = Path(os.environ.get("CYS_PHYLUM_DIR", Path.home() / "data/cys-frameworks/phylum"))
@@ -295,15 +297,17 @@ md(r"""
 For each query and tool: how many of the top 10 hits are toxins (0 to 10). Higher is
 better. The grey line is chance: 10 entries drawn at random from that reference.
 
-**Ties.** Many targets share one kmerseek score. The largest tied group reaching into a
-query's top 10 anywhere in this run holds 1,302 targets. Cutting a tied group by accession would pick an arbitrary part of it,
+**Ties.** Many targets share one kmerseek score. The table below gives, per phylum and
+setting, the largest tied group that reaches into a query's top 10
+(`largest_tie_in_top10`); over the settings scored here the largest is in the
+Mollusca rows. Cutting a tied group by accession would pick an arbitrary part of it,
 so when a tied group crosses the 10th place it adds the number of toxins expected if the
 tie were broken at random: the places left times the toxin share of the group. The regex
 gives an unranked set, which is one big tie, and the same rule applies to it. Ties for
 kmerseek are on the Poisson score and the shared k-mer count together; for phmmer, on the
 E-value. This is the method of notebooks 296 and 297. The table also gives the median
-size of the score group that holds the 10th place, to show how much of each kmerseek
-number is a ranked list and how much is a tie.
+size of the score group that holds the 10th place, next to the largest such group, to show
+how much of each kmerseek number is a ranked list and how much is a tie.
 
 The figure shows the mean over queries with a 95% bootstrap interval (queries resampled
 with replacement, 10,000 draws), one panel per query phylum and one for all queries
@@ -369,6 +373,12 @@ def tie_at_tenth(group: str, method: str) -> float:
     return float(np.median(sizes)) if sizes else float("nan")
 
 
+def largest_tie(group: str, method: str) -> int:
+    # Most targets in any one score group reaching a query's top 10, over the queries here.
+    sizes = [int(TOOLS[c][method][1]["n"].max() or 0) for c in (CLADES if group == ALL else [group])]
+    return max(sizes) if sizes else 0
+
+
 summary_rows = []
 for g in GROUPS:
     for m in METHODS:
@@ -378,7 +388,8 @@ for g in GROUPS:
                              "mean_toxins_in_top10": round(mean, 3), "ci95_low": round(lo, 3),
                              "ci95_high": round(hi, 3), "times_chance": round(mean / chance[g], 1),
                              "n_queries_no_toxin_in_top10": int((v == 0).sum()),
-                             "median_targets_tied_at_place_10": tie_at_tenth(g, m) if m in KM else None})
+                             "median_targets_tied_at_place_10": tie_at_tenth(g, m) if m in KM else None,
+                             "largest_tie_in_top10": largest_tie(g, m) if m in KM else None})
 summary = pl.DataFrame(summary_rows)
 print({g: round(v, 3) for g, v in chance.items()}, "= chance, toxins in 10")
 summary
@@ -693,10 +704,17 @@ md(r"""
 The query below is the one where the best `cys2` setting (highest mean over all queries in
 section 2) puts the most toxins in its top 10 beyond what the slack-2 regex does. Ties go
 to the longer peptide. The reduce step was allowed to leave out the pairs of any tied group
-over 10,000 targets, but no group in this run came close (the largest is 1,302), so every
-query's top-10 pairs are here. Its top 10 is listed with each target's Swiss-Prot name and the residues of the
-best matching region, query above target, with the region's two-letter reading (`c`
-cysteine, `x` any other residue) under the query. kmerseek regions here are ungapped.
+over 10,000 targets, but no group in this run came close (the largest, in section 2's
+table, is well under it), so every query's top-10 pairs are here.
+
+Every target in the score groups that reach this query's top 10 is listed, including the
+targets of a group that runs past place 10, so the text below can speak for every row.
+Each row gives the target's Swiss-Prot name, its source organism (the `OS=` field of the
+Swiss-Prot header), how many residues of the matched region it shares with the query, and
+the residues of the best matching region, query above target, with the region's
+two-letter reading (`c` cysteine, `x` any other residue) under the query. Targets that
+share a place are tied on score and on shared k-mer count, so their order in the list
+carries no meaning. kmerseek regions here are ungapped.
 """)
 
 code(r"""
@@ -724,31 +742,47 @@ print(f"  slack-2 regex: {cfu.framework_regex(example['peptide'], slack=2)}")
 print(f"  toxins in top {TOP_N}: {best_name} {example[best_name]:.2f}, regex slack 2 {example['regex slack 2']:.2f}, "
       f"phmmer {example[f'phmmer E<={PHMMER_MAX_EVALUE}']:.2f}; chance {chance[c]:.3f}")
 
+# Every target in the score groups that reach this query's top 10, not only the first
+# TOP_N of them: a tied group is listed whole, so the text can speak for every row shown.
+# `place_group_starts` is the place the group begins at; within a group the order by
+# accession carries no meaning, since every target in it has the same score.
 top = (pairs.filter(pl.col("query_id") == qid)
        .sort([*SCORE_KEY, "target_accession"], descending=[True, True, False])
-       .with_columns(rank=pl.int_range(1, pl.len() + 1))
-       .filter(pl.col("rank") <= TOP_N)
+       .with_columns(place_group_starts=pl.col("n_before") + 1)
        .with_columns(toxin=pl.col("target_accession").is_in(list(clade[c]["toxins"]))))
 want = set(top["target_accession"])
-names = {}
+names, organisms = {}, {}
 with gzip.open(SWISSPROT, "rt") as handle:
     for line in handle:
         if line.startswith(">") and line.split("|")[1] in want:
-            names[line.split("|")[1]] = line[1:].split(" ", 1)[1].split(" OS=")[0]
-top = top.with_columns(name=pl.col("target_accession").replace_strict(names, default=""))
+            accession = line.split("|")[1]
+            names[accession] = line[1:].split(" ", 1)[1].split(" OS=")[0]
+            # UniProt headers carry the source organism as `OS=<name> OX=<taxon id>`.
+            organisms[accession] = line.split(" OS=", 1)[1].split(" OX=")[0] if " OS=" in line else ""
+top = top.with_columns(name=pl.col("target_accession").replace_strict(names, default=""),
+                       organism=pl.col("target_accession").replace_strict(organisms, default=""))
+print(f"\ntargets listed: {top.height} (every target in the score groups reaching place {TOP_N})")
+print(f"source organisms of those targets: {dict(sorted(top['organism'].value_counts().iter_rows()))}")
+shared = top.with_columns(
+    n_identical_residues_in_region=pl.struct("best_region_subseq", "best_target_subseq").map_elements(
+        lambda r: sum(a == b for a, b in zip(r["best_region_subseq"], r["best_target_subseq"])),
+        return_dtype=pl.Int64))
+print(f"identical residues between the query's region and each target's, over {shared.height} targets: "
+      f"{shared['n_identical_residues_in_region'].min()} to {shared['n_identical_residues_in_region'].max()} "
+      f"of {len(shared['best_region_subseq'][0])}")
 print("\nscore groups in this query's top 10 (targets tied on score and shared k-mers):")
 print(TOOLS[c][best_name][1].filter(pl.col("query_id") == qid))
 
 peptide = example["peptide"]
 assert all(peptide.find(q) >= 0 for q in top["best_region_subseq"])
 first = top.row(0, named=True)
-fig, ax = pf.figure(pf.TWO_COLUMN_MM, 68)
 rows_drawn = [(f"query {qid.split(':')[1]} (whole peptide)", peptide, None, 0),
               ("two-letter reading of the top hit's region", first["best_moltype_seq"], None,
                peptide.find(first["best_region_subseq"]))] + [
-    (f"{r['rank']}. {r['target_accession']} {r['name'][:38]}", r["best_target_subseq"], r["toxin"],
+    (f"place {r['place_group_starts']}: {r['target_accession']} {r['name'][:34]}", r["best_target_subseq"], r["toxin"],
      peptide.find(r["best_region_subseq"]))
     for r in top.iter_rows(named=True)]
+fig, ax = pf.figure(pf.TWO_COLUMN_MM, 10 + 4.5 * len(rows_drawn))
 width = max(len(r[1]) + r[3] for r in rows_drawn)
 for i, (label, seq, toxin, start) in enumerate(rows_drawn):
     yi = -i
@@ -760,14 +794,18 @@ for i, (label, seq, toxin, start) in enumerate(rows_drawn):
     if toxin is not None:
         ax.plot(width + 0.8, yi, "s" if toxin else "x", color="black", ms=3)
 ax.set_xlim(-30, width + 2)
-ax.set_ylim(-len(rows_drawn) + 0.4, 1.6)
+ax.set_ylim(-len(rows_drawn) + 0.4, 3.4)
 ax.axis("off")
-ax.text(-30, 1.3, "Yellow box: cysteine.  Square at the right: target carries UniProt's Toxin keyword; x: it does not.  "
-        f"{best_name}, best region of each target, under the query residues it matched.", fontsize=6, va="center")
+# Three short lines, not one long one: a single line of caption is wider than the
+# residues and makes constrained_layout shrink the drawing to nothing.
+ax.text(-30, 2.4, "Yellow box: cysteine.  Square at the right: target carries UniProt's Toxin keyword; x: it does not.\n"
+        f"{best_name}, best region of each target, under the query residues it matched.\n"
+        "Targets sharing a place are tied on score, so their order here carries no meaning.", fontsize=6, va="center")
 pf.save(fig, FIG / f"365_example_{qid.split(':')[1]}_top10_regions_cys2_k{best_k}_phylum_run_swissprot",
         formats=("pdf", "png"))
-top.select("rank", "target_accession", "toxin", "name", "best_region_poisson_score", "n_shared_kmers",
-           "n_tied", "best_region_subseq", "best_target_subseq", "best_moltype_seq")
+shared.select("place_group_starts", "target_accession", "toxin", "name", "organism",
+              "n_identical_residues_in_region", "best_region_poisson_score", "n_shared_kmers",
+              "n_tied", "best_region_subseq", "best_target_subseq", "best_moltype_seq")
 """)
 
 md(r"""
@@ -813,17 +851,22 @@ test.
    spacing; that conclusion does not carry to `cys2`, which pooled is level with phmmer
    (1.60 against 1.59, difference +0.012, interval -0.073 to 0.100) and on Arthropoda
    ahead of it by 1.09.
-5. **The pilot's estimate at the full toxin share was usable for `cys2`, unlike for
-   `cys_hp3`.** On the same 59 Cnidaria queries the full run divided by the estimate is
-   0.53, 1.07, 1.21 and 1.93 at k 16, 20, 24 and 28: every one within a factor of 2, where
-   `cys_hp3` was off by 3 to 7 times (notebook 297).
+5. **For `cys2` the pilot's estimate at the full toxin share was within a factor of 2 at
+   every k, but it still missed the full run's 95% interval at two of the four k.** On the
+   same 59 Cnidaria queries the full run divided by the estimate is 0.53, 1.07, 1.21 and
+   1.93 at k 16, 20, 24 and 28, so the estimate is off by at most about 2 times either
+   way, where `cys_hp3` was off by 3 to 7 times (notebook 297). It lies inside the full
+   run's interval at k20 (1.53 in 0.929 to 2.439) and k24 (1.20 in 0.727 to 2.278) and
+   outside it at k16 (1.82 against 0.454 to 1.55, too high) and k28 (0.98 against 1.173 to
+   2.698, too low). A factor of 2 either way is not close enough to pick a k from a pilot.
 6. **One query, drawn residue by residue in section 5: the sea anemone peptide P0DPE5
    (framework C-C-C-C-CC, 46 residues), where `cys2` k16 returns 13 targets tied at the
    top and all 13 are toxins, while the slack-2 regex and phmmer put none in their top
-   10.** The 13 are lycotoxins from a wolf spider: the shared region reads
+   10.** All 13 are listed in section 5, with their organism: every one is a lycotoxin of
+   the wolf spider *Lycosa singoriensis*. The shared region reads
    `xxxxxxcxxxxxxxcxxxxxxxxccxx` in the two-letter alphabet, the same cysteine spacing
    over 27 residues. The top hit B6DCY1 shares 6 of those 27 residues with the query;
-   over the 13 targets the count runs 5 to 7. This is one query chosen as the
+   over all 13 targets the count runs 5 to 7. This is one query chosen as the
    largest single gap, not a typical one: on Cnidaria at k16 `cys2` is below the regex on
    average (0.46 against 1.06).
 
