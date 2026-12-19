@@ -43,6 +43,7 @@ SEG_LABEL = {"0": "SEG masks none of it", "(0,0.5)": "SEG masks under half", ">=
 SCORE_STYLE = {"raw": ("#CC79A7", "o", "raw run E-value"), "step": ("#E69F00", "^", "step-adjusted run E-value"),
                "ka": ("#009E73", "s", "Karlin-Altschul E-value")}
 A_BINS = ["<1", "[1,1.25)", "[1.25,2)", "[2,4)", ">=4"]
+MIN_REGIONS = 1000  # row c shows an A/k bin only when at least this many regions were searched in it
 A_LABELS = ["<1", "1-1.25", "1.25-2", "2-4", "≥4"]
 CASES = [("DSPP decoy x TBC1D10B", "DSPP decoy vs TBC1D10B"), ("elastin decoy x FMN2", "elastin decoy vs FMN2"),
          ("A0A0G2JKW9 decoy x SRSF11", "A0A0G2JKW9 decoy vs SRSF11")]
@@ -59,13 +60,13 @@ def main():
     ap.add_argument("--regression", required=True, type=Path)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    hits = pl.read_csv(a.tables / "hits_lc.tsv", separator="\t")
-    a_seg = pl.read_csv(a.tables / "bins_a_by_seg.tsv", separator="\t")
-    mb = pl.read_csv(a.tables / "matched_burden.tsv", separator="\t")
+    hits = pl.read_csv(a.tables / "hits_lc.tsv", separator="\t", infer_schema_length=None)
+    a_seg = pl.read_csv(a.tables / "bins_a_by_seg.tsv", separator="\t", infer_schema_length=None)
+    mb = pl.read_csv(a.tables / "matched_burden.tsv", separator="\t", infer_schema_length=None)
     meta = json.loads((a.tables / "composition_meta.json").read_text())
     tot = meta["total_true_pairs"]
     nrel = tot["family"] + tot["superfamily"]
-    reg = pl.read_csv(a.regression, separator="\t")
+    reg = pl.read_csv(a.regression, separator="\t", infer_schema_length=None)
 
     pf.use_style()
     fig, axs = pf.figure(pf.TWO_COLUMN_MM, 168, nrows=4, ncols=4)
@@ -131,7 +132,7 @@ def main():
                 d = dict((k, (n, h)) for k, n, h in g.select("a_over_k", "n_regions", "n_step_le1").iter_rows())
                 xs, ys = [], []
                 for xi, b in enumerate(A_BINS):
-                    if b in d and d[b][0] > 0:
+                    if b in d and d[b][0] >= MIN_REGIONS:  # fewer regions: a rate per 1,000 is too coarse to show
                         xs.append(xi)
                         ys.append(1000 * d[b][1] / d[b][0])
                 ax.plot(xs, ys, color=RULE_COLOUR[rule], marker="o", ms=3,
@@ -170,7 +171,7 @@ def main():
         ax.set_xticks(range(len(RULES)), [RULE_SHORT[r] for r in RULES], rotation=30, ha="right", fontsize=5)
         ax.set_title(title)
         if j == 0:
-            ax.set_ylabel("E-value of the decoy region\n(human proteome, k = 19)")
+            ax.set_ylabel("Decoy region E-value\n(hp_lehninger2, k = 19)")
     ax = axs[3, 3]
     sub = mb.filter((pl.col("score_col") == col) & (pl.col("burden_from") == "shuffled") & near("target_burden", 0.1))
     for j, s in enumerate(SETTINGS):
@@ -183,14 +184,16 @@ def main():
     ax.set_xticks(range(len(SETTINGS)), [TITLES[s].split(",")[0] for s in SETTINGS], rotation=30, ha="right", fontsize=5)
     ax.set_ylabel("Relatives found (%), held out,\nat 0.1 chance hits per query")
     ax.set_ylim(bottom=0)
+    ax.set_title("Step-adjusted E-value cut-off\nset on shuffled queries", fontsize=6)
 
     rule_h = [mlines.Line2D([], [], color=RULE_COLOUR[r], label=f"Pr(same) rule: {r}") for r in RULES]
     e1 = [mlines.Line2D([], [], color="#000000", marker="o", ls="none", ms=3, label="a: nominal E = 1")]
     seg_h = [mpatches.Patch(facecolor=SEG_COLOUR[k], edgecolor="#555555", label=f"b: {SEG_LABEL[k]}") for k in SEG_COLOUR]
     c_h = [mlines.Line2D([], [], color="#555555", marker="o", ms=3, label="c: SEG masks part of the region"),
-           mlines.Line2D([], [], color="#555555", marker="o", ms=3, mfc="white", label="c: SEG masks none of it")]
+           mlines.Line2D([], [], color="#555555", marker="o", ms=3, mfc="white", label="c: SEG masks none of it (bins of ≥ 1,000 regions)")]
     d_h = [mlines.Line2D([], [], color=c, marker=m, ls="none", ms=3.5, label=f"d: {lab}") for c, m, lab in SCORE_STYLE.values()]
-    d_h.append(mlines.Line2D([], [], color="#999999", marker="x", ls="none", ms=3, label="d: no KA E-value (λ ≤ 0)"))
+    d_h.append(mlines.Line2D([], [], color="#999999", marker="x", ls="none", ms=3, label="d: no Karlin-Altschul E-value for this region"))
+    d_h.append(mlines.Line2D([], [], color="#BBBBBB", lw=0.6, label="d: E = 0.01, 1 and 10"))
     fig.legend(handles=rule_h + e1 + seg_h + c_h + d_h, loc="outside upper center", ncol=4, fontsize=5)
     for ax, letter in zip(axs[:, 0], "abcd"):
         pf.panel_label(ax, letter)

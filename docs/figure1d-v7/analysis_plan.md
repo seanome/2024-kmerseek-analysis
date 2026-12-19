@@ -162,3 +162,12 @@ region-length and low-complexity tables.
 - Scores compared across rules are the operational minima (run_o, step_o, ka_o): the matched
   set changes with the rule, because KA exists only where lambda > 0. Matched minima are
   tabulated too.
+
+### 2026-12-19: composition-rule figure hides A / k bins with fewer than 1,000 regions
+
+- Panel c of `composition_rules_scope40` plots chance hits per 1,000 regions searched. In a bin
+  with a few hundred regions one hit moves the rate by several units and zero hits sits at the
+  bottom of the axis, which read as a real drop. The figure now draws a bin only when at least
+  1,000 regions were searched in it (`MIN_REGIONS` in `plot_composition.py`); the tables keep
+  every bin with its count. Display only; no number in the tables changes.
+- Results of the composition-rule study are in `docs/figure1d-v7/composition-rules.md`.
