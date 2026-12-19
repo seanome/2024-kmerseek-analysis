@@ -6,7 +6,7 @@ case "$species" in mouse|chicken|zebrafish|ciona|fly|worm|yeast|arabidopsis|ecol
 file="$SCRATCH/qfo06-full-proteome-20261216/$species.jobid"
 [ -f "$file" ] || { echo "No job recorded for $species"; exit 1; }
 job=$(cat "$file")
-row=$(squeue -h -j "$job" -o '%T %N')
+row=$(squeue -h -j "$job" -o '%T %N' || true)
 state=${row%% *};node=${row#* }
 if [ "$state" != RUNNING ]; then
     echo "$species: ${state:-not in queue} (job $job). Run make watch SPECIES=$species again after it starts."
