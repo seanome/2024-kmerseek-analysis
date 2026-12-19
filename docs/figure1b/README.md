@@ -61,7 +61,7 @@ Spread over the five databases (`alphabet_ranges.tsv`):
   letter. Over a 7-mer that is under 0.3 bits.
 - Cys2 is the one alphabet where the database matters. Cysteine is 2.30% of human
   residues and 1.39% of Swiss-Prot residues, so a human Cys2 letter carries 0.158 bits
-  against 0.106 (49% more). The difference seen in the v5 figure (0.155, from Košmrlj et
+  against 0.106 (49.5% more). The difference seen in the v5 figure (0.155, from Košmrlj et
   al. 2008) survives the new count and is slightly larger. UniRef50 sits between them
   (1.62% cysteine, 0.120 bits); UniRef100 and UniRef90 sit with Swiss-Prot.
 - H/P is close to 1 bit everywhere because the hydrophobic and polar classes are close
