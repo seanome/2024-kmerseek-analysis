@@ -67,6 +67,15 @@ if a.mode == "prepare":
 else:
     scores = a.out / "results/scores"
     require_complete(scores, selected)
+    coverage = pl.read_csv(
+        scores / "setting_coverage.csv", schema_overrides={"ksize": pl.String}
+    )
+    pairs = selected.select("alphabet", pl.col("ksize").cast(pl.String))
+    complete_arms = (
+        coverage.join(pairs, on=["alphabet", "ksize"])
+        .filter(pl.col("complete") & pl.col("arm").is_in(["exact", "extend"]))
+        .height
+    )
     old = pl.read_csv(r / "scores/setting_summary.csv")
     new = pl.read_csv(scores / "setting_summary.csv")
     expected = set(new["setting"])
@@ -81,7 +90,7 @@ else:
         json.dumps(
             {
                 "matched_summary_rows": new.height,
-                "complete_selected_arms": 6,
+                "complete_selected_arms": complete_arms,
                 "comparison": "fresh scorer versus original pilot summaries",
             }
         )
