@@ -1,0 +1,104 @@
+# Figure 1d analysis plan (written 2026-12-19, before any new search output)
+
+This plan is fixed before the release searches run. Changes after this commit are
+listed at the bottom with the date and the reason. The machine-readable copy is
+`settings_manifest.json` in this folder. Background reports from the same day:
+`audit-kmerseek-060.md` (kmerseek 0.6.0 release vs RC1) and
+`inventory-scope40-v060.md` (what the existing SCOPe40 outputs hold).
+
+## Questions
+
+1. **Primary.** At an E-value cut-off t, how many unrelated targets does kmerseek
+   report per query, compared with the t that the E-value promises? Measured for
+   three scores on the same regions: the raw run E-value, the step-adjusted run
+   E-value, and the Karlin–Altschul (KA) E-value.
+2. **Secondary.** At the same number of false hits per query, how many true
+   relatives does each score keep, including relatives with low-complexity sequence?
+3. **Mechanism.** How does the region-length-scaled estimate of Pr(same) (the chance
+   that two aligned letters match by chance) change real relatives found and
+   low-complexity chance matches, compared with the other composition rules?
+
+## Why a rerun is needed
+
+The existing v0.6 SCOPe40 outputs came from the 0.6.0-rc1 image, were filtered by a
+Poisson rule the release removed, and were reduced to one best value per pair before
+saving. The values each region needs (Pr(same), run length L, agreeing count A,
+coordinates, score source) no longer exist. The release scoring code is the same as
+RC1, so the indexes and KA fits are reused after a parity check (step 1 below).
+
+## Fixed choices
+
+- **Binary.** Docker image `olgabot/kmerseek:0.6.0`,
+  `sha256:9f804041d62c3b5663b6b7fcb6b2ed62d21c0c18a53c1f186466028f9aecb8d6`, built
+  from tag v0.6.0 (`7adb89a`; `src/` identical to `defb2b0`).
+- **Database.** SCOPe 2.08 ASTRAL 40%, 15,177 domains, unchanged real sequences.
+- **Queries.** The 5,713 benchmark IDs in `data/tea_scope40_rocx_files/foldseek.rocx`
+  (all within the 5,737 eligible; the 24 missing are listed in the inventory).
+  Queries with no hits stay in every denominator.
+- **Shuffled controls.** Dipeptide-preserving shuffles of those 5,713 queries. Seed 1
+  is the existing FASTA (byte-identical across v040–v060 runs). Seeds 2 and 3 are
+  added only if the seed-1 run shows the allocation can afford them; until then
+  every result is labeled "one shuffle per query".
+- **Settings, primary.** One setting per alphabet from PR 249 `selections.json`
+  "curves" (chosen earlier by superfamily ROC on the real queries, which is
+  disclosed in the text). `massspec18.k4.exact` is exact-only and is dropped, so
+  22 settings, 22 alphabets, one vote each.
+- **Settings, robustness.** The 8 other extended settings in PR 249 "all", only if
+  time allows, reported separately and never averaged with the primary set.
+- **Search flags.** The PR 249 extended-search settings, with the removed Poisson
+  flags dropped, `--pr-same-from region-length-scaled`, and `--max-evalue inf` so
+  no final E-value filter censors any score. Seed and extension filters as before,
+  recorded in the manifest.
+- **Scores.** Raw run = `region_run_evalue`. Step-adjusted run =
+  raw × (1−p)/(−ln p) with p = that region's `region_pr_same`, using the release
+  boundary rule (factor 1 when 1−p < 1e-12). KA = `region_ka_evalue` where the
+  region has a valid fit. `region_evalue` is a mixed score and is not used as any
+  of the three curves. `ka_chain` rows are kept apart.
+- **Matched comparison.** Only regions with valid values for all three scores; then
+  each score's minimum per ordered query–target pair, taken separately. The
+  operational version (each score over all its scoreable regions) is reported
+  next to it, with coverage.
+- **Exclusions.** The shuffled query's own source domain is excluded as a target.
+  A sensitivity table keeps it in.
+- **Ratio.** For setting s, seed r, score m:
+  H_srm(t) = pairs with min E_m ≤ t; R_sm(t) = Σ_r H_srm(t) / Σ_r (N_sr × t), with
+  N = 5,713 per seed. Primary display: the median of R across the 22 settings.
+- **Cut-offs.** 10^-3 to 10^1 at quarter-decade steps (17 points, inclusive), with
+  full tables at 0.001, 0.01, 0.1, 1 and 10. Cut-off 100 only if uncensored.
+- **Uncertainty.** 1,000 cluster-bootstrap draws by the original domain's SCOPe
+  fold, random seed 20261219, keeping each query's settings, seeds and scores
+  together. 95% intervals and paired contrasts of |R − 1| at 0.01, 0.1, 1 and 10.
+  Points with fewer than 20 expected events are marked as sparse.
+- **Real queries.** Same 22 settings on the 5,713 real queries. False hit = a
+  different-fold target (PR 232 definition), a stand-in for unrelated. True
+  relative = same family or same superfamily; fold reported separately.
+- **Matched false-hit burden.** 0.01, 0.1 and 1 false hits per query. Cut-offs are
+  chosen on 4 of 5 fold groups and tested on the 5th (fold groups split by SCOPe
+  fold, seed 20261219); shuffled copies follow their source domain. Achieved
+  burden is reported, and operating points that ties make unreachable are marked.
+- **Low complexity.** Labels set before scores are read: `segmasker` (BLAST+,
+  default window 12, locut 2.2, hicut 2.5) on the original 20-letter sequences.
+  Region bins by overlap on the more-masked side: 0%, (0, 50%), ≥ 50%. Also
+  reduced-alphabet entropy, dominant-class fraction and longest single-letter run.
+- **Length bins.** A/k and L/k in [<1], [1, 1.25), [1.25, 2), [2, 4), ≥ 4; also by
+  w = α/(A+α) and by region span. Counts and denominators shown for every bin.
+- **Composition-rule study.** Settings hp_lehninger2.k15.c2, gbmr4.k13.c_max,
+  protein20.k4.c_max and dayhoff6.k6.c_max (intermediate alphabet), with rules
+  pair, region, region-scaled and region-length-scaled, on shuffled seed 1 and
+  real queries. Raw vs step-adjusted compared at a fixed rule. Regression cases:
+  DSPP decoy vs TBC1D10B, elastin decoy vs FMN2, notebook 344 HP k=19.
+
+## Order of work
+
+1. Pull the release image; 200-query parity check of RC1 vs release on the same
+   index (regions, scores, run time, output size). Stop if scores differ.
+2. Streaming reducer in place of `collapse_pairs.awk`: per pair, the minimum of
+   each score over matched and over all scoreable regions, plus region-level
+   counts at each cut-off. Tested against a direct count on a small search.
+3. Seed 1, 22 settings, shuffled; then the same 22 on real queries.
+4. Ratios, bootstrap, panel d; composition-rule study; low-complexity tables.
+5. Decide on seeds 2 and 3 from measured cost.
+
+## Changes after this commit
+
+(none yet)
