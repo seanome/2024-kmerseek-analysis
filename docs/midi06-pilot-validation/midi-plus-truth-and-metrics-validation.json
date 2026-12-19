@@ -1,0 +1,164 @@
+[
+  {
+    "file": "human_domain_truth.parquet",
+    "old_rows": 2435,
+    "new_rows": 2435,
+    "same_sorted_values": true
+  },
+  {
+    "file": "mouse_domain_map.parquet",
+    "old_rows": 49998,
+    "new_rows": 49998,
+    "same_sorted_values": true
+  },
+  {
+    "file": "zebrafish_domain_map.parquet",
+    "old_rows": 28019,
+    "new_rows": 28019,
+    "same_sorted_values": true
+  },
+  {
+    "species": "mouse",
+    "variant": "dayhoff6_k9_lcFalse",
+    "dedup_transfers": false,
+    "fmax_05": 0.7320664628045926,
+    "fmax_06": 0.7320664628045926,
+    "fmax_delta": 0.0,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "mouse",
+    "variant": "dayhoff6_k9_lcFalse",
+    "dedup_transfers": true,
+    "fmax_05": 0.8249301192208522,
+    "fmax_06": 0.8249301192208522,
+    "fmax_delta": 0.0,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "mouse",
+    "variant": "hp_thomas_dill2_k19_lcFalse",
+    "dedup_transfers": false,
+    "fmax_05": 0.16828319458040505,
+    "fmax_06": 0.16828319458040505,
+    "fmax_delta": 0.0,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "mouse",
+    "variant": "hp_thomas_dill2_k19_lcFalse",
+    "dedup_transfers": true,
+    "fmax_05": 0.17970159835519536,
+    "fmax_06": 0.17970029228156129,
+    "fmax_delta": -1.3060736340775314e-06,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "mouse",
+    "variant": "hp_thomas_dill2_k30_lcFalse",
+    "dedup_transfers": false,
+    "fmax_05": 0.7611547299818137,
+    "fmax_06": 0.7611547299818137,
+    "fmax_delta": 0.0,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "mouse",
+    "variant": "hp_thomas_dill2_k30_lcFalse",
+    "dedup_transfers": true,
+    "fmax_05": 0.806378729156967,
+    "fmax_06": 0.8063778815037197,
+    "fmax_delta": -8.47653247260105e-07,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "mouse",
+    "variant": "protein20_k5_lcFalse",
+    "dedup_transfers": false,
+    "fmax_05": 0.41097755323312835,
+    "fmax_06": 0.8051467584252598,
+    "fmax_delta": 0.3941692051921315,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "mouse",
+    "variant": "protein20_k5_lcFalse",
+    "dedup_transfers": true,
+    "fmax_05": 0.4176430568378539,
+    "fmax_06": 0.8826910356021548,
+    "fmax_delta": 0.4650479787643009,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "zebrafish",
+    "variant": "dayhoff6_k9_lcFalse",
+    "dedup_transfers": false,
+    "fmax_05": 0.5392324905124579,
+    "fmax_06": 0.5392324905124579,
+    "fmax_delta": 0.0,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "zebrafish",
+    "variant": "dayhoff6_k9_lcFalse",
+    "dedup_transfers": true,
+    "fmax_05": 0.584120719793124,
+    "fmax_06": 0.584120719793124,
+    "fmax_delta": 0.0,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "zebrafish",
+    "variant": "hp_thomas_dill2_k19_lcFalse",
+    "dedup_transfers": false,
+    "fmax_05": 0.11547223745395176,
+    "fmax_06": 0.11547223745395176,
+    "fmax_delta": 0.0,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "zebrafish",
+    "variant": "hp_thomas_dill2_k19_lcFalse",
+    "dedup_transfers": true,
+    "fmax_05": 0.13162306855175895,
+    "fmax_06": 0.1316216988732911,
+    "fmax_delta": -1.3696784678662866e-06,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "zebrafish",
+    "variant": "hp_thomas_dill2_k30_lcFalse",
+    "dedup_transfers": false,
+    "fmax_05": 0.46598362508120217,
+    "fmax_06": 0.46598362508120217,
+    "fmax_delta": 0.0,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "zebrafish",
+    "variant": "hp_thomas_dill2_k30_lcFalse",
+    "dedup_transfers": true,
+    "fmax_05": 0.48805074113901403,
+    "fmax_06": 0.48805074113901403,
+    "fmax_delta": 0.0,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "zebrafish",
+    "variant": "protein20_k5_lcFalse",
+    "dedup_transfers": false,
+    "fmax_05": 0.10573012686245317,
+    "fmax_06": 0.5204201233892676,
+    "fmax_delta": 0.4146899965268144,
+    "n_truth_instances": 2435
+  },
+  {
+    "species": "zebrafish",
+    "variant": "protein20_k5_lcFalse",
+    "dedup_transfers": true,
+    "fmax_05": 0.10702000782709734,
+    "fmax_06": 0.5543941943968608,
+    "fmax_delta": 0.44737418656976347,
+    "n_truth_instances": 2435
+  }
+]

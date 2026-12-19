@@ -1,0 +1,135 @@
+[
+  {
+    "file": "human_vs_mouse.dayhoff6.k9.lcfalse.regions.parquet",
+    "rows": 28229681,
+    "counts": {
+      "pr_same_from": {
+        "region-length-scaled": 28229681
+      },
+      "region_evalue_source": {
+        "ka": 9461408,
+        "run_step": 18768273
+      },
+      "run_n_queries": {
+        "998": 28229681
+      }
+    }
+  },
+  {
+    "file": "human_vs_mouse.hp_thomas_dill2.k19.lcfalse.regions.parquet",
+    "rows": 25929471,
+    "counts": {
+      "pr_same_from": {
+        "region-length-scaled": 25929471
+      },
+      "region_evalue_source": {
+        "ka": 14984910,
+        "run_step": 10944561
+      },
+      "run_n_queries": {
+        "998": 25929471
+      }
+    }
+  },
+  {
+    "file": "human_vs_mouse.hp_thomas_dill2.k30.lcfalse.regions.parquet",
+    "rows": 454991,
+    "counts": {
+      "pr_same_from": {
+        "region-length-scaled": 454991
+      },
+      "region_evalue_source": {
+        "ka": 40689,
+        "run_step": 414302
+      },
+      "run_n_queries": {
+        "998": 454991
+      }
+    }
+  },
+  {
+    "file": "human_vs_mouse.protein20.k5.lcfalse.regions.parquet",
+    "rows": 4277312,
+    "counts": {
+      "pr_same_from": {
+        "region-length-scaled": 4277312
+      },
+      "region_evalue_source": {
+        "ka": 4214744,
+        "run_step": 62568
+      },
+      "run_n_queries": {
+        "998": 4277312
+      }
+    }
+  },
+  {
+    "file": "human_vs_zebrafish.dayhoff6.k9.lcfalse.regions.parquet",
+    "rows": 25290179,
+    "counts": {
+      "pr_same_from": {
+        "region-length-scaled": 25290179
+      },
+      "region_evalue_source": {
+        "ka": 10572987,
+        "run_step": 14717192
+      },
+      "run_n_queries": {
+        "998": 25290179
+      }
+    }
+  },
+  {
+    "file": "human_vs_zebrafish.hp_thomas_dill2.k19.lcfalse.regions.parquet",
+    "rows": 32708232,
+    "counts": {
+      "pr_same_from": {
+        "region-length-scaled": 32708232
+      },
+      "region_evalue_source": {
+        "ka": 18515226,
+        "run_step": 14193006
+      },
+      "run_n_queries": {
+        "998": 32708232
+      }
+    }
+  },
+  {
+    "file": "human_vs_zebrafish.hp_thomas_dill2.k30.lcfalse.regions.parquet",
+    "rows": 547889,
+    "counts": {
+      "pr_same_from": {
+        "region-length-scaled": 547889
+      },
+      "region_evalue_source": {
+        "ka": 43078,
+        "run_step": 504811
+      },
+      "run_n_queries": {
+        "998": 547889
+      }
+    }
+  },
+  {
+    "file": "human_vs_zebrafish.protein20.k5.lcfalse.regions.parquet",
+    "rows": 4394826,
+    "counts": {
+      "pr_same_from": {
+        "region-length-scaled": 4394826
+      },
+      "region_evalue_source": {
+        "ka": 4335682,
+        "run_step": 59144
+      },
+      "run_n_queries": {
+        "998": 4394826
+      }
+    }
+  },
+  {
+    "search_validation": "PASS",
+    "files": 8,
+    "total_rows": 121832581
+  }
+]

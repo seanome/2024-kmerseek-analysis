@@ -5,6 +5,37 @@ import java.security.MessageDigest
 
 /** Keep fitted indexes and cached searches tied to their settings and image reference. */
 class FitCache {
+    /** Refuse legacy or different-rule searches before storeDir can return them. */
+    static void checkRule(Path directory, String rule) {
+        def manifest = directory.resolve('pr-same-rule.txt')
+        if (java.nio.file.Files.exists(manifest)) {
+            if (manifest.toFile().text != rule) {
+                throw new IllegalStateException('Cached searches use a different Pr(same) rule; use a new --outdir.')
+            }
+            return
+        }
+        // Legacy runs retain their paths and behavior; a nonempty rule requires provenance.
+        if (!rule) return
+        def existing = directory.toFile().listFiles()
+        if (existing?.any { it.name.endsWith('.regions.parquet') }) {
+            throw new IllegalStateException('Cached searches have no Pr(same) provenance; use a new --outdir.')
+        }
+        java.nio.file.Files.createDirectories(directory)
+        try {
+            java.nio.file.Files.write(manifest, rule.getBytes('UTF-8'),
+                java.nio.file.StandardOpenOption.CREATE_NEW)
+        } catch (java.nio.file.FileAlreadyExistsException ignored) {
+            checkRule(directory, rule)
+        }
+    }
+
+    static String ruleDirectory(String root, String rule) {
+        if (!rule) return root
+        def digest = MessageDigest.getInstance('SHA-256')
+            .digest(rule.getBytes('UTF-8')).encodeHex().toString()
+        return "${root}/pr-same-${digest}"
+    }
+
     static String indexSuffix(String penalty, String xdrop, int queries, String image) {
         if (!penalty) return ''
         def digest = MessageDigest.getInstance('SHA-256')

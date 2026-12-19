@@ -44,3 +44,34 @@ try {
     directory.toFile().deleteDir()
 }
 println('Cache identity and stale-result checks passed')
+
+// Rule changes isolate exact and fitted indexes as well as both search processes.
+assert helper.ruleDirectory('/cache', '') == '/cache'
+def scaled = helper.ruleDirectory('/cache', 'region-length-scaled')
+assert scaled != helper.ruleDirectory('/cache', 'other-rule')
+assert scaled == helper.ruleDirectory('/cache', 'region-length-scaled')
+assert scaled != '/cache'
+def pipeline = new File('main.nf').text
+assert pipeline.contains('storeDir KMERSEEK_INDEX_CACHE')
+assert pipeline.contains('storeDir "${KMERSEEK_INDEX_CACHE}/ka_fit"')
+assert pipeline.count('storeDir "${KMERSEEK_SEARCH_CACHE}"') == 2
+
+def rules = java.nio.file.Files.createTempDirectory('rule-cache-test')
+try {
+    helper.checkRule(rules, '')
+    rules.resolve('a.regions.parquet').toFile().text = 'legacy'
+    def refusedRule = false
+    try { helper.checkRule(rules, 'region-length-scaled') }
+    catch (IllegalStateException expected) { refusedRule = true }
+    assert refusedRule
+    rules.resolve('a.regions.parquet').toFile().delete()
+    helper.checkRule(rules, 'region-length-scaled')
+    helper.checkRule(rules, 'region-length-scaled')
+    for (other in ['', 'another-rule']) {
+        refusedRule = false
+        try { helper.checkRule(rules, other) }
+        catch (IllegalStateException expected) { refusedRule = true }
+        assert refusedRule
+    }
+    assert pipeline.contains('def KMERSEEK_SEARCH_CACHE = "${params.outdir}/kmerseek"')
+} finally { rules.toFile().deleteDir() }

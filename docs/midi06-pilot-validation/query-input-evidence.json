@@ -1,0 +1,16 @@
+{
+  "checked_date": "2026-12-17",
+  "checked_tasks": {
+    "0.5": "85/a8e5a786a4e232e2e5cf0c9b942c93",
+    "0.6": "aa/6cc8d94c8bc84204d97d89bf32984a"
+  },
+  "query_filename": "UP000005640_9606.fasta",
+  "shared_source": "$SCRATCH/2024-kmerseek-analysis/nextflow-runs/qfo-pfam-region-benchmark/data/midi-plus/qfo/Eukaryota/UP000005640_9606.fasta",
+  "sha256": "04965fb6a2b0f578dbe2c31dc97a5de4f27c5bc990286fd01858eb0ebdb053a7",
+  "bytes": 689021,
+  "fasta_records": 998,
+  "mtime": "2026-12-03 11:32:39 -0800",
+  "ctime": "2026-12-03 11:32:39 -0800",
+  "method": "Read both task .command.sh query arguments and staged symlink targets; sha256sum both staged paths; stat -L shared source; count FASTA headers.",
+  "limitation": "Two representative search tasks checked; both paths resolve to the same current file. No immutable execution-time digest was recorded."
+}
