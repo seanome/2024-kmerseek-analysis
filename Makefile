@@ -4,7 +4,7 @@
 SHERLOCK_HOST ?= sherlock
 ON_CLUSTER := $(shell [ -n "$$SCRATCH" ] && [ -d "$$SCRATCH" ] && echo yes)
 
-.PHONY: help running leaderboard-tables leaderboard-fetch leaderboard-timetree leaderboard-alphabets
+.PHONY: help running leaderboard-tables leaderboard-fetch leaderboard-timetree leaderboard-alphabets figure1b
 
 help:
 	@echo "Sherlock:"
@@ -19,6 +19,10 @@ help:
 	@echo "                      coverage.md, provenance.json) from LEADERBOARD_DATA"
 	@echo "  leaderboard-alphabets  Write results/leaderboard/alphabets/ (the alphabet page's"
 	@echo "                         tables) from notebooks 230 and 291 and PR 116's CSV"
+	@echo ""
+	@echo "Figure 1b:"
+	@echo "  figure1b   Tables and panel b (bits per letter) from the seqkit counts in"
+	@echo "             docs/figure1b/counts/, then its tests; see docs/figure1b/README.md"
 	@echo ""
 	@echo "Each pipeline's own targets: make -C nextflow-runs/<pipeline> help"
 
@@ -83,3 +87,11 @@ leaderboard-tables:
 ## /usr/bin/time -l); see scripts/build_leaderboard_alphabets.py.
 leaderboard-alphabets:
 	$(LEADERBOARD_PYTHON) scripts/build_leaderboard_alphabets.py --outdir results/leaderboard/alphabets
+
+## Figure 1b: bits per letter of four kmerseek alphabets in UniRef100/90/50, Swiss-Prot and
+## human. Reads the seqkit counts copied from Sherlock into docs/figure1b/counts/ (the
+## counting jobs are in docs/figure1b/sherlock/; see docs/figure1b/README.md). Takes seconds.
+FIGURE1B_PYTHON ?= /Users/olga/anaconda3/envs/2025-kmerseek-analysis/bin/python3
+figure1b:
+	cd docs/figure1b && $(FIGURE1B_PYTHON) -I entropy.py && $(FIGURE1B_PYTHON) -I panel_b.py > /dev/null
+	$(FIGURE1B_PYTHON) -m pytest -q tests/test_figure1b_entropy.py
