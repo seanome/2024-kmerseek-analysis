@@ -30,7 +30,7 @@ from kmerseek_pr_same import alphabet_of_setting, class_sequence
 
 
 def read_fx2tab(path: Path) -> dict[str, str]:
-    """seqkit fx2tab -n -i output (id, sequence) as a dict, refusing duplicate ids."""
+    """seqkit fx2tab -i output (id, sequence) as a dict, refusing duplicate ids."""
     out: dict[str, str] = {}
     with open(path) as fh:
         for line in fh:

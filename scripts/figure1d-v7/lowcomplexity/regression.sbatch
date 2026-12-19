@@ -41,8 +41,8 @@ cat "$nb344"/dipeptide.chunk_*.fasta \
   | "$env/bin/seqkit" grep -r -p '^(Q9NZW4__dipeptide_r2|P15502__dipeptide_r2|A0A0G2JKW9__dipeptide_r4)$' \
   > decoys.fa
 grep -c '>' decoys.fa | grep -qx 3
-cmp <("$env/bin/seqkit" fx2tab -n -i decoys.fa | sort) \
-    <("$env/bin/seqkit" fx2tab -n -i "$repo/data/figure1d-v7/lowcomplexity/regression/decoys.fa" | sort) \
+cmp <("$env/bin/seqkit" fx2tab -i decoys.fa | sort) \
+    <("$env/bin/seqkit" fx2tab -i "$repo/data/figure1d-v7/lowcomplexity/regression/decoys.fa" | sort) \
   && echo "decoys equal the committed copy" | tee -a versions.txt
 
 for rule in pair region region-scaled region-length-scaled; do

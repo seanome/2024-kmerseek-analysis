@@ -31,15 +31,15 @@ segmasker -version | tee versions.txt
 md5sum "$src/scope40.ids.fa" "$src/scope40.shuffled_k2_seed1.fa" \
   "$SCRATCH/scope/astral-scopedom-seqres-gd-sel-gs-bib-40-2.08.fa" | tee inputs.md5
 # scope40.ids.fa must hold the ASTRAL sequences unchanged (ids shortened only).
-"$env/bin/seqkit" fx2tab -n -i "$SCRATCH/scope/astral-scopedom-seqres-gd-sel-gs-bib-40-2.08.fa" \
+"$env/bin/seqkit" fx2tab -i "$SCRATCH/scope/astral-scopedom-seqres-gd-sel-gs-bib-40-2.08.fa" \
   | sort > astral.tsv
 for kind in real shuffled; do
   if [ $kind = real ]; then fa=$src/scope40.ids.fa; else fa=$src/scope40.shuffled_k2_seed1.fa; fi
   "$env/bin/seqkit" seq -u "$fa" > $kind.upper.fa
-  "$env/bin/seqkit" fx2tab -n -i $kind.upper.fa > $kind.tsv
+  "$env/bin/seqkit" fx2tab -i $kind.upper.fa > $kind.tsv
   segmasker -in $kind.upper.fa -window 12 -locut 2.2 -hicut 2.5 -outfmt interval -out $kind.seg.txt
 done
-if "$env/bin/seqkit" fx2tab -n -i "$src/scope40.ids.fa" | sort | cmp -s - astral.tsv; then
+if "$env/bin/seqkit" fx2tab -i "$src/scope40.ids.fa" | sort | cmp -s - astral.tsv; then
   echo "scope40.ids.fa sequences equal ASTRAL 2.08 40%" | tee -a versions.txt
 else
   echo "WARNING: scope40.ids.fa sequences differ from ASTRAL 2.08 40%" | tee -a versions.txt
