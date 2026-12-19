@@ -14,7 +14,14 @@ For each aligned pair and each alphabet:
 The per-pair numbers come from hp_conservation_utils.pair_stats, the same function and
 arguments (n_shuffle=1, its default random seed) that scripts/plot_suppfig1_24.py uses,
 and means with 95% intervals from hp_conservation_utils.bootstrap_mean_ci (500
-resamples, seed 0).
+resamples of pairs, seed 0), the method of the existing Supplementary Fig. 1d. Up to 6
+pairs come from one Pfam family, so kappa also gets an interval from resampling whole
+families (cluster_bootstrap_mean_ci, kappa_family_lo/hi), which is wider.
+
+Observed and chance agreement are averaged over the same pairs as kappa: the pairs where
+kappa is defined (chance < 1). Only cys2 has many pairs without a cysteine, where
+chance is 1 and kappa is undefined; n_pairs counts all pairs, n_kappa_defined the ones
+averaged.
 
 Three steps:
 
@@ -34,7 +41,6 @@ from __future__ import annotations
 
 import argparse
 import math
-import re
 import sys
 import multiprocessing as mp
 from pathlib import Path
@@ -58,6 +64,7 @@ SFIG1_F_STEM = REPO / "figures/suppfig1_24_alphabets_f"
 STANDARD = "ACDEFGHIKLMNPQRSTVWY"
 MIN_COLS = 50  # aligned standard-residue positions, as in plot_suppfig1_24.py
 ID_LO, ID_HI = 0.2, 0.3  # identity > 20% and <= 30%
+TOL = 1e-5  # suppfig1_19_values.csv keeps 5 decimals, so its kappa values differ by up to 5e-6
 ID_EDGES = [i / 10 for i in range(11)]  # 10-point identity bins, right-closed
 REF_K = 7  # protein20 seed length used as the reference in the entropy table
 ADDED = [
@@ -80,15 +87,11 @@ def register_alphabets() -> list[str]:
     Returns all 24 names in the order of tables/suppfig1_24_values.csv, after checking
     that every alphabet's classes there match the classes used to score it.
     """
-    source = RS_SOURCE.read_text()
-    classes = {
-        name.lower(): re.findall(r'"([A-Z]+)"', body)
-        for name, body in re.findall(
-            r"const (\w+)_CLUSTERS: &\[&str\] =\s*&\[(.*?)\];", source, re.S
-        )
-    }
-    classes["hp_pbotc_1st_ed_hpc3"] = ["AFILMPVWY", "DEGHKNQRST", "C"]
-    classes["cys2"] = ["C", "ADEFGHIKLMNPQRSTVWY"]
+    sys.path.insert(0, str(REPO / "scripts"))
+    import plot_suppfig1_24 as s1
+
+    # every class read from the alphabets.rs snapshot, none typed by hand
+    classes = s1.source_classes(RS_SOURCE.read_text())
     for name in ADDED:
         check(sorted("".join(classes[name])) == sorted(STANDARD), f"{name} classes")
         hc.TABLES[name] = hc._table(classes[name])
@@ -139,6 +142,9 @@ def _chunk(rows: list[tuple[int, str, str]]) -> list[tuple]:
 
 
 def cmd_pairs(a: argparse.Namespace) -> None:
+    # Check the alphabets here first: a Pool whose initializer raises restarts its
+    # workers forever, so a failed check inside _init would hang until walltime.
+    register_alphabets()
     pairs = pl.read_parquet(a.pairs).with_row_index("pair_id")
     if a.limit:
         pairs = pairs.head(a.limit)
@@ -178,14 +184,21 @@ def cmd_pairs(a: argparse.Namespace) -> None:
 # 2. tables
 # ---------------------------------------------------------------------------
 def summarise_group(g: pl.DataFrame) -> dict:
-    """Means over pairs, with 500-resample bootstrap 95% intervals."""
-    obs, ol, oh = hc.bootstrap_mean_ci(g["observed_agreement"].to_numpy())
-    exp, el, eh = hc.bootstrap_mean_ci(g["chance_agreement"].to_numpy())
-    kap = g["kappa"].to_numpy()
+    """Means over the pairs where kappa is defined, with bootstrap 95% intervals.
+
+    Observed, chance and kappa use the same pairs, so the three marks of a row agree
+    with each other (kappa = (observed - chance) / (1 - chance) pair by pair). Intervals
+    resample pairs (500, seed 0); kappa also gets one resampling whole Pfam families.
+    """
+    d = g.filter(pl.col("kappa").is_not_null() & pl.col("kappa").is_not_nan())
+    obs, ol, oh = hc.bootstrap_mean_ci(d["observed_agreement"].to_numpy())
+    exp, el, eh = hc.bootstrap_mean_ci(d["chance_agreement"].to_numpy())
+    kap = d["kappa"].to_numpy()
     k, kl, kh = hc.bootstrap_mean_ci(kap)
+    _, fl, fh = hc.cluster_bootstrap_mean_ci(kap, d["family"].to_list(), n_boot=500)
     return dict(
         n_pairs=g.height,
-        n_kappa_defined=int(np.isfinite(kap).sum()),
+        n_kappa_defined=d.height,
         observed_agreement=obs,
         observed_agreement_lo=ol,
         observed_agreement_hi=oh,
@@ -195,6 +208,8 @@ def summarise_group(g: pl.DataFrame) -> dict:
         kappa=k,
         kappa_lo=kl,
         kappa_hi=kh,
+        kappa_family_lo=fl,
+        kappa_family_hi=fh,
     )
 
 
@@ -275,6 +290,9 @@ def cmd_summarise(a: argparse.Namespace) -> None:
         f"{per.filter((pl.col('seqid_ali') > ID_LO) & (pl.col('seqid_ali') <= ID_HI))['pair_id'].n_unique():,}"
     )
 
+    if a.check_19:
+        cross_check_19(per, Path(a.check_19))
+
     meta = values.select("alphabet", "n_letters", "classes", "kstar")
     rows = []
     for name in names:
@@ -298,10 +316,10 @@ def cmd_summarise(a: argparse.Namespace) -> None:
         "kappa_hi",
     ]
     table = table.select(cols + [c for c in table.columns if c not in cols])
-    table.write_csv(TABLE)
-    print(f"wrote {TABLE}")
 
-    # Compare with the existing figure table.
+    # Compare with the existing figure table, and stop before writing anything if the
+    # pairs, the kappa means or the seed-reach counts differ (a trial run on a subset
+    # must not replace the committed tables).
     old = values.select(
         "alphabet",
         "pfam_n_pairs",
@@ -333,6 +351,20 @@ def cmd_summarise(a: argparse.Namespace) -> None:
                 "pfam_n_reach_kstar",
             )
         )
+    check(cmp.height == 24, f"{cmp.height} alphabets matched the saved table, not 24")
+    check(
+        (cmp["n_pairs"] == cmp["pfam_n_pairs"]).all()
+        and (cmp["n_kappa_defined"] == cmp["pfam_n_kappa"]).all()
+        and (cmp["n_reach_kstar"] == cmp["pfam_n_reach_kstar"]).all(),
+        "pair, defined-kappa or seed-reach counts differ from suppfig1_24_values.csv",
+    )
+    worst = cmp.select(
+        pl.max_horizontal(pl.col("d_kappa", "d_lo", "d_hi").abs()).max()
+    ).item()
+    check(worst <= TOL, f"kappa or its interval differs by {worst:.2g} > {TOL}")
+    out_dir = Path(a.tables_dir)
+    table.write_csv(out_dir / TABLE.name)
+    print(f"wrote {out_dir / TABLE.name}")
 
     # Every identity level, 10-point bins, plus all pairs together.
     binned = kept.with_columns(
@@ -352,37 +384,62 @@ def cmd_summarise(a: argparse.Namespace) -> None:
                 **summarise_group(kept.filter(pl.col("alphabet") == name)),
             )
         )
-    pl.DataFrame(rows).join(
+    by_id = pl.DataFrame(rows).join(
         mean_identity_by_bin(kept), on="identity_bin", how="left"
-    ).write_csv(TABLE_BY_IDENTITY)
-    print(f"wrote {TABLE_BY_IDENTITY}")
+    )
+    check(by_id["mean_identity"].null_count() == 0, "a bin has no mean identity")
+    claim_rows = by_id.filter(pl.col("identity_bin") == "(0.2, 0.3]").drop(
+        "identity_bin", "mean_identity"
+    )
+    check(
+        claim_rows.sort("alphabet").equals(
+            table.select(claim_rows.columns).sort("alphabet")
+        ),
+        "the >20-30% bin differs from the claim table",
+    )
+    by_id.write_csv(out_dir / TABLE_BY_IDENTITY.name)
+    print(f"wrote {out_dir / TABLE_BY_IDENTITY.name}")
 
     ent = entropy_table(values)
-    ent.write_csv(TABLE_ENTROPY)
-    print(f"wrote {TABLE_ENTROPY}")
-
-    if a.check_19:
-        cross_check_19(per, Path(a.check_19))
+    ent.write_csv(out_dir / TABLE_ENTROPY.name)
+    print(f"wrote {out_dir / TABLE_ENTROPY.name}")
 
 
 def cross_check_19(per: pl.DataFrame, path: Path) -> None:
-    """Per-pair values against notebook 230's own table (19 alphabets, same pairs)."""
-    old = pl.read_parquet(path).select(
-        "query", "target", "family", "alphabet", "n_cols", "agree", "expected", "kappa"
+    """Stop unless every per-pair value equals notebook 230's (19 alphabets, same pairs).
+
+    Old columns are renamed before the join, so no name is shared; NaN must sit in the
+    same rows on both sides (polars max() would skip a NaN on one side only).
+    """
+    pairs = [
+        ("n_cols", "n_cols"),
+        ("observed_agreement", "agree"),
+        ("chance_agreement", "expected"),
+        ("kappa", "kappa"),
+        ("longest_run", "longest_run"),
+    ]
+    old = (
+        pl.read_parquet(path)
+        .select("query", "target", "family", "alphabet", *[o for _, o in pairs])
+        .rename({o: f"{o}_230" for _, o in pairs})
     )
     j = per.join(old, on=["family", "query", "target", "alphabet"], how="inner")
     print(
         f"cross-check vs {path.name}: {j.height:,} matched rows "
         f"({old.height:,} in that file)"
     )
-    for col_new, col_old in [
-        ("n_cols", "n_cols"),
-        ("observed_agreement", "agree"),
-        ("chance_agreement", "expected"),
-        ("kappa", "kappa"),
-    ]:
-        d = (j[col_new].cast(pl.Float64) - j[col_old].cast(pl.Float64)).abs()
-        print(f"  {col_new}: max |difference| {d.max()}")
+    check(j.height == old.height, "not every notebook 230 row found a match")
+    for new, o in pairs:
+        x = j[new].cast(pl.Float64).to_numpy()
+        y = j[f"{o}_230"].cast(pl.Float64).to_numpy()
+        nan_mismatch = int((np.isnan(x) != np.isnan(y)).sum())
+        both = ~np.isnan(x) & ~np.isnan(y)
+        worst = float(np.abs(x[both] - y[both]).max()) if both.any() else 0.0
+        print(
+            f"  {new} vs {o}: max |difference| {worst}, "
+            f"NaN on one side only: {nan_mismatch}, NaN on both: {int((~both).sum() - nan_mismatch)}"
+        )
+        check(nan_mismatch == 0 and worst == 0.0, f"{new} differs from notebook 230")
 
 
 # ---------------------------------------------------------------------------
@@ -396,12 +453,9 @@ def cmd_figure(a: argparse.Namespace) -> None:
     fig.draw(main, Path(a.stem))
     by_id = pl.read_csv(a.table_by_identity)
     fig.draw_by_identity(by_id, main, Path(a.stem_by_identity))
-    pair = REPO / "tables/sf1_ced9_bcl2_pfam_pair.csv"
-    fig.draw_vs_identity(
-        by_id,
-        Path(str(FIG_STEM) + "_vs_identity"),
-        pl.read_csv(pair) if pair.exists() else None,
-    )
+    pair = Path(a.ced9_bcl2)
+    check(pair.exists(), f"{pair} missing: run scripts/sf1_ced9_bcl2_pfam_pair.py")
+    fig.draw_vs_identity(by_id, Path(a.stem_vs_identity), pl.read_csv(pair))
 
 
 def main() -> None:
@@ -416,12 +470,17 @@ def main() -> None:
     s = sub.add_parser("summarise")
     s.add_argument("--per-pair", required=True)
     s.add_argument("--check-19", default="", help="notebook 230's per-pair table")
+    s.add_argument("--tables-dir", default=str(REPO / "tables"))
     s.set_defaults(func=cmd_summarise)
     f = sub.add_parser("figure")
     f.add_argument("--table", default=str(TABLE))
     f.add_argument("--stem", default=str(FIG_STEM))
     f.add_argument("--table-by-identity", default=str(TABLE_BY_IDENTITY))
     f.add_argument("--stem-by-identity", default=str(SFIG1_F_STEM))
+    f.add_argument("--stem-vs-identity", default=str(FIG_STEM) + "_vs_identity")
+    f.add_argument(
+        "--ced9-bcl2", default=str(REPO / "tables/sf1_ced9_bcl2_pfam_pair.csv")
+    )
     f.set_defaults(func=cmd_figure)
     a = ap.parse_args()
     a.func(a)

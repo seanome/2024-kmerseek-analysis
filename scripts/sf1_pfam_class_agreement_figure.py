@@ -20,7 +20,7 @@ import pubfig as pf
 W_MM = pf.ONE_COLUMN_MM
 X0_MM, PLOT_W_MM = 36.0, 33.0  # plot area left edge and width
 KAPPA_X0_MM, KAPPA_W_MM = 72.0, 11.0  # kappa bars: left edge, width of kappa = 1
-TOP_MM, BOTTOM_MM = 15.0, 9.0
+TOP_MM, BOTTOM_MM = 21.0, 9.0  # top: 4-entry legend, then a 2-line header
 KAPPA_INK = s1.PURPLE  # kappa bars: measured on aligned pairs, as in SFig1 d
 CHANCE_INK = "#4D4D4D"  # chance: a vertical tick, a mark SFig1 and Figure 1 do not use
 
@@ -97,10 +97,12 @@ def draw(table: pl.DataFrame, stem: Path) -> None:
     y_head = (BOTTOM_MM + block_mm + 0.8) / h_mm
 
     n_pairs = int(t.filter(pl.col("alphabet") == "protein20")["n_pairs"][0])
+    n_cys2 = int(t.filter(pl.col("alphabet") == "cys2")["n_kappa_defined"][0])
     fig.text(
         X0_MM / W_MM,
         y_head,
-        f"Pfam-A 38.2 seed pairs, 20–30% identity, n = {n_pairs:,}",
+        f"Pfam-A 38.2 seed pairs, 20–30% identity, n = {n_pairs:,}\n"
+        f"cys2: the {n_cys2:,} pairs that have a cysteine",
         ha="left",
         va="bottom",
         fontsize=6,
@@ -116,6 +118,7 @@ def draw(table: pl.DataFrame, stem: Path) -> None:
             Line2D([], [], ls="", marker="o", ms=2.6, color=s1.PURPLE),
             "observed in the alignment",
         ),
+        (Line2D([], [], color=s1.JOIN, lw=1.0), "grey line: joins chance to observed"),
         (
             Patch(color=KAPPA_INK, lw=0),
             "κ, mean over pairs: 0 = agreement expected by chance,\n1 = every aligned position in the same class",
@@ -133,7 +136,7 @@ def draw(table: pl.DataFrame, stem: Path) -> None:
         ncol=1,
     )
     s1.assert_no_text_collisions(fig)
-    pf.save(fig, stem, formats=("pdf", "svg", "png"))
+    s1.save(fig, stem)
     print(f"wrote {stem}.pdf/.png/.svg ({W_MM} x {h_mm:.0f} mm)")
 
 
@@ -266,7 +269,7 @@ def draw_by_identity(
                 f"{k:.2f}",
                 ha="left",
                 va="center",
-                fontsize=4.5,
+                fontsize=5,
                 clip_on=False,
             )
         kax.set_xlabel("κ", fontsize=5, labelpad=1.5)
@@ -291,6 +294,7 @@ def draw_by_identity(
             Line2D([], [], ls="", marker="o", ms=2.4, color=s1.PURPLE),
             "observed in the alignment",
         ),
+        (Line2D([], [], color=s1.JOIN, lw=0.8), "grey line: joins chance to observed"),
         (
             Patch(color=KAPPA_INK, lw=0),
             "κ, mean over pairs: 0 = agreement expected by chance, "
@@ -329,7 +333,7 @@ def draw_by_identity(
         color=s1.GROUP_INK,
     )
     s1.assert_no_text_collisions(fig)
-    pf.save(fig, stem, formats=("pdf", "svg", "png"))
+    s1.save(fig, stem)
     print(f"wrote {stem}.pdf/.png/.svg ({GRID_W_MM} x {h_mm:.0f} mm)")
 
 
@@ -340,12 +344,14 @@ def draw_by_identity(
 FIG1_INK = {
     "protein20": "#152d40",
     "dayhoff6": "#009E73",
-    "cys2": "#D55E00",
+    # cys2: Okabe-Ito blue, not Figure 1 v14's vermillion #D55E00, which is hard to
+    # tell from the H/P pink in thin lines and small stars (Olga, 2026-12-19)
+    "cys2": "#0072B2",
 }
 HP_PINK = "#CC79A7"  # the eight H/P alphabets
 HP_TINT = "#E8BCD6"
 OTHER_GREY = "#C8C8C8"
-B_ALPHABETS = ["protein20", "dayhoff6", "hp_lehninger2"]  # panel b
+B_ALPHABETS = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]  # panel b
 
 
 def _colour(name: str) -> str:
@@ -396,9 +402,11 @@ def _mark_pair(
     )
 
 
-def draw_vs_identity(
-    by_id: pl.DataFrame, stem: Path, pair: pl.DataFrame | None = None
-) -> None:
+def draw_vs_identity(by_id: pl.DataFrame, stem: Path, pair: pl.DataFrame) -> None:
+    # The legend always lists the CED-9 vs BCL2 stars, so the pair is required.
+    s1.check(
+        pair is not None and pair.height == 24, "CED-9 vs BCL2 table needs 24 rows"
+    )
     t = by_id.filter(pl.col("identity_bin") != "all").sort("mean_identity")
     s1.check(t["mean_identity"].null_count() == 0, "mean_identity missing")
     names = t["alphabet"].unique().sort().to_list()
@@ -455,15 +463,14 @@ def draw_vs_identity(
     ax.set_xlim(0, 100)
     ax.set_ylim(-0.05, 1)
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    if pair is not None:
-        star_names = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]
-        top = max(
-            float(pair.filter(pl.col("alphabet") == n)["kappa"][0]) for n in star_names
-        )
-        _mark_pair(ax, pair, "kappa", 1.0, star_names, top + 0.2, top + 0.03)
+    star_names = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]
+    top = max(
+        float(pair.filter(pl.col("alphabet") == n)["kappa"][0]) for n in star_names
+    )
+    _mark_pair(ax, pair, "kappa", 1.0, star_names, top + 0.2, top + 0.03)
     ax.set_ylabel("κ, mean over pairs")
 
-    # b: same-class share, observed and by chance, three alphabets
+    # b: same-class share, observed and by chance, the four highlighted alphabets
     ax = axs["b"]
     for n in B_ALPHABETS:
         g = t.filter(pl.col("alphabet") == n)
@@ -488,14 +495,11 @@ def draw_vs_identity(
         )
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
-    if pair is not None:
-        top = 100 * max(
-            float(pair.filter(pl.col("alphabet") == n)["observed_agreement"][0])
-            for n in B_ALPHABETS
-        )
-        _mark_pair(
-            ax, pair, "observed_agreement", 100.0, B_ALPHABETS, top + 13, top + 3
-        )
+    # the arrow points at the H/P star; cys2's star sits near 98%, above it
+    hp = 100 * float(
+        pair.filter(pl.col("alphabet") == "hp_lehninger2")["observed_agreement"][0]
+    )
+    _mark_pair(ax, pair, "observed_agreement", 100.0, B_ALPHABETS, hp + 10, hp + 3)
     ax.set_ylabel("Aligned positions, same class (%)")
 
     # n pairs in each bin, under both panels on the same identity axis
@@ -512,7 +516,7 @@ def draw_vs_identity(
                 f"{ni:,}",
                 ha="center",
                 va="bottom",
-                fontsize=4.5,
+                fontsize=5,
                 clip_on=False,
             )
         nax.set_xlim(0, 100)
@@ -540,8 +544,14 @@ def draw_vs_identity(
             Line2D([], [], color=FIG1_INK["protein20"], lw=1.2, marker="o", ms=2.4),
             "protein20 (amino acids)",
         ),
-        (Line2D([], [], color=HP_PINK, lw=1.2, marker="o", ms=2.4), "hp_lehninger2"),
-        (Line2D([], [], color=HP_TINT, lw=0.7), "the other 7 H/P alphabets"),
+        (
+            Line2D([], [], color=HP_PINK, lw=1.2, marker="o", ms=2.4),
+            "hp_lehninger2 (hydrophobic or polar)",
+        ),
+        (
+            Line2D([], [], color=HP_TINT, lw=0.7),
+            "the other 7 hydrophobic/polar (H/P) alphabets",
+        ),
         (
             Line2D([], [], color=FIG1_INK["dayhoff6"], lw=1.2, marker="o", ms=2.4),
             "dayhoff6",
@@ -608,5 +618,5 @@ def draw_vs_identity(
         va="top",
     )
     s1.assert_no_text_collisions(fig)
-    pf.save(fig, stem, formats=("pdf", "svg", "png"))
+    s1.save(fig, stem)
     print(f"wrote {stem}.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm)")

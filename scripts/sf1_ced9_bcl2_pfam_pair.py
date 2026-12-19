@@ -17,12 +17,14 @@ Writes tables/sf1_ced9_bcl2_pfam_pair.csv and the alignment next to it.
 from __future__ import annotations
 
 import argparse
+import io
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 import polars as pl
+from Bio import AlignIO
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
@@ -37,13 +39,37 @@ FAMILY = "PF00452"
 
 
 def read_stockholm(text: str) -> dict[str, str]:
-    seqs: dict[str, list[str]] = {}
-    for line in text.splitlines():
-        if not line or line.startswith("#") or line.startswith("//"):
-            continue
-        name, aln = line.split()
-        seqs.setdefault(name, []).append(aln)
-    return {k: "".join(v) for k, v in seqs.items()}
+    """Aligned rows by sequence name, read with Biopython."""
+    aln = AlignIO.read(io.StringIO(text), "stockholm")
+    return {r.id: str(r.seq) for r in aln}
+
+
+def shared_insert_columns(a: str, b: str) -> int:
+    """Columns where both rows hold an hmmalign insert residue (lowercase).
+
+    Insert residues are not aligned to the model or to each other, so two of them in one
+    column must not be scored as an aligned pair; project_pair would count them.
+    """
+    return sum(x.islower() and y.islower() for x, y in zip(a, b))
+
+
+def find_accession(hmm: Path) -> str:
+    """The versioned accession of FAMILY in an uncompressed Pfam-A.hmm."""
+    with open(hmm) as fh:
+        for line in fh:
+            if line.startswith("ACC") and line.split()[1].startswith(FAMILY + "."):
+                return line.split()[1]
+    raise SystemExit(
+        f"STOP: no ACC {FAMILY}.* line in {hmm} (needs uncompressed Pfam-A.hmm)"
+    )
+
+
+def run(cmd: list[str]) -> str:
+    """Run a HMMER command; on failure stop with its own error message."""
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"STOP: {' '.join(cmd)} failed ({r.returncode}):\n{r.stderr}")
+    return r.stdout
 
 
 def main() -> None:
@@ -55,28 +81,21 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as d:
         model = Path(d) / f"{FAMILY}.hmm"
         # hmmfetch matches the versioned accession, so find it in the file first
-        acc = next(
-            line.split()[1]
-            for line in open(a.hmm)
-            if line.startswith("ACC") and line.split()[1].startswith(FAMILY + ".")
-        )
-        subprocess.run(
-            [str(b / "hmmfetch"), "-o", str(model), a.hmm, acc],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
-        sto = subprocess.run(
-            [str(b / "hmmalign"), "--trim", str(model), str(FASTA)],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout
+        acc = find_accession(Path(a.hmm))
+        run([str(b / "hmmfetch"), "-o", str(model), a.hmm, acc])
+        sto = run([str(b / "hmmalign"), "--trim", str(model), str(FASTA)])
     ALN.write_text(sto)
     seqs = read_stockholm(sto)
     sf1.check(set(seqs) == {"CED9_CAEEL", "BCL2_HUMAN"}, f"names {sorted(seqs)}")
+    shared = shared_insert_columns(seqs["CED9_CAEEL"], seqs["BCL2_HUMAN"])
+    sf1.check(shared == 0, f"{shared} columns hold insert residues in both sequences")
     qa, ta, lali, nid = psa.project_pair(seqs["CED9_CAEEL"], seqs["BCL2_HUMAN"])
     names = sf1.register_alphabets()
     rows = sf1.hc.pair_stats(qa, ta, alphabets=names, n_shuffle=1)
+    sf1.check(
+        min(r["n_cols"] for r in rows) >= sf1.MIN_COLS,
+        f"fewer than {sf1.MIN_COLS} aligned positions, below the Pfam pairs' filter",
+    )
     out = pl.DataFrame(
         [
             dict(

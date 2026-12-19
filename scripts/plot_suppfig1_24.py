@@ -119,6 +119,8 @@ def row_positions(
 
 
 def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
+    # The header text, the cys2 count and the 5 added rows are Pfam-only.
+    check(ds == "pfam", f"draw() is only wired for Pfam, not {ds!r}")
     pf.use_style()
     ys, group_labels, block_mm = row_positions(t)
     h_mm = TOP_MM + block_mm + BOTTOM_MM
@@ -305,7 +307,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     ax_c.set_xscale("log")
     ax_c.set_xlim(4, 1000)
     ax_c.set_xticks([5, 20, 100, 700], ["5", "20", "100", "700"])
-    ax_c.set_xlabel("Seed length k (log scale)")
+    ax_c.set_xlabel("Seed length k (residues)")
 
     # d: kappa.
     ax_d = axes["d"]
@@ -350,6 +352,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
 
     # Column headers, panel letters.
     n_pairs = t[f"{ds}_n_pairs"][0]
+    n_cys2 = t.filter(pl.col("alphabet") == "cys2")["pfam_n_kappa"][0]
     src = (
         "Pfam-A 38.2 seed alignments"
         if ds == "pfam"
@@ -358,7 +361,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     headers = {
         "a": "Classes; width = share of\nSwiss-Prot 2026_03 residues",
         "b": "Information\nper letter",
-        "c": "Seed lengths to test,\n$k_\\mathrm{min}$ to $k_\\mathrm{max}$",
+        "c": "Seed lengths to test,\nshortest to longest",
         "d": "Class agreement\nabove chance",
         "e": "Pairs with a\nrun ≥ k*",
     }
@@ -402,7 +405,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     fig.text(
         x_d,
         y_src,
-        f"{src}\n20–30% identity, n = {n_pairs:,} pairs\nκ for cys2: n = {t.filter(pl.col("alphabet") == "cys2")["pfam_n_kappa"][0]:,} defined pairs",
+        f"{src}\n20–30% identity, n = {n_pairs:,} pairs\nκ for cys2: n = {n_cys2:,} defined pairs",
         fontsize=6,
         ha="left",
         va="bottom",
@@ -446,11 +449,12 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         ),
         (
             mark(marker="o", ms=3.6, mfc="white", mec=CORAL, mew=0.9),
-            "$k_\\mathrm{max}$: the same, with bits measured in the human proteome (c)",
+            "longest k to test: the same, with bits measured in the human proteome (c)",
         ),
         (
             Patch(facecolor=CELL_GREY),
-            "one square per k-size to test, $k_\\mathrm{min}$ to $k_\\mathrm{max}$; # k-sizes counts them (c)",
+            "one square per k to test, from the smaller diamond to the open circle;"
+            "\n# k-sizes counts them (c)",
         ),
         (
             Line2D([], [], color=PURPLE, lw=0.8),
@@ -475,8 +479,15 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         if r["bits_human_seed_counts"] is None:
             axes["b"].text(0.18, y + HUMAN_DY_MM, "—", va="center", fontsize=5)
     assert_no_text_collisions(fig)
-    pf.save(fig, stem, formats=("pdf", "svg", "png"))
+    save(fig, stem)
     print(f"wrote {stem}.pdf/.png/.svg ({W_MM} x {h_mm:.0f} mm)")
+
+
+def save(fig, stem: Path) -> None:
+    """pf.save at the drawn size: the style's savefig.bbox 'tight' crops the canvas,
+    so a figure laid out at 89 or 183 mm would be saved narrower."""
+    with mpl.rc_context({"savefig.bbox": "standard"}):
+        pf.save(fig, stem, formats=("pdf", "svg", "png"))
 
 
 def assert_no_text_collisions(fig) -> None:
@@ -496,7 +507,9 @@ def assert_no_text_collisions(fig) -> None:
             and bb.y1 <= fb.y1 + 0.5,
             f"text leaves the canvas: {t.get_text()!r}",
         )
-        boxes.append((t.get_text(), bb.shrunk(0.97, 0.80)))
+        # allow a small overlap on every side: shrink about the centre, not a corner
+        # Bbox.expanded scales about the centre (shrunk keeps the lower-left corner)
+        boxes.append((t.get_text(), bb.expanded(0.97, 0.80)))
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             if boxes[i][1].overlaps(boxes[j][1]):
@@ -505,19 +518,53 @@ def assert_no_text_collisions(fig) -> None:
                 )
 
 
+# Static tables in kmerseek's alphabets.rs that are built from residue strings, not from
+# a _CLUSTERS constant, and the alphabet name each one is.
+RS_STATICS = {
+    "LEHNINGER_HP": "hp_lehninger2",
+    "THOMAS_DILL_HP": "hp_thomas_dill2",
+    "KYTE_DOOLITTLE_HP": "hp_kyte_doolittle2",
+    "THOMAS_DILL_NO_C_HP": "hp_thomas_dill_no_c2",
+    "LEHNINGER_C_NONPOLAR_HP": "hp_lehninger_c_nonpolar2",
+    "LEHNINGER_HPC": "hp_lehninger_hpc3",
+    "PBOTC_1ST_ED_HP": "hp_pbotc_1st_ed2",
+    "PBOTC_1ST_ED_HPC": "hp_pbotc_1st_ed_hpc3",
+    "CYS2": "cys2",
+}
+
+
+def source_classes(source: str) -> dict[str, list[str]]:
+    """Every alphabet's residue classes, read from the alphabets.rs snapshot.
+
+    _CLUSTERS constants, plus the statics built by build_hp, build_hpc and
+    build_two_class. protein20 is the 20 residues; dayhoff6 is encoded by sourmash and
+    is not in alphabets.rs, so it is absent here.
+    """
+    classes = {
+        name.lower(): re.findall(r'"([A-Z]+)"', body)
+        for name, body in re.findall(
+            r"const (\w+)_CLUSTERS: &\[&str\] =\s*&\[(.*?)\];", source, re.S
+        )
+    }
+    for static, name in RS_STATICS.items():
+        m = re.search(
+            rf"static {static}: .*?LazyLock::new\(\|\| build_\w+\((.*?)\)\);",
+            source,
+            re.S,
+        )
+        check(m is not None, f"static {static} not found in alphabets.rs")
+        classes[name] = re.findall(r'b"([A-Z]+)"', m.group(1))
+    classes["protein20"] = list(STANDARD)
+    return classes
+
+
 def updated_table():
     """Reuse the original measurements; compute the added alphabets on the same pairs."""
     import json
 
     old = pl.read_csv(REPO / "tables/suppfig1_19_values.csv")
     source = (REPO / "tables/suppfig1_alphabets_source.rs").read_text()
-    classes = {}
-    for name, body in re.findall(
-        r"const (\w+)_CLUSTERS: &\[&str\] =\s*&\[(.*?)\];", source, re.S
-    ):
-        classes[name.lower()] = re.findall(r'"([A-Z]+)"', body)
-    classes["hp_pbotc_1st_ed_hpc3"] = ["AFILMPVWY", "DEGHKNQRST", "C"]
-    classes["cys2"] = ["C", "ADEFGHIKLMNPQRSTVWY"]
+    classes = source_classes(source)
     names = [
         "massspec18",
         "aro_hyd_chg_pol4",
@@ -532,11 +579,14 @@ def updated_table():
     assert supported == set(old["alphabet"]) | set(names)
     for row in old.iter_rows(named=True):
         cl = row["classes"].split()
-        assert sorted("".join(cl)) == sorted(STANDARD)
-        if row["alphabet"] in classes:
-            assert {frozenset(c) for c in cl} == {
-                frozenset(c) for c in classes[row["alphabet"]]
-            }
+        check(sorted("".join(cl)) == sorted(STANDARD), f"{row['alphabet']} coverage")
+        if row["alphabet"] == "dayhoff6":  # sourmash's, not in alphabets.rs
+            continue
+        check(
+            {frozenset(c) for c in cl}
+            == {frozenset(c) for c in classes[row["alphabet"]]},
+            f"{row['alphabet']}: saved classes differ from alphabets.rs",
+        )
     counts = dict(pl.read_csv(SWISSPROT_COUNTS).iter_rows())
     total = sum(counts.values())
     pairs = pl.read_parquet(
@@ -575,6 +625,7 @@ def updated_table():
         rr = stats[name]
         n = len(rr)
         hits = sum(r["longest_run"] >= kstar for r in rr)
+        hits_m1 = sum(r["longest_run"] >= kstar - 1 for r in rr)
         lo, hi = wilson(hits, n)
         values = np.array([r["kappa"] for r in rr])
         mean, kl, kh = hc.bootstrap_mean_ci(values)
@@ -592,8 +643,11 @@ def updated_table():
             pfam_n_pairs=n,
             pfam_n_reach_kstar=hits,
             pfam_share_reach_kstar=hits / n,
+            pfam_share_reach_kstar_minus1=hits_m1 / n,
             pfam_share_lo=lo,
             pfam_share_hi=hi,
+            # pairs with a defined kappa; for the 19 saved rows this is every pair
+            # (checked in sf1_pfam_class_agreement.py summarise)
             pfam_n_kappa=int(np.isfinite(values).sum()),
             pfam_kappa=mean,
             pfam_kappa_lo=kl,
