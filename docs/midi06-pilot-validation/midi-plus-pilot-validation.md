@@ -29,6 +29,19 @@ The protein20 k5 score rises from 0.417643 to 0.882691 for mouse and from 0.1070
 
 This evaluator ranks on `region_enrichment` and applies a corrected region-tail-probability filter. It does not rank on `region_evalue`. These scores therefore do not by themselves establish E-value calibration. The Swiss-Prot truth set is absent in both pilots; this comparison covers Pfam only.
 
+## What the protein20 logs show, December 19
+
+The mouse protein20 k5 index and search logs from the two pilots differ in one step, the Karlin-Altschul fit:
+
+| Pilot | Index log | Search log |
+|---|---|---|
+| 0.5 | match probability 0.000; 3,699,987 regions and 2,649,029 chance regions, "too few to fit; nothing stored" | "no fit ... regions are extended but not chained ... region_evalue is region_run_evalue" |
+| 0.6 | `Pr(same class) from: region-length-scaled`, match probability 0.059; fit stored: r_database 0.916, K 0.0002, rms 0.022 | "K 0.0002, r_database 0.916 (stored in the index ...)" |
+
+With no fit, 0.5 left every protein20 region unchained. With the fit, 0.6 chains them. That would change the calls even though the evaluator ranks on `region_enrichment`, not on `region_evalue`. The 0.6 search files agree with this: 98.5% of protein20 regions have a Karlin-Altschul E-value (4,214,744 of 4,277,312 for mouse; 4,335,682 of 4,394,826 for zebrafish). The other three settings had a fit in both versions, and their Fmax changes by at most 0.0000014.
+
+These logs show that 0.6 gets a fit for protein20 where 0.5 did not. They do not show whether the `region-length-scaled` rule or another 0.6 change is what made the fit possible. Settling that takes one 0.6 protein20 index built with `--pr-same-from region`.
+
 ## Sources and reproduction
 
 - Running code: PR 239, commit `b3a0b83d26734de22830f30b5429e3488a9af910`.
