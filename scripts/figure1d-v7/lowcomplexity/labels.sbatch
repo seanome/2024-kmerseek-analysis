@@ -25,7 +25,7 @@ ml purge
 ml biology ncbi-blast+/2.16.0
 segmasker -version | tee versions.txt
 "$env/bin/seqkit" version | tee -a versions.txt
-git -C "$repo" rev-parse HEAD | sed 's/^/analysis repo /' | tee -a versions.txt
+(cd "$repo" && git rev-parse HEAD) | sed 's/^/analysis repo /' | tee -a versions.txt
 
 # Inputs and their checksums (inventory-scope40-v060.md: shuffled md5 5ba8247d...).
 md5sum "$src/scope40.ids.fa" "$src/scope40.shuffled_k2_seed1.fa" \
