@@ -48,7 +48,8 @@ def compare(rc1: pl.DataFrame, rel: pl.DataFrame) -> dict:
         if c in KEY:
             continue
         a, b = both[c], both[f"{c}_rel"]
-        exact_diff = int(((a != b) | (a.is_null() != b.is_null())).fill_null(True).sum())
+        differ = (a != b).fill_null(False) | (a.is_null() != b.is_null())
+        exact_diff = int(differ.sum())
         info = {"n_exact_diff": exact_diff}
         if exact_diff:
             fa, fb = numeric(a), numeric(b)
@@ -62,7 +63,7 @@ def compare(rc1: pl.DataFrame, rel: pl.DataFrame) -> dict:
             else:
                 info["n_beyond_tol"] = exact_diff
                 info["non_numeric"] = True
-            ex = both.filter((a != b).fill_null(True) | (a.is_null() != b.is_null())).select(KEY + [c, f"{c}_rel"]).head(3)
+            ex = both.filter(differ).select(KEY + [c, f"{c}_rel"]).head(3)
             info["examples"] = ex.rows()
         fields[c] = info
     out["fields"] = fields
