@@ -1,6 +1,6 @@
 # Figure 1. Hydrophobic–polar patterns persist at low sequence identity
 
-**Working draft, v14.** [Editable SVG](Figure1-v14.svg) · [v13 vector PDF](Figure1-v13.pdf) · [Results and transition](results.md) · [Legend](caption.md) · [Remaining Sherlock work](Codex-Figure1bd-Sherlock-v12.md)
+**Working draft, v14.** [Editable SVG](Figure1-v14.svg) · [SVG for Illustrator, Arial and Courier New](Figure1-v14-illustrator.svg) · [v13 vector PDF](Figure1-v13.pdf) · [Results and transition](results.md) · [Legend](caption.md) · [Remaining Sherlock work](Codex-Figure1bd-Sherlock-v12.md)
 
 ![Figure 1 with a bidirectional extension from a shared CED-9 and BCL2 seed, amino acid alphabets, information per k-mer and draft calibration panels](Figure1-v14.svg)
 

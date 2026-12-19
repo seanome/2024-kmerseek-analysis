@@ -256,6 +256,9 @@ if not fresh:
 end()
 end()
 open(prefix+'.svg','w').write('\n'.join(s+['</svg>']))
+# Copy for Adobe Illustrator: same artwork with the fonts installed on macOS.
+# Liberation Sans/Mono have the same letter widths as Arial/Courier New, so nothing moves.
+open(prefix+'-illustrator.svg','w').write('\n'.join(s+['</svg>']).replace('Liberation Sans','Arial').replace('Liberation Mono','Courier New'))
 if '--svg-only' not in sys.argv:
  for opt in [['--export-filename='+prefix+'.pdf'],['--export-filename='+prefix+'.png','--export-width=4320']]:
   subprocess.run(['inkscape',prefix+'.svg']+opt,check=True)

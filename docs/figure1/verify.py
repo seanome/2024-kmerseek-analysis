@@ -22,7 +22,7 @@ def main():
         for name in ("figure.py", "panel_b.py", "proteins.txt", "aa.tsv", "check.tsv", "decoys.tsv"):
             shutil.copy(ROOT / name, work)
         subprocess.run([sys.executable, "figure.py", "--svg-only"], cwd=work, check=True)
-        for name in ("Figure1-v14.svg", "Figure1-v14-values.tsv", "Figure1b-preview.tsv", "extension.tsv"):
+        for name in ("Figure1-v14.svg", "Figure1-v14-illustrator.svg", "Figure1-v14-values.tsv", "Figure1b-preview.tsv", "extension.tsv"):
             assert (work / name).read_bytes() == (ROOT / name).read_bytes(), name
         xml = ElementTree.parse(work / "Figure1-v14.svg")
         for letter in "abcd":
