@@ -24,7 +24,8 @@ once the cut-off is set to give the same number of chance hits.
 - The region rule with no scaling does as well as region-length-scaled or better at matched
   burden (0 to 6% more relatives). Length scaling gains nothing over it on this benchmark.
 - The pair rule (Pr(same) from whole-protein composition) finds the fewest relatives at matched
-  burden in three settings and ties in hp_lehninger2. For gbmr4 and dayhoff6 it finds 44% and
+  burden in three settings. In hp_lehninger2 it ties region and region-length-scaled for the most
+  (153), and region-scaled finds 151. For gbmr4 and dayhoff6 it finds 44% and
   69% as many as region-length-scaled.
 
 ## What was run
@@ -93,7 +94,7 @@ queries.
 The raw run E-value gives fewer, 29 to 72% of the step-adjusted count under region-length-scaled
 (protein20 0.24 against 0.82; `raw_vs_step.tsv`). gbmr4 is the only setting above 1.
 
-### Relatives found at matched burden (held out, cut-off from shuffled queries)
+### Relatives found at matched burden (step-adjusted E-value, every region; held out, cut-off from shuffled queries)
 
 Family plus superfamily pairs found, at the cut-off that gives 0.1 chance hits per query. Each
 cut-off is fit on 4 of 5 fold groups of queries and counted on the 5th (`matched_burden.tsv`):
@@ -106,7 +107,9 @@ cut-off is fit on 4 of 5 fold groups of queries and counted on the 5th (`matched
 | dayhoff6 k6 | 846 | 1,258 | 1,182 | 1,224 |
 
 The order region ≥ region-length-scaled ≥ region-scaled holds at 0.01 and 1 chance hits per
-query, with the cut-off taken from real different-fold hits instead of shuffled queries, and for
+query, with the cut-off taken from real different-fold hits instead of shuffled queries (one
+exception, with small counts: hp_lehninger2 at 0.01 from real hits gives region 62,
+region-scaled 64, region-length-scaled 62), and for
 the KA E-value at 0.1 (gbmr4 left out, as its region and region-length-scaled KA fits are poor).
 
 ### Rescued relatives and suppressed chance matches
@@ -169,7 +172,8 @@ often chance hits than regions without.
 
 ### Chance hits are spread over many queries
 
-At E ≤ 1 the top 1% of queries (57 of 5,713) give 4 to 9% of chance hits, and the top 10
+At step-adjusted E ≤ 1 (every region) the top 1% of queries (57 of 5,713) give 4 to 9% of
+chance hits (5 to 18% with the raw run E-value, 6 to 12% with Karlin–Altschul), and the top 10
 queries give 1 to 2% (`concentration.tsv`). Half of the chance hits come from 620 to 1,229
 queries. Removing the top 1% lowers chance hits per query by 3 to 8%. The median SEG-masked share
 of those top queries is 0, as for all queries. The excess is not carried by a few biased queries.
