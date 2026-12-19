@@ -127,3 +127,18 @@ reducer takes about 12 s per 200 queries for hp_lehninger2.k15.c2 on 8 threads, 
 
 The seed-1 primary searches already running are not repeated; the new tasks run as a second Nextflow
 run (`tasks_extra.tsv`, launch dir `runs-extra`).
+
+### 2026-12-19: composition-rule study searches use one index per rule
+
+Reason: kmerseek 0.6.0 keeps Karlin-Altschul fits for one Pr(same) rule per index (`calibrate`
+refuses another rule, main.rs:697-716; `search` ignores the stored K when the rule differs,
+main.rs:766-782). The shared SCOPe40 indexes store region-length-scaled only, so under
+`--ka-queries 0` the pair, region and region-scaled searches would have no KA E-value at all.
+Each of the four settings gets a new index per rule (16), built with the release image from the
+same FASTA by the v060 pipeline's index command (`--scaled 1`, 500 fit queries, x-drop 4 C), fit
+at the setting's penalty only (`jobs/composition_indexes.sbatch`). The shared indexes are not
+opened for writing. region-length-scaled is rebuilt as well, so all four rules are searched the
+same way; its fit file is compared byte for byte with the shared index's. Outputs:
+`$SCRATCH/scope/results-scope40-v060-release-fig1d/composition-rules/`. Searches stream into
+`bin/reduce_regions_lc.py`, which writes `reduce_regions.py`'s tables by the same code plus the
+region-length and low-complexity tables.
