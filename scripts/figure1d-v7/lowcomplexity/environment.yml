@@ -1,0 +1,15 @@
+# Figure 1d low-complexity labels and regression tables. segmasker comes from the
+# Sherlock module ncbi-blast+/2.16.0, not from this environment (Sherlock asks for a
+# module where one exists). The explicit lock is written next to the environment in
+# $GROUP_HOME/olgabot/envs/fig1d-lowcomplexity.lock.txt by setup.sbatch.
+name: fig1d-lowcomplexity
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - polars=1.34
+  - pyarrow
+  - numpy
+  - pytest
+  - seqkit=2.14.0
