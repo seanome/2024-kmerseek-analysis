@@ -13,7 +13,8 @@ kmerseek v0.6.0's source (alphabets_v060.tsv). Writes, in this folder:
     bits_per_letter_wide.tsv  the four Figure 1b alphabets x five databases
     bits_per_letter_all_alphabets.tsv  all 24 alphabets x five databases, with the k whose
                               k-mer is nearest to 7 x H(Protein20, Swiss-Prot) bits
-    alphabet_ranges.tsv       min, max and range over the five databases, per alphabet
+    alphabet_ranges.tsv       min, max and range over the five databases, per alphabet, and
+                              the spread: range divided by the Swiss-Prot value
 
 Bits per letter is H = -sum_j p_j log2 p_j, where p_j is the share of the 20 standard
 residues that fall in class j, pooled over every sequence in the file. It is the entropy of
@@ -276,11 +277,14 @@ def main(folder: Path) -> None:
         values = {n: bits[n, mol] for n in DATASETS}
         lo = min(values, key=values.get)
         hi = max(values, key=values.get)
+        spread = (values[hi] - values[lo]) / values["Swiss-Prot"]
         range_rows.append([mol, fmt(values[lo]), label(lo), fmt(values[hi]), label(hi),
-                           fmt(values[hi] - values[lo])])
+                           fmt(values[hi] - values[lo]), fmt(spread)])
+    # spread_fraction_of_swissprot = (highest - lowest) / the Swiss-Prot value; the figure
+    # prints it as a percentage under each panel.
     write_tsv(folder / "alphabet_ranges.tsv",
-              ["alphabet", "min_bits", "min_dataset", "max_bits", "max_dataset", "range_bits"],
-              range_rows)
+              ["alphabet", "min_bits", "min_dataset", "max_bits", "max_dataset", "range_bits",
+               "spread_fraction_of_swissprot"], range_rows)
     for disp, mol in FIGURE_ALPHABETS.items():
         print(disp.ljust(10), "  ".join(f"{bits[n, mol]:.9f}" for n in DATASETS))
 

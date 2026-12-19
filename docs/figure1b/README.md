@@ -2,11 +2,23 @@
 
 ![Figure 1b](Figure1b_bits_per_letter_uniref_swissprot_human.png)
 
-Each bar is the information one letter carries when a protein is written in that
+Each dot is the information one letter carries when a protein is written in that
 alphabet: H = -sum of p log2 p over the alphabet's letters, where p is the share of all
-standard residues in the database that fall in that letter. All bars share one axis from
-0 to log2(20) = 4.322 bits, the most a 20-letter code can carry. This is the entropy of
-one letter. It is not a search score and not the chance that two letters match.
+standard residues in the database that fall in that letter. Swiss-Prot is the filled
+dot, the other four databases open grey circles, and the value to three decimals is
+printed at the right of each row. This is the entropy of one letter. It is not a search
+score and not the chance that two letters match.
+
+Each panel has its own x scale, zoomed to its five values, and under each panel is the
+spread: (highest - lowest) / the Swiss-Prot value (Protein20 0.4%, Dayhoff6 1.8%, H/P
+0.3%, Cys2 50%). This design is Olga's, from her review of PR 257 on 2026-12-19. It
+replaces the first version and the v7 spec's shared 0 to 4.322 bit axis with bars from
+zero, on which the differences between databases could not be seen. Because the scales
+differ, compare dots within a panel, not across panels.
+
+Colour: vermillion means only "Swiss-Prot". Gold and blue mean hydrophobic and polar in
+the class key. The alphabet colour swatches of the bar version were removed, because
+colour no longer marks the alphabet.
 
 The residue classes come from kmerseek v0.6.0's own source (commit `defb2b0`); the four
 shown are Protein20, Dayhoff6, H/P (`hp_lehninger2`) and Cys2. The other 20 v0.6.0
@@ -38,12 +50,12 @@ Bits per letter, full precision (`bits_per_letter_wide.tsv`):
 
 Spread over the five databases (`alphabet_ranges.tsv`):
 
-| Alphabet | Lowest | Highest | Range (bits) |
-|---|---|---|---|
-| Protein20 | 4.159 UniRef100 | 4.177 Human | 0.018 |
-| Dayhoff6 | 2.240 UniRef90 | 2.281 Human | 0.041 |
-| H/P | 0.997 UniRef100 | 1.000 Human | 0.003 |
-| Cys2 | 0.105 UniRef100 | 0.158 Human | 0.053 |
+| Alphabet | Lowest | Highest | Range (bits) | Spread (range / Swiss-Prot) |
+|---|---|---|---|---|
+| Protein20 | 4.159 UniRef100 | 4.177 Human | 0.018 | 0.43% |
+| Dayhoff6 | 2.240 UniRef90 | 2.281 Human | 0.041 | 1.80% |
+| H/P | 0.997 UniRef100 | 1.000 Human | 0.003 | 0.31% |
+| Cys2 | 0.105 UniRef100 | 0.158 Human | 0.053 | 49.7% |
 
 - The choice of database changes Protein20, Dayhoff6 and H/P by at most 0.04 bits per
   letter. Over a 7-mer that is under 0.3 bits.
@@ -54,7 +66,7 @@ Spread over the five databases (`alphabet_ranges.tsv`):
   (1.62% cysteine, 0.120 bits); UniRef100 and UniRef90 sit with Swiss-Prot.
 - H/P is close to 1 bit everywhere because the hydrophobic and polar classes are close
   to half each (hydrophobic: 52.8% of Swiss-Prot residues, 49.8% of human). Human H/P is 0.99999 bits, which
-  prints as 1.000; the bar is drawn at its true length.
+  prints as 1.000; the dot is drawn at its true position.
 - The k whose k-mer carries closest to 7 x H(Protein20, Swiss-Prot) = 29.18 bits is the
   same in all five databases for Protein20 (7), Dayhoff6 (13) and H/P (29). For Cys2 it
   is 277, 275, 244, 276 and 185 (UniRef100, UniRef90, UniRef50, Swiss-Prot, human).
@@ -71,7 +83,7 @@ Spread over the five databases (`alphabet_ranges.tsv`):
 | `bits_per_letter.tsv` | long format, full precision, 24 alphabets x 5 databases |
 | `bits_per_letter_wide.tsv` | the four figure alphabets x five databases |
 | `bits_per_letter_all_alphabets.tsv` | supplementary: all 24 alphabets, with the k whose k-mer is nearest to 7 x H(Protein20, Swiss-Prot) bits |
-| `alphabet_ranges.tsv` | min, max and range over the five databases, per alphabet |
+| `alphabet_ranges.tsv` | min, max and range over the five databases, per alphabet, and the spread (range / Swiss-Prot value) |
 | `Figure1b_labels.tsv` | the 20 printed labels, each next to its full-precision value |
 | `alphabets_v060.tsv` | the 24 alphabets' classes, parsed from kmerseek v0.6.0 by `extract_alphabets.py` |
 | `sources.tsv` | hand-entered source facts per database (URL, release, download record) |
@@ -99,7 +111,7 @@ then copy `$GROUP_SCRATCH/uniprot/fig1b-counts/<database>/` into `counts/`.
 
 ## Putting panel b into Figure 1
 
-The standalone panel is 183 mm wide and 64 mm tall, with editable text in the SVG.
+The standalone panel is 183 mm wide and 72 mm tall, with editable text in the SVG.
 Figure 1 keeps its width: place panel b under panel a and move panels c and d down
 together by the panel's height; do not shrink the text to fit. If the v5 `figure.py` is
 used instead, copy `render/*.tsv` (UniRef100.tsv, UniRef90.tsv, UniRef50.tsv,

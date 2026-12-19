@@ -210,10 +210,26 @@ def test_printed_labels_match_the_tsv():
 
 def test_svg_has_exactly_the_20_labels_as_editable_text():
     svg = (FIG / "Figure1b_bits_per_letter_uniref_swissprot_human.svg").read_text()
-    texts = re.findall(r"<text[^>]*>([^<]*)</text>", svg)
-    values = [t for t in texts if re.fullmatch(r"\d\.\d{3}", t.strip())]
-    assert sorted(values) == sorted(r["printed_label"] for r in rows("Figure1b_labels.tsv"))
-    assert "<path" not in "".join(re.findall(r"<g id=\"text_\d+\">.*?</g>", svg, re.S))
+    groups = re.findall(r'<g id="value-label-([^"]+)">\s*<text[^>]*>([^<]*)</text>', svg)
+    assert len(groups) == 20
+    printed = {f"{r['dataset']}-{r['kmerseek_moltype']}": r["printed_label"]
+               for r in rows("Figure1b_labels.tsv")}
+    assert {key: text.strip() for key, text in groups} == printed
+
+
+def test_spread_is_range_over_swissprot_and_printed_under_each_panel():
+    bits = {(r["dataset"], r["alphabet"]): float(r["bits_per_letter"])
+            for r in rows("bits_per_letter.tsv")}
+    spread = {r["alphabet"]: float(r["spread_fraction_of_swissprot"])
+              for r in rows("alphabet_ranges.tsv")}
+    for mol in spread:
+        values = [bits[ds, mol] for ds in e.DATASETS]
+        assert spread[mol] == pytest.approx((max(values) - min(values)) / bits["Swiss-Prot", mol])
+    svg = (FIG / "Figure1b_bits_per_letter_uniref_swissprot_human.svg").read_text()
+    printed = dict(re.findall(r'<g id="spread-([^"]+)">\s*<text[^>]*>([^<]*)</text>', svg))
+    assert {k: v.strip() for k, v in printed.items()} == {
+        "protein20": "spread 0.4%", "dayhoff6": "spread 1.8%",
+        "hp_lehninger2": "spread 0.3%", "cys2": "spread 50%"}
 
 
 # --- the seqkit counting job, on small files ------------------------------------------
