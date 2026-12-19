@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt
+import matplotlib as mpl
+
+mpl.use("Agg")  # same size on every machine (see plot_suppfig1_24.py)
+import matplotlib.pyplot as plt  # noqa: E402
 import polars as pl
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -20,9 +23,113 @@ import pubfig as pf
 W_MM = pf.ONE_COLUMN_MM
 X0_MM, PLOT_W_MM = 36.0, 33.0  # plot area left edge and width
 KAPPA_X0_MM, KAPPA_W_MM = 72.0, 11.0  # kappa bars: left edge, width of kappa = 1
-TOP_MM, BOTTOM_MM = 21.0, 9.0  # top: 4-entry legend, then a 2-line header
+TOP_MM, BOTTOM_MM = 27.0, 9.0  # top: 4-entry legend, then a 4-line header
 KAPPA_INK = s1.PURPLE  # kappa bars: measured on aligned pairs, as in SFig1 d
 CHANCE_INK = "#4D4D4D"  # chance: a vertical tick, a mark SFig1 and Figure 1 do not use
+
+
+def check_inputs(main: pl.DataFrame, by_id: pl.DataFrame, pair: pl.DataFrame) -> None:
+    """Stop before any figure is written if a table is not the full, expected shape."""
+    s1.check(main.height == 24 and main["alphabet"].n_unique() == 24, "main: 24 rows")
+    s1.check(
+        by_id.height == 11 * 24 and by_id["identity_bin"].n_unique() == 11,
+        f"by-identity table: expected 10 bins + all for 24 alphabets, got {by_id.height}",
+    )
+    s1.check(by_id["mean_identity"].null_count() == 0, "mean_identity missing")
+    s1.check(pair.height == 24, "CED-9 vs BCL2 table needs 24 rows")
+    for t, name in [(main, "main"), (by_id, "by-identity")]:
+        k = t["kappa"]
+        s1.check(k.null_count() == 0 and not k.is_nan().any(), f"{name}: kappa missing")
+
+
+def check_captions(main: pl.DataFrame, by_id: pl.DataFrame, pair: pl.DataFrame) -> None:
+    """Stop if a number the two captions quote is not what the tables give.
+
+    The captions are written by hand; this recomputes each number they quote and
+    checks the caption holds it, so a rerun on new data cannot leave them stale.
+    """
+    sup = (s1.REPO / "figures/suppfig1_24_alphabets_caption.md").read_text()
+    vs = (
+        s1.REPO / "figures/sf1_pfam_class_agreement_vs_identity_caption.md"
+    ).read_text()
+    values = pl.read_csv(s1.REPO / "tables/suppfig1_24_values.csv")
+    counts = pl.read_csv(s1.SWISSPROT_COUNTS)["count"].sum()
+
+    def row(t, name, b=None):
+        if b is not None:
+            t = t.filter(pl.col("identity_bin") == b)
+        return t.filter(pl.col("alphabet") == name).row(0, named=True)
+
+    p20_all, c_all = row(by_id, "protein20", "all"), row(by_id, "cys2", "all")
+    c_claim = row(main, "cys2")
+    p20_bins = by_id.filter(
+        pl.col("alphabet") == "protein20", pl.col("identity_bin") != "all"
+    ).sort("mean_identity")["n_pairs"]
+    hp = [a for a in by_id["alphabet"].unique().to_list() if a.startswith("hp_")]
+    comp = by_id.filter(pl.col("alphabet").is_in(hp + ["protein20"]))
+    w_pair = (comp["kappa_hi"] - comp["kappa_lo"]).max()
+    w_fam = (comp["kappa_family_hi"] - comp["kappa_family_lo"]).max()
+    # every H/P interval above protein20's in every bin, both resampling methods
+    for b in by_id["identity_bin"].unique():
+        g = by_id.filter(pl.col("identity_bin") == b)
+        p = g.filter(pl.col("alphabet") == "protein20").row(0, named=True)
+        h = g.filter(pl.col("alphabet").is_in(hp))
+        s1.check(
+            h["kappa_lo"].min() > p["kappa_hi"]
+            and h["kappa_family_lo"].min() > p["kappa_family_hi"],
+            f"an H/P interval overlaps protein20's in bin {b}: caption claim fails",
+        )
+    # kappa from the mean tick and dot vs the bar, every alphabet but cys2
+    other = by_id.filter(pl.col("alphabet") != "cys2")
+    gap = (
+        (
+            (other["observed_agreement"] - other["chance_agreement"])
+            / (1 - other["chance_agreement"])
+            - other["kappa"]
+        )
+        .abs()
+        .max()
+    )
+    s1.check(gap <= 0.004, f"tick/dot kappa differs from the bar by {gap:.4f} > 0.004")
+    cp = pair.filter(pl.col("alphabet") == "protein20").row(0, named=True)
+    kstar_cys2 = int(values.filter(pl.col("alphabet") == "cys2")["kstar"][0])
+    want = {
+        "suppfig1_24_alphabets_caption.md": (
+            sup,
+            [
+                f"{counts:,}",
+                f"({kstar_cys2})",
+                f"{c_claim['n_pairs']:,} pairs",
+                f"{c_claim['n_pairs'] - c_claim['n_kappa_defined']:,} pairs",
+                f"remaining {c_claim['n_kappa_defined']:,} pairs",
+                f"all {p20_all['n_pairs']:,}",
+                f"{p20_bins[0]:,} pairs at 10%",
+                f"{p20_bins[8]:,} above 80%",
+                f"{p20_bins[9]:,} above 90%",
+                f"{c_all['n_kappa_defined']:,} of {p20_all['n_pairs']:,}",
+                f"{c_all['n_kappa_zero']:,} of these",
+                f"{c_all['n_kappa_defined'] - c_all['n_kappa_zero']:,} pairs where both",
+                f"is {c_all['kappa_nonzero']:.2f}",
+                f"({c_claim['kappa_nonzero']:.2f} at 20–30%",
+                f"{c_claim['kappa']:.2f} for all {c_claim['n_kappa_defined']:,}",
+                f"at most {w_fam:.3f} wide, against {w_pair:.3f}",
+            ],
+        ),
+        "sf1_pfam_class_agreement_vs_identity_caption.md": (
+            vs,
+            [
+                f"the {p20_all['n_pairs']:,} Pfam",
+                f"({cp['n_cols']} aligned positions, {100 * cp['seqid_ali']:.1f}% identity)",
+                f"at most {w_pair:.3f} wide",
+                f"at most {w_fam:.3f} wide",
+                f"{c_all['n_kappa_defined']:,} pairs",
+                f"in {c_all['n_kappa_zero']:,} of them",
+            ],
+        ),
+    }
+    for name, (text, needed) in want.items():
+        missing = [x for x in needed if x not in text]
+        s1.check(not missing, f"{name} does not say {missing}: update the caption")
 
 
 def draw(table: pl.DataFrame, stem: Path) -> None:
@@ -97,12 +204,14 @@ def draw(table: pl.DataFrame, stem: Path) -> None:
     y_head = (BOTTOM_MM + block_mm + 0.8) / h_mm
 
     n_pairs = int(t.filter(pl.col("alphabet") == "protein20")["n_pairs"][0])
-    n_cys2 = int(t.filter(pl.col("alphabet") == "cys2")["n_kappa_defined"][0])
+    cys2 = t.filter(pl.col("alphabet") == "cys2").row(0, named=True)
     fig.text(
         X0_MM / W_MM,
         y_head,
-        f"Pfam-A 38.2 seed pairs, 20–30% identity, n = {n_pairs:,}\n"
-        f"cys2: the {n_cys2:,} pairs that have a cysteine",
+        f"Pfam-A 38.2 seed pairs, ≥{s1.MIN_COLS} aligned positions,\n"
+        f"20–30% identity, n = {n_pairs:,}\n"
+        f"cys2: {cys2['n_kappa_defined']:,} pairs with a cysteine; κ = 0\n"
+        f"in the {cys2['n_kappa_zero']:,} with one in one sequence only",
         ha="left",
         va="bottom",
         fontsize=6,
@@ -521,7 +630,10 @@ def draw_vs_identity(by_id: pl.DataFrame, stem: Path, pair: pl.DataFrame) -> Non
             )
         nax.set_xlim(0, 100)
         nax.set_ylim(0, 1.25 * max(n))
-        nax.set_yticks([0, 20000, 40000], labels=["0", "20k", "40k"])
+        top = 1.25 * max(n)
+        step = 20000 if top > 40000 else 10000 if top > 20000 else 5000
+        ticks = list(range(0, int(top) + 1, step))
+        nax.set_yticks(ticks, labels=[f"{v // 1000}k" if v else "0" for v in ticks])
         nax.set_ylabel("Pairs (n)")
         nax.set_xlabel("Sequence identity of the pair (%)")
         axs[k].set_xticks(nax.get_xticks(), labels=[])
@@ -550,11 +662,11 @@ def draw_vs_identity(by_id: pl.DataFrame, stem: Path, pair: pl.DataFrame) -> Non
         ),
         (
             Line2D([], [], color=HP_TINT, lw=0.7),
-            "the other 7 hydrophobic/polar (H/P) alphabets",
+            "the other 7 hydrophobic/polar (H/P) alphabets, 2 with C apart",
         ),
         (
             Line2D([], [], color=FIG1_INK["dayhoff6"], lw=1.2, marker="o", ms=2.4),
-            "dayhoff6",
+            "dayhoff6 (Dayhoff's 6 substitution groups)",
         ),
         (
             Line2D([], [], color=FIG1_INK["cys2"], lw=1.2, marker="o", ms=2.4),

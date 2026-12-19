@@ -17,7 +17,11 @@ import sys
 from pathlib import Path
 
 import matplotlib as mpl
-import matplotlib.pyplot as plt
+
+# Agg on every machine: the Mac's own backend rounds the canvas to whole pixels, which
+# saved a 183 mm figure as 182.88 mm there and 183 mm on Linux.
+mpl.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np
 import polars as pl
 from matplotlib.lines import Line2D
@@ -175,7 +179,6 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     ax_a.set_xticks([0, 25, 50, 75, 100])
     ax_a.set_xlabel("Share of Swiss-Prot residues (%)")
     fig.canvas.draw()
-    renderer = fig.canvas.get_renderer()
     mm_per_pct = COLS["a"][1] / 100
     char_mm = 5.5 / 72 * 25.4 * 0.6  # Courier New advance is 0.6 em
     out_char_mm = 5 / 72 * 25.4 * 0.6
@@ -405,7 +408,8 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     fig.text(
         x_d,
         y_src,
-        f"{src}\n20–30% identity, n = {n_pairs:,} pairs\nκ for cys2: n = {n_cys2:,} defined pairs",
+        f"{src}\n20–30% identity, ≥{MIN_COLS} aligned\npositions: n = {n_pairs:,} pairs"
+        f"\nκ for cys2: n = {n_cys2:,} pairs",
         fontsize=6,
         ha="left",
         va="bottom",
@@ -453,7 +457,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         ),
         (
             Patch(facecolor=CELL_GREY),
-            "one square per k to test, from the smaller diamond to the open circle;"
+            "one square per k to test, from the lower k of the two diamonds to the open circle;"
             "\n# k-sizes counts them (c)",
         ),
         (
@@ -484,10 +488,25 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
 
 
 def save(fig, stem: Path) -> None:
-    """pf.save at the drawn size: the style's savefig.bbox 'tight' crops the canvas,
-    so a figure laid out at 89 or 183 mm would be saved narrower."""
+    """Write stem.pdf, .svg and .png at the drawn size, the PNG with 256 colours.
+
+    Not pf.save: the style's savefig.bbox 'tight' crops the canvas (a figure laid out at
+    183 mm came out 179.7 mm), pf.save's Path.with_suffix cuts a stem at its last dot
+    ('sf1.main' and 'sf1.byid' both became 'sf1.*'), and pf.to_256_colours leaves a PNG
+    with over 3,000 colours alone, which anti-aliased lines reach without a colour bar.
+    The PNG is quantised the way the repo's pre-commit hook does it (scripts/shrink_png).
+    """
+    import shrink_png
+
+    stem = Path(stem)
+    stem.parent.mkdir(parents=True, exist_ok=True)
     with mpl.rc_context({"savefig.bbox": "standard"}):
-        pf.save(fig, stem, formats=("pdf", "svg", "png"))
+        for ext in ("pdf", "svg", "png"):
+            fig.savefig(stem.parent / f"{stem.name}.{ext}")
+    png = stem.parent / f"{stem.name}.png"
+    small = shrink_png.shrink_png_bytes(png.read_bytes())
+    if small is not None:
+        png.write_bytes(small)
 
 
 def assert_no_text_collisions(fig) -> None:
@@ -558,10 +577,19 @@ def source_classes(source: str) -> dict[str, list[str]]:
     return classes
 
 
-def updated_table():
-    """Reuse the original measurements; compute the added alphabets on the same pairs."""
-    import json
+# Residues in the QfO 2020_04 human proteome FASTA that notebook 250 indexed (notebook
+# 274, commit b42dae82): N for the k at which about 100 human proteins share a seed.
+N_HUMAN = 11_395_293
 
+
+def predicted_k100(bits_swissprot: float) -> int:
+    """Shortest k with at most 100 chance seed matches in the human proteome, predicted
+    from Swiss-Prot bits: ceil((log2 N_human - log2 100) / B) (notebook 274)."""
+    return math.ceil((math.log2(N_HUMAN) - math.log2(100)) / bits_swissprot)
+
+
+def updated_table():
+    """Reuse the 19 saved rows; compute the 5 added alphabets on the same pairs."""
     old = pl.read_csv(REPO / "tables/suppfig1_19_values.csv")
     source = (REPO / "tables/suppfig1_alphabets_source.rs").read_text()
     classes = source_classes(source)
@@ -576,7 +604,10 @@ def updated_table():
         r"pub fn to_moltype.*?match self \{(.*?)\n        \}", source, re.S
     ).group(1)
     supported = set(re.findall(r'=> "([a-z0-9_]+)"', listed))
-    assert supported == set(old["alphabet"]) | set(names)
+    check(
+        supported == set(old["alphabet"]) | set(names),
+        "the figure's alphabets differ from kmerseek's to_moltype list",
+    )
     for row in old.iter_rows(named=True):
         cl = row["classes"].split()
         check(sorted("".join(cl)) == sorted(STANDARD), f"{row['alphabet']} coverage")
@@ -593,7 +624,7 @@ def updated_table():
         PFAM_PAIRS.with_name("230_pfam_seed_pair_alignments.parquet")
     ).filter((pl.col("seqid_ali") > 0.2) & (pl.col("seqid_ali") <= 0.3))
     for name in names:
-        assert sorted("".join(classes[name])) == sorted(STANDARD)
+        check(sorted("".join(classes[name])) == sorted(STANDARD), f"{name} coverage")
         hc.TABLES[name] = hc._table(classes[name])
         hc.SIZES[name] = len(classes[name])
     stats = {name: [] for name in names + ["protein20"]}
@@ -615,6 +646,13 @@ def updated_table():
         < 1e-5,
         "protein20 kappa differs",
     )
+    check(
+        all(
+            predicted_k100(r["bits_swissprot"]) == r["k100_predicted"]
+            for r in old.iter_rows(named=True)
+        ),
+        "predicted_k100 does not reproduce the 19 saved predicted k",
+    )
     rows = old.to_dicts()
     for name in names:
         cl = classes[name]
@@ -625,6 +663,7 @@ def updated_table():
         rr = stats[name]
         n = len(rr)
         hits = sum(r["longest_run"] >= kstar for r in rr)
+        k100_pred = predicted_k100(bits)
         hits_m1 = sum(r["longest_run"] >= kstar - 1 for r in rr)
         lo, hi = wilson(hits, n)
         values = np.array([r["kappa"] for r in rr])
@@ -640,6 +679,7 @@ def updated_table():
             bits_swissprot=bits,
             kstar_exact=math.log2(total) / bits,
             kstar=kstar,
+            k100_predicted=k100_pred,
             pfam_n_pairs=n,
             pfam_n_reach_kstar=hits,
             pfam_share_reach_kstar=hits / n,

@@ -3,7 +3,8 @@
 Neither protein pair is in the Pfam seed sample: BCL2_HUMAN is in no Pfam-A 38.2 seed
 alignment, and CED9_CAEEL appears only in the BH4 seed (26 residues, below the
 50-position cut). So both full sequences are aligned to the Pfam Bcl-2 model
-(PF00452) with hmmalign, as Pfam aligns its seed members, the pair is projected with
+(PF00452) with hmmalign (Pfam's seed alignments are curated by hand, so this is an
+approximation of one, not the same procedure), the pair is projected with
 scripts/pfam_seed_pair_alignments.project_pair, and it is scored with the same
 pair_stats call and 24 alphabets as scripts/sf1_pfam_class_agreement.py.
 
@@ -55,6 +56,10 @@ def shared_insert_columns(a: str, b: str) -> int:
 
 def find_accession(hmm: Path) -> str:
     """The versioned accession of FAMILY in an uncompressed Pfam-A.hmm."""
+    if not hmm.exists():
+        raise SystemExit(f"STOP: {hmm} does not exist")
+    if hmm.read_bytes()[:2] == b"\x1f\x8b":
+        raise SystemExit(f"STOP: {hmm} is gzipped; gunzip it first (hmmfetch needs it)")
     with open(hmm) as fh:
         for line in fh:
             if line.startswith("ACC") and line.split()[1].startswith(FAMILY + "."):
@@ -66,7 +71,10 @@ def find_accession(hmm: Path) -> str:
 
 def run(cmd: list[str]) -> str:
     """Run a HMMER command; on failure stop with its own error message."""
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True)
+    except FileNotFoundError:
+        raise SystemExit(f"STOP: {cmd[0]} not found; pass --hmmer-bin") from None
     if r.returncode != 0:
         raise SystemExit(f"STOP: {' '.join(cmd)} failed ({r.returncode}):\n{r.stderr}")
     return r.stdout
@@ -84,7 +92,6 @@ def main() -> None:
         acc = find_accession(Path(a.hmm))
         run([str(b / "hmmfetch"), "-o", str(model), a.hmm, acc])
         sto = run([str(b / "hmmalign"), "--trim", str(model), str(FASTA)])
-    ALN.write_text(sto)
     seqs = read_stockholm(sto)
     sf1.check(set(seqs) == {"CED9_CAEEL", "BCL2_HUMAN"}, f"names {sorted(seqs)}")
     shared = shared_insert_columns(seqs["CED9_CAEEL"], seqs["BCL2_HUMAN"])
@@ -96,6 +103,8 @@ def main() -> None:
         min(r["n_cols"] for r in rows) >= sf1.MIN_COLS,
         f"fewer than {sf1.MIN_COLS} aligned positions, below the Pfam pairs' filter",
     )
+    # every check has passed: write the alignment and the table
+    ALN.write_text(sto)
     out = pl.DataFrame(
         [
             dict(

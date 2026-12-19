@@ -21,7 +21,16 @@ families (cluster_bootstrap_mean_ci, kappa_family_lo/hi), which is wider.
 Observed and chance agreement are averaged over the same pairs as kappa: the pairs where
 kappa is defined (chance < 1). Only cys2 has many pairs without a cysteine, where
 chance is 1 and kappa is undefined; n_pairs counts all pairs, n_kappa_defined the ones
-averaged.
+averaged. The kappa column is the mean of each pair's kappa, which is not the kappa of
+the mean observed and mean chance shares. The two agree within 0.004 for every alphabet
+but cys2: a cys2 pair with a cysteine in one sequence only has observed = chance, so
+kappa exactly 0 (n_kappa_zero), and pulls the mean down. kappa_nonzero is the mean over
+the other pairs; for cys2 those are the pairs where both sequences have a cysteine.
+
+Known limit, kept as notebook 230 has it: scripts/pfam_seed_pair_alignments.py scores a
+column where both seed rows hold a lowercase insert residue as aligned. 305 of the
+37,085 pairs at 20-30% identity have such columns; leaving them out moves mean kappa by
+less than 0.0001 for every alphabet (measured in the second code review, 2026-12-19).
 
 Three steps:
 
@@ -29,12 +38,19 @@ Three steps:
     python scripts/sf1_pfam_class_agreement.py pairs \
         --pairs 230_pfam_seed_pair_alignments.parquet --out sf1_pfam_pair_class_agreement.parquet
     # 2. tables: the 20-30% identity claim, by identity, and the entropy comparison
-    python scripts/sf1_pfam_class_agreement.py summarise --per-pair sf1_pfam_pair_class_agreement.parquet
+    python scripts/sf1_pfam_class_agreement.py summarise --per-pair sf1_pfam_pair_class_agreement.parquet \
+        --check-19 230_pfam_seed_pair_class_agreement.parquet
     # 3. the figure, from the table written in step 2
     python scripts/sf1_pfam_class_agreement.py figure
 
 The pairs parquet is made by scripts/pfam_seed_pair_alignments.py from Pfam-A 38.2
 Pfam-A.seed.gz (up to 6 random pairs per family, random seed 0).
+
+The committed tables come from Sherlock job 56446214 (2026-12-18), run with an earlier
+version of this script; its per-pair parquet is 70.7 MB, sha256
+cb424180a07d565ed344e01ac9ec037d4c0679ea6727276058bfc26bc0cdde64. `pairs` at
+this version gives identical rows on the first 2,000 pairs, and `summarise` at this
+version rebuilds all three tables byte for byte from that parquet.
 """
 
 from __future__ import annotations
@@ -64,6 +80,7 @@ SFIG1_F_STEM = REPO / "figures/suppfig1_24_alphabets_f"
 STANDARD = "ACDEFGHIKLMNPQRSTVWY"
 MIN_COLS = 50  # aligned standard-residue positions, as in plot_suppfig1_24.py
 ID_LO, ID_HI = 0.2, 0.3  # identity > 20% and <= 30%
+EXPECTED_KEPT = 148_482  # pairs with >= 50 positions in the Pfam-A 38.2 sample (seed 0)
 TOL = 1e-5  # suppfig1_19_values.csv keeps 5 decimals, so its kappa values differ by up to 5e-6
 ID_EDGES = [i / 10 for i in range(11)]  # 10-point identity bins, right-closed
 REF_K = 7  # protein20 seed length used as the reference in the entropy table
@@ -148,6 +165,8 @@ def cmd_pairs(a: argparse.Namespace) -> None:
     pairs = pl.read_parquet(a.pairs).with_row_index("pair_id")
     if a.limit:
         pairs = pairs.head(a.limit)
+    # read every column the output needs before scoring, so a missing one fails now
+    meta = pairs.select("pair_id", "family", "query", "target", "seqid_ali")
     rows = list(pairs.select("pair_id", "qaln", "taln").iter_rows())
     chunks = [rows[i : i + 500] for i in range(0, len(rows), 500)]
     print(
@@ -173,7 +192,6 @@ def cmd_pairs(a: argparse.Namespace) -> None:
         },
         orient="row",
     )
-    meta = pairs.select("pair_id", "family", "query", "target", "seqid_ali")
     out = meta.join(stats, on="pair_id", how="inner").sort("pair_id", "alphabet")
     check(out["alphabet"].n_unique() == 24, "not all 24 alphabets scored")
     out.write_parquet(a.out)
@@ -186,9 +204,10 @@ def cmd_pairs(a: argparse.Namespace) -> None:
 def summarise_group(g: pl.DataFrame) -> dict:
     """Means over the pairs where kappa is defined, with bootstrap 95% intervals.
 
-    Observed, chance and kappa use the same pairs, so the three marks of a row agree
-    with each other (kappa = (observed - chance) / (1 - chance) pair by pair). Intervals
-    resample pairs (500, seed 0); kappa also gets one resampling whole Pfam families.
+    Observed, chance and kappa use the same pairs. kappa is the mean of each pair's
+    kappa, not (mean observed - mean chance) / (1 - mean chance); see the module
+    docstring for why the two differ for cys2. Intervals resample pairs (500, seed 0);
+    kappa also gets one resampling whole Pfam families.
     """
     d = g.filter(pl.col("kappa").is_not_null() & pl.col("kappa").is_not_nan())
     obs, ol, oh = hc.bootstrap_mean_ci(d["observed_agreement"].to_numpy())
@@ -210,6 +229,8 @@ def summarise_group(g: pl.DataFrame) -> dict:
         kappa_hi=kh,
         kappa_family_lo=fl,
         kappa_family_hi=fh,
+        n_kappa_zero=int((kap == 0).sum()),
+        kappa_nonzero=float(kap[kap != 0].mean()) if (kap != 0).any() else math.nan,
     )
 
 
@@ -238,11 +259,14 @@ def entropy_table(values: pl.DataFrame) -> pl.DataFrame:
         .alias("kstar_sum_squares"),
         (log2_n / pl.col("bits_shannon")).ceil().cast(pl.Int64).alias("kstar_shannon"),
         # k carrying as many bits as protein20 at k = 7
+        # round first: 7 * b / b can come out 7.000000000000001, and ceil would give 8
         (REF_K * ref["bits_sum_squares"] / pl.col("bits_sum_squares"))
+        .round(9)
         .ceil()
         .cast(pl.Int64)
         .alias("k_same_bits_as_protein20_k7_sum_squares"),
         (REF_K * ref["bits_shannon"] / pl.col("bits_shannon"))
+        .round(9)
         .ceil()
         .cast(pl.Int64)
         .alias("k_same_bits_as_protein20_k7_shannon"),
@@ -352,6 +376,25 @@ def cmd_summarise(a: argparse.Namespace) -> None:
             )
         )
     check(cmp.height == 24, f"{cmp.height} alphabets matched the saved table, not 24")
+    compared = [
+        "n_pairs",
+        "pfam_n_pairs",
+        "n_kappa_defined",
+        "pfam_n_kappa",
+        "n_reach_kstar",
+        "pfam_n_reach_kstar",
+        "d_kappa",
+        "d_lo",
+        "d_hi",
+    ]
+    # a missing or NaN value must not count as a match (polars all() and max() skip them)
+    check(
+        cmp.select(compared).null_count().sum_horizontal().item() == 0
+        and not cmp.select(pl.col("d_kappa", "d_lo", "d_hi").is_nan().any())
+        .sum_horizontal()
+        .item(),
+        "a value is missing or NaN in the comparison with suppfig1_24_values.csv",
+    )
     check(
         (cmp["n_pairs"] == cmp["pfam_n_pairs"]).all()
         and (cmp["n_kappa_defined"] == cmp["pfam_n_kappa"]).all()
@@ -362,9 +405,12 @@ def cmd_summarise(a: argparse.Namespace) -> None:
         pl.max_horizontal(pl.col("d_kappa", "d_lo", "d_hi").abs()).max()
     ).item()
     check(worst <= TOL, f"kappa or its interval differs by {worst:.2g} > {TOL}")
-    out_dir = Path(a.tables_dir)
-    table.write_csv(out_dir / TABLE.name)
-    print(f"wrote {out_dir / TABLE.name}")
+    n_kept = kept["pair_id"].n_unique()
+    check(
+        n_kept == EXPECTED_KEPT,
+        f"{n_kept:,} pairs with >= {MIN_COLS} positions, expected {EXPECTED_KEPT:,} "
+        "(the whole Pfam-A 38.2 sample); a subset must not replace the tables",
+    )
 
     # Every identity level, 10-point bins, plus all pairs together.
     binned = kept.with_columns(
@@ -387,6 +433,10 @@ def cmd_summarise(a: argparse.Namespace) -> None:
     by_id = pl.DataFrame(rows).join(
         mean_identity_by_bin(kept), on="identity_bin", how="left"
     )
+    check(
+        by_id.height == 11 * 24 and by_id["identity_bin"].n_unique() == 11,
+        f"expected 10 identity bins + all for 24 alphabets, got {by_id.height} rows",
+    )
     check(by_id["mean_identity"].null_count() == 0, "a bin has no mean identity")
     claim_rows = by_id.filter(pl.col("identity_bin") == "(0.2, 0.3]").drop(
         "identity_bin", "mean_identity"
@@ -397,12 +447,14 @@ def cmd_summarise(a: argparse.Namespace) -> None:
         ),
         "the >20-30% bin differs from the claim table",
     )
-    by_id.write_csv(out_dir / TABLE_BY_IDENTITY.name)
-    print(f"wrote {out_dir / TABLE_BY_IDENTITY.name}")
-
     ent = entropy_table(values)
-    ent.write_csv(out_dir / TABLE_ENTROPY.name)
-    print(f"wrote {out_dir / TABLE_ENTROPY.name}")
+
+    # every check has passed: write the three tables together
+    out_dir = Path(a.tables_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for t, path in [(table, TABLE), (by_id, TABLE_BY_IDENTITY), (ent, TABLE_ENTROPY)]:
+        t.write_csv(out_dir / path.name)
+        print(f"wrote {out_dir / path.name}")
 
 
 def cross_check_19(per: pl.DataFrame, path: Path) -> None:
@@ -449,13 +501,22 @@ def cmd_figure(a: argparse.Namespace) -> None:
     sys.path.insert(0, str(REPO / "scripts"))
     import sf1_pfam_class_agreement_figure as fig
 
+    # read and check every input before the first figure is written
+    pair_path = Path(a.ced9_bcl2)
+    check(pair_path.exists(), f"{pair_path} missing: run sf1_ced9_bcl2_pfam_pair.py")
     main = pl.read_csv(a.table)
-    fig.draw(main, Path(a.stem))
     by_id = pl.read_csv(a.table_by_identity)
-    fig.draw_by_identity(by_id, main, Path(a.stem_by_identity))
-    pair = Path(a.ced9_bcl2)
-    check(pair.exists(), f"{pair} missing: run scripts/sf1_ced9_bcl2_pfam_pair.py")
-    fig.draw_vs_identity(by_id, Path(a.stem_vs_identity), pl.read_csv(pair))
+    pair = pl.read_csv(pair_path)
+    fig.check_inputs(main, by_id, pair)
+    fig.check_captions(main, by_id, pair)
+    # The other two figures go next to --stem unless named: a trial with a scratch
+    # --stem must not redraw the committed figures from the trial's tables.
+    stem = Path(a.stem)
+    by_id_stem = Path(a.stem_by_identity or stem.parent / SFIG1_F_STEM.name)
+    vs_stem = Path(a.stem_vs_identity or stem.parent / (FIG_STEM.name + "_vs_identity"))
+    fig.draw(main, stem)
+    fig.draw_by_identity(by_id, main, by_id_stem)
+    fig.draw_vs_identity(by_id, vs_stem, pair)
 
 
 def main() -> None:
@@ -476,8 +537,9 @@ def main() -> None:
     f.add_argument("--table", default=str(TABLE))
     f.add_argument("--stem", default=str(FIG_STEM))
     f.add_argument("--table-by-identity", default=str(TABLE_BY_IDENTITY))
-    f.add_argument("--stem-by-identity", default=str(SFIG1_F_STEM))
-    f.add_argument("--stem-vs-identity", default=str(FIG_STEM) + "_vs_identity")
+    # default: next to --stem, so figures/ when --stem is not given
+    f.add_argument("--stem-by-identity", default="")
+    f.add_argument("--stem-vs-identity", default="")
     f.add_argument(
         "--ced9-bcl2", default=str(REPO / "tables/sf1_ced9_bcl2_pfam_pair.csv")
     )
