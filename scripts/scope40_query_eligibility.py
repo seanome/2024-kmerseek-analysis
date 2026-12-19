@@ -26,7 +26,6 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import polars as pl
 from matplotlib.lines import Line2D
-from matplotlib.patches import FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "notebooks"))
@@ -53,7 +52,7 @@ CLASS_NAMES = {
     "c": "Alpha and beta proteins (a/b)",
     "d": "Alpha and beta proteins (a+b)",
     "e": "Multi-domain proteins (alpha and beta)",
-    "f": "Membrane and cell surface proteins",
+    "f": "Membrane and cell surface proteins and peptides",
     "g": "Small proteins",
 }
 
@@ -123,9 +122,8 @@ def main():
     ex = d.filter(pl.col("domain_id") == QUERY).row(0, named=True)
     n_fam, n_sf_other, n_fold_other = ex["famn"], ex["sfn"] - ex["famn"], ex["foldn"] - ex["sfn"]
     n_fold = ex["foldn"] + 1
-    n_class_a = int(d.filter(pl.col("scop_class") == "a").height)
-    n_other_fold_in_a = n_class_a - n_fold
-    n_other_class = n - n_class_a
+    n_auto_q = int(q.filter(pl.col("scop_id").str.ends_with(".0")).height)
+    assert n_auto_q == 2157, n_auto_q
     assert (n_fam, n_sf_other, n_fold_other) == (4, 52, 5), (n_fam, n_sf_other, n_fold_other)
 
     # ---- counts table --------------------------------------------------------------
@@ -181,56 +179,76 @@ def main():
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(1 / W, 1 - 10.5 / H), ncol=5,
                frameon=False, handletextpad=0.2, columnspacing=1.2, fontsize=6)
 
-    # ---- panel a: nested levels, one real query -------------------------------------
-    heading(2, 20.5, "a", f"The levels of SCOPe, and what counts as a match for one query, {QUERY}")
+    # ---- panel a: the SCOPe levels, with the lineage of one real query --------------
+    heading(2, 20.5, "a", f"The levels of SCOPe 2.08, with the lineage of one query, {QUERY}")
     ax = axes_mm(2, 22, 112, 71)
     ax.set_xlim(0, 112)
     ax.set_ylim(0, 71)
     ax.axis("off")
+    grey_text = "#555555"
+    ax.text(0, 70.5, "Level", fontsize=6, fontweight="bold", va="top")
+    ax.text(0, 67.6, "and its use in the benchmark", fontsize=5.3, va="top", color=grey_text)
+    ax.text(26, 70.5, f"Bold: the lineage of {QUERY}. Regular: some other members.", fontsize=5.6, va="top")
 
-    def box(x0, y0, x1, y1, label, edge=INK, ls="-", lw=0.6):
-        ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle="round,pad=0,rounding_size=1.2",
-                                    fc="none", ec=edge, ls=ls, lw=lw))
-        ax.text(x0 + 1.2, y1 - 1.0, label, fontsize=6, va="top", ha="left")
+    # (level, benchmark use: (marker, colour, text), nodes: [(label, x, on lineage)])
+    levels = [
+        ("Root", ("o", FALSE, f"{fmt(n - n_fold)} false matches (other folds)"),
+         [("SCOPe 2.08", 60, True)]),
+        ("Class", (None, None, "not used"),
+         [("a\nAll alpha proteins", 38, True), ("b\nAll beta proteins", 60, False),
+          ("c to l\n10 more classes", 82, False)]),
+        ("Fold", ("o", FOLD, f"{n_fold_other} fold matches"),
+         [("a.1\nGlobin-like", 34, True), ("a.2\nLong alpha-hairpin", 56, False),
+          ("288 more folds\nin class a", 80, False)]),
+        ("Superfamily", ("o", SUPERFAMILY, f"{n_sf_other} superfamily matches"),
+         [("a.1.1\nGlobin-like", 38, True), ("a.1.2\nalpha-helical ferredoxin", 68, False)]),
+        ("Family", ("o", FAMILY, f"{n_fam} family matches"),
+         [("a.1.1.1\nTruncated hemoglobin", 36, True), ("a.1.1.2\nGlobins", 60, False),
+          ("a.1.1.0\nautomated matches *", 82, False)]),
+        ("Protein", (None, None, "not used"),
+         [("Protozoan/bacterial\nhemoglobin", 37, True), ("automated\nmatches *", 64, False)]),
+        ("Species", (None, None, "not used"),
+         [("Paramecium caudatum\n(ciliate)", 37, True), ("M. tuberculosis,\nHbN", 62, False),
+          ("4 more\nspecies", 82, False)]),
+        ("Domain", ("*", INK, "the query"),
+         [(f"{QUERY}", 37, True), ("d1uvya_, not in\nthe 40% set", 62, False)]),
+    ]
+    row_y = [61.5 - 7.4 * i for i in range(len(levels))]
+    half = 2.4  # half the height of a two-line label, mm
+    for i, (name, (mk, col, use), nodes) in enumerate(levels):
+        y = row_y[i]
+        ax.text(0, y + 1.3, name, fontsize=6, fontweight="bold", va="center")
+        if mk == "o":
+            ax.plot([0.9], [y - 1.6], ls="", marker="o", ms=3.4, mfc=col, mec="none")
+            ax.text(2.4, y - 1.6, use, fontsize=5.2, va="center")
+        elif mk == "*":
+            ax.plot([0.9], [y - 1.6], ls="", marker="*", ms=5, mfc=col, mec=col)
+            ax.text(2.4, y - 1.6, use, fontsize=5.2, va="center")
+        else:
+            ax.text(0, y - 1.6, use, fontsize=5.2, va="center", color=grey_text)
+        for label, x, lineage in nodes:
+            ax.text(x, y, label, fontsize=5.4, ha="center", va="center", linespacing=1.05,
+                    fontweight="bold" if lineage else "normal", color=INK if lineage else grey_text)
+        if name == "Domain":
+            ax.plot([30.2], [y], ls="", marker="*", ms=6, mfc=INK, mec=INK)
+        if i + 1 < len(levels):
+            px = next(x for _, x, lin in nodes if lin)
+            for _, cx, _ in levels[i + 1][2]:
+                ax.plot([px, cx], [y - half, row_y[i + 1] + half], color=MID, lw=0.5)
 
-    def dots(xs, ys, colour, size=3.4):
-        ax.plot(xs, ys, ls="", marker="o", ms=size, mfc=colour, mec="none")
+    # bands: which levels mean a shared ancestor (SCOPe 2.08 help page)
+    def bracket(y_top, y_bot, text):
+        x = 99.5
+        ax.plot([x, x + 1.2, x + 1.2, x], [y_top, y_top, y_bot, y_bot], color=INK, lw=0.6)
+        ax.text(x + 2.2, (y_top + y_bot) / 2, text, fontsize=5.1, va="center", linespacing=1.1)
 
-    small = dict(fontsize=5.3, va="top", ha="left", linespacing=1.15)
-    box(0.5, 0.5, 111.5, 70.5, f"All {fmt(n)} domains in SCOPe 2.08, 40% identity set")
-    box(3, 13, 109, 66.5, f"Class a: All alpha proteins ({fmt(n_class_a)} domains). "
-        "The benchmark does not use class.", edge=MID, ls=(0, (3, 2)))
-    box(6, 15.5, 90, 62.5, f"Fold a.1: Globin-like ({n_fold} domains)")
-    box(9, 29, 87.5, 58, f"Superfamily a.1.1: Globin-like ({ex['sfn'] + 1} domains)")
-    box(11.5, 31, 44, 53.5, f"Family a.1.1.1: Truncated\nhemoglobin ({ex['famn'] + 1} domains)")
-    box(9, 17.5, 87.5, 27, f"Superfamily a.1.2: alpha-helical ferredoxin ({n_fold_other} domains)")
-
-    # family: the query and its 4 partners
-    ax.plot([15], [44], ls="", marker="*", ms=7, mfc=INK, mec=INK)
-    dots([21, 24, 27, 30], [44] * 4, FAMILY)
-    ax.text(13, 40.5, f"query {QUERY}: Paramecium\nhemoglobin. 4 family matches,\n"
-            "e.g. d2gkma_ (M. tuberculosis HbN)", **small)
-    # superfamily, other families: 52 domains, 13 x 4
-    xs = [48 + 3 * (i % 13) for i in range(n_sf_other)]
-    ys = [52 - 3 * (i // 13) for i in range(n_sf_other)]
-    dots(xs, ys, SUPERFAMILY)
-    ax.text(47, 40, f"{n_sf_other} superfamily matches in 4 other\nfamilies, e.g. d1naza_ sperm whale\n"
-            "myoglobin (a.1.1.2 Globins)", **small)
-    # fold, other superfamily: 5 domains
-    dots([12.5 + 3 * i for i in range(n_fold_other)], [21] * n_fold_other, FOLD)
-    ax.text(28.5, 22.3, f"{n_fold_other} fold matches, e.g. d1kf6b1 E. coli fumarate reductase (a.1.2.1)",
-            **small)
-    # other folds in class a
-    ox = [94, 98, 102, 106] * 3
-    oy = [56] * 4 + [52] * 4 + [48] * 4
-    dots(ox, oy, FALSE)
-    ax.text(100, 44, f"{fmt(n_other_fold_in_a)} in\nother alpha\nfolds", fontsize=5.3, va="top", ha="center")
-    # other classes
-    dots([5 + 4 * i for i in range(10)], [7.5] * 10, FALSE)
-    ax.text(45, 8.8, f"{fmt(n_other_class)} in other classes, e.g. d2vb1a_ chicken lysozyme\n"
-            "(class d, fold d.2 Lysozyme-like)", **small)
-    ax.text(109, 2.0, f"false matches for {QUERY}: {fmt(n_other_fold_in_a)} + {fmt(n_other_class)} = "
-            f"{fmt(n - n_fold)}", fontsize=5.3, ha="right", va="bottom")
+    bracket(row_y[1] + 2.5, row_y[2] - 2.5, "Grouped by\nstructure only;\nno shared\nancestor implied")
+    bracket(row_y[3] + 2.5, row_y[6] - 2.5, "Grouped by\nevidence of a\ncommon\nancestor\n(evolution)")
+    ax.text(0, 0.3,
+            f"* SCOPe: \"automated matches\" are not true families or proteins. The benchmark still "
+            f"counts family codes ending in .0 as families:\n{fmt(n_auto_q)} of the {fmt(nq)} queries are in one. "
+            "Level definitions: SCOPe 2.08 help page, scop.berkeley.edu/help/ver=2.08.",
+            fontsize=5.0, va="bottom", color="#444444", linespacing=1.15)
 
     # ---- panel a, right: the three checks and how hits are counted -----------------
     ax2 = axes_mm(119, 22, 62, 71)

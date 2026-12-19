@@ -74,27 +74,38 @@ By SCOPe class:
 | c Alpha and beta proteins (a/b) | 1,635 | 4,463 | 37% |
 | d Alpha and beta proteins (a+b) | 1,109 | 3,653 | 30% |
 | e Multi-domain proteins (alpha and beta) | 0 | 304 | 0% |
-| f Membrane and cell surface proteins | 69 | 332 | 21% |
+| f Membrane and cell surface proteins and peptides | 69 | 332 | 21% |
 | g Small proteins | 158 | 722 | 22% |
 
 Class e has no queries: each of its 74 folds has one superfamily, so check 3 always fails.
 
-## The worked example
+## The SCOPe levels and the worked example
 
-Query `d1dlwa_`, Paramecium caudatum hemoglobin. Names are from scop.berkeley.edu, SCOPe
-2.08:
+Panel a draws the SCOPe 2.08 levels as a tree, filled with the real lineage of the query
+`d1dlwa_` and some other members at each level. Names are from scop.berkeley.edu, SCOPe
+2.08 (pages and the `api/v1/releases/2.08` API, read 2026-12-19).
 
-| Level | Code | Name | Other domains at this level only |
-|---|---|---|---:|
-| Class | a | All alpha proteins | not used |
-| Fold | a.1 | Globin-like | 5 (superfamily a.1.2, alpha-helical ferredoxin) |
-| Superfamily | a.1.1 | Globin-like | 52 (families a.1.1.0, a.1.1.2 Globins, a.1.1.3, a.1.1.4) |
-| Family | a.1.1.1 | Truncated hemoglobin | 4 |
-| Other folds | | | 15,115 false matches |
+| Level | Lineage of `d1dlwa_` | Other members drawn | Used by the benchmark |
+|---|---|---|---|
+| Root | SCOPe 2.08 | | everything outside fold a.1: 15,115 false matches |
+| Class | a All alpha proteins | b All beta proteins; c to l, 10 more classes | not used |
+| Fold | a.1 Globin-like | a.2 Long alpha-hairpin; 288 more of class a's 290 folds | 5 fold matches |
+| Superfamily | a.1.1 Globin-like | a.1.2 alpha-helical ferredoxin | 52 superfamily matches |
+| Family | a.1.1.1 Truncated hemoglobin | a.1.1.2 Globins; a.1.1.0 automated matches | 4 family matches |
+| Protein | Protozoan/bacterial hemoglobin | automated matches | not used |
+| Species | Ciliate (Paramecium caudatum) | Mycobacterium tuberculosis, HbN; 4 more species | not used |
+| Domain | d1dlwa_ (the query) | d1uvya_, same species, not in the 40% set | the query |
 
-Named examples: family match `d2gkma_` (M. tuberculosis HbN), superfamily match `d1naza_`
-(sperm whale myoglobin, a.1.1.2), fold match `d1kf6b1` (E. coli fumarate reductase,
-a.1.2.1), false match `d2vb1a_` (chicken lysozyme, fold d.2 Lysozyme-like).
+The 52 superfamily matches sit in four other families: a.1.1.0, a.1.1.2 Globins,
+a.1.1.3 Phycocyanin-like phycobilisome proteins and a.1.1.4 Nerve tissue mini-hemoglobin.
+The 5 fold matches are the 5 domains of superfamily a.1.2.
+
+What the levels mean, from the SCOPe 2.08 help page
+(https://scop.berkeley.edu/help/ver=2.08#hierarchy): a superfamily groups families
+"inferred to be from a common evolutionary ancestor"; levels above superfamily (fold and
+class) group by structure and "do not imply homology". So the benchmark's family and
+superfamily matches are relatives by evidence of ancestry, while a fold match shares only
+the shape.
 
 ## The 24 queries missing from `foldseek.rocx`
 
@@ -114,11 +125,11 @@ Removing those 49 domains and applying the rule again gives exactly the 5,713 na
 `foldseek.rocx`. The same is true of `mmseqs.rocx`, `3Di_exact.rocx` and
 `3Di_sensitive.rocx` (5,713 rows each). TEA's `tea_all.rocx` and `eba.rocx` have all 5,737.
 
-## Two things the code does that the figure does not show
+## Two things the code does that the figure shows only in a footnote, or not at all
 
-- SCOPe's "automated matches" groups (codes ending in `.0`, such as a.1.1.0) are not true
-  families, SCOPe says, but both scripts treat them as families. 2,157 of the 5,737 queries
-  sit in one.
+- SCOPe's help page says its "automated matches" groups (codes ending in `.0`, such as
+  a.1.1.0) "are not true families or proteins", but both scripts treat them as families.
+  2,157 of the 5,737 queries sit in one. Panel a marks these groups with an asterisk.
 - In `bench.noselfhit.awk` lines 26-27, the superfamily and fold shares divide by one more
   than the number of matches that exist: `sfamCnt - (famCnt - 1)` and
   `foldCnt - (sfamCnt - 1)`. For `d3ctaa2` (b.43.5.2: family of 2, superfamily of 6, so
