@@ -102,3 +102,19 @@ RC1, so the indexes and KA fits are reused after a parity check (step 1 below).
 ## Changes after this commit
 
 (none yet)
+
+### 2026-12-19: seeds 2 and 3, and the 8 robustness settings, are run
+
+Reason: measured cost from the gate-2 pilot (`parity-pilot.md`). The release search with the streaming
+reducer takes about 12 s per 200 queries for hp_lehninger2.k15.c2 on 8 threads, so a full query set of
+22 settings costs tens of CPU-hours, not the 246 CPU-hours estimated from RC1 accounting. Decision
+(coordinator, at Olga's request):
+
+- Seeds 2 and 3: dipeptide shuffles made with the same script, input, flags and Python as seed 1
+  (`jobs/make_shuffles.sbatch`; seed 1 is remade first, and its md5 must equal the existing file's),
+  searched with the 22 primary settings. Ratios then pool three seeds as in the formula above.
+- The 8 robustness settings run on seeds 1–3 and on the real queries. They are reported apart from the
+  primary 22 and never averaged with them.
+
+The seed-1 primary searches already running are not repeated; the new tasks run as a second Nextflow
+run (`tasks_extra.tsv`, launch dir `runs-extra`).
