@@ -30,6 +30,8 @@ params.pfam_hmm        = null   // Pfam 33.1 Pfam-A.hmm.gz
 params.outdir          = null
 params.index_cache     = null   // storeDir for kmerseek indexes, shared by the pilot and the full run
 params.hmm_cache       = null
+params.pilot_measured = "${moduleDir}/assets/pilot_search_measured.csv"
+params.score_batch_rows = 10000000
 params.query_chunk_size = 2000  // the dark-set run's, so its measured search times carry over
 params.read_test_half  = false  // true only for the full run (Stop 3)
 params.only_alphabets  = ''     // comma list, for a smaller pilot; empty = every row of settings.tsv
@@ -45,7 +47,18 @@ params.reference_tag   = 'sprot2019_08'
 // running hmmscanSearch again. Unset: hmmscan runs, as before.
 params.hmmscan_dir     = null
 
-params.kmerseek_image = 'docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb'  // 0.4.0-rc5
+// kmerseek 0.6.0-rc1-py: seanome/kmerseek PR 178 (7fc7174) built with
+// nextflow-runs/qfo-pfam-region-benchmark/Dockerfile, so it has python3, polars and zstd like
+// the 0.5.0 image. The 0.4.0-rc5 image
+// the first runs used was docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb;
+// to rerun with it, pass that as --kmerseek_image and --pr_same_from ''.
+params.kmerseek_image = 'docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2'  // 0.6.0-rc1-py
+// How kmerseek counts Pr(same), the chance two positions fall in the same class, for its
+// E-values (kmerseek 0.6.0's --pr-same-from; region-length-scaled is its default). Passed to
+// index and search, and written into every index name, so an index built by an older kmerseek
+// (which stores no rule and is searched as `region`) is never taken from the cache. '' passes
+// no flag and leaves it out of the name: only for images before 0.6.0, which lack the flag.
+params.pr_same_from = 'region-length-scaled'
 HMMER  = 'quay.io/biocontainers/hmmer@sha256:7a2b317b8d2fd3650b4924a8482cddeb940d4a0746c6a1501ff03ac1b7439e0c'
 MMSEQS = 'quay.io/biocontainers/mmseqs2@sha256:3503bfe576d560e550df2872af86a1ad1bcc1c06cfb7caadd3e7a95649f5f0ef'
 
@@ -113,12 +126,12 @@ def memoryLadder(double firstGb, int attempt) {
 // longest run time of a 2_000-query chunk, from the work dirs of ladder-0.4 and
 // ladder-0.4-midi at scaled 1, read 2026-10-12).
 INDEX_MEASURED = [:]
-file("${projectDir}/assets/kmerseek_index_memory_measured.tsv").readLines().drop(1).each { l ->
+file("${moduleDir}/assets/kmerseek_index_memory_measured.tsv").readLines().drop(1).each { l ->
     def c = l.split('\t'); def key = "${c[0]}|${c[1]}|${c[2]}".toString()
     INDEX_MEASURED[key] = Math.max((INDEX_MEASURED[key] ?: 0) as double, c[3] as double)
 }
 SEARCH_MEASURED = [:]
-file("${projectDir}/assets/darkset_search_measured_s1.csv").readLines().drop(1).each { l ->
+file("${moduleDir}/assets/darkset_search_measured_s1.csv").readLines().drop(1).each { l ->
     def c = l.split(','); SEARCH_MEASURED["${c[0]}|${c[1]}".toString()] = [gb: c[6] as double, h: c[5] as double]
 }
 
@@ -127,7 +140,7 @@ file("${projectDir}/assets/darkset_search_measured_s1.csv").readLines().drop(1).
 // kept per alphabet|k as the largest over clades. Mostly each alphabet's lowest k, at
 // 250-500 GB.
 SEARCH_KILLED = [:]
-file("${projectDir}/assets/kmerseek_search_memory_measured.tsv").readLines().drop(1).each { l ->
+file("${moduleDir}/assets/kmerseek_search_memory_measured.tsv").readLines().drop(1).each { l ->
     def c = l.split('\t')
     def m = (c[0] =~ /^minus_[A-Za-z]+\.(\w+)\.k(\d+)\.lc\w+$/)
     if (m.matches()) {
@@ -170,7 +183,7 @@ def spectrumLoad(Path index_dir) {
 // queries. Memory is not scaled by queries: at hp_pbotc_1st_ed2 k29 the peak went from
 // 12.9 GB with 4 queries (smoke) to 18.6 GB with 440 (pilot), so the index dominates.
 PILOT_MEASURED = [:]
-file("${projectDir}/assets/pilot_search_measured.csv").readLines().drop(1).each { l ->
+file(params.pilot_measured).readLines().drop(1).each { l ->
     def c = l.split(',')
     PILOT_MEASURED["${c[0]}|${c[1]}|${c[2]}".toString()] = [gb: c[3] as double, min: c[4] as double, queries: c[5] as double]
 }
@@ -198,6 +211,13 @@ def searchHours(String alphabet, int ksize, String arm, int attempt) {
     "${Math.min(first * (1 << (attempt - 1)), 24)}h".toString()
 }
 
+// The --pr-same-from flag, and the index-name segment that says which rule an index holds.
+def prSameFlag() { params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : '' }
+def indexName(alphabet, ksize) {
+    def rule = params.pr_same_from ? ".pr-same-from-${params.pr_same_from}" : ''
+    "${params.reference_tag}.${alphabet}.k${ksize}${rule}.kmerseek.rocksdb"
+}
+
 // splitFasta numbers its chunk files from 1 in file order: chunk.<n>.<ext>.
 def chunkNumber(f) {
     def m = (f.name =~ /^chunk\.(\d+)(\..*)?$/)
@@ -218,10 +238,10 @@ process kmerseekIndex {
     path reference
 
     output:
-    tuple val(alphabet), val(ksize), val(copt), path("${params.reference_tag}.${alphabet}.k${ksize}.kmerseek.rocksdb")
+    tuple val(alphabet), val(ksize), val(copt), path("${indexName(alphabet, ksize)}")
 
     script:
-    def idx = "${params.reference_tag}.${alphabet}.k${ksize}.kmerseek.rocksdb"
+    def idx = indexName(alphabet, ksize)
     def xd  = xdropFor(copt)
     def nq  = kaQueriesFor(alphabet, ksize as int)
     """
@@ -229,7 +249,7 @@ process kmerseekIndex {
     stamp() { while IFS= read -r line; do printf '%(%Y-%m-%dT%H:%M:%S)T %s\\n' -1 "\$line"; done; }
     echo start | stamp | tee index.log
     kmerseek index --alphabet ${alphabet} --ksize ${ksize} --scaled 1 \\
-        --input ${reference} --output ${idx} \\
+        --input ${reference} --output ${idx} ${prSameFlag()} \\
         --extend-mismatch-penalty ${copt} --extend-xdrop ${xd} \\
         --ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${copt}.csv \\
         --kmer-stats-out ${idx}/spectrum.csv.gz 2>&1 | stamp | tee -a index.log
@@ -240,7 +260,7 @@ process kmerseekIndex {
     """
 
     stub:
-    def idx = "${params.reference_tag}.${alphabet}.k${ksize}.kmerseek.rocksdb"
+    def idx = indexName(alphabet, ksize)
     """
     mkdir -p ${idx}
     printf 'moltype,ksize,occurrences,n_kmers\\n${alphabet},${ksize},1,10\\n' | gzip -c > ${idx}/spectrum.csv.gz
@@ -269,7 +289,8 @@ process kmerseekSearch {
     def xd = xdropFor(copt)
     // --ka-queries 0: the E-value comes from the fit stored at index time for this penalty
     // and X-drop, or the search is refused (handled below).
-    def flags = arm == 'exact' ? '' :
+    // kmerseek 0.5 and later extend by default; penalty 0 keeps regions exact.
+    def flags = arm == 'exact' ? (params.pr_same_from ? '--extend-mismatch-penalty 0' : '') :
         "--extend-mismatch-penalty ${copt} --extend-xdrop ${xd} --ka-queries 0 " +
         "--chain-max-gap ${params.kmerseek_chain_max_gap} --chain-max-shift ${params.kmerseek_chain_max_shift}"
     // Nextflow runs this under `#!/bin/bash -ue`, so -e is on: without `set +e` a refused
@@ -280,7 +301,7 @@ process kmerseekSearch {
     set -uo pipefail
     set +e
     kmerseek search --alphabet ${alphabet} --ksize ${ksize} \\
-        --query ${chunk} --target ${index_dir} ${flags} \\
+        --query ${chunk} --target ${index_dir} ${flags} ${prSameFlag()} \\
         --threshold ${params.threshold} --min-shared-kmers ${params.min_shared_kmers} \\
         --max-query-pvalue ${params.max_query_pvalue} --min-region-score ${params.min_region_score} \\
         2> ${slug}.log \\
@@ -301,6 +322,11 @@ process kmerseekSearch {
         fi
     elif [ "\${status[2]}" -ne 0 ] || [ "\${status[3]}" -ne 0 ]; then
         exit 1
+    elif grep -q "Karlin-Altschul: no fit" ${slug}.log; then
+        # kmerseek 0.5 and later search on without a fit: the regions are extended and
+        # their region_evalue is the run E-value times the step factor. Kept, and the
+        # setting recorded as unfitted.
+        fit=no
     fi
     sleep 1  # let the wc in the process substitution finish writing
     rows=\$(zcat ${slug}.transfers.tsv.gz | tail -n +2 | wc -l)
@@ -467,6 +493,7 @@ process scoreTransfers {
     path settings
     path score_py
     path common_py
+    path coverage_py
 
     output:
     path "*.{csv,parquet,json}"
@@ -476,7 +503,7 @@ process scoreTransfers {
     """
     python3 ${score_py} --kmerseek kmerseek --stats stats --mmseqs2 mmseqs2 --phmmer phmmer \\
         --hmmscan hmmscan --inputs ${inputs_dir} --reference ${reference_dir} \\
-        --settings ${settings} --out . ${params.read_test_half ? '--read-test-half' : ''}
+        --settings ${settings} --batch-rows ${params.score_batch_rows} --query-chunk-size ${params.query_chunk_size} --out . ${params.read_test_half ? '--read-test-half' : ''}
     """
 
     stub:
@@ -533,7 +560,7 @@ workflow {
         .combine(Channel.of('exact', 'extend'))
         .combine(chunks)
         .map { a, k, c, idx, arm, cid, ch -> [a, k, c, idx, arm, cid, ch] }
-    kmerseekSearch(searches, domains, file("${projectDir}/bin/compact_kmerseek.awk"))
+    kmerseekSearch(searches, domains, file("${moduleDir}/bin/compact_kmerseek.awk"))
 
     mm  = mmseqsSearch(chunks, reference)
     ph  = phmmerSearch(chunks, reference)
@@ -556,5 +583,6 @@ workflow {
         kmerseekSearch.out.transfers.collect(), kmerseekSearch.out.stats.collect(),
         mm.collect(), ph.collect(), params.hmmscan_dir ? hmm : hmm.collect(),
         inputs, refdir, keptSettings,
-        file("${projectDir}/bin/score_transfers.py"), file("${projectDir}/bin/time_split_common.py"))
+        file("${moduleDir}/bin/score_transfers.py"), file("${moduleDir}/bin/time_split_common.py"),
+        file("${moduleDir}/bin/search_coverage.py"))
 }
