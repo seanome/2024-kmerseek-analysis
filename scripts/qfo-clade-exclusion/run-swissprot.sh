@@ -21,15 +21,22 @@ if not target.exists():
 pipeline = target / 'nextflow-runs/invertebrate-dark-set'
 main = pipeline / 'main.nf'
 text = main.read_text()
+def patch(text, old, new):
+    # Skip when already applied (reruns); otherwise the upstream text must match exactly once.
+    if new in text:
+        return text
+    if text.count(old) != 1:
+        sys.exit(f"upstream main.nf changed; expected one match for: {old[:80]!r}")
+    return text.replace(old, new)
 # Missing measured optimal penalties use SCOPe's fixed C=2 arm.
-text = text.replace("def hasOptimalPenalty(String alphabet) { kappaTable()[alphabet] != null }", "def hasOptimalPenalty(String alphabet) { true }")
-text = text.replace("    if (kappa == null) {", "    if (kappa == null) return '2'\n    if (kappa == null) {")
+text = patch(text, "def hasOptimalPenalty(String alphabet) { kappaTable()[alphabet] != null }", "def hasOptimalPenalty(String alphabet) { true }")
+text = patch(text, "    if (kappa == null) {", "    if (kappa == null) return '2'\n    if (kappa == null) {")
 old = '--swissprot-dat ${swissprot}'
 new = '--taxon-manifest ${params.taxon_manifest} ' + old
 if new not in text:
     assert text.count(old) == 1
     text = text.replace(old, new)
-text = text.replace("lcs.collectMany { lc -> sc_for.collect", "(a == 'cys2' ? ['true'] : lcs).collectMany { lc -> sc_for.collect")
+text = patch(text, "lcs.collectMany { lc -> sc_for.collect", "(a == 'cys2' ? ['true'] : lcs).collectMany { lc -> sc_for.collect")
 main.write_text(text)
 shutil.copyfile(code / 'build_taxon_reference.py', pipeline / 'bin/build_clade_excluded_reference.py')
 PY
