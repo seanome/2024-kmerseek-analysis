@@ -208,6 +208,9 @@ params.kmerseek_ksize_ranges    = "${projectDir}/assets/kmerseek_ksize_range_per
 // measured on the same file, mean IDF cuts at most 48% of rows where the E-value cuts
 // 98.6%.
 params.max_region_evalue        = 10000
+// Explicit opt-in for the 0.6 pilot; historical runs keep their existing defaults.
+params.pr_same_from = null
+def prSameFlag() { params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : '' }
 
 // The low-complexity mask runs ON and OFF as a PAIR by default, not as a sweep dimension.
 // BHF's seven flagship matches included polar-biased low-complexity segments (ZNF292
@@ -886,7 +889,7 @@ process kmerseekIndex {
     kmerseek index \\
         --alphabet ${alphabet} --ksize ${ksize} --scaled ${scaled} \\
         --input  ${ref_dir}/reference.fasta \\
-        --output ${idx} ${lc} ${ka} \\
+        --output ${idx} ${lc} ${ka} ${prSameFlag()} \\
         --kmer-stats-out ${idx}/spectrum.csv.gz 2>&1 | stamp | tee -a index.log
     ${more}
     # An index is immutable once built. A search that opens it read-write (the image
@@ -1017,7 +1020,7 @@ process kmerseekSearch {
     set +e
     kmerseek search \\
         --alphabet ${alphabet} --ksize ${ksize} \\
-        --query  ${chunk} --target ${index_dir} ${lc} ${flags} \\
+        --query  ${chunk} --target ${index_dir} ${lc} ${flags} ${prSameFlag()} \\
         --threshold        ${params.threshold} \\
         --min-shared-kmers ${params.min_shared_kmers} \\
         --max-query-pvalue ${params.max_query_pvalue} \\
