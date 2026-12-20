@@ -1,0 +1,36 @@
+dataset	release	symbol	count	counted_by
+UniRef100	2026_04	X	8032054	seqkit fx2tab -C
+UniRef100	2026_04	B	9915	seqkit fx2tab -C
+UniRef100	2026_04	Z	4433	seqkit fx2tab -C
+UniRef100	2026_04	J	0	seqkit fx2tab -C
+UniRef100	2026_04	U	22817	seqkit fx2tab -C
+UniRef100	2026_04	O	147	seqkit fx2tab -C
+UniRef100	2026_04	letters_outside_26	0	letters outside the 26 (none expected)
+UniRef90	2026_04	X	6227128	seqkit fx2tab -C
+UniRef90	2026_04	B	4550	seqkit fx2tab -C
+UniRef90	2026_04	Z	2052	seqkit fx2tab -C
+UniRef90	2026_04	J	0	seqkit fx2tab -C
+UniRef90	2026_04	U	10031	seqkit fx2tab -C
+UniRef90	2026_04	O	76	seqkit fx2tab -C
+UniRef90	2026_04	letters_outside_26	0	letters outside the 26 (none expected)
+UniRef50	2026_04	X	3286332	seqkit fx2tab -C
+UniRef50	2026_04	B	1754	seqkit fx2tab -C
+UniRef50	2026_04	Z	850	seqkit fx2tab -C
+UniRef50	2026_04	J	0	seqkit fx2tab -C
+UniRef50	2026_04	U	1179	seqkit fx2tab -C
+UniRef50	2026_04	O	20	seqkit fx2tab -C
+UniRef50	2026_04	letters_outside_26	0	letters outside the 26 (none expected)
+Swiss-Prot	2026_03	X	8181	seqkit fx2tab -C
+Swiss-Prot	2026_03	B	276	seqkit fx2tab -C
+Swiss-Prot	2026_03	Z	249	seqkit fx2tab -C
+Swiss-Prot	2026_03	J	0	seqkit fx2tab -C
+Swiss-Prot	2026_03	U	331	seqkit fx2tab -C
+Swiss-Prot	2026_03	O	29	seqkit fx2tab -C
+Swiss-Prot	2026_03	letters_outside_26	0	letters outside the 26 (none expected)
+Human	2026_03	X	66	seqkit fx2tab -C
+Human	2026_03	B	0	seqkit fx2tab -C
+Human	2026_03	Z	0	seqkit fx2tab -C
+Human	2026_03	J	0	seqkit fx2tab -C
+Human	2026_03	U	36	seqkit fx2tab -C
+Human	2026_03	O	0	seqkit fx2tab -C
+Human	2026_03	letters_outside_26	0	letters outside the 26 (none expected)

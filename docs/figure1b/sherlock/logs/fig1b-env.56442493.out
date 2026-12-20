@@ -1,0 +1,60 @@
+
+
+Transaction
+
+  Prefix: /home/groups/ayeletv/olgabot/envs/fig1b-seqkit
+
+  Updating specs:
+
+   - seqkit
+   - pigz
+   - datamash
+
+
+  Package          Version  Build       Channel          Size
+───────────────────────────────────────────────────────────────
+  Install:
+───────────────────────────────────────────────────────────────
+
+  + _openmp_mutex      4.5  20_gnu      conda-forge      29kB
+  + datamash           1.9  hb9d3cd8_0  conda-forge     358kB
+  + libgcc          16.2.0  ha9f2e26_8  conda-forge       1MB
+  + libgomp         16.2.0  he0feb66_8  conda-forge     642kB
+  + libzlib          1.3.2  hc0fcb76_4  conda-forge      64kB
+  + pigz               2.8  h421ea60_2  conda-forge      81kB
+  + seqkit          2.14.0  hb192632_0  bioconda          7MB
+
+  Summary:
+
+  Install: 7 packages
+
+  Total download: 9MB
+
+───────────────────────────────────────────────────────────────
+
+
+
+Transaction starting
+Linking seqkit-2.14.0-hb192632_0
+Linking libzlib-1.3.2-hc0fcb76_4
+Linking libgomp-16.2.0-he0feb66_8
+Linking _openmp_mutex-4.5-20_gnu
+Linking libgcc-16.2.0-ha9f2e26_8
+Linking pigz-2.8-h421ea60_2
+Linking datamash-1.9-hb9d3cd8_0
+
+Transaction finished
+
+
+To activate this environment, use:
+
+    micromamba-2.3 activate /home/groups/ayeletv/olgabot/envs/fig1b-seqkit
+
+Or to execute a single command in this environment, use:
+
+    micromamba-2.3 run -p /home/groups/ayeletv/olgabot/envs/fig1b-seqkit mycommand
+
+seqkit v2.14.0
+pigz 2.8
+datamash (GNU datamash) 1.9
+wrote /home/groups/ayeletv/olgabot/envs/fig1b-seqkit.lock.txt

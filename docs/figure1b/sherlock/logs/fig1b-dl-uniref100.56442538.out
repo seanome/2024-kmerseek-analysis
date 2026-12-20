@@ -1,0 +1,5 @@
+host sh04-02n32.int job 56442538 start 2026-12-19T12:34:13Z
+release 2026_04 size 63065088280 md5 923e539321e9bfe6a9b74d343284d600 last-modified Wed, 04 Nov 2026 18:00:00 GMT
+file	url	release	bytes	last_modified	md5_metalink	md5_observed	download_seconds	date_downloaded
+uniref100.fasta.gz	https://ftp.uniprot.org/pub/databases/uniprot/current_release/uniref/uniref100/uniref100.fasta.gz	2026_04	63065088280	Wed, 04 Nov 2026 18:00:00 GMT	923e539321e9bfe6a9b74d343284d600	923e539321e9bfe6a9b74d343284d600	1547	2026-12-19T13:01:56Z
+done 2026-12-19T13:01:56Z
