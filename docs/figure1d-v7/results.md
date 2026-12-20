@@ -186,8 +186,8 @@ step-adjusted E-value, at the same rate: median 13.0 (range 5.3–30.5) at 0.01,
 at 0.1, 5.2 (2.7–7.9) at 1 chance hit per query; higher in 22 of 22 settings at each rate. All
 held-out cut-offs of the 22 settings could be reached (1,056 rows, each with one cut-off per
 fold group, 5 per row; none blocked by ties). Using real different-fold hits
-instead of shuffled hits to set the cut-off gives the same order (within 0.1 percentage
-points).
+instead of shuffled hits to set the cut-off gives the same order (medians within 0.1
+percentage points; single settings differ by more).
 
 These shares are small because they pool all 123,785 same-family and 272,720 same-superfamily
 pairs of the 5,713 queries, and large families dominate the pool. A check on protein20.k4,
