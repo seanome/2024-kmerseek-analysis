@@ -22,11 +22,13 @@ bench.noselfhit.awk:
 	curl -fsSL -o $@ $(AWK_URL)
 
 # Hit lists and the domain table from Sherlock into ./hits (not committed; no_prefilter is 169 MB).
+# $SCRATCH is read over ssh first: scp in SFTP mode (OpenSSH >= 9.0) does not expand it remotely.
 fetch:
 	mkdir -p $(HITS)
-	scp 'sherlock:$$SCRATCH/scope/results-scope40-mmseqs2-baselines/full/*.hits.tsv.gz' $(HITS)/
-	scp 'sherlock:$$SCRATCH/scope/results-scope40-hitlists/hits/mmseqs2_seqseq.s7.5.real.hits.tsv.gz' $(HITS)/
-	scp 'sherlock:$$SCRATCH/scope/results-scope40-hitlists/scope_domains.tsv' $(HITS)/
+	s=$$(ssh sherlock 'echo $$SCRATCH') && test -n "$$s" && \
+	scp "sherlock:$$s/scope/results-scope40-mmseqs2-baselines/full/*.hits.tsv.gz" $(HITS)/ && \
+	scp "sherlock:$$s/scope/results-scope40-hitlists/hits/mmseqs2_seqseq.s7.5.real.hits.tsv.gz" $(HITS)/ && \
+	scp "sherlock:$$s/scope/results-scope40-hitlists/scope_domains.tsv" $(HITS)/
 
 compare: bench.noselfhit.awk
 	$(PY) compare_mmseqs2_runs.py --runs runs.tsv --domains $(DOMAINS) --awk bench.noselfhit.awk \
