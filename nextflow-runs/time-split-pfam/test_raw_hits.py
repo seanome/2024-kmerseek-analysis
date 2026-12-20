@@ -3,6 +3,7 @@ import gzip
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import unittest
 
 HERE = Path(__file__).resolve().parent
@@ -36,6 +37,14 @@ class CaptureTest(unittest.TestCase):
             self.assertEqual(output.exists(), enabled and not refused)
             if output.exists():
                 self.assertEqual(gzip.decompress(output.read_bytes()).decode(), DATA)
+            # raw_rows counts data rows only, not the CSV header. The wc runs in a
+            # process substitution, so wait for it to finish writing.
+            raw_rows = root/'raw_rows.txt'
+            for _ in range(50):
+                if raw_rows.exists() and raw_rows.read_text().strip():
+                    break
+                time.sleep(0.1)
+            self.assertEqual(raw_rows.read_text().strip(), str(DATA.count('\n') - 1))
             compact = gzip.decompress((root/'unit.transfers.tsv.gz').read_bytes()).decode()
             self.assertNotIn('unlabeled', compact)
             self.assertEqual('PF1' in compact, not refused)
