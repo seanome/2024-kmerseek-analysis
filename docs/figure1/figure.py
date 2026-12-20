@@ -2,20 +2,25 @@
 
 Run from this folder. `--svg-only` skips the Inkscape PDF/PNG export.
 """
-import csv, math, subprocess, sys
+import csv, hashlib, math, subprocess, sys
 from html import escape
 
 if not __debug__:
     sys.exit('Run without -O: the checks in this script are asserts.')
 
-# One colour, one meaning, across both panels (Okabe-Ito, per the seanome-style skill).
+# One colour, one meaning, across both panels (Okabe-Ito, per the seanome-style skill). Pink is the
+# Lehninger H/P alphabet in both: its match score in a, its lines in b.
 ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
 hyd = '#E69F00'; pol = '#56B4E9'  # residue classes: hydrophobic, polar (panel a)
 hpc = '#CC79A7'; hpc_pale = '#E8BCD6'; teal = '#009E73'; cysc = '#0072B2'; other = '#c4c4c4'
 # alphabets: H/P (Lehninger), the other H/P alphabets, Dayhoff6, Cys2, the other 13; Protein20 is ink
-bh1c = ink  # UniProt BH1 motif: the only box drawn as an outline with no fill
+bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
-dropc = '#b9c4cb'; barc = '#9aa5ad'  # endpoint drop lines (a); pairs per bin (b)
+barc = '#9aa5ad'  # pairs per bin (b)
+band = 0.3  # opacity of the pale yellow band that joins the kept regions in step 3 and its key
+# Nature Biotechnology: text 5-7 pt, panel letters 8 pt bold, at most 170 mm tall. At 183 mm wide one
+# unit is 0.432 pt, so text is at most 16 units (6.9 pt) and panel letters 18.5 units (8 pt).
+TEXT, LETTER = 16, 18.5
 SANS = 'Liberation Sans, Arial, Helvetica, sans-serif'
 MONO = 'Liberation Mono, Courier New, monospace'
 ICON = {'search': 'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z', 'database': 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z'}
@@ -28,7 +33,8 @@ def n(v):
     return f'{v + 0.0:.2f}'.rstrip('0').rstrip('.')
 
 
-def t(x, y, v, z=21, c=ink, b=0, a='start', mono=False):
+def t(x, y, v, z=TEXT, c=ink, b=0, a='start', mono=False):
+    assert z <= TEXT or z == LETTER, z
     s.append(f'<text x="{n(x)}" y="{n(y)}" font-family="{MONO if mono else SANS}" font-size="{z}" '
              f'font-weight="{700 if b else 400}" fill="{c}" text-anchor="{a}">{escape(str(v))}</text>')
 
@@ -65,14 +71,13 @@ def dot(x, y, c, rad=6):
     s.append(f'<circle cx="{n(x)}" cy="{n(y)}" r="{rad}" fill="{c}"/>')
 
 
-def star(x, y, c, rad=9, outline=False):
+def star(x, y, c, rad=9):
     pts = []
     for i in range(10):
         a = math.pi / 2 + i * math.pi / 5
         rr = rad if i % 2 == 0 else rad * 0.42
         pts.append(f'{n(x + rr * math.cos(a))},{n(y - rr * math.sin(a))}')
-    paint = f'fill="white" stroke="{c}" stroke-width="1.6"' if outline else f'fill="{c}" stroke="white" stroke-width="1"'
-    s.append(f'<polygon points="{" ".join(pts)}" {paint}/>')
+    s.append(f'<polygon points="{" ".join(pts)}" fill="{c}" stroke="white" stroke-width="1"/>')
 
 
 def group(transform):
@@ -81,8 +86,8 @@ def group(transform):
 
 def title(x, y, label, txt):
     s.append(f'<g id="panel-{label}">')
-    t(x, y, label, 32, ink, 1)
-    t(x + 38, y, txt, 26, ink, 1)
+    t(x, y, label, LETTER, ink, 1)
+    t(x + 22, y, txt, TEXT, ink, 1)
 
 
 def end():
@@ -92,7 +97,7 @@ def end():
 def tiles(x, y, word, w=18):
     for j, c in enumerate(word):
         r(x + j * w, y - 19, w - 1, 25, hyd if c == 'H' else pol)
-        t(x + j * w + w / 2 - .5, y, c, min(19, w * 1.4), ink, 1, 'middle', True)
+        t(x + j * w + w / 2 - .5, y, c, min(TEXT, w * 1.28), ink, 1, 'middle', True)
 
 
 # ---------------------------------------------------------------- panel a
@@ -160,44 +165,47 @@ with open('extension.tsv', 'w', encoding='utf-8', newline='\n') as out:
 
 # Step headings, then the keys, before any mark they explain.
 for x, num, txt in [(18, '1', 'Encode each protein'), (304, '2', 'Extend the exact match in both directions'), (924, '3', 'Map the match to BH1')]:
-    t(x, 80, num, 20, ink, 1)
-    t(x + 22, 80, txt, 20, ink, 1)
-tiles(18, 112, 'H', 23); t(47, 112, 'Hydrophobic', 17)
-tiles(150, 112, 'P', 23); t(179, 112, 'Polar', 17)
+    t(x, 80, num, TEXT, ink, 1)
+    t(x + 16, 80, txt, TEXT, ink, 1)
+tiles(18, 112, 'H', 23); t(47, 112, 'Hydrophobic', 16)
+tiles(150, 112, 'P', 23); t(179, 112, 'Polar', 16)
 t(18, 140, 'Lehninger H/P alphabet', 16, muted)
 l(310, 101, 310, 112, ink, 2); t(320, 112, 'H/P match +1', 16)
-t(440, 113, '×', 17, ink, 1, 'middle'); t(452, 112, f'mismatch −{C}', 16)
+t(440, 113, '×', 16, ink, 1, 'middle'); t(452, 112, f'mismatch −{C}', 16)
 l(574, 98, 574, 116, ink, 2, '2 3'); t(584, 112, f'X-drop stop: more than {XDROP} below best', 16)
-l(310, 132, 310, 142, dropc, 1.2); ring(310, 132, hpc, 5.8); t(322, 138, 'Best endpoint', 16)
+l(310, 132, 310, 142, hpc, 1.2); ring(310, 132, hpc, 5.8); t(322, 138, 'Best endpoint', 16)
 box(452, 128, 14, 11, seedc, seedline, 1.6); t(474, 138, f'Exact seed ({L} aa)', 16)
 box(626, 128, 14, 11, 'white', seedline, 1.6); t(648, 138, f'Extension (+{N - L} aa)', 16)
-t(806, 138, 'A', 17, faint, 0, 'middle', True); t(818, 138, 'not kept', 16)
-box(924, 101, 14, 11, 'none', bh1c, 1.6); t(946, 112, 'BH1 motif (20 aa)', 16)
-s.append(f'<polygon points="924,128 938,128 944,139 930,139" fill="{line}" fill-opacity="0.6"/>'); t(952, 138, 'Same columns in both', 16)
+t(806, 138, 'A', 16, faint, 0, 'middle', True); t(818, 138, 'not kept', 16)
+box(924, 101, 14, 11, 'none', bh1c, BH1W); t(946, 112, 'BH1 motif (20 aa)', 16)
+s.append(f'<polygon points="930,128 944,128 938,139 924,139" fill="{seedc}" fill-opacity="{band}"/>')  # leans like the band
+t(952, 138, 'Same columns in both', 16)
 
 D = 56  # everything below the keys
 group(f'translate(0 {D})')
 for i, (name, seq) in enumerate(zip(['CED-9', 'BCL2'], proteins)):
     y = 130 + i * 106
-    t(18, y, name, 19, ink, 1); t(224, y + 29, '…', 18)
+    t(18, y, name, 16, ink, 1); t(224, y + 29, '…', 16)
     icon(['search', 'database'][i], 88, y - 16, 20)
     t(113, y, ['Query', 'Target, in a database'][i], 16, muted)
     for j, c in enumerate(seq[:10]):
-        t(27.5 + 20 * j, y + 29, c, 21, ink, 0, 'middle', True)
+        t(27.5 + 20 * j, y + 29, c, 16, ink, 0, 'middle', True)
+    s.append(f'<g id="step1-{name.lower()}">')  # verify.py reads these H/P letters back
     tiles(18, y + 60, enc(seq[:10]), 20)
-    t(224, y + 60, '…', 18)
+    end()
+    t(224, y + 60, '…', 16)
 
 w = 12.5
 pos = lambda i: 398 + w * (i - lo)
 Yscore = lambda v: 261 - (v - 8) * 10
 assert pos(hi) + 7 < 924  # stays left of step 3
 assert min(scores.values()) >= 8 and max(scores.values()) <= 20
-t(304, 116, 'Score', 17, ink, 1)
+t(304, 116, 'Score', 16, ink, 1)
 s.append(f'<rect x="{n(pos(seed_lo - .5))}" y="130" width="{n(L * w)}" height="143" fill="{seedc}" fill-opacity="0.45"/>')
 for v in [8, 12, 16, 20]:
     l(pos(lo) - 7, Yscore(v), pos(hi) + 7, Yscore(v), line, 1)
     t(378, Yscore(v) + 5, v, 15, muted, 0, 'end')
-t(pos((seed_lo + seed_hi) / 2), 215, 'Exact seed', 17, ink, 1, 'middle')
+t(pos((seed_lo + seed_hi) / 2), 215, 'Exact seed', 16, ink, 1, 'middle')
 for side, start in [(-1, seed_lo), (1, seed_hi)]:
     a = pos(start); b = a + side * 65
     l(a, 111, b, 111, ink, 2)
@@ -207,7 +215,7 @@ for i in [lo, hi]:
     l(pos(i), 130, pos(i), 275, ink, 2, '2 3')
 poly([(pos(i), Yscore(scores[i])) for i in range(lo, hi + 1)], hpc, 3)
 for i in [left, right]:
-    l(pos(i), Yscore(scores[i]), pos(i), 276, dropc, 1.2)
+    l(pos(i), Yscore(scores[i]), pos(i), 276, hpc, 1.2)
     ring(pos(i), Yscore(scores[i]), hpc, 5.8)
     t(pos(i), Yscore(scores[i]) - 12, scores[i], 16, ink, 1, 'middle')
 # UniProt BH1 annotations share columns on this ungapped alignment.
@@ -218,8 +226,7 @@ s.append('<g id="bh1-alignment">')
 for j, (start, finish) in enumerate(bh1):
     x = pos(start + 24 * j - .5)
     width = (finish - start + 1) * w
-    box(x, [297, 397][j], width, 20, 'none', bh1c, 1.4)
-box(x, 420, width, 20, 'none', bh1c, 1.4)
+    box(x, [297, 397][j], width, 20, 'none', bh1c, BH1W)
 t(x + width / 2, 435, f'BH1 motif ({bh1[0][1] - bh1[0][0] + 1} aa)', 16, ink, 1, 'middle')
 end()
 for i in range(lo, hi + 1):
@@ -227,7 +234,7 @@ for i in range(lo, hi + 1):
     for j, seq in enumerate(proteins):
         y = [313, 413][j]; z = [342, 384][j]
         aa1 = seq[i - 1 - j * 24]
-        t(x, y, aa1, 17, ink if keep else faint, 0, 'middle', True)
+        t(x, y, aa1, 16, ink if keep else faint, 0, 'middle', True)
         if keep:
             tiles(x - w / 2 + .5, z, enc(aa1), w)
         else:
@@ -235,7 +242,7 @@ for i in range(lo, hi + 1):
     if same(i):
         l(x, 352, x, 361, ink if keep else faint, 2)
     else:
-        t(x, 362, '×', 17, ink if keep else faint, 1, 'middle')
+        t(x, 362, '×', 16, ink if keep else faint, 1, 'middle')
 for y, name in [(313, 'CED-9'), (342, 'CED-9 H/P'), (384, 'BCL2 H/P'), (413, 'BCL2')]:
     t(294, y, name, 16, ink, 1)
 box(pos(left - .5), 278, N * w, 7, 'white', seedline, 1.6)
@@ -243,24 +250,24 @@ r(pos(seed_lo - .5), 278, L * w, 7, seedc)
 t(294, 286, 'Kept', 16, ink, 1)
 
 # Step 3: whole proteins as lines, the BH1 motif as a box on the line, the kept region as a bar
-# beside it (below CED-9, above BCL2) and a grey band joining the two kept bars.
+# beside it (below CED-9, above BCL2) and a pale yellow band joining the two kept bars.
 x0 = 928; scale = .78
 a = x0 + (left - 1) * scale; b = x0 + (left - 25) * scale; ww = N * scale
-s.append(f'<polygon points="{n(a)},182 {n(a + ww)},182 {n(b + ww)},229 {n(b)},229" fill="{line}" fill-opacity="0.6" stroke="none"/>')
+s.append(f'<polygon points="{n(a)},182 {n(a + ww)},182 {n(b + ww)},229 {n(b)},229" fill="{seedc}" fill-opacity="{band}" stroke="none"/>')
 for name, plen, start, x, y, bh in [('CED-9', 280, left, a, 162, 160), ('BCL2', 239, left - 24, b, 249, 136)]:
     direction = -1 if name == 'CED-9' else 1
     assert start - bh == 3 and bh + 19 == start + ksize - 1
     by = y + 10 if direction < 0 else y - 20
     l(x0, y, x0 + plen * scale, y, muted, 4)
-    box(x0 + (bh - 1) * scale, y - 7, 20 * scale, 14, 'none', bh1c, 1.8)
+    box(x0 + (bh - 1) * scale, y - 7, 20 * scale, 14, 'none', bh1c, BH1W)
     box(x, by, ww, 10, 'white', seedline, 1.6); box(x + (seed_lo - left) * scale, by, L * scale, 10, seedc, seedline, 1.6)
     ty = y + direction * 38 + 6
-    t(x0, ty, name, 19, ink, 1)
-    t(x0 + 72, ty, f'BH1 {bh}–{bh + 19}', 18, ink, 1)
+    t(x0, ty, name, 16, ink, 1)
+    t(x0 + 64, ty, f'BH1 {bh}–{bh + 19}', 16, ink, 1)
     t(x0 + plen * scale + 6, y + 6, plen, 16, muted)
-    t(x + ww + 6, by + 10, f'{start}–{start + N - 1}', 17, ink, 1)
-t(1050, 350, f'{M} of {N} H/P matches', 19, ink, 1, 'middle')
-t(1050, 384, f'S = {M} − {C} × {N - M} = {S}', 20, ink, 1, 'middle')
+    t(x + ww + 6, by + 10, f'{start}–{start + N - 1}', 16, ink, 1)
+t(1050, 350, f'{M} of {N} H/P matches', 16, ink, 1, 'middle')
+t(1050, 380, f'S = {M} − {C} × {N - M} = {S}', 16, ink, 1, 'middle')
 end()  # translate
 end()  # panel a
 PB = 506
@@ -291,40 +298,48 @@ pid = float(pair['protein20']['seqid_ali']) * 100
 assert round(pid * 99 / 100) == 21
 
 with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
-    print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'kappa', 'observed_agreement', 'chance_agreement', sep='\t', file=out)
-    for x, _ in main:
+    # One row per line point in panel b. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
+    # for Cys2); observed and chance agreement are drawn on the right plot only for the four main alphabets.
+    print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
+          'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
+    for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
+        drawn = 'kappa, observed, chance' if x in dict(main) else 'kappa'
         for bn in bins:
             v = val[x, bn]
-            print(x, bn, v['mean_identity'], v['n_pairs'], v['kappa'], v['observed_agreement'], v['chance_agreement'], sep='\t', file=out)
-    for x, _ in main:
+            print(x, bn, v['mean_identity'], v['n_pairs'], v['n_kappa_defined'], v['n_kappa_zero'], v['kappa'],
+                  v['observed_agreement'], v['chance_agreement'], drawn, sep='\t', file=out)
+    for x, _ in main:  # the stars: one pair, 99 aligned positions
         p = pair[x]
-        print(x, 'CED-9 vs BCL2', p['seqid_ali'], 1, p['kappa'], p['observed_agreement'], p['chance_agreement'], sep='\t', file=out)
+        print(x, 'CED-9 vs BCL2', p['seqid_ali'], 1, 1, int(float(p['kappa']) == 0), p['kappa'],
+              p['observed_agreement'], p['chance_agreement'], 'star', sep='\t', file=out)
 
 group(f'translate(0 {PB})')
-title(18, 40, 'b', 'Hydrophobic–polar classes agree beyond chance more than amino acids do')
-t(18, 68, f'Pfam-A 38.2 seed alignments (hand-curated family alignments): {sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 16, muted)
+title(18, 36, 'b', 'Hydrophobic–polar classes agree beyond chance more than amino acids do')
+t(18, 60, f'Pfam-A 38.2 seed alignments (hand-curated family alignments): {sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 16, muted)
 
 
 def key(x, y, c, label, marker=True, dash='', w=2.4):
     l(x, y - 5, x + 28, y - 5, c, w, dash)
     if marker:
-        dot(x + 14, y - 5, c, 4.5)
+        dot(x + 14, y - 5, c, 4)
     t(x + 36, y, label, 16)
 
 
-key(18, 100, ink, 'Protein20 (amino acids)')
-key(300, 100, hpc, 'H/P, Lehninger (hydrophobic or polar)')
-key(690, 100, hpc_pale, '7 other H/P alphabets (2 keep C apart)', False, w=1.6)
-key(18, 126, teal, 'Dayhoff6 (6 substitution groups)')
-key(300, 126, cysc, 'Cys2 (cysteine or not)')
-key(690, 126, other, '13 other alphabets', False, w=1.6)
-star(30, 147, muted, outline=True); t(48, 152, 'CED-9 vs BCL2, Bcl-2 domain (99 positions), in each alphabet’s colour', 16)
-t(690, 152, 'Right plot:', 16, muted)
-l(780, 147, 808, 147, muted, 2.4); t(816, 152, 'observed', 16)
-l(900, 147, 928, 147, muted, 2.2, '7 5'); t(936, 152, 'expected by chance', 16)
-t(18, 180, 'κ (Cohen’s kappa): 0 = agreement expected by chance; 1 = every aligned position in the same class', 16, muted)
+key(18, 88, ink, 'Protein20 (amino acids)')
+key(300, 88, hpc, 'H/P, Lehninger (hydrophobic or polar)')
+key(690, 88, hpc_pale, '7 other H/P alphabets (2 keep C apart)', False, w=1.6)
+key(18, 114, teal, 'Dayhoff6 (6 substitution groups)')
+key(300, 114, cysc, 'Cys2 (cysteine or not)')
+key(690, 114, other, '13 other alphabets', False, w=1.6)
+for k, (_, c) in enumerate(main):  # the same filled stars as in the plots, one per highlighted alphabet
+    star(24 + 13 * k, 135, c, 7)
+t(80, 140, 'CED-9 vs BCL2, Bcl-2 domain (99 positions), for these four alphabets', 16)
+t(690, 140, 'Right plot:', 16, muted)
+l(780, 135, 808, 135, muted, 2.4); t(816, 140, 'observed', 16)
+l(900, 135, 928, 135, muted, 2.2, '7 5'); t(936, 140, 'expected by chance', 16)
+t(18, 166, 'κ (Cohen’s kappa): 0 = agreement expected by chance; 1 = every aligned position in the same class', 16, muted)
 
-top, bot, btop, bbot = 215, 455, 495, 565
+top, bot, btop, bbot = 200, 440, 480, 550
 
 
 def pointer(x, y, up):
@@ -346,18 +361,18 @@ for x0, lab in [(100, 'κ, mean over pairs'), (700, 'Same class (% of aligned po
         for v in [0, 20, 40, 60, 80, 100]:
             l(X(0), Ys(v), X(100), Ys(v), line, 1)
             t(X(0) - 10, Ys(v) + 5, v, 15, muted, 0, 'end')
-    group(f'translate({x0 - 62},{(top + bot) / 2}) rotate(-90)'); t(0, 0, lab, 17, ink, 0, 'middle'); end()
+    group(f'translate({x0 - 62},{(top + bot) / 2}) rotate(-90)'); t(0, 0, lab, 16, ink, 0, 'middle'); end()
     l(X(0), Yb(0), X(100), Yb(0), line, 1)
     for c in [0, 20000, 40000]:
         l(X(0) - 5, Yb(c), X(0), Yb(c), muted, 1)
         t(X(0) - 10, Yb(c) + 5, f'{c // 1000}k' if c else 0, 15, muted, 0, 'end')
-    group(f'translate({x0 - 62},{(btop + bbot) / 2}) rotate(-90)'); t(0, 0, 'Pairs', 17, ink, 0, 'middle'); end()
+    group(f'translate({x0 - 62},{(btop + bbot) / 2}) rotate(-90)'); t(0, 0, 'Pairs', 16, ink, 0, 'middle'); end()
     for p, c in zip(ident, counts):
         r(X(p) - 11, Yb(c), 22, bbot - Yb(c), barc)
         t(X(p), Yb(c) - 5, f'{c:,}', 13, ink, 0, 'middle')
     for p in range(0, 101, 20):
         t(X(p), bbot + 22, p, 15, muted, 0, 'middle')
-    t(X(50), bbot + 48, 'Sequence identity of the pair (%)', 17, ink, 0, 'middle')
+    t(X(50), bbot + 42, 'Sequence identity of the pair (%)', 16, ink, 0, 'middle')
     if x0 == 100:
         for x in rest:
             poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
@@ -384,7 +399,8 @@ for x0, lab in [(100, 'κ, mean over pairs'), (700, 'Same class (% of aligned po
             star(X(pid), Ys(float(pair[x]['observed_agreement']) * 100), c)
 end()  # panel b
 end()  # translate
-HEIGHT = PB + bbot + 70
+HEIGHT = PB + bbot + 52
+assert HEIGHT * 183 / 1200 <= 170, HEIGHT  # Nature Biotechnology: at most 170 mm tall
 head = f'<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="{n(HEIGHT * 183 / 1200)}mm" viewBox="0 0 1200 {HEIGHT}">'
 body = [head, f'<rect x="0" y="0" width="1200" height="{HEIGHT}" fill="white"/>'] + s + ['</svg>']
 prefix = 'Figure1-v15'
@@ -393,8 +409,14 @@ with open(prefix + '.svg', 'w', encoding='utf-8', newline='\n') as out:
     out.write(svg)
 # Copy for Adobe Illustrator, which reads only the first font name: Arial and Courier New,
 # which have the same letter widths as Liberation Sans and Mono, so nothing moves.
+illustrator = svg.replace(SANS, 'Arial').replace(MONO, 'Courier New')
 with open(prefix + '-illustrator.svg', 'w', encoding='utf-8', newline='\n') as out:
-    out.write(svg.replace(SANS, 'Arial').replace(MONO, 'Courier New'))
+    out.write(illustrator)
 if '--svg-only' not in sys.argv:
-    for opt in [['--export-filename=' + prefix + '.pdf'], ['--export-filename=' + prefix + '.png', '--export-width=4320']]:
-        subprocess.run(['inkscape', prefix + '.svg'] + opt, check=True)
+    # Export from the Illustrator copy: Inkscape embeds the first installed font in a list, so the main
+    # SVG would give a Liberation PDF wherever Liberation is installed.
+    for opt in [['--export-filename=' + prefix + '.pdf'], ['--export-filename=' + prefix + '-preview.png', '--export-width=2400']]:
+        subprocess.run(['inkscape', prefix + '-illustrator.svg'] + opt, check=True)
+    # verify.py checks that the PDF and preview were exported from the current Illustrator SVG.
+    with open(prefix + '-exports.txt', 'w', encoding='utf-8', newline='\n') as out:
+        print(hashlib.sha256(illustrator.encode('utf-8')).hexdigest(), prefix + '-illustrator.svg', file=out)
