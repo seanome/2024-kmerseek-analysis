@@ -38,7 +38,9 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
+from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
@@ -67,6 +69,17 @@ BAR_GREY = "#999999"  # pair counts
 HIGHLIGHT = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]
 SPREAD = "hp_lehninger2"
 LW, MS = 1.2, 2.6
+# Random two-class alphabet control (scripts/fig1bc_random_two_class.py), drawn only
+# with --control: hatched band = 2.5th to 97.5th percentile over 200 alphabets, long
+# dashes = median. Long dashes, so the median is not read as the short-dash chance line.
+CONTROL_INK = "#555555"
+CONTROL_DASH = (0, (6, 2))
+CONTROL_HATCH = "////"
+CONTROL_HATCH_LW = 0.35  # thin, so the band stays quieter than the alphabet lines
+CONTROL_LABEL = (
+    "200 random two-class alphabets with class sizes like hp_lehninger2\n"
+    "(hatched: middle 95%; dashed: median)"
+)
 
 
 def load(by_id_path: Path, pair_path: Path, per_pair_path: Path):
@@ -162,7 +175,26 @@ def _stars(ax, pair: pl.DataFrame, col: str, scale: float) -> None:
         )
 
 
-def draw(t: pl.DataFrame, pair: pl.DataFrame, stem: Path) -> dict:
+def _band(ax, band: pl.DataFrame, lo: str, hi: str, mid: str) -> None:
+    """The random-alphabet control: hatched band from lo to hi, long dashes at mid."""
+    x = 100 * band["mean_identity_share"].to_numpy()
+    ax.fill_between(
+        x,
+        band[lo].to_numpy(),
+        band[hi].to_numpy(),
+        facecolor="none",
+        edgecolor=CONTROL_INK,
+        hatch=CONTROL_HATCH,
+        hatch_linewidth=CONTROL_HATCH_LW,
+        lw=0,
+        zorder=1.5,
+    )
+    ax.plot(x, band[mid].to_numpy(), color=CONTROL_INK, lw=0.8, ls=CONTROL_DASH)
+
+
+def draw(
+    t: pl.DataFrame, pair: pl.DataFrame, stem: Path, band: pl.DataFrame | None = None
+) -> dict:
     checks: dict = {}
     names = t["alphabet"].unique().sort().to_list()
     hp = [n for n in names if n.startswith("hp_")]
@@ -174,7 +206,9 @@ def draw(t: pl.DataFrame, pair: pl.DataFrame, stem: Path) -> dict:
         return t.filter(pl.col("alphabet") == n).sort("mean_identity_share")
 
     pf.use_style()
-    w_mm, h_mm = pf.TWO_COLUMN_MM, 108.0
+    # the control adds a two-line legend entry; 4 mm more on top keeps the header clear
+    extra_mm = 4.0 if band is not None else 0.0
+    w_mm, h_mm = pf.TWO_COLUMN_MM, 108.0 + extra_mm
     bottom_mm, nh_mm, gap_mm, ph_mm = 10.0, 15.0, 3.0, 55.0
     main_y = bottom_mm + nh_mm + gap_mm
     fig = plt.figure(figsize=(w_mm * pf.MM, h_mm * pf.MM))
@@ -210,6 +244,8 @@ def draw(t: pl.DataFrame, pair: pl.DataFrame, stem: Path) -> dict:
             lw=0.7,
             zorder=2,
         )
+    if band is not None:
+        _band(ax, band, "kappa_p2_5", "kappa_p97_5", "kappa_median")
     open_bins = {}
     for n in HIGHLIGHT:
         g = rows(n)
@@ -247,6 +283,10 @@ def draw(t: pl.DataFrame, pair: pl.DataFrame, stem: Path) -> dict:
 
     # c: same-class share, observed and by chance, the four highlighted alphabets
     ax = axs["c"]
+    if band is not None:
+        _band(
+            ax, band, "observed_pct_p2_5", "observed_pct_p97_5", "observed_pct_median"
+        )
     for n in HIGHLIGHT:
         g = rows(n)
         x = 100 * g["mean_identity_share"]
@@ -389,6 +429,22 @@ def draw(t: pl.DataFrame, pair: pl.DataFrame, stem: Path) -> dict:
             "bar: middle half of pairs (hp_lehninger2)",
         ),
     ]
+    if band is not None:
+        la.append(
+            (
+                (
+                    Patch(
+                        facecolor="none",
+                        edgecolor=CONTROL_INK,
+                        hatch=CONTROL_HATCH,
+                        hatch_linewidth=CONTROL_HATCH_LW,
+                        lw=0,
+                    ),
+                    Line2D([], [], color=CONTROL_INK, lw=0.8, ls=CONTROL_DASH),
+                ),
+                CONTROL_LABEL,
+            )
+        )
     fig.legend(
         [h for h, _ in la],
         [lab for _, lab in la],
@@ -400,6 +456,7 @@ def draw(t: pl.DataFrame, pair: pl.DataFrame, stem: Path) -> dict:
         handlelength=1.8,
         columnspacing=1.2,
         borderaxespad=0,
+        handler_map={tuple: HandlerTuple(ndivide=1, pad=0)},
     )
     lb = [
         (line("#555555"), "observed in the alignment"),
@@ -421,7 +478,7 @@ def draw(t: pl.DataFrame, pair: pl.DataFrame, stem: Path) -> dict:
     )
     fig.text(
         1.0 / w_mm,
-        1 - 15.0 / h_mm,
+        1 - (15.0 + extra_mm) / h_mm,
         "κ: 0 = agreement expected by chance, 1 = every aligned position in the same "
         "class.\nPfam-A 38.2 seed-alignment pairs, at least 50 aligned positions; "
         "bins of 10 points of identity, drawn at their mean identity",
@@ -443,6 +500,12 @@ def main() -> None:
     p.add_argument("--ced9-bcl2", type=Path, default=PAIR)
     p.add_argument("--per-pair", type=Path, default=PER_PAIR)
     p.add_argument("--stem", type=Path, default=STEM)
+    p.add_argument(
+        "--control",
+        type=Path,
+        default=None,
+        help="tables/random_two_class_summary.tsv: draw the random-alphabet band",
+    )
     a = p.parse_args()
 
     by_id, pair, spread = load(a.by_identity, a.ced9_bcl2, a.per_pair)
@@ -465,7 +528,36 @@ def main() -> None:
     star.write_csv(star_tsv, separator="\t")
     print(f"wrote {tsv} and {star_tsv}")
 
-    checks = draw(t, pair, a.stem)
+    band = None
+    if a.control is not None:
+        summ = pl.read_csv(a.control, separator="\t").filter(
+            pl.col("alphabet") == "random_200"
+        )
+        x = t.filter(pl.col("alphabet") == "protein20").select(
+            "identity_bin", "mean_identity_share", "n_pairs"
+        )
+        band = x.join(summ, on="identity_bin", how="inner", suffix="_control")
+        band = band.sort("mean_identity_share")
+        s1.check(band.height == 10, f"control band needs 10 bins, got {band.height}")
+        s1.check(
+            (band["n_pairs"] == band["n_pairs_control"]).all(),
+            "control pair counts differ from the figure's bins",
+        )
+        band = band.select(
+            "identity_bin",
+            "mean_identity_share",
+            "n_pairs",
+            "kappa_median",
+            "kappa_p2_5",
+            "kappa_p97_5",
+            "observed_pct_median",
+            "observed_pct_p2_5",
+            "observed_pct_p97_5",
+        )
+        band_tsv = a.stem.parent / f"{a.stem.name}_random_two_class_band.tsv"
+        band.write_csv(band_tsv, separator="\t")
+        print(f"wrote {band_tsv}")
+    checks = draw(t, pair, a.stem, band)
 
     # checks the prompt asks for, printed for the report
     mid = t.filter(pl.col("n_pairs") == 37085)
