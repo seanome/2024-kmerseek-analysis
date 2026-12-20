@@ -81,7 +81,8 @@ params.kmerseek_search_memory_headroom = 1.5
 
 CLASSES = [protein20: 20, uniprot18: 18, hsdm17: 17, wass14: 14, mmseqs12: 12, sdm12: 12,
                funcgroups8: 8, gbmr7: 7, dayhoff6: 6, wwmj5: 5, gbmr4: 4, polarity4: 4,
-               hp_lehninger_hpc3: 3]
+               hp_lehninger_hpc3: 3, hp_pbotc_1st_ed_hpc3: 3, cys2: 2, massspec18: 18,
+               aro_hyd_arg_chg_pol5: 5, aro_hyd_chg_pol4: 4]
 def classesOf(String a) { CLASSES.containsKey(a) ? CLASSES[a] : (a.startsWith('hp_') ? 2 : null) }
 def keyspaceBits(String a, int k) { k * (Math.log(classesOf(a) as double) / Math.log(2.0d)) }
 
@@ -218,17 +219,18 @@ process kmerseekIndex {
     path reference
 
     output:
-    tuple val(alphabet), val(ksize), val(copt), path("${params.reference_tag}.${alphabet}.k${ksize}.kmerseek.rocksdb")
+    tuple val(alphabet), val(ksize), val(copt), path("${params.reference_tag}.${alphabet}.k${ksize}${alphabet == 'cys2' ? '.masked' : ''}.kmerseek.rocksdb")
 
     script:
-    def idx = "${params.reference_tag}.${alphabet}.k${ksize}.kmerseek.rocksdb"
+    def idx = "${params.reference_tag}.${alphabet}.k${ksize}${alphabet == 'cys2' ? '.masked' : ''}.kmerseek.rocksdb"
     def xd  = xdropFor(copt)
     def nq  = kaQueriesFor(alphabet, ksize as int)
+    def cysMask = alphabet == 'cys2' ? '--remove-low-complexity' : ''
     """
     set -euo pipefail
     stamp() { while IFS= read -r line; do printf '%(%Y-%m-%dT%H:%M:%S)T %s\\n' -1 "\$line"; done; }
     echo start | stamp | tee index.log
-    kmerseek index --alphabet ${alphabet} --ksize ${ksize} --scaled 1 \\
+    kmerseek index --alphabet ${alphabet} --ksize ${ksize} --scaled 1 ${cysMask} \\
         --input ${reference} --output ${idx} \\
         --extend-mismatch-penalty ${copt} --extend-xdrop ${xd} \\
         --ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${copt}.csv \\
@@ -240,7 +242,7 @@ process kmerseekIndex {
     """
 
     stub:
-    def idx = "${params.reference_tag}.${alphabet}.k${ksize}.kmerseek.rocksdb"
+    def idx = "${params.reference_tag}.${alphabet}.k${ksize}${alphabet == 'cys2' ? '.masked' : ''}.kmerseek.rocksdb"
     """
     mkdir -p ${idx}
     printf 'moltype,ksize,occurrences,n_kmers\\n${alphabet},${ksize},1,10\\n' | gzip -c > ${idx}/spectrum.csv.gz
