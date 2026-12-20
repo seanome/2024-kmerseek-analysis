@@ -81,7 +81,9 @@ sets were searched against the 15,177 real domains with kmerseek 0.6.0 (Docker i
 `olgabot/kmerseek@sha256:9f804041…`), with `--pr-same-from region-length-scaled`, the PR 249
 extension settings and `--max-evalue inf`, so that no E-value filter removed any region. Each
 of the 22 alphabets was used at one alphabet size, k-mer size and score setting, chosen earlier
-by superfamily ROC on real queries. Three E-values were read for each region: the raw run
+by superfamily ROC on the same 5,713 real queries: the highest superfamily sensitivity up to the
+first different-fold hit, ranked by the mixed `region_evalue` kmerseek reports
+(`inventory-scope40-v060.md`). Three E-values were read for each region: the raw run
 E-value (`region_run_evalue`), the step-adjusted run E-value, which multiplies it by
 (1 − p)/(−ln p), where p is the region's chance that two aligned letters match
 (`region_pr_same`), and the Karlin–Altschul E-value (`region_ka_evalue`, single regions only;
