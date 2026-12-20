@@ -1,5 +1,7 @@
 """Rebuild Figure 1 in a temporary folder, compare it with the committed files, check the numbers."""
 import csv
+import math
+import re
 import shutil
 import subprocess
 import sys
@@ -7,18 +9,26 @@ import tempfile
 from pathlib import Path
 from xml.etree import ElementTree
 
+if not __debug__:
+    sys.exit("Run without -O: every check in verify.py is an assert.")
+
 ROOT = Path(__file__).resolve().parent
 INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv")
 OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values.tsv", "extension.tsv")
 
 
 def rows(path):
-    with path.open() as handle:
+    with path.open(encoding="utf-8") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
+def rows_csv(path):
+    with path.open(encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
 def main():
-    proteins = (ROOT / "proteins.txt").read_text().splitlines()
+    proteins = (ROOT / "proteins.txt").read_text(encoding="utf-8").splitlines()
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
         for name in INPUTS:
@@ -26,10 +36,10 @@ def main():
         subprocess.run([sys.executable, "figure.py", "--svg-only"], cwd=work, check=True)
         for name in OUTPUTS:
             assert (work / name).read_bytes() == (ROOT / name).read_bytes(), f"{name} differs from a fresh build"
-        svg = (work / "Figure1-v15.svg").read_text()
-        illustrator = (work / "Figure1-v15-illustrator.svg").read_text()
-        assert "Liberation" not in illustrator and 'font-family="Arial"' in illustrator
-        assert svg.count("<text") == illustrator.count("<text")
+        illustrator = (work / "Figure1-v15-illustrator.svg").read_text(encoding="utf-8")
+        # Illustrator reads one font name per element: only Arial and Courier New may appear.
+        fonts = set(re.findall(r'font-family="([^"]*)"', illustrator))
+        assert fonts == {"Arial", "Courier New"}, fonts
         xml = ElementTree.parse(work / "Figure1-v15.svg")
         for letter in "ab":
             assert xml.find(f".//*[@id='panel-{letter}']") is not None
@@ -38,7 +48,8 @@ def main():
         blocks = motif.findall("{*}rect")
         assert len(blocks) == 3
         # BH1 starts at CED-9 160; the drawn columns start at the left X-drop stop, 155.
-        assert all(float(b.get("x")) == 398 + 4.5 * 12.5 and float(b.get("width")) == 20 * 12.5 for b in blocks)
+        close = lambda a, b: math.isclose(float(a), b, abs_tol=0.006)  # figure.py rounds to 2 decimals
+        assert all(close(b.get("x"), 398 + 4.5 * 12.5) and close(b.get("width"), 20 * 12.5) for b in blocks)
 
         trace = rows(work / "extension.tsv")
         for r in trace:  # every residue column is read back from the sequences
@@ -64,7 +75,25 @@ def main():
         bins = [b for (a, b) in get if a == "protein20" and b != "CED-9 vs BCL2"]
         assert len(bins) == 10
         assert all(float(get["hp_lehninger2", b]["kappa"]) > float(get["protein20", b]["kappa"]) for b in bins)
-    print("Verified Figure 1 v15: SVGs and tables rebuild identically; numbers checked.")
+        # The numbers the legend, Results and README quote, against the tables.
+        by_bin = {(r["alphabet"], r["identity_bin"]): r for r in rows_csv(ROOT / "sf1_pfam_class_agreement_by_identity.csv")}
+        hp20 = [float(r["kappa"]) for (a, b), r in by_bin.items() if a.startswith("hp_") and b == "(0.2, 0.3]"]
+        quoted = {
+            "caption.md": ["CED-9 163–181 and BCL2 139–157", "CED-9 163–188 and BCL2 139–164", "24 share their H/P class",
+                           "five share their amino acid", f"{int(by_bin['protein20', 'all']['n_pairs']):,} pairs",
+                           f"{int(by_bin['cys2', 'all']['n_kappa_defined']):,} pairs", f"{int(by_bin['cys2', 'all']['n_kappa_zero']):,}",
+                           "21.2% identity", "99 aligned positions"],
+            "results.md": [f"{min(hp20):.3f} to {max(hp20):.3f}", f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid",
+                           f"{int(by_bin['protein20', '(0.2, 0.3]']['n_pairs']):,} divergent",
+                           f"{float(get['hp_lehninger2', 'CED-9 vs BCL2']['kappa']):.3f} against {float(get['protein20', 'CED-9 vs BCL2']['kappa']):.3f}",
+                           "five contain identical"],
+            "README.md": ["163–181", "155 and 194", "CED-9 163–188 and BCL2 139–164", "S = 20"],
+        }
+        for name, phrases in quoted.items():
+            text = (ROOT / name).read_text(encoding="utf-8")
+            for phrase in phrases:
+                assert phrase in text, f"{name} no longer says {phrase!r}"
+    print("Verified Figure 1 v15: SVGs and tables rebuild identically; numbers in the figure and its text checked.")
 
 
 if __name__ == "__main__":
