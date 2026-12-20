@@ -115,7 +115,12 @@ def main():
     combos = d.group_by("c1", "c2", "c3").len().sort("len", descending=True)
     by_class = (d.group_by("scop_class").agg(pl.len().alias("n"), pl.col("query").sum().alias("q"))
                 .sort("scop_class"))
-    fs201 = set(pl.read_csv(FOLDSEEK_201, separator="\t", has_header=False)["column_1"])
+    fs201_tab = pl.read_csv(
+        FOLDSEEK_201, separator="\t", has_header=False, new_columns=["domain_id", "scop_id"]
+    )
+    assert fs201_tab.height == 11_211, fs201_tab.height
+    fs201 = set(fs201_tab["domain_id"])
+    assert len(fs201) == 11_211, len(fs201)
     in_201 = len(rocx & fs201)
 
     # worked example counts
