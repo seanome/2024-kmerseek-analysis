@@ -1,6 +1,5 @@
-"""Rebuild the draft in isolation, compare artifacts and check numerical landmarks."""
+"""Rebuild Figure 1 in a temporary folder, compare it with the committed files, check the numbers."""
 import csv
-import math
 import shutil
 import subprocess
 import sys
@@ -9,6 +8,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent
+INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv")
+OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values.tsv", "extension.tsv")
 
 
 def rows(path):
@@ -17,36 +18,53 @@ def rows(path):
 
 
 def main():
+    proteins = (ROOT / "proteins.txt").read_text().splitlines()
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
-        for name in ("figure.py", "panel_b.py", "proteins.txt", "aa.tsv", "check.tsv", "decoys.tsv"):
+        for name in INPUTS:
             shutil.copy(ROOT / name, work)
         subprocess.run([sys.executable, "figure.py", "--svg-only"], cwd=work, check=True)
-        for name in ("Figure1-v14.svg", "Figure1-v14-illustrator.svg", "Figure1-v14-values.tsv", "Figure1b-preview.tsv", "extension.tsv"):
-            assert (work / name).read_bytes() == (ROOT / name).read_bytes(), name
-        xml = ElementTree.parse(work / "Figure1-v14.svg")
-        for letter in "abcd":
+        for name in OUTPUTS:
+            assert (work / name).read_bytes() == (ROOT / name).read_bytes(), f"{name} differs from a fresh build"
+        svg = (work / "Figure1-v15.svg").read_text()
+        illustrator = (work / "Figure1-v15-illustrator.svg").read_text()
+        assert "Liberation" not in illustrator and 'font-family="Arial"' in illustrator
+        assert svg.count("<text") == illustrator.count("<text")
+        xml = ElementTree.parse(work / "Figure1-v15.svg")
+        for letter in "ab":
             assert xml.find(f".//*[@id='panel-{letter}']") is not None
+        assert xml.find(".//*[@id='panel-c']") is None  # old b-d moved to Supplementary Fig. 1
         motif = xml.find(".//*[@id='bh1-alignment']")
         blocks = motif.findall("{*}rect")
         assert len(blocks) == 3
-        assert all(float(b.get("x")) == 398 + 3.5 * 13.5 and float(b.get("width")) == 20 * 13.5 for b in blocks)
+        # BH1 starts at CED-9 160; the drawn columns start at the left X-drop stop, 155.
+        assert all(float(b.get("x")) == 398 + 4.5 * 12.5 and float(b.get("width")) == 20 * 12.5 for b in blocks)
+
         trace = rows(work / "extension.tsv")
-        assert [int(r["CED9"]) for r in trace if r["stop"] == "True"] == [156, 192]
-        kept = [r for r in trace if r["retained"] == "True"]
+        for r in trace:  # every residue column is read back from the sequences
+            assert r["CED9_AA"] == proteins[0][int(r["CED9"]) - 1]
+            assert r["BCL2_AA"] == proteins[1][int(r["BCL2"]) - 1]
+            assert int(r["CED9"]) - int(r["BCL2"]) == 24
+        assert [int(r["CED9"]) for r in trace if r["stop"] == "True"] == [155, 194]
+        assert [int(r["CED9"]) for r in trace if r["seed"] == "True"] == list(range(163, 182))
+        kept = [r for r in trace if r["kept"] == "True"]
         assert [int(r["BCL2"]) for r in kept] == list(range(139, 165))
-        assert all(int(r["CED9"]) - int(r["BCL2"]) == 24 for r in trace)
+        assert sum(r["CED9_HP"] == r["BCL2_HP"] for r in kept) == 24
+        assert sum(r["CED9_AA"] == r["BCL2_AA"] for r in kept) == 5
         assert sum(1 if r["CED9_HP"] == r["BCL2_HP"] else -2 for r in kept) == 20
-        bars = rows(work / "Figure1b-preview.tsv")
-        assert len(bars) == 12
-        assert {r["database"] for r in bars} == {"Swiss-Prot", "Human", "Uniform AA"}
-        cys = next(r for r in bars if r["database"] == "Uniform AA" and r["alphabet"] == "Cys2")
-        assert math.isclose(float(cys["bits_per_letter"]), 0.2863969571)
-        ratios = rows(work / "Figure1-v14-values.tsv")
-        assert len(ratios) == 110
-        for field, expected in [("run_ratio", 6), ("ka_ratio", 14)]:
-            assert sum(0.5 <= float(r[field]) <= 2 for r in ratios if float(r["cutoff"]) == 1) == expected
-    print("Verified v14 SVG, three output tables and numerical checks.")
+
+        values = rows(work / "Figure1-v15-values.tsv")
+        assert len(values) == 4 * 10 + 4
+        get = {(r["alphabet"], r["identity_bin"]): r for r in values}
+        assert get["hp_lehninger2", "(0.2, 0.3]"]["kappa"].startswith("0.3944")
+        assert get["protein20", "(0.2, 0.3]"]["kappa"].startswith("0.1988")
+        assert get["hp_lehninger2", "CED-9 vs BCL2"]["kappa"].startswith("0.5141")
+        assert get["cys2", "CED-9 vs BCL2"]["kappa"].startswith("-0.0102")
+        # H/P agrees more than amino acids in every identity bin (the panel b title).
+        bins = [b for (a, b) in get if a == "protein20" and b != "CED-9 vs BCL2"]
+        assert len(bins) == 10
+        assert all(float(get["hp_lehninger2", b]["kappa"]) > float(get["protein20", b]["kappa"]) for b in bins)
+    print("Verified Figure 1 v15: SVGs and tables rebuild identically; numbers checked.")
 
 
 if __name__ == "__main__":
