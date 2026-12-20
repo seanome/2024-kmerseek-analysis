@@ -12,7 +12,8 @@ a domain is a query when
     famCnt > 1                    another domain in its family,
     sfamCnt - famCnt > 0          a domain in its superfamily but another family,
     foldCnt - sfamCnt > 0         a domain in its fold but another superfamily.
-The same three tests are scope40_curves.py lines 79-81 (PR 232).
+The same three tests are nextflow-runs/scope40-hitlists/bin/scope40_curves.py lines 80-81
+(counts on lines 73-75) at commit d09b7253 (PR 232 head).
 
 Writes figures/scope40_query_eligibility_scope208.{svg,png,pdf} and
 tables/scope40_query_eligibility_counts.tsv.

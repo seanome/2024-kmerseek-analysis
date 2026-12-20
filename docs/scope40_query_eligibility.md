@@ -29,9 +29,9 @@ Where the code says this:
 - Foldseek's benchmark, `scopbenchmark/scripts/bench.noselfhit.awk` line 24, in
   steineggerlab/foldseek-analysis (commit e2adae2):
   `famCnt[...] > 1 && sfamCnt[...] - famCnt[...] > 0 && foldCnt[...] - sfamCnt[...] > 0`.
-- This repo, PR 232, `nextflow-runs/scope40-hitlists/bin/scope40_curves.py` lines 79-81:
-  `famn > 0 & sfn > famn & foldn > sfn`, where `famn`, `sfn` and `foldn` count the other
-  domains in the query's family, superfamily and fold.
+- This repo, PR 232, `nextflow-runs/scope40-hitlists/bin/scope40_curves.py` lines 80-81
+  at commit d09b7253: `famn > 0 & sfn > famn & foldn > sfn`, where `famn`, `sfn` and
+  `foldn` (lines 73-75) count the other domains in the query's family, superfamily and fold.
 
 The three checks are independent: each is computed over all 15,177 domains, not applied
 one after another. Same fold but another superfamily is a fold match, counted as a
