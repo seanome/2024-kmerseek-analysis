@@ -61,8 +61,9 @@ CLASS_NAMES = {
 QUERY = "d1dlwa_"
 
 
-def domain_table():
-    d = pl.read_csv(DOMAINS, separator="\t")
+def domain_table(d=None):
+    if d is None:
+        d = pl.read_csv(DOMAINS, separator="\t")
     p = pl.col("scop_id").str.split(".")
     d = d.with_columns(
         p.list.slice(0, 2).list.join(".").alias("fold"),
@@ -96,6 +97,7 @@ def main():
     rocx = set(pl.read_csv(ROCX, separator="\t")["NAME"])
     q = d.filter("query")
     qs = set(q["domain_id"])
+    nq_all = q.height
     assert rocx <= qs, "foldseek.rocx has a query the rule does not allow"
     missing = d.filter(pl.col("query") & ~pl.col("domain_id").is_in(list(rocx)))
     two_chain = missing.filter(pl.col("domain_id").str.starts_with("g"))
@@ -108,6 +110,34 @@ def main():
     one_chain = missing.filter(~pl.col("domain_id").str.starts_with("g"))
     lost_partner = [r["domain_id"] for r in one_chain.iter_rows(named=True) if partners_all_two_chain(r)]
     other = [x for x in one_chain["domain_id"] if x not in lost_partner]
+
+    # ---- checks behind sentences in the doc and in panel e ----------------------------
+    # 48 two-chain domains in the table; with them and d6a1ia1 removed, the rule gives
+    # exactly the names in each of the four rocx files that have 5,713 rows.
+    all_two_chain = d.filter(pl.col("domain_id").str.starts_with("g"))["domain_id"].to_list()
+    assert len(all_two_chain) == 48, len(all_two_chain)
+    assert other == ["d6a1ia1"], other
+    removed = set(all_two_chain) | set(other)
+    assert len(removed) == 49, len(removed)
+    base = pl.read_csv(DOMAINS, separator="\t").filter(~pl.col("domain_id").is_in(list(removed)))
+    q_without = set(domain_table(base).filter("query")["domain_id"])
+    for name in ("foldseek", "mmseqs", "3Di_exact", "3Di_sensitive"):
+        names = pl.read_csv(ROCX.parent / f"{name}.rocx", separator="\t")["NAME"]
+        assert names.len() == 5_713 and set(names) == q_without, name
+    # TEA's tea_all.rocx and eba.rocx keep all 5,737 queries.
+    for name, sep in (("tea_all", ","), ("eba", "\t")):  # tea_all.rocx is comma-separated
+        names = pl.read_csv(ROCX.parent / f"{name}.rocx", separator=sep)["NAME"]
+        assert names.len() == nq_all and set(names) == qs, name
+    # foldseek.rocx gives d6a1ia1's family a.102.4.0 a count of 3 (self included); ours is 4.
+    rocx_tab = pl.read_csv(ROCX, separator="\t")
+    assert set(rocx_tab.filter(pl.col("SCOP") == "a.102.4.0")["FAMCNT"]) == {3}
+    assert d.filter(pl.col("scop_id") == "a.102.4.0").height == 4
+    # Class e: 74 folds, each with one superfamily, so check 3 always fails.
+    e_folds = d.filter(pl.col("scop_class") == "e").group_by("fold").agg(pl.col("sf").n_unique())
+    assert e_folds.height == 74 and (e_folds["sf"] == 1).all(), e_folds
+    # d3ctaa2: family of 2, superfamily of 6; foldseek.rocx scores 0.4 at superfamily level.
+    ex2 = rocx_tab.filter(pl.col("NAME") == "d3ctaa2").row(0, named=True)
+    assert (ex2["SCOP"], ex2["FAMCNT"], ex2["SFAMCNT"], ex2["SFAM"]) == ("b.43.5.2", 2, 6, 0.4), ex2
 
     s1, s2, s3 = (int(d[c].sum()) for c in ("c1", "c2", "c3"))
     s12 = int((d["c1"] & d["c2"]).sum())
@@ -400,6 +430,12 @@ def main():
     print("missing lost partner", sorted(lost_partner))
     print("missing other", other)
     print("in SCOPe 2.01 set", in_201)
+    print(f"two-chain domains {len(all_two_chain)}; removed {len(removed)}; rule without them "
+          f"{len(q_without)} = foldseek, mmseqs, 3Di_exact, 3Di_sensitive .rocx names")
+    print(f"tea_all.rocx and eba.rocx: all {nq_all} queries")
+    print("a.102.4.0 family count: foldseek.rocx 3, ours 4")
+    print(f"class e: {e_folds.height} folds, each with one superfamily")
+    print(f"d3ctaa2: family {ex2['FAMCNT']}, superfamily {ex2['SFAMCNT']}, foldseek.rocx SFAM {ex2['SFAM']}")
 
 
 if __name__ == "__main__":
