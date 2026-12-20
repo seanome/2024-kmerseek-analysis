@@ -91,7 +91,7 @@ leaderboard-alphabets:
 ## Figure 1b: bits per letter of four kmerseek alphabets in UniRef100/90/50, Swiss-Prot and
 ## human. Reads the seqkit counts copied from Sherlock into docs/figure1b/counts/ (the
 ## counting jobs are in docs/figure1b/sherlock/; see docs/figure1b/README.md). Takes seconds.
-FIGURE1B_PYTHON ?= /Users/olga/anaconda3/envs/2025-kmerseek-analysis/bin/python3
+FIGURE1B_PYTHON ?= $(LEADERBOARD_PYTHON)
 figure1b:
 	cd docs/figure1b && $(FIGURE1B_PYTHON) -I entropy.py && $(FIGURE1B_PYTHON) -I panel_b.py > /dev/null
 	$(FIGURE1B_PYTHON) -m pytest -q tests/test_figure1b_entropy.py
