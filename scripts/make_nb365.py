@@ -866,8 +866,9 @@ test.
    10.** All 13 are listed in section 5, with their organism: every one is a lycotoxin of
    the wolf spider *Lycosa singoriensis*. The shared region reads
    `xxxxxxcxxxxxxxcxxxxxxxxccxx` in the two-letter alphabet, the same cysteine spacing
-   over 27 residues. The top hit B6DCY1 shares 6 of those 27 residues with the query;
-   over all 13 targets the count runs 5 to 7. This is one query chosen as the
+   over 27 residues. All 13 tie on score (7.942293) and shared k-mers (22); B6DCY1,
+   listed first only because tied targets are sorted by accession, shares 6 of those 27
+   residues with the query; over all 13 targets the count runs 5 to 7. This is one query chosen as the
    largest single gap, not a typical one: on Cnidaria at k16 `cys2` is below the regex on
    average (0.46 against 1.06).
 
