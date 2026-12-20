@@ -18,8 +18,9 @@ All three E-values are cautious in the middle of the 22 settings. The step-adjus
 is the closest to 1 and the flattest: 0.60 to 0.63 at every cut-off from 0.01 to 10. The raw run
 E-value sits near 0.38. The Karlin–Altschul E-value rises from 0.30 at 0.01 to 0.59 at 10. With
 the raw run E-value, only the 7-letter and 4-letter GBMR alphabets give more chance hits than
-promised at small cut-offs. With the step adjustment, gbmr7 does too (4.4 times at E = 0.0018 and
-3.4 times at E = 0.01), and so do polarity4.k9 (up to 1.35 times from E = 0.001 to 0.1),
+promised at small cut-offs. With the step adjustment, both still do: gbmr7 (4.4 times at E = 0.0018
+and 3.4 times at E = 0.01) and gbmr4 (2.5 times at E = 0.0018, 1.2 times at E = 1, and above 1 up
+to E = 5.6). So do polarity4.k9 (up to 1.35 times from E = 0.001 to 0.1),
 aro_hyd_arg_chg_pol5.k8 and hp_kyte_doolittle2.k17 (at E = 0.0018). The Karlin–Altschul E-value is never above 1 in any setting, but for
 gbmr4 it finds no chance hit at all up to E = 3.2, so it is far too cautious there.
 
@@ -64,7 +65,8 @@ run E-value in all 1,000 bootstrap draws. At E ≤ 1, 19 of 22 settings gave a s
 ratio between 0.5 and 2, against 4 of 22 for the raw run E-value and 9 of 22 for the
 Karlin–Altschul E-value. With the raw run E-value, only the two GBMR settings returned more
 chance hits than promised at small cut-offs; with the step-adjusted one, gbmr7.k11 (4.4 times at
-E ≤ 0.0018, 1.5 times at E ≤ 1), polarity4.k9, aro_hyd_arg_chg_pol5.k8 and
+E ≤ 0.0018, 1.5 times at E ≤ 1), gbmr4.k13 (2.53 times at E ≤ 0.0018, 1.24 times at E ≤ 1,
+above 1 up to E ≤ 5.6), polarity4.k9, aro_hyd_arg_chg_pol5.k8 and
 hp_kyte_doolittle2.k17 did. At the same number of chance hits per query, the
 Karlin–Altschul E-value found a median 5.2 times as many same-superfamily relatives among real
 queries as the step-adjusted run E-value at 1 chance hit per query (range 2.7–7.9 times; higher
