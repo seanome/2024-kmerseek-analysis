@@ -1,0 +1,24 @@
+{
+  "settings": 1696,
+  "alphabets": 23,
+  "scored_searches": 31,
+  "curve_series": 30,
+  "unique_pairs": 2294,
+  "ploop_pairs": 929,
+  "motif_counts": {
+    "Shared k-mer on the P-loop motif in both proteins": 705,
+    "Motif in both proteins, shared k-mers elsewhere": 77,
+    "Motif pattern not found in one or both proteins": 147
+  },
+  "enrichment_formula_max_error": 4.968306246411203e-07,
+  "exports": [
+    "scope40_class_enrichment",
+    "scope40_kmerseek_only_pairs_where",
+    "scope40_ploop_shared_kmers",
+    "scope40_roc_curves",
+    "scope40_tools_and_kmerseek_settings_by_family",
+    "scope40_tools_and_kmerseek_settings_by_superfamily"
+  ],
+  "missing_original_examples": [],
+  "shuffled_controls": "not available"
+}
