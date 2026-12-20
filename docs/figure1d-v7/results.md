@@ -42,7 +42,8 @@ chance hits than promised. Purple circles, raw run E-value; orange triangles, ru
 multiplied by the step factor (1 − p)/(−ln p), where p is the region's chance that two aligned
 letters match; dark teal squares, Karlin–Altschul E-value. All three are computed on the same
 regions (regions where all three exist), and each query–target pair is counted once, at its
-best region for that score. Shaded bands, 95% intervals from 1,000 bootstrap draws that
+best region for that score. The observed count is therefore of query–target pairs, while each
+E-value is computed for a single region. Shaded bands, 95% intervals from 1,000 bootstrap draws that
 resample SCOP folds. Open markers, fewer than 20 chance hits expected per setting.
 
 Supplementary figure: **a–c**, every one of the 22 settings (grey) with the median (colour) for
