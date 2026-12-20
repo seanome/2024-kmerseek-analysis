@@ -306,8 +306,9 @@ tie were broken at random: the places left times the toxin share of the group. T
 gives an unranked set, which is one big tie, and the same rule applies to it. Ties for
 kmerseek are on the Poisson score and the shared k-mer count together; for phmmer, on the
 E-value. This is the method of notebooks 296 and 297. The table also gives the median
-size of the score group that holds the 10th place, next to the largest such group, to show
-how much of each kmerseek number is a ranked list and how much is a tie.
+size of the score group that holds the 10th place, next to the largest group that reaches
+the top 10 at all, to show how much of each kmerseek number is a ranked list and how much
+is a tie.
 
 The figure shows the mean over queries with a 95% bootstrap interval (queries resampled
 with replacement, 10,000 draws), one panel per query phylum and one for all queries
