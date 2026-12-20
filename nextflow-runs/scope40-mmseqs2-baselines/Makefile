@@ -8,7 +8,9 @@ DOMAINS  ?= $(HITS)/scope_domains.tsv
 
 .PHONY: pilot full fetch compare
 pilot:
-	mkdir -p $(W)/pilot && cp run_mmseqs.sh pilot.sbatch $(W)/ && sbatch $(W)/pilot.sbatch
+	mkdir -p $(W)/pilot && cp run_mmseqs.sh pilot.sbatch $(W)/
+	tail -n +2 ../../data/tea_scope40_rocx_files/foldseek.rocx | cut -f1 | sort | head -n 200 > $(W)/pilot/pilot_ids.txt
+	sbatch $(W)/pilot.sbatch
 full:
 	mkdir -p $(W)/full && cp run_mmseqs.sh full.sbatch $(W)/
 	tail -n +2 ../../data/tea_scope40_rocx_files/foldseek.rocx | cut -f1 | sort > $(W)/full/benchmark_query_ids.txt
