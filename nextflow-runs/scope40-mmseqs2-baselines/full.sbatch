@@ -7,7 +7,8 @@
 #SBATCH --output=%x.%j.log
 # The 5,713 benchmark queries (NAME column of data/tea_scope40_rocx_files/foldseek.rocx) against
 # all 15,177 SCOPe40 domains, in every MMseqs2 setting. A query's hits do not depend on the other
-# queries, so searching only the scored queries gives the same per-query results as all-vs-all.
+# queries, so searching only the scored queries gives the same per-query results as all-vs-all;
+# except, possibly, for exhaustive_search, where MMseqs2 swaps query and target (not checked).
 # Sizing, from the pilot (200 queries, 16 cores, 2026-12-19): --prefilter-mode 2 took 3.3 s and
 # 120 MB, and wrote 6,900 hits per query; the other settings took under 10 s and 0.9 GB. The full
 # run is 29x the pilot: a few minutes, about 40 M rows for no_prefilter.

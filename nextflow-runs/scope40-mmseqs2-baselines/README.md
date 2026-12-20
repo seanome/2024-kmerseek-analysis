@@ -6,9 +6,11 @@ it compares against and why.
 The searches are the 5,713 benchmark queries (the NAME column of
 `data/tea_scope40_rocx_files/foldseek.rocx`) against all 15,177 domains of ASTRAL SCOPe 2.08
 at 40% identity, with MMseqs2 18.8cc5c (biocontainers image
-`sha256:3503bfe576d560e550df2872af86a1ad1bcc1c06cfb7caadd3e7a95649f5f0ef`). A query's hits do not
-depend on the other queries, so searching only the scored queries gives the same per-query
-result as searching all against all.
+`sha256:3503bfe576d560e550df2872af86a1ad1bcc1c06cfb7caadd3e7a95649f5f0ef`). When MMseqs2 searches
+each query against the domains, a query's hits do not depend on the other queries, so searching only the scored queries
+gives the same per-query result as searching all against all. This may not hold for the
+`--exhaustive-search 1` row: there MMseqs2 swaps query and target (point 5), so the 5,713
+queries become the searched database; that row was not checked against an all-against-all run.
 
 "Sensitivity" is, per query, the share of its true matches found before the first hit from
 another fold, averaged over the queries. The table uses Foldseek's denominators, the scale of
