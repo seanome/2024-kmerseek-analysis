@@ -215,5 +215,7 @@ own share 11.7%.
   `TASKS=tasks_extra.tsv RUN=extra sbatch jobs/run_searches.sbatch`, `sbatch jobs/analyze.sbatch`;
   then on the laptop `python analysis/figure1d-v7/bin/plot_panel_d.py --results
   analysis/figure1d-v7/results/tables --out analysis/figure1d-v7/figure`.
-- Not done here: the low-complexity tables and the composition-rule study in the plan are
-  handled in a separate branch (Figure 1d low-complexity work), not in this one.
+- The low-complexity tables and the composition-rule study in the plan are in this branch too
+  (merged in commit 44feae15): write-up in `composition-rules.md` in this folder, tables in
+  `data/figure1d-v7/lowcomplexity/`, code in `scripts/figure1d-v7/lowcomplexity/` and
+  `analysis/figure1d-v7/bin/analyze_composition.py`.
