@@ -184,7 +184,8 @@ same-superfamily pairs, pooled over queries; median over 22 settings):
 Same-superfamily pairs found by the Karlin–Altschul E-value divided by those found by the
 step-adjusted E-value, at the same rate: median 13.0 (range 5.3–30.5) at 0.01, 8.6 (3.7–12.4)
 at 0.1, 5.2 (2.7–7.9) at 1 chance hit per query; higher in 22 of 22 settings at each rate. All
-1,056 held-out cut-offs could be reached (none blocked by ties). Using real different-fold hits
+held-out cut-offs of the 22 settings could be reached (1,056 rows, each with one cut-off per
+fold group, 5 per row; none blocked by ties). Using real different-fold hits
 instead of shuffled hits to set the cut-off gives the same order (within 0.1 percentage
 points).
 
