@@ -13,6 +13,8 @@ from xml.etree import ElementTree
 
 if not __debug__:
     sys.exit("Run without -O: every check in verify.py is an assert.")
+if sys.version_info < (3, 8):
+    sys.exit("Run with Python 3.8 or later: the SVG checks use ElementTree's {*} namespace wildcard.")
 
 ROOT = Path(__file__).resolve().parent
 INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv")
@@ -20,6 +22,17 @@ OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values
 # kmerseek v0.6.0, src/rust/alphabets.rs: build_hp(b"AFGILMPVWY", b"CDEHKNQRST") for hp_lehninger2.
 # Written out here, not imported from figure.py, so a wrong class there cannot pass.
 LEHNINGER_H, LEHNINGER_P = set("AFGILMPVWY"), set("CDEHKNQRST")
+# The copied tables, by full sha256, so an edited or regenerated copy fails here and not only in the README.
+SOURCES = {
+    "sf1_pfam_class_agreement_by_identity.csv": "3597ccb76eb4259c3921b803b842fd371e54a70182e5dcbd55406b8eb03d69d6",  # 106cf24d:tables/
+    "sf1_ced9_bcl2_pfam_pair.csv": "4484f168f3c4bda5d20aedbded382047d9f3e0b29089a2518c7e0426945b0793",  # 106cf24d:tables/
+    "suppfig1_ghi_values.csv": "4f39c47bdfd7a705477518bc12cc8821f40ba20701448c30d32e7d98e8c1a2cf",  # cadcbf6e:tables/
+    "suppfig1_24_values.csv": "6ff5ceeda384159d42e0694e3060a5f4268a796121c4d5f09c324e0647a95261",  # cadcbf6e:tables/
+}
+PDF_FONTS = {b"ArialMT", b"Arial-BoldMT", b"CourierNewPSMT", b"CourierNewPS-BoldMT"}
+SANS = "Liberation Sans, Arial, Helvetica, sans-serif"
+MONO = "Liberation Mono, Courier New, monospace"
+WORDS = {2: "two", 5: "five", 7: "seven", 9: "nine"}
 
 
 def rows(path, delimiter="\t"):
@@ -32,8 +45,29 @@ def hp(aa):
     return "H" if aa in LEHNINGER_H else "P"
 
 
-def sha8(name):
-    return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:8]
+def sha(name):
+    return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+
+
+def times(phrase, text):
+    """How often phrase occurs as a whole: no digit, point or comma just before it, no digit just after."""
+    return len(re.findall(r"(?<![\d.,])" + re.escape(phrase) + r"(?!\d)", text))
+
+
+def placed(root):
+    """Every element with its position offset by the translate() of the groups above it."""
+    out = []
+
+    def walk(el, dx, dy):
+        m = re.match(r"translate\(([-\d.]+)[ ,]([-\d.]+)\)$", el.get("transform", ""))
+        if m:
+            dx, dy = dx + float(m[1]), dy + float(m[2])
+        out.append((el, dx, dy))
+        for child in el:
+            walk(child, dx, dy)
+
+    walk(root, 0.0, 0.0)
+    return out
 
 
 def ceil3(x):
@@ -50,16 +84,27 @@ def main():
         subprocess.run([sys.executable, "figure.py", "--svg-only"], cwd=work, check=True)
         for name in OUTPUTS:
             assert (work / name).read_bytes() == (ROOT / name).read_bytes(), f"{name} differs from a fresh build"
+        for name, digest in SOURCES.items():
+            assert sha(name) == digest, f"{name} is not the copy of its source commit"
+        svg = (work / "Figure1-v15.svg").read_text(encoding="utf-8")
         illustrator = (work / "Figure1-v15-illustrator.svg").read_text(encoding="utf-8")
+        # The Illustrator copy is the main SVG with only the two font lists renamed.
+        assert set(re.findall(r'font-family="([^"]*)"', svg)) == {SANS, MONO}
+        assert illustrator == svg.replace(SANS, "Arial").replace(MONO, "Courier New")
         # Illustrator reads one font name per element: only Arial and Courier New may appear.
         fonts = set(re.findall(r'font-family="([^"]*)"', illustrator))
         assert fonts == {"Arial", "Courier New"}, fonts
 
-        # The PDF and the README preview were exported from this Illustrator SVG (figure.py without --svg-only).
-        digest, source = (ROOT / "Figure1-v15-exports.txt").read_text(encoding="utf-8").split()
-        assert source == "Figure1-v15-illustrator.svg"
-        assert digest == hashlib.sha256(illustrator.encode("utf-8")).hexdigest(), "re-export the PDF and preview: python figure.py"
-        assert (ROOT / "Figure1-v15.pdf").read_bytes().startswith(b"%PDF")
+        # The PDF and the README preview were exported from this Illustrator SVG, together, by
+        # figure.py without --svg-only, which records all three hashes.
+        lines = [x.split() for x in (ROOT / "Figure1-v15-exports.txt").read_text(encoding="utf-8").splitlines()]
+        assert [x[1] for x in lines] == ["Figure1-v15-illustrator.svg", "Figure1-v15.pdf", "Figure1-v15-preview.png"]
+        assert lines[0][0] == hashlib.sha256(illustrator.encode("utf-8")).hexdigest(), "re-export: python figure.py"
+        for digest, name in lines[1:]:
+            assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
+        pdf = (ROOT / "Figure1-v15.pdf").read_bytes()
+        assert pdf.startswith(b"%PDF")
+        assert set(re.findall(rb"/BaseFont /[A-Z]{6}\+([\w-]+)", pdf)) == PDF_FONTS, "the PDF must embed Arial and Courier New only"
         png = (ROOT / "Figure1-v15-preview.png").read_bytes()
         width, height = struct.unpack(">II", png[16:24])
         view = re.search(r'viewBox="0 0 (\d+) (\d+)"', illustrator)
@@ -79,8 +124,51 @@ def main():
         for name, seq in zip(["ced-9", "bcl2"], proteins):
             tiles = "".join(e.text for e in xml.find(f".//*[@id='step1-{name}']").findall(".//{*}text"))
             assert tiles == "".join(map(hp, seq[:10])), (name, tiles)
+            colours = [e.get("fill") for e in xml.find(f".//*[@id='step1-{name}']").findall(".//{*}rect")]
+            assert colours == [{"H": "#E69F00", "P": "#56B4E9"}[c] for c in tiles], (name, colours)
 
         trace = rows(work / "extension.tsv")
+        # Read the drawing back: step 2 rows, ticks and crosses, the score line, and the step 3 labels.
+        items = placed(xml.getroot())
+        texts = [(float(e.get("x")) + dx, float(e.get("y")) + dy, e.text) for e, dx, dy in items
+                 if e.tag.endswith("}text") and "rotate" not in e.get("transform", "")]
+        column = lambda i: 398 + 12.5 * (i - 155)  # the step 2 grid: one residue every 12.5 units from the left stop
+        for r in trace:
+            x = column(int(r["CED9"]))
+            drawn = {round(y): v for tx, y, v in texts if abs(tx - x) < 0.01 and 360 < y < 480}
+            want = {369: r["CED9_AA"], 398: r["CED9_HP"], 440: r["BCL2_HP"], 469: r["BCL2_AA"]}
+            assert all(drawn.get(y) == v for y, v in want.items()), (r["CED9"], drawn)
+            assert (drawn.get(418) == "×") == (r["CED9_HP"] != r["BCL2_HP"]), ("tick or cross", r["CED9"])
+        score_line = [e for e, dx, dy in items if e.tag.endswith("}polyline") and e.get("stroke-width") == "3"]
+        points = [tuple(map(float, p.split(","))) for p in score_line[0].get("points").split()]
+        assert len(score_line) == 1 and len(points) == len(trace)
+        for (px, py), r in zip(points, trace):
+            assert abs(px - column(int(r["CED9"]))) < 0.01 and abs(py - (261 - (int(r["score"]) - 8) * 10)) < 0.01, r["CED9"]
+        assert [e.get("y") for e in blocks] == ["297", "397"]  # CED-9 row box, then BCL2 row box
+        labels = [v for _, _, v in texts]
+        for label in ["163–188", "139–164", "BH1 160–179", "BH1 136–155", "24 of 26 H/P matches", "S = 24 − 2 × 2 = 20", "3 shared 17-mers"]:
+            assert labels.count(label) == 1, label
+        # The score column and the stops, recomputed by walking out from the seed: +1 per H/P match,
+        # -2 per mismatch, stop once the score is more than 8 below the best on that side.
+        by_pos = {int(r["CED9"]): r for r in trace}
+        seed = [int(r["CED9"]) for r in trace if r["seed"] == "True"]
+        kept_ends, stops = [], []
+        for side, start in [(-1, seed[0]), (1, seed[-1])]:
+            score = best = len(seed)
+            end, i = start, start + side
+            while True:
+                r = by_pos[i]
+                score += 1 if r["CED9_HP"] == r["BCL2_HP"] else -2
+                assert int(r["score"]) == score, (i, r["score"], score)
+                if score > best:
+                    best, end = score, i
+                elif best - score > 8:
+                    break
+                i += side
+            kept_ends.append(end)
+            stops.append(i)
+        assert all(int(by_pos[i]["score"]) == len(seed) for i in seed)
+        assert stops == [155, 194] and kept_ends == [163, 188], (stops, kept_ends)
         for r in trace:  # every residue column is read back from the sequences and kmerseek's classes
             assert r["CED9_AA"] == proteins[0][int(r["CED9"]) - 1]
             assert r["BCL2_AA"] == proteins[1][int(r["BCL2"]) - 1]
@@ -102,7 +190,27 @@ def main():
         values = rows(work / "Figure1-v15-values.tsv")
         assert len(values) == 24 * 10 + 4  # every line drawn in panel b, plus the four stars
         get = {(r["alphabet"], r["identity_bin"]): r for r in values}
-        assert all(get[a, b]["kappa"] == by_bin[a, b]["kappa"] for a in alphabets for b in bins)
+        for column_name in ["kappa", "observed_agreement", "chance_agreement", "mean_identity", "n_pairs", "n_kappa_defined", "n_kappa_zero"]:
+            assert all(get[a, b][column_name] == by_bin[a, b][column_name] for a in alphabets for b in bins), column_name
+        # Panel b read back from the SVG: every 10-point line is one alphabet's κ (left, x from 100) or,
+        # for the four main alphabets, its observed (solid) or chance (dashed) share (right, x from 700).
+        ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
+        colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6", "#0072B2": "cys2"}
+        lines = [[tuple(map(float, q.split(","))) for q in e.get("points").split()] + [(e.get("stroke"), e.get("stroke-dasharray"))]
+                 for e, dx, dy in items if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
+        kappa_lines = {a: [(100 + p * 4.6, 440 - (float(by_bin[a, b]["kappa"]) + 0.06) / 1.06 * 240) for p, b in zip(ident, bins)] for a in alphabets}
+        close_line = lambda got, want: all(abs(u - w) < 0.006 and abs(v - z) < 0.006 for (u, v), (w, z) in zip(got, want))
+        left_lines, right_lines = [x for x in lines if x[0][0] < 650], [x for x in lines if x[0][0] >= 650]
+        assert len(left_lines) == 24 and len(right_lines) == 8
+        unmatched = set(alphabets)
+        for *pts, (stroke, dash) in left_lines:
+            hit = [a for a in unmatched if close_line(pts, kappa_lines[a])]
+            assert len(hit) == 1 and (stroke not in colour or colour[stroke] == hit[0]), (stroke, hit)
+            unmatched -= set(hit)
+        for *pts, (stroke, dash) in right_lines:
+            key = "chance_agreement" if dash not in (None, "none") else "observed_agreement"
+            want = [(700 + p * 4.6, 440 - float(by_bin[colour[stroke], b][key]) * 240) for p, b in zip(ident, bins)]
+            assert close_line(pts, want), (colour[stroke], key)
         assert get["cys2", "(0.2, 0.3]"]["n_kappa_defined"] == by_bin["cys2", "(0.2, 0.3]"]["n_kappa_defined"]
         assert get["hp_lehninger2", "CED-9 vs BCL2"]["kappa"].startswith("0.5141")
         assert get["cys2", "CED-9 vs BCL2"]["kappa"].startswith("-0.0102")
@@ -121,6 +229,13 @@ def main():
         cys20 = by_bin["cys2", "(0.2, 0.3]"]
         hp20 = [float(by_bin[a, "(0.2, 0.3]"]["kappa"]) for a in hps]
 
+        s24 = {r["alphabet"]: r for r in rows(ROOT / "suppfig1_24_values.csv", ",")}
+        assert set(s24) == set(alphabets)
+        def side(a, aa):  # "H" in the class with leucine, "P" in the class with lysine, else None
+            group = [g for g in s24[a]["classes"].split() if aa in g][0]
+            return "H" if "L" in group else "P" if "K" in group else None
+        agreed = [aa for aa in "ACDEFGHIKLMNPQRSTVWY" if len({side(a, aa) for a in hps}) == 1 and side(hps[0], aa)]
+        assert "".join(agreed) == "ADEFHIKLMNQRSTV", agreed  # AFILMV hydrophobic, DEHKNQRST polar
         # Supplementary Fig. 1g-i values (PR 248, cadcbf6e), which the Results text cites.
         ghi = {(r["panel"], r["alphabet_or_method"], r["source_or_cutoff"]): r["value"] for r in rows(ROOT / "suppfig1_ghi_values.csv", ",")}
         bits = {a: float(ghi["g", a, "Swiss-Prot 2026_03"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
@@ -138,6 +253,16 @@ def main():
         expected = 25 * 480 / 500 * 10
         assert expected == 240 and all(abs(d["step"] - expected) < abs(d["run"] - expected) for d in decoys.values())
 
+        kept = [r for r in trace if r["kept"] == "True"]
+        n_match = sum(r["CED9_HP"] == r["BCL2_HP"] for r in kept)
+        n_mismatch = len(kept) - n_match
+        pid = float(p20["seqid_ali"]) * 100
+        collision = {a: float(s24[a]["bits_swissprot"]) for a in ("hp_lehninger2", "cys2")}
+        assert 9 <= bits["hp_lehninger2"] / bits["cys2"] < 10  # "nearly tenfold"
+        # GBMR4 is the highest of the 13 grey lines and above Lehninger H/P in every bin.
+        rest = [a for a in alphabets if a not in hps and a not in ("protein20", "dayhoff6", "cys2")]
+        assert len(rest) == 13 and all(float(by_bin["gbmr4", b]["kappa"]) == max(float(by_bin[a, b]["kappa"]) for a in rest) for b in bins)
+        assert all(float(by_bin["gbmr4", b]["kappa"]) > float(by_bin["hp_lehninger2", b]["kappa"]) for b in bins)
         # The numbers the legend, Results and README quote, against the tables, each as often as the text uses it.
         quoted = {
             "caption.md": {
@@ -147,6 +272,11 @@ def main():
                 f"{int(by_bin['cys2', 'all']['n_kappa_defined']):,} pairs": 1, f"{int(by_bin['cys2', 'all']['n_kappa_zero']):,}": 1,
                 f"{float(p20['seqid_ali']) * 100:.1f}% identity": 1, f"{n_cols} aligned positions": 1,
                 f"at most {ceil3(width_pairs)} wide": 1, f"at most {ceil3(width_family)} wide": 1,
+                f"level at {len(seed)} across the seed": 1, f"kept {len(kept)}-residue region": 1, "each mismatch subtracts two": 1,
+                f"the last {179 - seed[0] + 1} residues of each BH1 motif and the {WORDS[seed[-1] - 179]} after it": 1,
+                ", ".join(sorted(LEHNINGER_H))[:-3] + " and Y are hydrophobic": 1,
+                ", ".join(sorted(LEHNINGER_P))[:-3] + " and T are polar": 1,
+                "whose κ is above Lehninger H/P's in all ten bins": 1,
             },
             "results.md": {
                 f"{min(hp20):.3f} to {max(hp20):.3f}": 1, f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
@@ -160,23 +290,32 @@ def main():
                 "five share their amino acid": 1, "at least 24 matching positions": 1,
                 f"{int(cys20['n_pairs']) - int(cys20['n_kappa_defined']):,} pairs": 1, f"other {int(cys20['n_kappa_defined']):,} pairs": 1,
                 f"{bits['hp_lehninger2']:.3f} bits per letter": 1, f"{bits['cys2']:.3f} bits per letter": 1,
-                f"only {p_cys * 100:.2f}% of Swiss-Prot residues": 1, f"{target:.2f} bits": 1,
+                f"only {p_cys * 100:.2f}% of Swiss-Prot residues": 1, f"{target:.2f} bits": 2,  # the Results paragraph and the note on panel h
                 f"{first_k['dayhoff6']} residues for Dayhoff6": 1,
                 f"{first_k['hp_lehninger2']} for Lehninger H/P and {first_k['cys2']} for Cys2": 1,
                 f"A {first_k['hp_lehninger2']}-residue hydrophobic–polar k-mer": 2,
                 f"{(first_k['hp_lehninger2'] - 1) * bits['hp_lehninger2']:.2f} and {(first_k['cys2'] - 1) * bits['cys2']:.2f} bits": 1,
-                f"the {expected:.0f} matches per alphabet": 1, "25 queries × 480 decoys": 1,
+                f"{expected:.0f} are expected per alphabet: 25 × 10 × 480/500": 1,
+                **{f"{d['step']} against {d['run']} for {m}": 1 for m, d in zip(["Lehninger H/P", "GBMR4", "Protein20"], decoys.values())},
+                f"{len(agreed)} of the 20": 2, f"{WORDS[n_mismatch]} H/P mismatches": 1, f"{n_match} positions share": 1,
+                f"ends {WORDS[kept_ends[1] - 179]} residues beyond": 1, f"at {pid:.1f}% identity": 1,
+                f"at {first_k['hp_lehninger2'] - 1} and {first_k['cys2'] - 1} residues": 1, "nearly tenfold": 2,
+                f"H/P {collision['hp_lehninger2']:.3f} and Cys2 {collision['cys2']:.3f} bits per letter": 1,
+                f"Cys2 length of {int(s24['cys2']['kstar'])} residues": 1,
             },
             "README.md": {
                 "163–181": 1, "X-drop stops at 155 and 194": 1, "CED-9 163–188 and BCL2 139–164": 1, "S = 20": 1,
-                f"sha256 {sha8('sf1_pfam_class_agreement_by_identity.csv')}… and {sha8('sf1_ced9_bcl2_pfam_pair.csv')}…": 1,
-                f"sha256 {sha8('suppfig1_ghi_values.csv')}…": 1,
+                f"sha256 {sha('sf1_pfam_class_agreement_by_identity.csv')[:8]}… and {sha('sf1_ced9_bcl2_pfam_pair.csv')[:8]}…": 1,
+                f"sha256 {sha('suppfig1_ghi_values.csv')[:8]}…": 1,
+                "CED-9 " + ", ".join(str(seed[0] + j) for j in range(len(seed) - 17)) + f" and {seed[-1] - 16}": 1,
+                f"−{2} per mismatch, and stops once the score is more than 8 below its best": 1,
             },
         }
         for name, phrases in quoted.items():
             text = (ROOT / name).read_text(encoding="utf-8")
-            for phrase, times in phrases.items():
-                assert text.count(phrase) == times, f"{name} says {phrase!r} {text.count(phrase)} times, expected {times}"
+            for phrase, expected_times in phrases.items():
+                found = times(phrase, text)
+                assert found == expected_times, f"{name} says {phrase!r} {found} times, expected {expected_times}"
     print("Verified Figure 1 v15: SVGs and tables rebuild identically; exports, H/P classes and quoted numbers checked.")
 
 

@@ -1,12 +1,14 @@
 """Draw Figure 1 as SVG: a, the CED-9/BCL2 extension; b, class agreement against pair identity.
 
-Run from this folder. `--svg-only` skips the Inkscape PDF/PNG export.
+Run from this folder with Python 3.8 or later. `--svg-only` skips the Inkscape PDF/PNG export.
 """
-import csv, hashlib, math, subprocess, sys
+import csv, hashlib, math, os, re, subprocess, sys
 from html import escape
 
 if not __debug__:
     sys.exit('Run without -O: the checks in this script are asserts.')
+if set(sys.argv[1:]) - {'--svg-only'}:
+    sys.exit(f'Unknown option: {" ".join(sys.argv[1:])}. The only option is --svg-only.')
 
 # One colour, one meaning, across both panels (Okabe-Ito, per the seanome-style skill). Pink is the
 # Lehninger H/P alphabet in both: its match score in a, its lines in b.
@@ -17,10 +19,11 @@ hpc = '#CC79A7'; hpc_pale = '#E8BCD6'; teal = '#009E73'; cysc = '#0072B2'; other
 bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
 barc = '#9aa5ad'  # pairs per bin (b)
-band = 0.3  # opacity of the pale yellow band that joins the kept regions in step 3 and its key
+bandc, band = '#465d6e', 0.15  # pale grey band joining the kept regions in step 3 and its key; no other area is this grey
 # Nature Biotechnology: text 5-7 pt, panel letters 8 pt bold, at most 170 mm tall. At 183 mm wide one
 # unit is 0.432 pt, so text is at most 16 units (6.9 pt) and panel letters 18.5 units (8 pt).
 TEXT, LETTER = 16, 18.5
+PDF_FONTS = {b'ArialMT', b'Arial-BoldMT', b'CourierNewPSMT', b'CourierNewPS-BoldMT'}
 SANS = 'Liberation Sans, Arial, Helvetica, sans-serif'
 MONO = 'Liberation Mono, Courier New, monospace'
 ICON = {'search': 'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z', 'database': 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z'}
@@ -170,6 +173,7 @@ for x, num, txt in [(18, '1', 'Encode each protein'), (304, '2', 'Extend the exa
 tiles(18, 112, 'H', 23); t(47, 112, 'Hydrophobic', 16)
 tiles(150, 112, 'P', 23); t(179, 112, 'Polar', 16)
 t(18, 140, 'Lehninger H/P alphabet', 16, muted)
+t(18, 160, 'H AFGILMPVWY  P CDEHKNQRST', 13, muted, 0, 'start', True)  # kmerseek v0.6.0 alphabets.rs
 l(310, 101, 310, 112, ink, 2); t(320, 112, 'H/P match +1', 16)
 t(440, 113, '×', 16, ink, 1, 'middle'); t(452, 112, f'mismatch −{C}', 16)
 l(574, 98, 574, 116, ink, 2, '2 3'); t(584, 112, f'X-drop stop: more than {XDROP} below best', 16)
@@ -178,7 +182,7 @@ box(452, 128, 14, 11, seedc, seedline, 1.6); t(474, 138, f'Exact seed ({L} aa)',
 box(626, 128, 14, 11, 'white', seedline, 1.6); t(648, 138, f'Extension (+{N - L} aa)', 16)
 t(806, 138, 'A', 16, faint, 0, 'middle', True); t(818, 138, 'not kept', 16)
 box(924, 101, 14, 11, 'none', bh1c, BH1W); t(946, 112, 'BH1 motif (20 aa)', 16)
-s.append(f'<polygon points="930,128 944,128 938,139 924,139" fill="{seedc}" fill-opacity="{band}"/>')  # leans like the band
+s.append(f'<polygon points="930,128 944,128 938,139 924,139" fill="{bandc}" fill-opacity="{band}"/>')  # leans like the band
 t(952, 138, 'Same columns in both', 16)
 
 D = 56  # everything below the keys
@@ -205,7 +209,8 @@ s.append(f'<rect x="{n(pos(seed_lo - .5))}" y="130" width="{n(L * w)}" height="1
 for v in [8, 12, 16, 20]:
     l(pos(lo) - 7, Yscore(v), pos(hi) + 7, Yscore(v), line, 1)
     t(378, Yscore(v) + 5, v, 15, muted, 0, 'end')
-t(pos((seed_lo + seed_hi) / 2), 215, 'Exact seed', 16, ink, 1, 'middle')
+t(pos((seed_lo + seed_hi) / 2), 205, 'Exact seed', 16, ink, 1, 'middle')
+t(pos((seed_lo + seed_hi) / 2), 226, f'{L - ksize + 1} shared {ksize}-mers', 16, ink, 0, 'middle')
 for side, start in [(-1, seed_lo), (1, seed_hi)]:
     a = pos(start); b = a + side * 65
     l(a, 111, b, 111, ink, 2)
@@ -250,10 +255,10 @@ r(pos(seed_lo - .5), 278, L * w, 7, seedc)
 t(294, 286, 'Kept', 16, ink, 1)
 
 # Step 3: whole proteins as lines, the BH1 motif as a box on the line, the kept region as a bar
-# beside it (below CED-9, above BCL2) and a pale yellow band joining the two kept bars.
+# beside it (below CED-9, above BCL2) and a pale grey band joining the two kept bars.
 x0 = 928; scale = .78
 a = x0 + (left - 1) * scale; b = x0 + (left - 25) * scale; ww = N * scale
-s.append(f'<polygon points="{n(a)},182 {n(a + ww)},182 {n(b + ww)},229 {n(b)},229" fill="{seedc}" fill-opacity="{band}" stroke="none"/>')
+s.append(f'<polygon points="{n(a)},182 {n(a + ww)},182 {n(b + ww)},229 {n(b)},229" fill="{bandc}" fill-opacity="{band}" stroke="none"/>')
 for name, plen, start, x, y, bh in [('CED-9', 280, left, a, 162, 160), ('BCL2', 239, left - 24, b, 249, 136)]:
     direction = -1 if name == 'CED-9' else 1
     assert start - bh == 3 and bh + 19 == start + ksize - 1
@@ -282,8 +287,11 @@ alph = list(dict.fromkeys(r_['alphabet'] for r_ in rows))
 assert len(alph) == 24
 hp_alph = [x for x in alph if x.startswith('hp_')]
 assert len(hp_alph) == 8 and 'hp_lehninger2' in hp_alph
-# Drawing order: Cys2 and Dayhoff6 last, because their lines lie on Protein20's and H/P's.
 main = [('protein20', ink), ('hp_lehninger2', hpc), ('dayhoff6', teal), ('cys2', cysc)]
+# Drawing order: Protein20 last, because Cys2's line lies within 4 units of it and the title compares
+# H/P with Protein20. GBMR4 goes above the pale H/P lines: it agrees more than Lehninger H/P in
+# every bin, and the caption says so.
+on_top_last = main[::-1]
 rest = [x for x in alph if x not in hp_alph and x not in dict(main)]
 assert len(rest) == 13
 val = {(r_['alphabet'], r_['identity_bin']): r_ for r_ in rows}
@@ -375,27 +383,29 @@ for x0, lab in [(100, 'κ, mean over pairs'), (700, 'Same class (% of aligned po
     t(X(50), bbot + 42, 'Sequence identity of the pair (%)', 16, ink, 0, 'middle')
     if x0 == 100:
         for x in rest:
-            poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
+            if x != 'gbmr4':
+                poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
         for x in hp_alph:
             if x != 'hp_lehninger2':
                 poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], hpc_pale, 1.6)
-        for x, c in main:
+        poly([(X(p), Yk(float(val['gbmr4', bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
+        for x, c in on_top_last:
             pts = [(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)]
             poly(pts, c, 2.4)
             for px, py in pts:
                 dot(px, py, c, 4)
-        for x, c in main:
+        for x, c in on_top_last:
             star(X(pid), Yk(float(pair[x]['kappa'])), c)
         pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 72)
     else:
-        for x, c in main:
+        for x, c in on_top_last:
             poly([(X(p), Ys(float(val[x, bn]['chance_agreement']) * 100)) for p, bn in zip(ident, bins)], c, 2.2, '7 5')
-        for x, c in main:
+        for x, c in on_top_last:
             pts = [(X(p), Ys(float(val[x, bn]['observed_agreement']) * 100)) for p, bn in zip(ident, bins)]
             poly(pts, c, 2.4)
             for px, py in pts:
                 dot(px, py, c, 4)
-        for x, c in main:
+        for x, c in on_top_last:
             star(X(pid), Ys(float(pair[x]['observed_agreement']) * 100), c)
 end()  # panel b
 end()  # translate
@@ -414,9 +424,22 @@ with open(prefix + '-illustrator.svg', 'w', encoding='utf-8', newline='\n') as o
     out.write(illustrator)
 if '--svg-only' not in sys.argv:
     # Export from the Illustrator copy: Inkscape embeds the first installed font in a list, so the main
-    # SVG would give a Liberation PDF wherever Liberation is installed.
+    # SVG would give a Liberation PDF wherever Liberation is installed. A fixed creation date keeps the
+    # date out of the PDF; Inkscape 1.4.4 still changes a few compressed bytes between exports, so the
+    # hash below is of this export, written together with it.
+    env = dict(os.environ, SOURCE_DATE_EPOCH='0')
     for opt in [['--export-filename=' + prefix + '.pdf'], ['--export-filename=' + prefix + '-preview.png', '--export-width=2400']]:
-        subprocess.run(['inkscape', prefix + '-illustrator.svg'] + opt, check=True)
-    # verify.py checks that the PDF and preview were exported from the current Illustrator SVG.
+        subprocess.run(['inkscape', prefix + '-illustrator.svg'] + opt, check=True, env=env)
+    # The repository's pre-commit hook stores PNGs with 256 colours; do it here so the hash below
+    # is the hash of the committed file.
+    subprocess.run([sys.executable, '../../scripts/shrink_png.py', prefix + '-preview.png'], check=True)
+    with open(prefix + '.pdf', 'rb') as handle:
+        fonts = set(re.findall(rb'/BaseFont /[A-Z]{6}\+([\w-]+)', handle.read()))
+    # Inkscape silently uses another font where Arial or Courier New is not installed.
+    assert fonts == PDF_FONTS, f'PDF fonts are {sorted(fonts)}: install Arial and Courier New and export again'
+    # verify.py checks the three hashes, so a PDF or preview from an older drawing fails it.
     with open(prefix + '-exports.txt', 'w', encoding='utf-8', newline='\n') as out:
         print(hashlib.sha256(illustrator.encode('utf-8')).hexdigest(), prefix + '-illustrator.svg', file=out)
+        for name in [prefix + '.pdf', prefix + '-preview.png']:
+            with open(name, 'rb') as handle:
+                print(hashlib.sha256(handle.read()).hexdigest(), name, file=out)
