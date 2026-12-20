@@ -1,5 +1,8 @@
 import csv, math, subprocess, sys
 from pathlib import Path
+# No flag: rebuild Figure 1 v14 byte for byte (verify.py checks this).
+# --panel a: write panel a alone as Figure1a-v15 with the v15 fixes; nothing else is written.
+V15='--panel' in sys.argv and sys.argv[sys.argv.index('--panel')+1:][:1]==['a']
 from html import escape
 from statistics import median
 # One colour, one meaning, across all four panels (Okabe-Ito, per the seanome-style skill).
@@ -7,13 +10,17 @@ ink='#152d40'; muted='#465d6e'; line='#d1dce2'
 hyd='#E69F00'; pol='#56B4E9'  # residue classes: hydrophobic, polar
 hpc='#CC79A7'; teal='#009E73'; red='#D55E00'  # alphabets H/P, Dayhoff6, Cys2 (Protein20 is ink)
 bh1c=ink  # UniProt BH1 motif: drawn as an outline box with no fill, so it shares no colour with a data class
-# Seed and extension use the HP alphabet's pink, so the yellow seed no longer sits next to hydrophobic gold.
-seedc='#F3DDE9'; seedline=hpc  # exact seed: light pink fill with a pink outline; extension: pink outline, no fill
+seedc='#F0E442'; seedline='#b8ab00'  # exact seed (fill) and extension (outline)
+if V15:
+ # v15: seed and extension use the HP alphabet's pink, so no yellow sits next to hydrophobic gold.
+ seedc='#F3DDE9'; seedline=hpc  # seed: light pink fill, pink outline; extension: pink outline, no fill
+extfill='none' if V15 else 'white'
 runc='#5a5a5a'; kac='#b0b0b0'  # E-value methods: run, Karlin-Altschul; step-adjusted is white with a runc outline
 ICON={'search': 'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z', 'database': 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z'}
 s=['<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="213.195mm" viewBox="0 0 1200 1398">']
 def t(x,y,v,z=21,c=ink,b=0,a='start',mono=False):
- f='Liberation Mono, Courier New, monospace' if mono else 'Liberation Sans, Arial, sans-serif'
+ f='Liberation Mono' if mono else 'Liberation Sans'
+ if V15:f+=', Courier New, monospace' if mono else ', Arial, sans-serif'  # same letter widths
  s.append(f'<text x="{x}" y="{y}" font-family="{f}" font-size="{z}" font-weight="{700 if b else 400}" fill="{c}" text-anchor="{a}">{escape(str(v))}</text>')
 def l(x,y,u,v,c=line,w=1.5,d=''):
  s.append(f'<line x1="{x}" y1="{y}" x2="{u}" y2="{v}" stroke="{c}" stroke-width="{w}" stroke-dasharray="{d or "none"}"/>')
@@ -30,7 +37,8 @@ def dot(x,y,c,r=6):
  s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>')
 def title(x,y,label,txt):
  s.append(f'<g id="panel-{label}">')
- t(x,y,label,18.5,ink,1);t(x+24,y,txt,26,ink,1)  # panel letter 18.5 units = 8 pt
+ if V15:t(x,y,label,18.5,ink,1);t(x+24,y,txt,26,ink,1)  # panel letter 18.5 units = 8 pt
+ else:t(x,y,label,32,ink,1);t(x+38,y,txt,26,ink,1)
 def end():s.append('</g>')
 r(0,0,1200,1398,'white')
 title(18,36,'a','Kmerseek extends an exact seed in a reduced alphabet')
@@ -64,19 +72,23 @@ right,hi=walk(179,1)
 N=right-left+1;M=sum(same(i) for i in range(left,right+1));S=M-C*(N-M)
 assert (lo,left,right,hi,N,M,S)==(156,163,188,192,26,24,20)
 assert S==scores[left]+scores[right]-k
-# Identical residues next to HP matches, counted from the UniProt FASTA, position by position with no gaps.
-fasta=Path(__file__).resolve().parents[2]/'data/fig1_ced9_bcl2/ced9_P41958_bcl2_P10415.fasta'
-records=[];[records.append('') if row.startswith('>') else records.__setitem__(-1,records[-1]+row.strip()) for row in fasta.read_text().splitlines()]
-assert records==proteins,'proteins.txt differs from the FASTA'
-def counts(a0,a1,b0,b1):
- a,b=proteins[0][a0-1:a1],proteins[1][b0-1:b1];assert len(a)==len(b)
- return len(a),sum(x==y for x,y in zip(a,b)),sum(x==y for x,y in zip(enc(a),enc(b)))
-_,bh1_ident,bh1_same=counts(160,179,136,155);_,kept_ident,kept_same=counts(left,right,left-24,right-24)
-assert (bh1_ident,bh1_same,kept_ident,kept_same)==(5,18,5,24) and kept_same==M
-with open('Figure1a-v15-values.tsv','w') as out:
- print('region','CED9','BCL2','columns','identical','same_HP_class','source',sep='\t',file=out)
- for name,a0,a1,b0,b1 in [('BH1 motif',160,179,136,155),('kept region',left,right,left-24,right-24)]:
-  print(name,f'{a0}-{a1}',f'{b0}-{b1}',*counts(a0,a1,b0,b1),'data/fig1_ced9_bcl2/ced9_P41958_bcl2_P10415.fasta',sep='\t',file=out)
+if V15:
+ # Identical residues next to HP matches, counted from the UniProt FASTA, position by position with no gaps.
+ fasta=Path(__file__).resolve().parents[2]/'data/fig1_ced9_bcl2/ced9_P41958_bcl2_P10415.fasta'
+ records=[]
+ for row in fasta.read_text().splitlines():
+  if row.startswith('>'):records.append('')
+  else:records[-1]+=row.strip()
+ assert records==proteins,'proteins.txt differs from the FASTA'
+ def counts(a0,a1,b0,b1):
+  a,b=proteins[0][a0-1:a1],proteins[1][b0-1:b1];assert len(a)==len(b)
+  return len(a),sum(x==y for x,y in zip(a,b)),sum(x==y for x,y in zip(enc(a),enc(b)))
+ _,bh1_ident,bh1_same=counts(160,179,136,155);_,kept_ident,kept_same=counts(left,right,left-24,right-24)
+ assert (bh1_ident,bh1_same,kept_ident,kept_same)==(5,18,5,24) and kept_same==M
+ with open('Figure1a-v15-values.tsv','w') as out:
+  print('region','CED9','BCL2','columns','identical','same_HP_class','source',sep='\t',file=out)
+  for name,a0,a1,b0,b1 in [('BH1 motif',160,179,136,155),('kept region',left,right,left-24,right-24)]:
+   print(name,f'{a0}-{a1}',f'{b0}-{b1}',*counts(a0,a1,b0,b1),'data/fig1_ced9_bcl2/ced9_P41958_bcl2_P10415.fasta',sep='\t',file=out)
 with open('extension.tsv','w') as out:
  print('CED9','BCL2','CED9_AA','BCL2_AA','CED9_HP','BCL2_HP','score','seed','retained','stop',sep='\t',file=out)
  for i in sorted(scores):print(i,i-24,proteins[0][i-1],proteins[1][i-25],A[i-1],B[i-25],scores[i],163<=i<=179,left<=i<=right,i in (lo,hi),sep='\t',file=out)
@@ -91,33 +103,43 @@ for i,(name,seq) in enumerate(zip(['CED-9','BCL2'],proteins)):
  t(224,y+60,'…',18)
 for i,(c,word) in enumerate([('H','Hydrophobic'),('P','Polar')]):
  tiles(18,350+33*i,c,23);t(51,350+33*i,word,18)
-t(18,429,'Lehninger HP alphabet',17,muted)
-# Legend for the row between the two HP rows: a tick where the classes match, × where they differ.
-l(27,449,27,458,ink,2);t(40,458,'same class',16)
-t(27,483,'×',17,ink,1,'middle');t(40,482,'different class',16)
+t(18,429,'Lehninger HP alphabet' if V15 else 'Lehninger H/P alphabet',17,muted)
+if V15:
+ # Legend for the row between the two HP rows: a tick where the classes match, × where they differ.
+ l(27,449,27,458,ink,2);t(40,458,'same class',16)
+ t(27,483,'×',17,ink,1,'middle');t(40,482,'different class',16)
 w=13.5
 pos=lambda i:398+w*(i-lo)
 Y=lambda v:261-(v-8)*10
 t(304,116,'Score',17,ink,1)
-s.append(f'<rect x="{pos(162.5)}" y="130" width="{k*w}" height="143" fill="{seedc}"/>')
+s.append(f'<rect x="{pos(162.5)}" y="130" width="{k*w}" height="143" fill="{seedc}"'+('/>' if V15 else ' fill-opacity="0.45"/>'))
 for v in [8,12,16,20]:
  l(pos(lo)-7,Y(v),pos(hi)+7,Y(v),line,1)
  t(378,Y(v)+5,v,15,muted,0,'end')
-# The trace is flat over the seed because the starting score, 17, already counts its 17 matches.
-t(pos(171),198,'Exact seed:',16,ink,1,'middle');t(pos(171),216,'17 matches = 17 points',16,ink,1,'middle')
-t(pos(lo),116,'+1 match     −2 mismatch     X = 8',17,ink,1)
+if V15:
+ # The trace is flat over the seed because the starting score, 17, already counts its 17 matches.
+ t(pos(171),198,'Exact seed:',16,ink,1,'middle');t(pos(171),216,'17 matches = 17 points',16,ink,1,'middle')
+ t(pos(lo),116,'+1 match     −2 mismatch     X = 8',17,ink,1)
+else:
+ t(pos(171),154,'Exact seed',17,ink,1,'middle')
+ for side,start in [(-1,163),(1,179)]:
+  a=pos(start);b=a+side*65
+  l(a,111,b,111,ink,2)
+  l(b,111,b-side*8,106,ink,2);l(b,111,b-side*8,116,ink,2)
+ t(pos(171),116,'17 H/P matches',16,ink,1,'middle')
 for i in [lo,hi]:l(pos(i),130,pos(i),275,ink,2,'2 3')
 for i in range(lo,hi):l(pos(i),Y(scores[i]),pos(i+1),Y(scores[i+1]),hpc,3)
 def head(x,y,dx,dy,c=hpc,L=12,W=5.5):
  # Filled arrowhead whose tip is at (x, y), pointing along (dx, dy).
  n=math.hypot(dx,dy);ux,uy=dx/n,dy/n;bx,by=x-ux*L,y-uy*L
  s.append(f'<polygon points="{x:.2f},{y:.2f} {bx-uy*W:.2f},{by+ux*W:.2f} {bx+uy*W:.2f},{by-ux*W:.2f}" fill="{c}"/>')
-# Extension runs outward from the seed: one arrowhead on each side, centred on one step of the trace.
-s.append('<g id="extension-arrows">')
-for a,b in [(159,158),(183,184)]:
- xa,ya,xb,yb=pos(a),Y(scores[a]),pos(b),Y(scores[b])
- head((xa+xb)/2+(xb-xa)*.25,(ya+yb)/2+(yb-ya)*.25,xb-xa,yb-ya)
-end()
+if V15:
+ # Extension runs outward from the seed: one arrowhead on each side, centred on one step of the trace.
+ s.append('<g id="extension-arrows">')
+ for a,b in [(159,158),(183,184)]:
+  xa,ya,xb,yb=pos(a),Y(scores[a]),pos(b),Y(scores[b])
+  head((xa+xb)/2+(xb-xa)*.25,(ya+yb)/2+(yb-ya)*.25,xb-xa,yb-ya)
+ end()
 for i in [left,right]:
  l(pos(i),Y(scores[i]),pos(i),276,'#b9c4cb',1.2)
  ring(pos(i),Y(scores[i]),hpc,5.8)
@@ -134,7 +156,7 @@ for j,(start,finish) in enumerate(bh1):
 box(x,420,width,20,'none',bh1c,2)
 t(x+width/2,435,'BH1 motif (20 aa)',16,ink,1,'middle')
 end()
-t(x+width/2,459,f'{bh1_ident} of 20 identical, {bh1_same} of 20 same HP class',16,ink,0,'middle')
+if V15:t(x+width/2,459,f'{bh1_ident} of 20 identical, {bh1_same} of 20 same HP class',16,ink,0,'middle')
 for i in range(lo,hi+1):
  x=pos(i);keep=left<=i<=right
  for j,seq in enumerate(proteins):
@@ -145,12 +167,21 @@ for i in range(lo,hi+1):
   else:t(x,z,c,16,muted,0,'middle',True)
  if same(i):l(x,352,x,361,ink if keep else line,2)
  else:t(x,362,'×',17,ink if keep else muted,1,'middle')
-for y,name in [(313,'CED-9'),(342,'CED-9 HP'),(384,'BCL2 HP'),(413,'BCL2')]:t(294,y,name,16,ink,1)
-box(pos(left-.5),278,N*w,7,'none',seedline,1.6);box(pos(162.5),278,k*w,7,seedc,seedline,1.6)
+hpname='HP' if V15 else 'H/P'
+for y,name in [(313,'CED-9'),(342,'CED-9 '+hpname),(384,'BCL2 '+hpname),(413,'BCL2')]:t(294,y,name,16,ink,1)
+box(pos(left-.5),278,N*w,7,extfill,seedline,1.6)
+if V15:box(pos(162.5),278,k*w,7,seedc,seedline,1.6)
+else:r(pos(162.5),278,k*w,7,seedc)
 t(294,286,'Kept',16,ink,1)
-ring(305,482,hpc,5);t(317,488,'Best endpoint',16)
-l(440,473,440,492,ink,2,'2 3');t(452,488,'X-drop stop',16)
-l(562,482,590,482,hpc,3);head(598,482,1,0);t(608,488,'Direction of extension',16)
+if V15:
+ # Legend row 24 units lower; the scoring rule now sits above the score plot.
+ ring(305,482,hpc,5);t(317,488,'Best endpoint',16)
+ l(440,473,440,492,ink,2,'2 3');t(452,488,'X-drop stop',16)
+ l(562,482,590,482,hpc,3);head(598,482,1,0);t(608,488,'Direction of extension',16)
+else:
+ ring(305,458,hpc,5);t(317,464,'Best endpoint',16)
+ l(452,449,452,468,ink,2,'2 3');t(464,464,'X-drop stop',16)
+ t(592,464,'+1 match     −2 mismatch     X = 8',17,ink,1)
 x0=928;scale=.78
 a=x0+(left-1)*scale;b=x0+(left-25)*scale;ww=N*scale
 s.append(f'<polygon points="{a},162 {a+ww},162 {b+ww},249 {b},249" fill="{line}" fill-opacity="0.6" stroke="none"/>')
@@ -158,20 +189,20 @@ for name,n,start,x,y,bh in [('CED-9',280,left,a,162,160),('BCL2',239,left-24,b,2
  direction=-1 if name=='CED-9' else 1
  assert start-bh==3 and bh+19==start+k-1
  l(x0,y,x0+n*scale,y,muted,4)
- box(x,y-7,ww,14,'none',seedline,1.6);box(x,y-7,k*scale,14,seedc,seedline,1.6)
+ box(x,y-7,ww,14,extfill,seedline,1.6);box(x,y-7,k*scale,14,seedc,seedline,1.6)
  box(x0+(bh-1)*scale,y+direction*15-5,20*scale,10,'none',bh1c,1.8)
  ty=y+direction*38+6
  t(x0,ty,name,19,ink,1)
  t(x0+72,ty,f'BH1 {bh}–{bh+19}',18,bh1c,1)
  t(x0+n*scale+6,y+6,n,16,muted)
  t(x0,y-direction*24+6,f'{start}–{start+N-1}',17,ink,1)
-for i,(fill,edge,txt) in enumerate([('none',bh1c,'BH1 motif (20 aa)'),(seedc,seedline,'Exact seed (17 aa)'),('none',seedline,'Extension (+9 aa)')]):
+for i,(fill,edge,txt) in enumerate([('none',bh1c,'BH1 motif (20 aa)'),(seedc,seedline,'Exact seed (17 aa)'),(extfill,seedline,'Extension (+9 aa)')]):
  box(937,314+i*26,14,11,fill,edge,1.6);t(961,326+i*26,txt,17,ink)
-t(1050,410,f'{M} of {N} HP matches',19,ink,1,'middle')
-t(1050,436,f'{kept_ident} of {N} identical',17,ink,0,'middle')
-t(1050,470,'S = 24 − 2 × 2 = 20',20,ink,1,'middle')
-end()
-if '--panel' in sys.argv and sys.argv[sys.argv.index('--panel')+1:][:1]==['a']:
+if V15:
+ t(1050,410,f'{M} of {N} HP matches',19,ink,1,'middle')
+ t(1050,436,f'{kept_ident} of {N} identical',17,ink,0,'middle')
+ t(1050,470,'S = 24 − 2 × 2 = 20',20,ink,1,'middle')
+ end()
  # Panel a alone, 506 units tall (24 more than in v14), at the same 0.1525 mm per unit.
  out='\n'.join(['<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="77.165mm" viewBox="0 0 1200 506">','<rect x="0" y="0" width="1200" height="506" fill="white"/>']+s[2:]+['</svg>'])
  Path('Figure1a-v15.svg').write_text(out)
@@ -179,8 +210,9 @@ if '--panel' in sys.argv and sys.argv[sys.argv.index('--panel')+1:][:1]==['a']:
   for opt in [['--export-filename=Figure1a-v15.pdf'],['--export-filename=Figure1a-v15.png','--export-width=4320']]:
    subprocess.run(['inkscape','Figure1a-v15.svg']+opt,check=True)
  sys.exit()
-sys.exit('v15 changes panel a only: run figure.py --panel a. The full Figure 1 v15 is made separately.')
-l(18,501,1182,501)
+t(1050,412,'24 of 26 H/P matches',19,ink,1,'middle')
+t(1050,446,'S = 24 − 2 × 2 = 20',20,ink,1,'middle')
+end();l(18,477,1182,477)
 subprocess.run([sys.executable,'panel_b.py','--preview'],check=True)
 panel=Path('Figure1b-preview.svg').read_text()
 s.append('<g transform="translate(0 478)">'+panel[panel.index('<g id="panel-b"'):panel.index('</svg>')]+'</g>')
