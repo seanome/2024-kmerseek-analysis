@@ -140,4 +140,5 @@ Removing those 49 domains and applying the rule again gives exactly the 5,713 na
 ## Not the Foldseek paper's set
 
 The Foldseek paper used SCOPe 2.01 at 40% (11,211 domains,
-`data/foldseek-analysis/scop_lookup.fix.tsv`). Only 2,426 of our 5,713 queries are in it.
+`data/foldseek-analysis/scop_lookup.fix.tsv`). Only 2,426 of our 5,713 queries are in it. The match is by domain name only; it does
+not check that a name has the same SCOPe code in 2.01 and 2.08.
