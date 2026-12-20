@@ -1,0 +1,37 @@
+panel,alphabet_or_method,source_or_cutoff,value,unit
+g,protein20,Swiss-Prot 2026_03,4.168080,bits per letter (Shannon)
+g,protein20,Human (Košmrlj 2008),4.177474,bits per letter (Shannon)
+g,protein20,"Uniform, 5% each",4.321928,bits per letter (Shannon)
+g,dayhoff6,Swiss-Prot 2026_03,2.257672,bits per letter (Shannon)
+g,dayhoff6,Human (Košmrlj 2008),2.279083,bits per letter (Shannon)
+g,dayhoff6,"Uniform, 5% each",2.465957,bits per letter (Shannon)
+g,hp_lehninger2,Swiss-Prot 2026_03,0.997740,bits per letter (Shannon)
+g,hp_lehninger2,Human (Košmrlj 2008),0.999960,bits per letter (Shannon)
+g,hp_lehninger2,"Uniform, 5% each",1.000000,bits per letter (Shannon)
+g,cys2,Swiss-Prot 2026_03,0.105636,bits per letter (Shannon)
+g,cys2,Human (Košmrlj 2008),0.155256,bits per letter (Shannon)
+g,cys2,"Uniform, 5% each",0.286397,bits per letter (Shannon)
+h,protein20,first k reaching 29.18 bits,7,residues
+h,protein20,bits at k=7,29.176561,bits per k-mer
+h,dayhoff6,first k reaching 29.18 bits,13,residues
+h,dayhoff6,bits at k=13,29.349734,bits per k-mer
+h,hp_lehninger2,first k reaching 29.18 bits,30,residues
+h,hp_lehninger2,bits at k=30,29.932193,bits per k-mer
+h,cys2,first k reaching 29.18 bits,277,residues
+h,cys2,bits at k=277,29.261067,bits per k-mer
+i_left,region_run_evalue,0.01,0.428846,"median observed/expected, 22 settings"
+i_left,region_run_evalue,0.1,0.394714,"median observed/expected, 22 settings"
+i_left,region_run_evalue,1.0,0.415806,"median observed/expected, 22 settings"
+i_left,region_run_evalue,10.0,0.395501,"median observed/expected, 22 settings"
+i_left,region_run_evalue,100.0,0.387103,"median observed/expected, 22 settings"
+i_left,region_ka_evalue,0.01,0.490110,"median observed/expected, 22 settings"
+i_left,region_ka_evalue,0.1,0.462104,"median observed/expected, 22 settings"
+i_left,region_ka_evalue,1.0,0.545860,"median observed/expected, 22 settings"
+i_left,region_ka_evalue,10.0,0.627752,"median observed/expected, 22 settings"
+i_left,region_ka_evalue,100.0,0.705859,"median observed/expected, 22 settings"
+i_right,H/P,run,110,pairs at E<=10 (240 expected)
+i_right,H/P,step,157,pairs at E<=10 (240 expected)
+i_right,GBMR4,run,150,pairs at E<=10 (240 expected)
+i_right,GBMR4,step,209,pairs at E<=10 (240 expected)
+i_right,Protein20,run,81,pairs at E<=10 (240 expected)
+i_right,Protein20,step,210,pairs at E<=10 (240 expected)

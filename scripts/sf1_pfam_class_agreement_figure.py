@@ -28,7 +28,7 @@ KAPPA_INK = s1.PURPLE  # kappa bars: measured on aligned pairs, as in SFig1 d
 CHANCE_INK = "#4D4D4D"  # chance: a vertical tick, a mark SFig1 and Figure 1 do not use
 
 
-def check_inputs(main: pl.DataFrame, by_id: pl.DataFrame, pair: pl.DataFrame) -> None:
+def check_inputs(main: pl.DataFrame, by_id: pl.DataFrame) -> None:
     """Stop before any figure is written if a table is not the full, expected shape."""
     s1.check(main.height == 24 and main["alphabet"].n_unique() == 24, "main: 24 rows")
     s1.check(
@@ -36,22 +36,18 @@ def check_inputs(main: pl.DataFrame, by_id: pl.DataFrame, pair: pl.DataFrame) ->
         f"by-identity table: expected 10 bins + all for 24 alphabets, got {by_id.height}",
     )
     s1.check(by_id["mean_identity"].null_count() == 0, "mean_identity missing")
-    s1.check(pair.height == 24, "CED-9 vs BCL2 table needs 24 rows")
     for t, name in [(main, "main"), (by_id, "by-identity")]:
         k = t["kappa"]
         s1.check(k.null_count() == 0 and not k.is_nan().any(), f"{name}: kappa missing")
 
 
-def check_captions(main: pl.DataFrame, by_id: pl.DataFrame, pair: pl.DataFrame) -> None:
-    """Stop if a number the two captions quote is not what the tables give.
+def check_captions(main: pl.DataFrame, by_id: pl.DataFrame) -> None:
+    """Stop if a number the caption quotes is not what the tables give.
 
     The captions are written by hand; this recomputes each number they quote and
     checks the caption holds it, so a rerun on new data cannot leave them stale.
     """
     sup = (s1.REPO / "figures/suppfig1_24_alphabets_caption.md").read_text()
-    vs = (
-        s1.REPO / "figures/sf1_pfam_class_agreement_vs_identity_caption.md"
-    ).read_text()
     values = pl.read_csv(s1.REPO / "tables/suppfig1_24_values.csv")
     counts = pl.read_csv(s1.SWISSPROT_COUNTS)["count"].sum()
 
@@ -91,7 +87,6 @@ def check_captions(main: pl.DataFrame, by_id: pl.DataFrame, pair: pl.DataFrame) 
         .max()
     )
     s1.check(gap <= 0.004, f"tick/dot kappa differs from the bar by {gap:.4f} > 0.004")
-    cp = pair.filter(pl.col("alphabet") == "protein20").row(0, named=True)
     kstar_cys2 = int(values.filter(pl.col("alphabet") == "cys2")["kstar"][0])
     want = {
         "suppfig1_24_alphabets_caption.md": (
@@ -113,17 +108,6 @@ def check_captions(main: pl.DataFrame, by_id: pl.DataFrame, pair: pl.DataFrame) 
                 f"({c_claim['kappa_nonzero']:.2f} at 20–30%",
                 f"{c_claim['kappa']:.2f} for all {c_claim['n_kappa_defined']:,}",
                 f"at most {w_fam:.3f} wide, against {w_pair:.3f}",
-            ],
-        ),
-        "sf1_pfam_class_agreement_vs_identity_caption.md": (
-            vs,
-            [
-                f"the {p20_all['n_pairs']:,} Pfam",
-                f"({cp['n_cols']} aligned positions, {100 * cp['seqid_ali']:.1f}% identity)",
-                f"at most {w_pair:.3f} wide",
-                f"at most {w_fam:.3f} wide",
-                f"{c_all['n_kappa_defined']:,} pairs",
-                f"in {c_all['n_kappa_zero']:,} of them",
             ],
         ),
     }
@@ -444,291 +428,3 @@ def draw_by_identity(
     s1.assert_no_text_collisions(fig)
     s1.save(fig, stem)
     print(f"wrote {stem}.pdf/.png/.svg ({GRID_W_MM} x {h_mm:.0f} mm)")
-
-
-# ---------------------------------------------------------------------------
-# Identity on the x axis: kappa and same-class share against pair identity
-# ---------------------------------------------------------------------------
-# Figure 1 v14 colours (PR 255), so an alphabet has one colour across figures.
-FIG1_INK = {
-    "protein20": "#152d40",
-    "dayhoff6": "#009E73",
-    # cys2: Okabe-Ito blue, not Figure 1 v14's vermillion #D55E00, which is hard to
-    # tell from the H/P pink in thin lines and small stars (Olga, 2026-12-19)
-    "cys2": "#0072B2",
-}
-HP_PINK = "#CC79A7"  # the eight H/P alphabets
-HP_TINT = "#E8BCD6"
-OTHER_GREY = "#C8C8C8"
-B_ALPHABETS = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]  # panel b
-
-
-def _colour(name: str) -> str:
-    if name.startswith("hp_"):
-        return HP_PINK
-    return FIG1_INK.get(name, OTHER_GREY)
-
-
-def _mark_pair(
-    ax,
-    pair: pl.DataFrame,
-    col: str,
-    scale: float,
-    names: list[str],
-    text_y: float,
-    tip_y: float,
-) -> None:
-    """CED-9 vs BCL2: a star per alphabet at its identity, and an arrow naming it."""
-    x = 100 * float(pair["seqid_ali"][0])
-    for n in names:
-        v = scale * float(pair.filter(pl.col("alphabet") == n)[col][0])
-        ax.plot(
-            x,
-            v,
-            ls="",
-            marker="*",
-            ms=8,
-            mfc=_colour(n),
-            mec="white",
-            mew=0.4,
-            zorder=6,
-        )
-    ax.annotate(
-        "CED-9 vs BCL2",
-        xy=(x, tip_y),
-        xytext=(x, text_y),
-        ha="center",
-        va="bottom",
-        fontsize=6,
-        arrowprops=dict(
-            arrowstyle="-|>",
-            lw=0.6,
-            color="black",
-            mutation_scale=5,
-            shrinkA=0.5,
-            shrinkB=0.5,
-        ),
-    )
-
-
-def draw_vs_identity(by_id: pl.DataFrame, stem: Path, pair: pl.DataFrame) -> None:
-    # The legend always lists the CED-9 vs BCL2 stars, so the pair is required.
-    s1.check(
-        pair is not None and pair.height == 24, "CED-9 vs BCL2 table needs 24 rows"
-    )
-    t = by_id.filter(pl.col("identity_bin") != "all").sort("mean_identity")
-    s1.check(t["mean_identity"].null_count() == 0, "mean_identity missing")
-    names = t["alphabet"].unique().sort().to_list()
-    s1.check(len(names) == 24, f"expected 24 alphabets, got {len(names)}")
-    s1.check(t.height == 240, f"expected 24 x 10 rows, got {t.height}")
-    hp = [n for n in names if n.startswith("hp_")]
-    s1.check(len(hp) == 8, f"expected 8 H/P alphabets, got {hp}")
-
-    pf.use_style()
-    w_mm, h_mm = pf.TWO_COLUMN_MM, 104.0
-    bottom_mm, nh_mm, gap_mm, ph_mm = 10.0, 15.0, 3.0, 55.0  # x axis, n bars, gap, main
-    main_y = bottom_mm + nh_mm + gap_mm
-    fig = plt.figure(figsize=(w_mm * pf.MM, h_mm * pf.MM))
-    fig.set_layout_engine(None)
-    pos = {"a": (14.0, 72.0), "b": (106.0, 72.0)}
-    axs = {
-        k: fig.add_axes([x / w_mm, main_y / h_mm, w / w_mm, ph_mm / h_mm])
-        for k, (x, w) in pos.items()
-    }
-    n_axs = {
-        k: fig.add_axes([x / w_mm, bottom_mm / h_mm, w / w_mm, nh_mm / h_mm])
-        for k, (x, w) in pos.items()
-    }
-
-    # a: kappa against identity, every alphabet; context first, highlight last
-    ax = axs["a"]
-    order = [n for n in names if _colour(n) == OTHER_GREY] + hp + list(FIG1_INK)
-    for n in order:
-        g = t.filter(pl.col("alphabet") == n)
-        x = 100 * g["mean_identity"]
-        if n in hp:
-            ax.plot(
-                x,
-                g["kappa"],
-                color=HP_TINT if n != "hp_lehninger2" else HP_PINK,
-                lw=0.7 if n != "hp_lehninger2" else 1.2,
-                zorder=2 + (n == "hp_lehninger2"),
-            )
-        elif n in FIG1_INK:
-            c = FIG1_INK[n]
-            ax.plot(x, g["kappa"], color=c, lw=1.2, marker="o", ms=2.4, zorder=4)
-        else:
-            ax.plot(x, g["kappa"], color=OTHER_GREY, lw=0.6, zorder=1)
-    g = t.filter(pl.col("alphabet") == "hp_lehninger2")
-    ax.plot(
-        100 * g["mean_identity"],
-        g["kappa"],
-        ls="",
-        marker="o",
-        ms=2.4,
-        color=HP_PINK,
-        zorder=4,
-    )
-    ax.set_xlim(0, 100)
-    ax.set_ylim(-0.05, 1)
-    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    star_names = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]
-    top = max(
-        float(pair.filter(pl.col("alphabet") == n)["kappa"][0]) for n in star_names
-    )
-    _mark_pair(ax, pair, "kappa", 1.0, star_names, top + 0.2, top + 0.03)
-    ax.set_ylabel("κ, mean over pairs")
-
-    # b: same-class share, observed and by chance, the four highlighted alphabets
-    ax = axs["b"]
-    for n in B_ALPHABETS:
-        g = t.filter(pl.col("alphabet") == n)
-        x = 100 * g["mean_identity"]
-        c = _colour(n)
-        ax.plot(
-            x,
-            100 * g["chance_agreement"],
-            color=c,
-            lw=0.8,
-            ls=(0, (2, 1.5)),
-            zorder=2,
-        )
-        ax.plot(
-            x,
-            100 * g["observed_agreement"],
-            color=c,
-            lw=1.2,
-            marker="o",
-            ms=2.4,
-            zorder=3,
-        )
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 100)
-    # the arrow points at the H/P star; cys2's star sits near 98%, above it
-    hp = 100 * float(
-        pair.filter(pl.col("alphabet") == "hp_lehninger2")["observed_agreement"][0]
-    )
-    _mark_pair(ax, pair, "observed_agreement", 100.0, B_ALPHABETS, hp + 10, hp + 3)
-    ax.set_ylabel("Aligned positions, same class (%)")
-
-    # n pairs in each bin, under both panels on the same identity axis
-    nb = t.filter(pl.col("alphabet") == "protein20")
-    s1.check(nb.height == 10, "expected 10 identity bins")
-    for k, nax in n_axs.items():
-        x = (100 * nb["mean_identity"]).to_list()
-        n = nb["n_pairs"].to_list()
-        nax.bar(x, n, width=6.0, color="#999999", lw=0)
-        for xi, ni in zip(x, n):
-            nax.text(
-                xi,
-                ni + 600,
-                f"{ni:,}",
-                ha="center",
-                va="bottom",
-                fontsize=5,
-                clip_on=False,
-            )
-        nax.set_xlim(0, 100)
-        nax.set_ylim(0, 1.25 * max(n))
-        top = 1.25 * max(n)
-        step = 20000 if top > 40000 else 10000 if top > 20000 else 5000
-        ticks = list(range(0, int(top) + 1, step))
-        nax.set_yticks(ticks, labels=[f"{v // 1000}k" if v else "0" for v in ticks])
-        nax.set_ylabel("Pairs (n)")
-        nax.set_xlabel("Sequence identity of the pair (%)")
-        axs[k].set_xticks(nax.get_xticks(), labels=[])
-
-    for k, ax in axs.items():
-        ax.text(
-            -12.0 / pos[k][1],
-            1.02,
-            k,
-            transform=ax.transAxes,
-            fontsize=8,
-            fontweight="bold",
-            va="bottom",
-            ha="left",
-        )
-
-    # legends, above the panels
-    la = [
-        (
-            Line2D([], [], color=FIG1_INK["protein20"], lw=1.2, marker="o", ms=2.4),
-            "protein20 (amino acids)",
-        ),
-        (
-            Line2D([], [], color=HP_PINK, lw=1.2, marker="o", ms=2.4),
-            "hp_lehninger2 (hydrophobic or polar)",
-        ),
-        (
-            Line2D([], [], color=HP_TINT, lw=0.7),
-            "the other 7 hydrophobic/polar (H/P) alphabets, 2 with C apart",
-        ),
-        (
-            Line2D([], [], color=FIG1_INK["dayhoff6"], lw=1.2, marker="o", ms=2.4),
-            "dayhoff6 (Dayhoff's 6 substitution groups)",
-        ),
-        (
-            Line2D([], [], color=FIG1_INK["cys2"], lw=1.2, marker="o", ms=2.4),
-            "cys2 (cysteine or not)",
-        ),
-        (Line2D([], [], color=OTHER_GREY, lw=0.6), "the other 13 alphabets"),
-        (
-            Line2D(
-                [], [], ls="", marker="*", ms=7, mfc="#777777", mec="white", mew=0.4
-            ),
-            "CED-9 vs BCL2, one pair (Pfam Bcl-2 domain)",
-        ),
-    ]
-    fig.legend(
-        [h for h, _ in la],
-        [l for _, l in la],
-        loc="upper left",
-        bbox_to_anchor=(1.0 / w_mm, 1 - 0.8 / h_mm),
-        frameon=False,
-        ncol=2,
-        fontsize=6,
-        handlelength=1.8,
-        columnspacing=1.2,
-        borderaxespad=0,
-    )
-    lb = [
-        (
-            Line2D([], [], color="#555555", lw=1.2, marker="o", ms=2.4),
-            "observed in the alignment",
-        ),
-        (
-            Line2D(
-                [],
-                [],
-                color="#555555",
-                lw=0.8,
-                ls=(0, (2, 1.5)),
-            ),
-            "expected by chance, from each pair's class make-up",
-        ),
-    ]
-    fig.legend(
-        [h for h, _ in lb],
-        [l for _, l in lb],
-        loc="upper left",
-        bbox_to_anchor=(pos["b"][0] / w_mm, 1 - 0.8 / h_mm),
-        frameon=False,
-        ncol=1,
-        fontsize=6,
-        handlelength=2.4,
-        borderaxespad=0,
-    )
-    fig.text(
-        1.0 / w_mm,
-        1 - 13.2 / h_mm,
-        "κ: 0 = agreement expected by chance, 1 = every aligned position "
-        "in the same class.  Pfam-A 38.2 seed pairs, ≥50 aligned positions, "
-        "10-point identity bins drawn at their mean identity",
-        fontsize=5.5,
-        color=s1.GROUP_INK,
-        va="top",
-    )
-    s1.assert_no_text_collisions(fig)
-    s1.save(fig, stem)
-    print(f"wrote {stem}.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm)")

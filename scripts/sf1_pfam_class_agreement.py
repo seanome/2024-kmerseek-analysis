@@ -502,21 +502,16 @@ def cmd_figure(a: argparse.Namespace) -> None:
     import sf1_pfam_class_agreement_figure as fig
 
     # read and check every input before the first figure is written
-    pair_path = Path(a.ced9_bcl2)
-    check(pair_path.exists(), f"{pair_path} missing: run sf1_ced9_bcl2_pfam_pair.py")
     main = pl.read_csv(a.table)
     by_id = pl.read_csv(a.table_by_identity)
-    pair = pl.read_csv(pair_path)
-    fig.check_inputs(main, by_id, pair)
-    fig.check_captions(main, by_id, pair)
-    # The other two figures go next to --stem unless named: a trial with a scratch
+    fig.check_inputs(main, by_id)
+    fig.check_captions(main, by_id)
+    # The by-identity figure goes next to --stem unless named: a trial with a scratch
     # --stem must not redraw the committed figures from the trial's tables.
     stem = Path(a.stem)
     by_id_stem = Path(a.stem_by_identity or stem.parent / SFIG1_F_STEM.name)
-    vs_stem = Path(a.stem_vs_identity or stem.parent / (FIG_STEM.name + "_vs_identity"))
     fig.draw(main, stem)
     fig.draw_by_identity(by_id, main, by_id_stem)
-    fig.draw_vs_identity(by_id, vs_stem, pair)
 
 
 def main() -> None:
@@ -539,10 +534,6 @@ def main() -> None:
     f.add_argument("--table-by-identity", default=str(TABLE_BY_IDENTITY))
     # default: next to --stem, so figures/ when --stem is not given
     f.add_argument("--stem-by-identity", default="")
-    f.add_argument("--stem-vs-identity", default="")
-    f.add_argument(
-        "--ced9-bcl2", default=str(REPO / "tables/sf1_ced9_bcl2_pfam_pair.csv")
-    )
     f.set_defaults(func=cmd_figure)
     a = ap.parse_args()
     a.func(a)
