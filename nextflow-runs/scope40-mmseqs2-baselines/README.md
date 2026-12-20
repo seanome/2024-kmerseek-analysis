@@ -56,7 +56,8 @@ What this shows:
    swaps query and target and still runs the prefilter, capped at 300 hits per query
    (search log: `Prefilter mode 0`). Only `--prefilter-mode 2` aligns every pair (6,962 hits
    per query at the median, against 152 with the prefilter).
-   `nextflow-runs/deep-twilight-controls` uses `--exhaustive-search 1` as if it were exhaustive.
+   `nextflow-runs/deep-twilight-controls` uses `--exhaustive-search 1` as if it were exhaustive;
+   it also sets `--max-seqs 100000`, so the 300-hit cap seen here does not carry over to it.
 
 ## Run
 
