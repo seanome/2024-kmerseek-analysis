@@ -367,7 +367,8 @@ params.min_region_score = 1.3
 // assets/kappa_by_alphabet.pfam_a_38.2_seed_pairs_20-30pct_identity.tsv (analysis notebook 230; copied from the invertebrate
 // dark-set pipeline, which introduced it): C = -ln(1 - kappa) / ln(1 + kappa x classes -
 // kappa). 1.59 for hp_pbotc_1st_ed2, 0.14 for protein20. X = xdrop_per_penalty x C. An
-// alphabet with no measured kappa (funcgroups8) keeps exact regions and the plan log says so.
+// alphabet with no measured kappa (funcgroups8) gets params.kmerseek_unmeasured_penalty as
+// its C; while that is unset ('', the default) it keeps exact regions and the plan log says so.
 //
 // The E-value's lambda and K are fitted when the index is built, on --kmerseek_ka_queries
 // of the target's own sequences, and stored in the index. Such an index is not the index an
