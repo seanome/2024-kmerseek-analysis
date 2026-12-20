@@ -73,6 +73,8 @@ The input folder contains `scope40_v060_auc.tsv`,
 derived files, and `curves/` with the 31 new search outputs.
 `scripts/scope40-v060/score_existing.sbatch` generates those new outputs on
 Sherlock from the existing pair tables, using the unmodified PR 230 scorer.
+Submit it from the repository root, or set `REPO` to the checkout; it reads
+the scorer and `tasks.txt` from there.
 
 `provenance.json` records hashes of all collected inputs. The aggregate table
 is required to match SHA256
