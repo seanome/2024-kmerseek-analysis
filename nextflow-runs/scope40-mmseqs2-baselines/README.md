@@ -38,9 +38,12 @@ What this shows:
    the E-value cutoff or hit cap. The prefilter, not `-e` or `--max-seqs`, sets the result.
 2. Turning the prefilter off raises family sensitivity from 0.326 to 0.409 and superfamily
    from 0.130 to 0.172.
-3. The no-prefilter run reproduces the TEA authors' MMseqs2 file: 0.409 against 0.403 at
-   family, 0.172 against 0.172 at superfamily. Query by query, 80% of family values are
-   identical (Pearson r 0.97); for the prefilter-on runs, 53% (r 0.86)
+3. The no-prefilter run is the closest of our runs to the TEA authors' MMseqs2 file, but does
+   not match it exactly. How their file was scored is not known. Scored by
+   `score_hitlist.py`, the no-prefilter run gives 0.409 against their 0.403 at family and 0.172
+   against 0.172 at superfamily; scored by Foldseek's awk, 0.418 against 0.403 and 0.178
+   against 0.172. Query by query (awk scores), 80% of family values are identical (Pearson r
+   0.97); for the prefilter-on runs, 53% (r 0.86)
    (`tables/mmseqs2_scope40_agreement_with_tea_file.tsv`). So their file was most likely made
    without the prefilter, or with something close to it.
 4. The Foldseek paper's own MMseqs2 run kept the prefilter on
