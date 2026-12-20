@@ -65,7 +65,7 @@ process searchReduce {
     status=(\${PIPESTATUS[@]})
     set -e
     echo "kmerseek=\${status[0]} reducer=\${status[1]}" > ${setting}.status
-    [ "\${status[0]}" -eq 0 ] && [ "\${status[1]}" -eq 0 ]
+    [ "\${status[0]}" -eq 0 ] && [ "\${status[1]}" -eq 0 ] || exit 1
     # kmerseek's own row count must equal what the reducer read.
     rows=\$(grep -m1 'Total CSV rows:' ${setting}.log | awk '{print \$NF}')
     ${params.python} -c "import json,sys; s=json.load(open('${setting}.summary.json')); sys.exit(0 if s['rows_read']==int('\$rows') else 'row count mismatch')"

@@ -49,7 +49,7 @@ apptainer exec "$IMG" kmerseek search --alphabet "$alphabet" --ksize "$ksize" \
 status=("${PIPESTATUS[@]}")
 set -e
 echo "kmerseek=${status[0]} reducer=${status[1]} seconds=$(( $(date +%s) - t0 ))" > "$setting.status"
-[ "${status[0]}" -eq 0 ] && [ "${status[1]}" -eq 0 ]
+[ "${status[0]}" -eq 0 ] && [ "${status[1]}" -eq 0 ] || exit 1
 rows=$(grep -m1 'Total CSV rows:' "$setting.log" | awk '{print $NF}')
 "$PY" -c "import json,sys; s=json.load(open('$setting.summary.json')); sys.exit(0 if s['rows_read']==int('$rows') else 'row count mismatch')"
 { grep -m1 'Karlin-Altschul' "$setting.log" || echo 'no Karlin-Altschul line'; } > "$setting.fit.txt"
