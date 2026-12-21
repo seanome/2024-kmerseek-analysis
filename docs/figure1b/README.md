@@ -57,11 +57,13 @@ Spread over the five databases (`alphabet_ranges.tsv`):
 | H/P | 0.997 UniRef100 | 1.000 Human | 0.003 | 0.31% |
 | Cys2 | 0.105 UniRef100 | 0.158 Human | 0.053 | 49.7% |
 
-- The choice of database changes Protein20, Dayhoff6 and H/P by at most 0.04 bits per
-  letter. Over a 7-mer that is under 0.3 bits.
+- The choice of database changes Protein20, Dayhoff6 and H/P by at most 0.041 bits per
+  letter (Dayhoff6's range). Over a 7-mer that is under 0.3 bits. At each alphabet's
+  matched k below it is 0.13 bits for a Protein20 7-mer, 0.53 bits for a Dayhoff6 13-mer
+  and 0.089 bits for an H/P 29-mer (range x k).
 - Cys2 is the one alphabet where the database matters. Cysteine is 2.30% of human
   residues and 1.39% of Swiss-Prot residues, so a human Cys2 letter carries 0.158 bits
-  against 0.106 (49% more). The difference seen in the v5 figure (0.155, from Košmrlj et
+  against 0.106 (49.5% more). The difference seen in the v5 figure (0.155, from Košmrlj et
   al. 2008) survives the new count and is slightly larger. UniRef50 sits between them
   (1.62% cysteine, 0.120 bits); UniRef100 and UniRef90 sit with Swiss-Prot.
 - H/P is close to 1 bit everywhere because the hydrophobic and polar classes are close
