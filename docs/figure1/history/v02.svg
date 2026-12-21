@@ -1,0 +1,544 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="153.72mm" viewBox="0 0 1200 1008">
+<rect x="0" y="0" width="1200" height="1008" fill="white"/>
+<g id="panel-a">
+<text x="18" y="36" font-family="Liberation Sans" font-size="32" font-weight="700" fill="#152d40" text-anchor="start">a</text>
+<text x="56" y="36" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#152d40" text-anchor="start">Kmerseek joins overlapping matches in a reduced alphabet</text>
+<text x="18" y="83" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#152d40" text-anchor="start">1   Encode both sequences</text>
+<text x="496" y="83" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#152d40" text-anchor="start">2   Find shared 17-mers</text>
+<text x="900" y="83" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#152d40" text-anchor="start">3   Join overlapping 17-mers</text>
+<text x="18" y="125" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="start">CED-9</text>
+<text x="117" y="125" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="end">163</text>
+<text x="131" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">Q</text>
+<text x="147" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">C</text>
+<text x="163" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">P</text>
+<text x="179" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">M</text>
+<text x="195" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">S</text>
+<text x="211" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">Y</text>
+<rect x="219.3" y="106" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="227" y="125" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">G</text>
+<rect x="235.3" y="106" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="243" y="125" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">R</text>
+<text x="259" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">L</text>
+<text x="275" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">I</text>
+<text x="291" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">G</text>
+<text x="307" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">L</text>
+<text x="323" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">I</text>
+<text x="339" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">S</text>
+<rect x="347.3" y="106" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="355" y="125" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">F</text>
+<rect x="363.3" y="106" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="371" y="125" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">G</text>
+<rect x="379.3" y="106" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="387" y="125" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">G</text>
+<text x="403" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">F</text>
+<text x="419" y="125" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">V</text>
+<text x="438" y="125" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="start">181</text>
+<rect x="123" y="188" width="15" height="25" fill="#1672a0"/>
+<text x="130.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="139" y="188" width="15" height="25" fill="#1672a0"/>
+<text x="146.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="155" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="162.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="171" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="178.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="187" y="188" width="15" height="25" fill="#1672a0"/>
+<text x="194.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="203" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="210.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="219" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="226.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="235" y="188" width="15" height="25" fill="#1672a0"/>
+<text x="242.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="251" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="258.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="267" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="274.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="283" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="290.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="299" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="306.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="315" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="322.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="331" y="188" width="15" height="25" fill="#1672a0"/>
+<text x="338.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="347" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="354.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="363" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="370.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="379" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="386.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="395" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="402.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="411" y="188" width="15" height="25" fill="#f6b846"/>
+<text x="418.5" y="207" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<text x="18" y="207" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="start">CED-9</text>
+<text x="18" y="163" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="start">BCL2</text>
+<text x="117" y="163" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="end">139</text>
+<text x="131" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">R</text>
+<text x="147" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">D</text>
+<text x="163" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">G</text>
+<text x="179" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">V</text>
+<text x="195" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">N</text>
+<text x="211" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">W</text>
+<rect x="219.3" y="144" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="227" y="163" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">G</text>
+<rect x="235.3" y="144" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="243" y="163" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">R</text>
+<text x="259" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">I</text>
+<text x="275" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">V</text>
+<text x="291" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">A</text>
+<text x="307" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">F</text>
+<text x="323" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">F</text>
+<text x="339" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">E</text>
+<rect x="347.3" y="144" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="355" y="163" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">F</text>
+<rect x="363.3" y="144" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="371" y="163" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">G</text>
+<rect x="379.3" y="144" width="15.4" height="25" fill="#e7dbf4"/>
+<text x="387" y="163" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#7044a5" text-anchor="middle">G</text>
+<text x="403" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">V</text>
+<text x="419" y="163" font-family="Liberation Mono" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">M</text>
+<text x="438" y="163" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="start">157</text>
+<rect x="123" y="218" width="15" height="25" fill="#1672a0"/>
+<text x="130.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="139" y="218" width="15" height="25" fill="#1672a0"/>
+<text x="146.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="155" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="162.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="171" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="178.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="187" y="218" width="15" height="25" fill="#1672a0"/>
+<text x="194.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="203" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="210.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="219" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="226.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="235" y="218" width="15" height="25" fill="#1672a0"/>
+<text x="242.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="251" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="258.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="267" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="274.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="283" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="290.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="299" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="306.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="315" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="322.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="331" y="218" width="15" height="25" fill="#1672a0"/>
+<text x="338.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="347" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="354.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="363" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="370.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="379" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="386.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="395" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="402.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="411" y="218" width="15" height="25" fill="#f6b846"/>
+<text x="418.5" y="237" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<text x="18" y="237" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="start">BCL2</text>
+<text x="18" y="278" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#152d40" text-anchor="start">5 of 19 residues match, but all 19 classes match.</text>
+<text x="496" y="132" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="start">163 / 139</text>
+<rect x="583" y="113" width="15" height="25" fill="#1672a0"/>
+<text x="590.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="599" y="113" width="15" height="25" fill="#1672a0"/>
+<text x="606.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="615" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="622.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="631" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="638.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="647" y="113" width="15" height="25" fill="#1672a0"/>
+<text x="654.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="663" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="670.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="679" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="686.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="695" y="113" width="15" height="25" fill="#1672a0"/>
+<text x="702.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="711" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="718.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="727" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="734.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="743" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="750.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="759" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="766.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="775" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="782.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="791" y="113" width="15" height="25" fill="#1672a0"/>
+<text x="798.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="807" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="814.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="823" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="830.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="839" y="113" width="15" height="25" fill="#f6b846"/>
+<text x="846.5" y="132" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<text x="496" y="162" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="start">164 / 140</text>
+<rect x="599" y="143" width="15" height="25" fill="#1672a0"/>
+<text x="606.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="615" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="622.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="631" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="638.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="647" y="143" width="15" height="25" fill="#1672a0"/>
+<text x="654.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="663" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="670.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="679" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="686.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="695" y="143" width="15" height="25" fill="#1672a0"/>
+<text x="702.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="711" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="718.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="727" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="734.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="743" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="750.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="759" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="766.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="775" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="782.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="791" y="143" width="15" height="25" fill="#1672a0"/>
+<text x="798.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="807" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="814.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="823" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="830.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="839" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="846.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="855" y="143" width="15" height="25" fill="#f6b846"/>
+<text x="862.5" y="162" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<text x="496" y="192" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="start">165 / 141</text>
+<rect x="615" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="622.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="631" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="638.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="647" y="173" width="15" height="25" fill="#1672a0"/>
+<text x="654.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="663" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="670.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="679" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="686.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="695" y="173" width="15" height="25" fill="#1672a0"/>
+<text x="702.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="711" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="718.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="727" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="734.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="743" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="750.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="759" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="766.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="775" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="782.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="791" y="173" width="15" height="25" fill="#1672a0"/>
+<text x="798.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="white" text-anchor="middle">P</text>
+<rect x="807" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="814.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="823" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="830.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="839" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="846.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="855" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="862.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="871" y="173" width="15" height="25" fill="#f6b846"/>
+<text x="878.5" y="192" font-family="Liberation Mono" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<text x="496" y="233" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#465d6e" text-anchor="start">Start positions in CED-9 / BCL2</text>
+<text x="496" y="274" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#152d40" text-anchor="start">Both starts advance by one residue.</text>
+<line x1="945" y1="109" x2="945" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="957" y1="109" x2="957" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="969" y1="109" x2="969" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="981" y1="109" x2="981" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="993" y1="109" x2="993" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1005" y1="109" x2="1005" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1017" y1="109" x2="1017" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1029" y1="109" x2="1029" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1041" y1="109" x2="1041" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1053" y1="109" x2="1053" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1065" y1="109" x2="1065" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1077" y1="109" x2="1077" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1089" y1="109" x2="1089" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1101" y1="109" x2="1101" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1113" y1="109" x2="1113" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1125" y1="109" x2="1125" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1137" y1="109" x2="1137" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1149" y1="109" x2="1149" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1161" y1="109" x2="1161" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<line x1="1173" y1="109" x2="1173" y2="228" stroke="#dce3eb" stroke-width="1" stroke-dasharray="none"/>
+<text x="935" y="131" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#7044a5" text-anchor="end">17</text>
+<rect x="945" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="957" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="969" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="981" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="993" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1005" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1017" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1029" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1041" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1053" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1065" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1077" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1089" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1101" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1113" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1125" y="116" width="11" height="18" fill="#7044a5"/>
+<rect x="1137" y="116" width="11" height="18" fill="#7044a5"/>
+<text x="935" y="161" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#7044a5" text-anchor="end">+1</text>
+<rect x="957" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="969" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="981" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="993" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1005" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1017" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1029" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1041" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1053" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1065" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1077" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1089" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1101" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1113" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1125" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1137" y="146" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1149" y="146" width="11" height="18" fill="#7044a5"/>
+<text x="935" y="191" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#7044a5" text-anchor="end">+1</text>
+<rect x="969" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="981" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="993" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1005" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1017" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1029" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1041" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1053" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1065" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1077" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1089" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1101" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1113" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1125" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1137" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1149" y="176" width="11" height="18" fill="#cfc0e5"/>
+<rect x="1161" y="176" width="11" height="18" fill="#7044a5"/>
+<line x1="906" y1="201" x2="1176" y2="201" stroke="#465d6e" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="935" y="224" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#7044a5" text-anchor="end">19</text>
+<rect x="945" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="957" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="969" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="981" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="993" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1005" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1017" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1029" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1041" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1053" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1065" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1077" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1089" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1101" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1113" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1125" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1137" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1149" y="208" width="11" height="19" fill="#7044a5"/>
+<rect x="1161" y="208" width="11" height="19" fill="#7044a5"/>
+<text x="1047" y="253" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">CED-9  163–181</text>
+<text x="1047" y="278" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="middle">BCL2  139–157</text>
+</g>
+<line x1="18" y1="301" x2="1182" y2="301" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<g id="panel-b">
+<text x="18" y="340" font-family="Liberation Sans" font-size="32" font-weight="700" fill="#152d40" text-anchor="start">b</text>
+<text x="56" y="340" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#152d40" text-anchor="start">Amino acid alphabets group residues by different properties</text>
+<text x="18" y="382" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#465d6e" text-anchor="start">Alphabet</text>
+<text x="177" y="382" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#465d6e" text-anchor="start">Distinction</text>
+<text x="495" y="382" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#465d6e" text-anchor="start">Residues in each class</text>
+<text x="1062" y="382" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#465d6e" text-anchor="start">Bits / letter</text>
+<text x="18" y="420" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#152d40" text-anchor="start">Protein20</text>
+<text x="177" y="420" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#152d40" text-anchor="start">Residue identity</text>
+<rect x="495" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="507.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">A</text>
+<rect x="523" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="535.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">C</text>
+<rect x="551" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="563.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">D</text>
+<rect x="579" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="591.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">E</text>
+<rect x="607" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="619.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">F</text>
+<rect x="635" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="647.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">G</text>
+<rect x="663" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="675.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="691" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="703.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">I</text>
+<rect x="719" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="731.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">K</text>
+<rect x="747" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="759.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">L</text>
+<rect x="775" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="787.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">M</text>
+<rect x="803" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="815.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">N</text>
+<rect x="831" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="843.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">P</text>
+<rect x="859" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="871.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">Q</text>
+<rect x="887" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="899.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">R</text>
+<rect x="915" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="927.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">S</text>
+<rect x="943" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="955.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">T</text>
+<rect x="971" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="983.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">V</text>
+<rect x="999" y="397" width="24" height="31" fill="#e5edf1"/>
+<text x="1011.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">W</text>
+<rect x="1027" y="397" width="24" height="31" fill="#d0dee6"/>
+<text x="1039.0" y="420" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">Y</text>
+<text x="1157" y="420" font-family="Liberation Sans" font-size="22" font-weight="700" fill="#152d40" text-anchor="end">4.168</text>
+<text x="18" y="465" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#007961" text-anchor="start">Dayhoff6</text>
+<text x="177" y="465" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#152d40" text-anchor="start">Substitution groups</text>
+<rect x="495" y="442" width="29" height="31" fill="#e5edf1"/>
+<text x="509.5" y="465" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">C</text>
+<rect x="528" y="442" width="89" height="31" fill="#d0dee6"/>
+<text x="572.5" y="465" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">AGPST</text>
+<rect x="621" y="442" width="74" height="31" fill="#e5edf1"/>
+<text x="658.0" y="465" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">DENQ</text>
+<rect x="699" y="442" width="59" height="31" fill="#d0dee6"/>
+<text x="728.5" y="465" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">HKR</text>
+<rect x="762" y="442" width="74" height="31" fill="#e5edf1"/>
+<text x="799.0" y="465" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">ILMV</text>
+<rect x="840" y="442" width="59" height="31" fill="#d0dee6"/>
+<text x="869.5" y="465" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">FWY</text>
+<text x="1157" y="465" font-family="Liberation Sans" font-size="22" font-weight="700" fill="#007961" text-anchor="end">2.258</text>
+<text x="18" y="510" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#7044a5" text-anchor="start">H/P</text>
+<text x="177" y="510" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#152d40" text-anchor="start">Hydrophobic vs. polar</text>
+<rect x="495" y="487" width="164" height="31" fill="#f6b846"/>
+<text x="577.0" y="510" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">AFGILMPVWY</text>
+<rect x="663" y="487" width="164" height="31" fill="#1672a0"/>
+<text x="745.0" y="510" font-family="Liberation Mono" font-size="21" font-weight="700" fill="white" text-anchor="middle">CDEHKNQRST</text>
+<text x="1157" y="510" font-family="Liberation Sans" font-size="22" font-weight="700" fill="#7044a5" text-anchor="end">0.998</text>
+<text x="18" y="555" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#b34b30" text-anchor="start">Cys2</text>
+<text x="177" y="555" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#152d40" text-anchor="start">Cysteine vs. other</text>
+<rect x="495" y="532" width="29" height="31" fill="#e5edf1"/>
+<text x="509.5" y="555" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">C</text>
+<rect x="528" y="532" width="299" height="31" fill="#d0dee6"/>
+<text x="677.5" y="555" font-family="Liberation Mono" font-size="21" font-weight="700" fill="#152d40" text-anchor="middle">ADEFGHIKLMNPQRSTVWY</text>
+<text x="1157" y="555" font-family="Liberation Sans" font-size="22" font-weight="700" fill="#b34b30" text-anchor="end">0.106</text>
+</g>
+<line x1="18" y1="575" x2="1182" y2="575" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<g id="panel-c">
+<text x="18" y="616" font-family="Liberation Sans" font-size="32" font-weight="700" fill="#152d40" text-anchor="start">c</text>
+<text x="56" y="616" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#152d40" text-anchor="start">How long is a 29.2-bit k-mer?</text>
+<text x="18" y="650" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#465d6e" text-anchor="start">Independent draws from Swiss-Prot residue frequencies</text>
+<line x1="88" y1="923.0" x2="536" y2="923.0" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="74" y="929.0" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
+<line x1="88" y1="858.5" x2="536" y2="858.5" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="74" y="864.5" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="end">10</text>
+<line x1="88" y1="794.0" x2="536" y2="794.0" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="74" y="800.0" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="end">20</text>
+<line x1="88" y1="729.5" x2="536" y2="729.5" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="74" y="735.5" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="end">30</text>
+<line x1="88" y1="665.0" x2="536" y2="665.0" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="74" y="671.0" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="end">40</text>
+<text x="88" y="949" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
+<text x="144" y="949" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">4</text>
+<text x="200" y="949" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">8</text>
+<text x="256" y="949" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">12</text>
+<text x="312" y="949" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">16</text>
+<text x="368" y="949" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">20</text>
+<text x="424" y="949" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">24</text>
+<text x="480" y="949" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">28</text>
+<text x="536" y="949" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">32</text>
+<text x="310" y="986" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#152d40" text-anchor="middle">k-mer length (residues)</text>
+<g transform="translate(28,796) rotate(-90)">
+<text x="0" y="0" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#152d40" text-anchor="middle">Mean bits per k-mer</text>
+</g>
+<line x1="88" y1="734.8111805549565" x2="536" y2="734.8111805549565" stroke="#465d6e" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="88" y1="923.0" x2="215.6367005799432" y2="677.9" stroke="#152d40" stroke-width="4" stroke-dasharray="none"/>
+<circle cx="186" cy="734.8111805549565" r="7" fill="#152d40"/>
+<text x="168" y="720.8111805549565" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#152d40" text-anchor="end">7</text>
+<line x1="88" y1="923.0" x2="323.6409761948925" y2="677.9" stroke="#007961" stroke-width="4" stroke-dasharray="none"/>
+<circle cx="270" cy="733.6942149012923" r="7" fill="#007961"/>
+<text x="252" y="719.6942149012923" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#007961" text-anchor="end">13</text>
+<line x1="88" y1="923.0" x2="536" y2="717.0665113734019" stroke="#7044a5" stroke-width="4" stroke-dasharray="none"/>
+<circle cx="494" cy="736.3727759321455" r="7" fill="#7044a5"/>
+<text x="476" y="722.3727759321455" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#7044a5" text-anchor="end">29</text>
+<line x1="88" y1="923.0" x2="536" y2="901.1968081465807" stroke="#b34b30" stroke-width="4" stroke-dasharray="none"/>
+<text x="94" y="693" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="start">Protein20</text>
+<text x="243" y="794" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#007961" text-anchor="start">Dayhoff6</text>
+<text x="383" y="837" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#7044a5" text-anchor="start">H/P</text>
+<text x="281" y="892" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#b34b30" text-anchor="start">Cys2   k = 276 →</text>
+</g>
+<line x1="587" y1="600" x2="587" y2="992" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<g id="panel-d">
+<text x="610" y="616" font-family="Liberation Sans" font-size="32" font-weight="700" fill="#152d40" text-anchor="start">d</text>
+<text x="648" y="616" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#152d40" text-anchor="start">E-value calibration</text>
+<text x="798" y="656" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#152d40" text-anchor="middle">SCOPe40  ·  v0.5.0</text>
+<text x="798" y="683" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">22 settings, 5,713 queries</text>
+<circle cx="687" cy="711" r="5.6" fill="#7044a5"/>
+<text x="698" y="717" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#152d40" text-anchor="start">Run</text>
+<rect x="753" y="706" width="10" height="10" fill="#007961"/>
+<text x="769" y="717" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#152d40" text-anchor="start">Karlin–Altschul</text>
+<text x="1065" y="656" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#152d40" text-anchor="middle">Shuffled decoys  ·  v0.6</text>
+<text x="1065" y="683" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#465d6e" text-anchor="middle">25 queries, E ≤ 10</text>
+<circle cx="958" cy="711" r="5.6" fill="#7044a5"/>
+<text x="969" y="717" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#152d40" text-anchor="start">Run</text>
+<rect x="1016" y="706" width="10" height="10" fill="#b34b30"/>
+<text x="1032" y="717" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#152d40" text-anchor="start">Step-adjusted</text>
+<line x1="938" y1="636" x2="938" y2="992" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="666" y="918" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
+<line x1="678" y1="912" x2="921" y2="912" stroke="#d1dce2" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="952" y1="912" x2="1182" y2="912" stroke="#d1dce2" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="666" y="879.75" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="end">0.25</text>
+<line x1="678" y1="873.75" x2="921" y2="873.75" stroke="#d1dce2" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="952" y1="873.75" x2="1182" y2="873.75" stroke="#d1dce2" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="666" y="841.5" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="end">0.5</text>
+<line x1="678" y1="835.5" x2="921" y2="835.5" stroke="#d1dce2" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="952" y1="835.5" x2="1182" y2="835.5" stroke="#d1dce2" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="666" y="803.25" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="end">0.75</text>
+<line x1="678" y1="797.25" x2="921" y2="797.25" stroke="#d1dce2" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="952" y1="797.25" x2="1182" y2="797.25" stroke="#d1dce2" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="666" y="765" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="end">1</text>
+<line x1="678" y1="759" x2="921" y2="759" stroke="#465d6e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="952" y1="759" x2="1182" y2="759" stroke="#465d6e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<g transform="translate(613,834) rotate(-90)">
+<text x="0" y="0" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#152d40" text-anchor="middle">Observed / expected</text>
+</g>
+<text x="694" y="939" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="middle">0.01</text>
+<text x="746" y="939" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="middle">0.1</text>
+<line x1="694" y1="846.3864869595659" x2="746" y2="851.6087869770698" stroke="#7044a5" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="798" y="939" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="middle">1</text>
+<line x1="746" y1="851.6087869770698" x2="798" y2="848.3816733765098" stroke="#7044a5" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="850" y="939" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="middle">10</text>
+<line x1="798" y1="848.3816733765098" x2="850" y2="851.4882723612812" stroke="#7044a5" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="902" y="939" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="middle">100</text>
+<line x1="850" y1="851.4882723612812" x2="902" y2="852.7732259758445" stroke="#7044a5" stroke-width="2.6" stroke-dasharray="none"/>
+<circle cx="694" cy="846.3864869595659" r="5.6" fill="#7044a5"/>
+<circle cx="746" cy="851.6087869770698" r="5.6" fill="#7044a5"/>
+<circle cx="798" cy="848.3816733765098" r="5.6" fill="#7044a5"/>
+<circle cx="850" cy="851.4882723612812" r="5.6" fill="#7044a5"/>
+<circle cx="902" cy="852.7732259758445" r="5.6" fill="#7044a5"/>
+<line x1="694" y1="837.0131279537896" x2="746" y2="841.2980920707159" stroke="#007961" stroke-width="2.6" stroke-dasharray="none"/>
+<line x1="746" y1="841.2980920707159" x2="798" y2="828.4833712585332" stroke="#007961" stroke-width="2.6" stroke-dasharray="none"/>
+<line x1="798" y1="828.4833712585332" x2="850" y2="815.9538683703834" stroke="#007961" stroke-width="2.6" stroke-dasharray="none"/>
+<line x1="850" y1="815.9538683703834" x2="902" y2="804.0036390687904" stroke="#007961" stroke-width="2.6" stroke-dasharray="none"/>
+<rect x="689" y="832.0131279537896" width="10" height="10" fill="#007961"/>
+<rect x="741" y="836.2980920707159" width="10" height="10" fill="#007961"/>
+<rect x="793" y="823.4833712585332" width="10" height="10" fill="#007961"/>
+<rect x="845" y="810.9538683703834" width="10" height="10" fill="#007961"/>
+<rect x="897" y="799.0036390687904" width="10" height="10" fill="#007961"/>
+<text x="798" y="977" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#152d40" text-anchor="middle">E-value cutoff</text>
+<rect x="964" y="841.875" width="20" height="70.125" fill="#7044a5"/>
+<rect x="988" y="811.9125" width="20" height="100.08749999999998" fill="#b34b30"/>
+<text x="986" y="939" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">H/P</text>
+<text x="986" y="966" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="middle">k = 15</text>
+<rect x="1042" y="816.375" width="20" height="95.625" fill="#7044a5"/>
+<rect x="1066" y="778.7625" width="20" height="133.23749999999995" fill="#b34b30"/>
+<text x="1064" y="939" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">GBMR4</text>
+<text x="1064" y="966" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="middle">k = 10</text>
+<rect x="1120" y="860.3625" width="20" height="51.637500000000045" fill="#7044a5"/>
+<rect x="1144" y="778.125" width="20" height="133.875" fill="#b34b30"/>
+<text x="1142" y="939" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">Protein20</text>
+<text x="1142" y="966" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#465d6e" text-anchor="middle">k = 5</text>
+</g>
+</svg>

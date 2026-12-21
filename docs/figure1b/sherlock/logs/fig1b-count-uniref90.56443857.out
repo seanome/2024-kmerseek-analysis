@@ -1,0 +1,36 @@
+host sh04-03n25.int job 56443857 start 2026-12-19T12:52:05Z
+[INFO][0m when flag -t (--seq-type) given, flag -v (--validate-seq) is automatically switched on
+other 0, non-letter symbols 0 (difference = letters outside the 26)
+records	125724408
+empty_records	0
+headers_not_matching	0
+duplicate_ids	0
+A	4257576836
+C	654476175
+D	2589672687
+E	2907623539
+F	1749239468
+G	3356696347
+H	1080540286
+I	2404274431
+K	2248072876
+L	4551350243
+M	1030200025
+N	1763555973
+P	2454812358
+Q	1811763467
+R	2807063642
+S	3365367918
+T	2660956929
+V	3179639294
+W	610521220
+Y	1301932800
+X	6227128
+B	4550
+Z	2052
+J	0
+U	10031
+O	76
+other	0
+total_length	46791580351
+done 2026-12-19T13:21:03Z
