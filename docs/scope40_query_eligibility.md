@@ -141,4 +141,7 @@ Removing those 49 domains and applying the rule again gives exactly the 5,713 na
 
 The Foldseek paper used SCOPe 2.01 at 40% (11,211 domains,
 `data/foldseek-analysis/scop_lookup.fix.tsv`). Only 2,426 of our 5,713 queries are in it. The match is by domain name only; it does
-not check that a name has the same SCOPe code in 2.01 and 2.08.
+not check that a name has the same SCOPe code in 2.01 and 2.08. 12 of these 2,426 names
+have a different code in 2.01. Ten moved only within their superfamily, mostly into a `.0`
+family in 2.08 (for example d2oz4a1, b.1.1.3 in 2.01 and b.1.1.0 in 2.08). Two changed
+superfamily or fold: d1ayoa_ (b.2.4.1 to b.1.29.1) and d1rz4a2 (a.118.1.18 to a.118.8.9).
