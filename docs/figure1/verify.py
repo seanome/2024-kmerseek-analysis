@@ -19,7 +19,8 @@ if sys.version_info < (3, 8):
 ROOT = Path(__file__).resolve().parent
 INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv",
           "alphabets_v060.tsv", "bits_per_letter_wide.tsv")
-OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values.tsv", "extension.tsv")
+OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values.tsv", "extension.tsv",
+           "SuppFig-same-class.svg", "SuppFig-same-class-illustrator.svg")
 # kmerseek v0.6.0, src/rust/alphabets.rs: build_hp(b"AFGILMPVWY", b"CDEHKNQRST") for hp_lehninger2.
 # Written out here, not imported from figure.py, so a wrong class there cannot pass.
 LEHNINGER_H, LEHNINGER_P = set("AFGILMPVWY"), set("CDEHKNQRST")
@@ -124,17 +125,17 @@ def main():
         for r in rows(ROOT / "alphabets_v060.tsv"):
             groups.setdefault(r["alphabet"], []).append(r["residues"])
         bits = {r["kmerseek_moltype"]: r for r in rows(ROOT / "bits_per_letter_wide.tsv")}
-        shown = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]
+        shown = ["protein20", "dayhoff6", "hp_lehninger2"]  # Cys2 is not in panel b
         for a in shown:
             assert sorted("".join(groups[a])) == sorted("ACDEFGHIKLMNPQRSTVWY"), a
         uniform = {a: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in groups[a]) for a in shown}
-        assert [round(uniform[a], 3) for a in shown] == [4.322, 2.466, 1.0, 0.286]
+        assert [round(uniform[a], 3) for a in shown] == [4.322, 2.466, 1.0]
         want_b = {a: [float(bits[a][c]) for c in ("UniRef50 (2026_04)", "Swiss-Prot (2026_03)", "Human (2026_03)")] + [uniform[a]] for a in shown}
         dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in xml.find(".//*[@id='panel-b']").findall(".//{*}circle"))
-        assert len(dots) == 16, len(dots)
+        assert len(dots) == 12, len(dots)
         for k, a in enumerate(shown):
             four = dots[4 * k: 4 * k + 4]
-            assert {f for _, _, f in four} == {["#152d40", "#009E73", "#CC79A7", "#0072B2"][k]}, (a, four)
+            assert {f for _, _, f in four} == {["#152d40", "#009E73", "#CC79A7"][k]}, (a, four)
             v, y = want_b[a], [cy for _, cy, _ in four]
             i, j = v.index(min(v)), v.index(max(v))
             slope = (y[j] - y[i]) / (v[j] - v[i])
@@ -213,32 +214,50 @@ def main():
         alphabets = list(dict.fromkeys(r["alphabet"] for r in table))
         assert len(bins) == 10 and len(alphabets) == 24
         values = rows(work / "Figure1-v15-values.tsv")
-        assert len(values) == 24 * 10 + 4  # every line drawn in panel c, plus the four stars
+        assert len(values) == 24 * 10 + 3  # every line drawn in panel c, plus the three stars
         get = {(r["alphabet"], r["identity_bin"]): r for r in values}
         for column_name in ["kappa", "observed_agreement", "chance_agreement", "mean_identity", "n_pairs", "n_kappa_defined", "n_kappa_zero"]:
             assert all(get[a, b][column_name] == by_bin[a, b][column_name] for a in alphabets for b in bins), column_name
-        # Panel c read back from the SVG: every 10-point line is one alphabet's κ (left, x from 100) or,
-        # for the four main alphabets, its observed (solid) or chance (dashed) share (right, x from 700).
+        # Panel c read back from the SVG: every 10-point line is one alphabet's κ.
         ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
-        colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6", "#0072B2": "cys2"}
+        colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6"}  # Cys2 is a grey line
         lines = [[tuple(map(float, q.split(","))) for q in e.get("points").split()] + [(e.get("stroke"), e.get("stroke-dasharray"))]
                  for e, dx, dy in items if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
-        kappa_lines = {a: [(100 + p * 4.6, 270 - (float(by_bin[a, b]["kappa"]) + 0.06) / 1.06 * 120) for p, b in zip(ident, bins)] for a in alphabets}
+        kappa_lines = {a: [(70 + p * 4.6, 470 - (float(by_bin[a, b]["kappa"]) + 0.06) / 1.06 * 226) for p, b in zip(ident, bins)] for a in alphabets}
         close_line = lambda got, want: all(abs(u - w) < 0.006 and abs(v - z) < 0.006 for (u, v), (w, z) in zip(got, want))
         left_lines, right_lines = [x for x in lines if x[0][0] < 650], [x for x in lines if x[0][0] >= 650]
-        assert len(left_lines) == 24 and len(right_lines) == 8
+        assert len(left_lines) == 24 and len(right_lines) == 0  # observed and chance moved to the supplement
         unmatched = set(alphabets)
         for *pts, (stroke, dash) in left_lines:
             hit = [a for a in unmatched if close_line(pts, kappa_lines[a])]
             assert len(hit) == 1 and (stroke not in colour or colour[stroke] == hit[0]), (stroke, hit)
             unmatched -= set(hit)
-        for *pts, (stroke, dash) in right_lines:
+        # Supplementary figure: observed (solid) and chance (dashed) share for the three main alphabets, and
+        # the κ bracket for H/P at 20-30% identity, whose ends are the observed and chance shares of that bin.
+        supp = ElementTree.parse(work / "SuppFig-same-class.svg")
+        sl = [([tuple(map(float, q.split(","))) for q in e.get("points").split()], e.get("stroke"), e.get("stroke-dasharray"))
+              for e in supp.getroot().iter() if e.tag.endswith("}polyline")]
+        assert len(sl) == 6, len(sl)
+        for pts, stroke, dash in sl:
             key = "chance_agreement" if dash not in (None, "none") else "observed_agreement"
-            want = [(700 + p * 4.6, 270 - float(by_bin[colour[stroke], b][key]) * 120) for p, b in zip(ident, bins)]
+            want = [(70 + p * 4.9, 380 - float(by_bin[colour[stroke], b][key]) * 270) for p, b in zip(ident, bins)]
             assert close_line(pts, want), (colour[stroke], key)
+        bracket = [e for e in supp.find(".//*[@id='kappa-bracket']") if e.tag.endswith("}line")]
+        upright = [e for e in bracket if e.get("x1") == e.get("x2")]
+        assert len(bracket) == 3 and len(upright) == 1
+        hp_bin = by_bin["hp_lehninger2", "(0.2, 0.3]"]
+        obs_, chance_ = float(hp_bin["observed_agreement"]), float(hp_bin["chance_agreement"])
+        assert abs(float(upright[0].get("y1")) - (380 - obs_ * 270)) < 0.006
+        assert abs(float(upright[0].get("y2")) - (380 - chance_ * 270)) < 0.006
+        assert abs((obs_ - chance_) / (1 - chance_) - float(hp_bin["kappa"])) < 0.002
+        supp_ill = (work / "SuppFig-same-class-illustrator.svg").read_text(encoding="utf-8")
+        supp_lines = [x.split() for x in (ROOT / "SuppFig-same-class-exports.txt").read_text(encoding="utf-8").splitlines()]
+        assert [x[1] for x in supp_lines] == ["SuppFig-same-class-illustrator.svg", "SuppFig-same-class.pdf", "SuppFig-same-class-preview.png"]
+        assert supp_lines[0][0] == hashlib.sha256(supp_ill.encode("utf-8")).hexdigest(), "re-export: python figure.py"
+        for digest, name in supp_lines[1:]:
+            assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
         assert get["cys2", "(0.2, 0.3]"]["n_kappa_defined"] == by_bin["cys2", "(0.2, 0.3]"]["n_kappa_defined"]
         assert get["hp_lehninger2", "CED-9 vs BCL2"]["kappa"].startswith("0.5141")
-        assert get["cys2", "CED-9 vs BCL2"]["kappa"].startswith("-0.0102")
         # H/P agrees more than amino acids in every identity bin (the panel c title).
         assert all(float(by_bin["hp_lehninger2", b]["kappa"]) > float(by_bin["protein20", b]["kappa"]) for b in bins)
         # Every H/P alphabet's interval lies above Protein20's in every bin, pairs or whole families resampled.
@@ -284,9 +303,9 @@ def main():
         pid = float(p20["seqid_ali"]) * 100
         collision = {a: float(s24[a]["bits_swissprot"]) for a in ("hp_lehninger2", "cys2")}
         assert 9 <= bits["hp_lehninger2"] / bits["cys2"] < 10  # "nearly tenfold"
-        # GBMR4 is the highest of the 13 grey lines and above Lehninger H/P in every bin.
-        rest = [a for a in alphabets if a not in hps and a not in ("protein20", "dayhoff6", "cys2")]
-        assert len(rest) == 13 and all(float(by_bin["gbmr4", b]["kappa"]) == max(float(by_bin[a, b]["kappa"]) for a in rest) for b in bins)
+        # GBMR4 is the highest of the 14 grey lines (Cys2 is one of them) and above Lehninger H/P in every bin.
+        rest = [a for a in alphabets if a not in hps and a not in ("protein20", "dayhoff6")]
+        assert len(rest) == 14 and all(float(by_bin["gbmr4", b]["kappa"]) == max(float(by_bin[a, b]["kappa"]) for a in rest) for b in bins)
         assert all(float(by_bin["gbmr4", b]["kappa"]) > float(by_bin["hp_lehninger2", b]["kappa"]) for b in bins)
         # The numbers the legend, Results and README quote, against the tables, each as often as the text uses it.
         quoted = {

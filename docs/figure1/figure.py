@@ -87,10 +87,13 @@ def group(transform):
     s.append(f'<g transform="{transform}">')
 
 
-def title(x, y, label):
-    # Panel titles are in the legend (caption.md), not the figure: only the letter is drawn.
+def title(x, y, label, txt=''):
+    # Panel titles stay in the artwork while the figure is drafted (Olga, 2026-12-21); they will come out,
+    # and the panels move up, once she says so. The same titles are in caption.md.
     s.append(f'<g id="panel-{label}">')
     t(x, y, label, LETTER, ink, 1)
+    if txt:
+        t(x + 22, y, txt, TEXT, ink, 1)
 
 
 def end():
@@ -104,7 +107,7 @@ def tiles(x, y, word, w=18):
 
 
 # ---------------------------------------------------------------- panel a
-title(18, 36, 'a')
+title(18, 36, 'a', 'Kmerseek extends an exact match in a biochemical alphabet')
 hp = ['AFGILMPVWY', 'CDEHKNQRST']
 
 
@@ -288,21 +291,21 @@ with open('alphabets_v060.tsv', encoding='utf-8') as handle:
 with open('bits_per_letter_wide.tsv', encoding='utf-8') as handle:
     bits_db = {r_['kmerseek_moltype']: r_ for r_ in csv.DictReader(handle, delimiter='\t')}
 ex = [('protein20', 'Protein20', 'Amino acids', ink), ('dayhoff6', 'Dayhoff6', 'Substitution groups', teal),
-      ('hp_lehninger2', 'H/P', 'Hydrophobic or polar', hpc), ('cys2', 'Cys2', 'Cysteine or not', cysc)]
+      ('hp_lehninger2', 'H/P', 'Hydrophobic or polar', hpc)]  # Cys2 left out of b (Olga, 2026-12-21)
 for a_, *_ in ex:  # every alphabet is a partition of the 20 amino acids
     assert sorted(''.join(classes[a_])) == sorted('ACDEFGHIKLMNPQRSTVWY'), a_
 assert classes['hp_lehninger2'] == hp
 uniform = {a_: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in classes[a_]) for a_, *_ in ex}
 # v14 printed these uniform values; they follow from the class sizes alone.
-assert [f'{uniform[a_]:.3f}' for a_, *_ in ex] == ['4.322', '2.466', '1.000', '0.286']
+assert [f'{uniform[a_]:.3f}' for a_, *_ in ex] == ['4.322', '2.466', '1.000']
 dbs = [('UniRef50', 'UniRef50 (2026_04)'), ('Swiss-Prot', 'Swiss-Prot (2026_03)'),
        ('Human proteome', 'Human (2026_03)'), ('Uniform', None)]
 bits_of = lambda a_, col: uniform[a_] if col is None else float(bits_db[a_][col])
 
 group(f'translate(0 {PB})')
-title(18, 36, 'b')
-t(48, 36, 'Each box is one class, written as one letter', 16, muted)
-RB = [74, 104, 134, 164]  # row baselines
+title(18, 36, 'b', 'Biochemical alphabets differ in the information one letter carries')
+t(18, 60, 'Each box is one class, written as one letter', 16, muted)
+RB = [94, 124, 154]  # row baselines
 for (a_, name, desc, c), y in zip(ex, RB):
     t(18, y, name, 16, c, 1)
     t(112, y, desc, 15, muted)
@@ -317,7 +320,7 @@ for (a_, name, desc, c), y in zip(ex, RB):
         t(x + w / 2, y, g, 14, ink, 1, 'middle', True)
         x += w + (1 if a_ == 'protein20' else 3)
     assert x < 600, (a_, x)
-t(600, 36, 'Bits per letter in each database; each alphabet on its own scale', 16, muted)
+t(18, 202, 'Bits per letter in each database; each alphabet on its own scale', 16, muted)
 
 
 def nice_step(span):
@@ -327,15 +330,15 @@ def nice_step(span):
     return next(m * mag for m in (1, 2, 5, 10) if m * mag >= raw)
 
 
-PT, PBOT, PW = 76, 150, 100  # subpanel plot top, bottom and width
+PT, PBOT, PW = 246, 450, 120  # subpanel plot top, bottom and width
 for k, (a_, name, desc, c) in enumerate(ex):
-    px = 636 + k * 146  # left edge of the plot; its tick labels sit in the 36 units before it
+    px = 60 + k * 180  # left edge of the plot; its tick labels sit in the 36 units before it
     vals = [bits_of(a_, col) for _, col in dbs]
     step = nice_step(max(vals) - min(vals))
     lo, hi = math.floor(min(vals) / step) * step, math.ceil(max(vals) / step) * step
     digits = max(0, -math.floor(math.log10(step)))
     Y = lambda v, lo=lo, hi=hi: PBOT - (v - lo) / (hi - lo) * (PBOT - PT)
-    t(px + PW / 2, 62, name, 15, c, 1, 'middle')
+    t(px + PW / 2, 228, name, 15, c, 1, 'middle')
     v = lo
     while v <= hi + step / 2:
         l(px, Y(v), px + PW, Y(v), line, 1)
@@ -348,13 +351,12 @@ for k, (a_, name, desc, c) in enumerate(ex):
         group(f'translate({n(x + 4)} {PBOT + 10}) rotate(-60)')
         t(0, 0, label.replace(' proteome', ''), 13, ink, 0, 'end')
         end()
+    assert px + PW < 588, px
 end()  # panel b
 end()  # translate
-HB = 228
-PC = PB + HB
-l(18, PC - 1, 1182, PC - 1)
+CX = 600  # panel c sits right of panel b, below panel a
 
-# ---------------------------------------------------------------- panel b
+# ---------------------------------------------------------------- panel c
 with open('sf1_pfam_class_agreement_by_identity.csv', encoding='utf-8') as handle:
     rows = list(csv.DictReader(handle))
 bins = [b for b in dict.fromkeys(r_['identity_bin'] for r_ in rows) if b != 'all']
@@ -363,13 +365,13 @@ alph = list(dict.fromkeys(r_['alphabet'] for r_ in rows))
 assert len(alph) == 24
 hp_alph = [x for x in alph if x.startswith('hp_')]
 assert len(hp_alph) == 8 and 'hp_lehninger2' in hp_alph
-main = [('protein20', ink), ('hp_lehninger2', hpc), ('dayhoff6', teal), ('cys2', cysc)]
+main = [('protein20', ink), ('hp_lehninger2', hpc), ('dayhoff6', teal)]  # Cys2 is a grey line (Olga, 2026-12-21)
 # Drawing order: Protein20 last, because Cys2's line lies within 4 units of it and the title compares
 # H/P with Protein20. GBMR4 goes above the pale H/P lines: it agrees more than Lehninger H/P in
 # every bin, and the caption says so.
 on_top_last = main[::-1]
 rest = [x for x in alph if x not in hp_alph and x not in dict(main)]
-assert len(rest) == 13
+assert len(rest) == 14
 val = {(r_['alphabet'], r_['identity_bin']): r_ for r_ in rows}
 counts = [int(val['protein20', bn]['n_pairs']) for bn in bins]
 assert sum(counts) == 148482 == int(val['protein20', 'all']['n_pairs'])
@@ -382,12 +384,12 @@ pid = float(pair['protein20']['seqid_ali']) * 100
 assert round(pid * 99 / 100) == 21
 
 with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
-    # One row per line point in panel b. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
-    # for Cys2); observed and chance agreement are drawn on the right plot only for the four main alphabets.
+    # One row per line point in panel c. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
+    # for Cys2); observed and chance agreement are drawn, for the four main alphabets, in the supplementary figure.
     print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
     for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
-        drawn = 'kappa, observed, chance' if x in dict(main) else 'kappa'
+        drawn = 'kappa; observed and chance in Supplementary Fig. same-class' if x in dict(main) else 'kappa'
         for bn in bins:
             v = val[x, bn]
             print(x, bn, v['mean_identity'], v['n_pairs'], v['n_kappa_defined'], v['n_kappa_zero'], v['kappa'],
@@ -397,108 +399,91 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
         print(x, 'CED-9 vs BCL2', p['seqid_ali'], 1, 1, int(float(p['kappa']) == 0), p['kappa'],
               p['observed_agreement'], p['chance_agreement'], 'star', sep='\t', file=out)
 
-group(f'translate(0 {PC})')
-title(18, 36, 'c')
-t(48, 36, f'Pfam-A 38.2 seed alignments (hand-curated family alignments): {sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 16, muted)
+group(f'translate({CX} {PB})')
+title(0, 36, 'c', 'H/P classes agree beyond chance more than amino acids do')
+t(0, 60, 'Pfam-A 38.2 seed alignments (hand-curated family alignments):', 15, muted)
+t(0, 80, f'{sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 15, muted)
 
 
 def key(x, y, c, label, marker=True, dash='', w=2.4):
     l(x, y - 5, x + 28, y - 5, c, w, dash)
     if marker:
         dot(x + 14, y - 5, c, 4)
-    t(x + 36, y, label, 16)
+    t(x + 36, y, label, 15)
 
 
-key(18, 62, ink, 'Protein20 (amino acids)')
-key(300, 62, hpc, 'H/P, Lehninger (hydrophobic or polar)')
-key(690, 62, hpc_pale, '7 other H/P alphabets (2 keep C apart)', False, w=1.6)
-key(18, 86, teal, 'Dayhoff6 (6 substitution groups)')
-key(300, 86, cysc, 'Cys2 (cysteine or not)')
-key(690, 86, other, '13 other alphabets', False, w=1.6)
-for k, (_, c) in enumerate(main):  # the same filled stars as in the plots, one per highlighted alphabet
-    star(24 + 13 * k, 105, c, 7)
-t(80, 110, 'CED-9 vs BCL2, Bcl-2 domain (99 positions), for these four alphabets', 16)
-t(690, 110, 'Right plot:', 16, muted)
-l(780, 105, 808, 105, muted, 2.4); t(816, 110, 'observed', 16)
-l(900, 105, 928, 105, muted, 2.2, '7 5'); t(936, 110, 'expected by chance', 16)
-t(18, 134, 'κ (Cohen’s kappa): 0 = agreement expected by chance; 1 = every aligned position in the same class', 16, muted)
+key(0, 106, ink, 'Protein20 (amino acids)')
+key(276, 106, hpc, 'H/P (hydrophobic or polar)')
+key(0, 130, teal, 'Dayhoff6 (6 substitution groups)')
+key(276, 130, other, '14 other alphabets', False, w=1.6)
+key(0, 154, hpc_pale, '7 other H/P alphabets (2 keep C apart)', False, w=1.6)
+for k, (_, c) in enumerate(main):  # the same filled stars as in the plot, one per highlighted alphabet
+    star(6 + 13 * k, 173, c, 7)
+t(50, 178, 'CED-9 vs BCL2, Bcl-2 domain (99 positions)', 15)
+t(0, 202, 'κ (Cohen’s kappa): 0 = agreement expected by chance;', 15, muted)
+t(0, 220, '1 = every aligned position in the same class', 15, muted)
 
-top, bot, btop, bbot = 150, 270, 296, 334  # panel c is short so Figure 1 fits 170 mm
+top, bot, btop, bbot = 244, 470, 500, 560
+X0, XS = 70, 4.6  # x of 0% identity, units per percentage point
 
 
 def pointer(x, y, up):
     # Label above the H/P star, `up` units higher, with a plain line down to it.
-    t(x, y - up, 'CED-9 vs BCL2', 16, ink, 0, 'middle')
+    t(x, y - up, 'CED-9 vs BCL2', 15, ink, 0, 'middle')
     l(x, y - up + 6, x, y - 13, ink, 1.2)
 
 
 Yk = lambda v: bot - (v + 0.06) / 1.06 * (bot - top)
-Ys = lambda v: bot - v / 100 * (bot - top)
 Yb = lambda c: bbot - c / 40000 * (bbot - btop)
-for x0, lab in [(100, 'κ, mean'), (700, 'Same class (%)')]:
-    X = lambda p, x0=x0: x0 + p * 4.6
-    if x0 == 100:
-        for v in [0, .2, .4, .6, .8, 1]:
-            l(X(0), Yk(v), X(100), Yk(v), line, 1)
-            t(X(0) - 10, Yk(v) + 5, f'{v:.1f}', 15, muted, 0, 'end')
-    else:
-        for v in [0, 20, 40, 60, 80, 100]:
-            l(X(0), Ys(v), X(100), Ys(v), line, 1)
-            t(X(0) - 10, Ys(v) + 5, v, 15, muted, 0, 'end')
-    group(f'translate({x0 - 62},{(top + bot) / 2}) rotate(-90)'); t(0, 0, lab, 16, ink, 0, 'middle'); end()
-    l(X(0), Yb(0), X(100), Yb(0), line, 1)
-    for c in [0, 20000, 40000]:
-        l(X(0) - 5, Yb(c), X(0), Yb(c), muted, 1)
-        t(X(0) - 10, Yb(c) + 5, f'{c // 1000}k' if c else 0, 15, muted, 0, 'end')
-    group(f'translate({x0 - 62},{(btop + bbot) / 2}) rotate(-90)'); t(0, 0, 'Pairs', 16, ink, 0, 'middle'); end()
-    for p, c in zip(ident, counts):
-        r(X(p) - 11, Yb(c), 22, bbot - Yb(c), barc)
-        t(X(p), Yb(c) - 5, f'{c:,}', 13, ink, 0, 'middle')
-    for p in range(0, 101, 20):
-        t(X(p), bbot + 19, p, 15, muted, 0, 'middle')
-    t(X(50), bbot + 38, 'Sequence identity of the pair (%)', 16, ink, 0, 'middle')
-    if x0 == 100:
-        for x in rest:
-            if x != 'gbmr4':
-                poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
-        for x in hp_alph:
-            if x != 'hp_lehninger2':
-                poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], hpc_pale, 1.6)
-        poly([(X(p), Yk(float(val['gbmr4', bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
-        for x, c in on_top_last:
-            pts = [(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)]
-            poly(pts, c, 2.4)
-            for px, py in pts:
-                dot(px, py, c, 4)
-        for x, c in on_top_last:
-            star(X(pid), Yk(float(pair[x]['kappa'])), c)
-        pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 40)
-    else:
-        for x, c in on_top_last:
-            poly([(X(p), Ys(float(val[x, bn]['chance_agreement']) * 100)) for p, bn in zip(ident, bins)], c, 2.2, '7 5')
-        for x, c in on_top_last:
-            pts = [(X(p), Ys(float(val[x, bn]['observed_agreement']) * 100)) for p, bn in zip(ident, bins)]
-            poly(pts, c, 2.4)
-            for px, py in pts:
-                dot(px, py, c, 4)
-        for x, c in on_top_last:
-            star(X(pid), Ys(float(pair[x]['observed_agreement']) * 100), c)
+X = lambda p: X0 + p * XS
+for v in [0, .2, .4, .6, .8, 1]:
+    l(X(0), Yk(v), X(100), Yk(v), line, 1)
+    t(X(0) - 10, Yk(v) + 5, f'{v:.1f}', 15, muted, 0, 'end')
+group(f'translate({X0 - 56},{(top + bot) / 2}) rotate(-90)'); t(0, 0, 'κ, mean over pairs', 15, ink, 0, 'middle'); end()
+l(X(0), Yb(0), X(100), Yb(0), line, 1)
+for c in [0, 20000, 40000]:
+    l(X(0) - 5, Yb(c), X(0), Yb(c), muted, 1)
+    t(X(0) - 10, Yb(c) + 5, f'{c // 1000}k' if c else 0, 15, muted, 0, 'end')
+group(f'translate({X0 - 56},{(btop + bbot) / 2}) rotate(-90)'); t(0, 0, 'Pairs', 15, ink, 0, 'middle'); end()
+for p, c in zip(ident, counts):
+    r(X(p) - 11, Yb(c), 22, bbot - Yb(c), barc)
+    t(X(p), Yb(c) - 5, f'{c:,}', 13, ink, 0, 'middle')
+for p in range(0, 101, 20):
+    t(X(p), bbot + 19, p, 15, muted, 0, 'middle')
+t(X(50), bbot + 38, 'Sequence identity of the pair (%)', 15, ink, 0, 'middle')
+for x in rest:
+    if x != 'gbmr4':
+        poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
+for x in hp_alph:
+    if x != 'hp_lehninger2':
+        poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], hpc_pale, 1.6)
+poly([(X(p), Yk(float(val['gbmr4', bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
+for x, c in on_top_last:
+    pts = [(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)]
+    poly(pts, c, 2.4)
+    for px_, py_ in pts:
+        dot(px_, py_, c, 4)
+for x, c in on_top_last:
+    star(X(pid), Yk(float(pair[x]['kappa'])), c)
+pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 60)
 end()  # panel c
 end()  # translate
-HEIGHT = PC + bbot + 46
+HEIGHT = PB + bbot + 46
+l(588, PB + 14, 588, HEIGHT - 10, line, 1)  # between panels b and c
 assert HEIGHT * 183 / 1200 <= 170, HEIGHT  # Nature Biotechnology: at most 170 mm tall
 head = f'<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="{n(HEIGHT * 183 / 1200)}mm" viewBox="0 0 1200 {HEIGHT}">'
 body = [head, f'<rect x="0" y="0" width="1200" height="{HEIGHT}" fill="white"/>'] + s + ['</svg>']
-prefix = 'Figure1-v15'
-svg = '\n'.join(body) + '\n'
-with open(prefix + '.svg', 'w', encoding='utf-8', newline='\n') as out:
-    out.write(svg)
-# Copy for Adobe Illustrator, which reads only the first font name: Arial and Courier New,
-# which have the same letter widths as Liberation Sans and Mono, so nothing moves.
-illustrator = svg.replace(SANS, 'Arial').replace(MONO, 'Courier New')
-with open(prefix + '-illustrator.svg', 'w', encoding='utf-8', newline='\n') as out:
-    out.write(illustrator)
-if '--svg-only' not in sys.argv:
+def write(prefix, svg_text):
+    """Write the SVG, its Illustrator copy and (without --svg-only) the PDF, preview and their hashes."""
+    with open(prefix + '.svg', 'w', encoding='utf-8', newline='\n') as out:
+        out.write(svg_text)
+    # Copy for Adobe Illustrator, which reads only the first font name: Arial and Courier New,
+    # which have the same letter widths as Liberation Sans and Mono, so nothing moves.
+    ill = svg_text.replace(SANS, 'Arial').replace(MONO, 'Courier New')
+    with open(prefix + '-illustrator.svg', 'w', encoding='utf-8', newline='\n') as out:
+        out.write(ill)
+    if '--svg-only' in sys.argv:
+        return
     # Export from the Illustrator copy: Inkscape embeds the first installed font in a list, so the main
     # SVG would give a Liberation PDF wherever Liberation is installed. A fixed creation date keeps the
     # date out of the PDF; Inkscape 1.4.4 still changes a few compressed bytes between exports, so the
@@ -512,10 +497,67 @@ if '--svg-only' not in sys.argv:
     with open(prefix + '.pdf', 'rb') as handle:
         fonts = set(re.findall(rb'/BaseFont /[A-Z]{6}\+([\w-]+)', handle.read()))
     # Inkscape silently uses another font where Arial or Courier New is not installed.
-    assert fonts == PDF_FONTS, f'PDF fonts are {sorted(fonts)}: install Arial and Courier New and export again'
+    # Only Arial and Courier New; a figure with no sequence letters has no Courier New.
+    assert b'ArialMT' in fonts and fonts <= PDF_FONTS, f'PDF fonts are {sorted(fonts)}: install Arial and Courier New and export again'
     # verify.py checks the three hashes, so a PDF or preview from an older drawing fails it.
     with open(prefix + '-exports.txt', 'w', encoding='utf-8', newline='\n') as out:
-        print(hashlib.sha256(illustrator.encode('utf-8')).hexdigest(), prefix + '-illustrator.svg', file=out)
+        print(hashlib.sha256(ill.encode('utf-8')).hexdigest(), prefix + '-illustrator.svg', file=out)
         for name in [prefix + '.pdf', prefix + '-preview.png']:
             with open(name, 'rb') as handle:
                 print(hashlib.sha256(handle.read()).hexdigest(), name, file=out)
+
+
+write('Figure1-v15', '\n'.join(body) + '\n')
+
+# ------------------------------------------- supplementary figure: same-class share, and what κ measures
+# Olga, 2026-12-21: the observed and chance shares move out of Figure 1c into the supplement, with one
+# worked example: the gap between observed and chance, divided by (100 - chance), is κ.
+s = []
+SW_ = 584  # 89 mm, one column, at the same units per point as Figure 1
+t(18, 30, f'Pfam-A 38.2 seed alignments: {sum(counts):,} pairs, 10-point identity bins', 15, muted)
+for k, (x, c) in enumerate(main):
+    lab = {'protein20': 'Protein20', 'hp_lehninger2': 'H/P', 'dayhoff6': 'Dayhoff6'}[x]
+    xx = 18 + k * 150
+    l(xx, 52, xx + 28, 52, c, 2.4); dot(xx + 14, 52, c, 4); t(xx + 34, 57, lab, 15)
+l(18, 76, 46, 76, muted, 2.4); t(52, 81, 'observed', 15)
+l(150, 76, 178, 76, muted, 2.2, '7 5'); t(184, 81, 'expected by chance', 15)
+star(340, 76, muted, 7); t(352, 81, 'CED-9 vs BCL2', 15)
+STOP, SBOT, SX0, SXS = 110, 380, 70, 4.9
+Ys_ = lambda v: SBOT - v / 100 * (SBOT - STOP)
+Xs_ = lambda p: SX0 + p * SXS
+for v in [0, 20, 40, 60, 80, 100]:
+    l(Xs_(0), Ys_(v), Xs_(100), Ys_(v), line, 1)
+    t(Xs_(0) - 10, Ys_(v) + 5, v, 15, muted, 0, 'end')
+group(f'translate({SX0 - 52},{(STOP + SBOT) / 2}) rotate(-90)'); t(0, 0, 'Same class (% of aligned positions)', 15, ink, 0, 'middle'); end()
+for p in range(0, 101, 20):
+    t(Xs_(p), SBOT + 20, p, 15, muted, 0, 'middle')
+t(Xs_(50), SBOT + 40, 'Sequence identity of the pair (%)', 15, ink, 0, 'middle')
+for x, c in on_top_last:
+    poly([(Xs_(p), Ys_(float(val[x, bn]['chance_agreement']) * 100)) for p, bn in zip(ident, bins)], c, 2.2, '7 5')
+for x, c in on_top_last:
+    pts = [(Xs_(p), Ys_(float(val[x, bn]['observed_agreement']) * 100)) for p, bn in zip(ident, bins)]
+    poly(pts, c, 2.4)
+    for px_, py_ in pts:
+        dot(px_, py_, c, 4)
+for x, c in on_top_last:
+    star(Xs_(pid), Ys_(float(pair[x]['observed_agreement']) * 100), c)
+# The worked example: H/P in the 20-30% bin, a measuring bracket from the chance line to the observed point.
+EXB = '(0.2, 0.3]'
+ex_v = val['hp_lehninger2', EXB]
+obs, chance, kap = (float(ex_v[c_]) for c_ in ('observed_agreement', 'chance_agreement', 'kappa'))
+bx = Xs_(ident[bins.index(EXB)]) + 12
+y_o, y_c = Ys_(obs * 100), Ys_(chance * 100)
+s.append(f'<g id="kappa-bracket">')
+l(bx, y_o, bx, y_c, ink, 1.6)
+l(bx - 6, y_o, bx + 6, y_o, ink, 1.6)
+l(bx - 6, y_c, bx + 6, y_c, ink, 1.6)
+t(bx - 10, (y_o + y_c) / 2 + 5, f'{100 * (obs - chance):.1f}', 15, ink, 1, 'end')
+end()
+gap = 100 * (obs - chance)
+assert abs(gap / (100 - 100 * chance) - kap) < 0.002, (gap, chance, kap)  # the bracket arithmetic is κ
+t(18, SBOT + 74, f'Bracket: H/P at 20–30% identity. Observed {100 * obs:.1f}%, chance {100 * chance:.1f}%,', 15)
+t(18, SBOT + 94, f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.2f}', 15)
+t(18, SBOT + 114, f'(mean κ over the {int(ex_v["n_pairs"]):,} pairs: {kap:.3f}).', 15, muted)
+SH = SBOT + 126
+head = f'<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="{n(SH * 89 / SW_)}mm" viewBox="0 0 {SW_} {SH}">'
+write('SuppFig-same-class', '\n'.join([head, f'<rect x="0" y="0" width="{SW_}" height="{SH}" fill="white"/>'] + s + ['</svg>']) + '\n')
