@@ -3,7 +3,9 @@
 Reads results/kmer_occupancy/kmer_occupancy.tsv and kmer_occupancy_summary.tsv and draws
 only the databases that have results so far.
 
-    figures/kmer_occupancy_first_nullomer_and_half.{pdf,svg,png}  (the answer)
+    figures/kmer_occupancy_compare_databases.{pdf,svg,png}        (human, Swiss-Prot and
+                                                                   UniRef50 in one plot)
+    figures/kmer_occupancy_first_nullomer_and_half.{pdf,svg,png}  (one panel per database)
     figures/kmer_occupancy_curves.{pdf,svg,png}                   (the detail)
 
 Occupancy: the share of possible k-mers that appear in the database.
@@ -38,10 +40,11 @@ LABEL = {
 COLOUR = {
     "human": "#CC79A7",
     "swissprot": "#D55E00",
-    "uniref50": "#7FB8DA",
-    "uniref90": "#2E7EBB",
+    "uniref50": "#4FA3D1",
+    "uniref90": "#1F6DAE",
     "uniref100": "#08306B",
 }
+COMPARE = ["human", "swissprot", "uniref50"]  # the databases drawn together in one plot
 GUIDE = "#e3e3e3"
 FORMATS = ("pdf", "svg", "png")
 
@@ -75,7 +78,7 @@ def figure_answer(summary, out):
     ypos = y_positions(order, n_letters)
     dbs = [d for d in DATABASES if d in set(summary["database"])]
     ks = pd.concat([summary["k_first_nullomer"], summary["k_half_occupancy"]]).dropna()
-    xlim = (ks.min() / 1.25, ks.max() * 1.35)
+    xlim = (ks.min() / 1.6, ks.max() * 1.6)
 
     fig, axs = pf.figure(
         pf.TWO_COLUMN_MM, 150, ncols=len(dbs), sharey=True, squeeze=False
@@ -108,7 +111,7 @@ def figure_answer(summary, out):
                     y,
                     "o",
                     ms=5.5 if k1 == kh else 4,
-                    mfc="none",
+                    mfc="white" if k1 != kh else "none",
                     mec=c,
                     mew=0.8,
                     zorder=2,
@@ -135,9 +138,7 @@ def figure_answer(summary, out):
                 )
         ax.set_xscale("log")
         ax.set_xlim(*xlim)
-        ticks = [
-            t for t in (2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40) if xlim[0] <= t <= xlim[1]
-        ]
+        ticks = [t for t in (4, 6, 10, 20, 30) if xlim[0] <= t <= xlim[1]]
         ax.xaxis.set_major_locator(FixedLocator(ticks))
         ax.xaxis.set_minor_locator(NullLocator())
         ax.set_xticklabels([str(t) for t in ticks])
@@ -172,6 +173,77 @@ def figure_answer(summary, out):
         ),
     ] + [Line2D([], [], color=COLOUR[d], lw=1.5, label=LABEL[d]) for d in dbs]
     fig.legend(handles=handles, loc="outside upper center", ncol=2, frameon=False)
+    pf.save(fig, out, formats=FORMATS)
+    plt.close(fig)
+
+
+def figure_compare(summary, out):
+    """One plot: each alphabet is a band holding one line per database, small to large."""
+    order, n_letters = row_order(summary)
+    dbs = [d for d in COMPARE if d in set(summary["database"])]
+    ypos = y_positions(order, n_letters, gap=0.5)
+    s = summary.set_index(["alphabet", "database"])
+    offsets = np.linspace(-0.31, 0.31, len(dbs))
+    label = dict(textcoords="offset points", va="center_baseline", fontsize=5)
+    fig, ax = pf.figure(pf.TWO_COLUMN_MM, 170)
+    for name in order:
+        # Hairline between alphabets, so the lines above it read as one group.
+        ax.axhline(ypos[name] + 0.5, color=GUIDE, lw=0.3, zorder=0)
+        for db, dy in zip(dbs, offsets):
+            r, y, c = s.loc[(name, db)], ypos[name] + dy, COLOUR[db]
+            k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
+            if pd.notna(k1) and pd.notna(kh):
+                ax.plot([k1, kh], [y, y], color=c, lw=0.9, zorder=1)
+            if pd.notna(k1):
+                ax.plot(k1, y, "o", ms=3.4, mfc="white", mec=c, mew=0.8, zorder=2)
+                ax.annotate(
+                    f"{int(k1)}", (k1, y), xytext=(-3.5, 0), ha="right", **label
+                )
+            if pd.notna(kh):
+                ax.plot(kh, y, "o", ms=3.4, color=c, mec=c, mew=0.8, zorder=3)
+                ax.annotate(f"{int(kh)}", (kh, y), xytext=(3.5, 0), ha="left", **label)
+    ks = s.loc[(slice(None), dbs), ["k_first_nullomer", "k_half_occupancy"]]
+    lo, hi = ks.min().min() / 1.12, ks.max().max() * 1.1
+    ticks = [t for t in (4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 35) if lo <= t <= hi]
+    ax.set_xscale("log")
+    ax.set_xlim(lo, hi)
+    ax.xaxis.set_major_locator(FixedLocator(ticks))
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_xticklabels([str(t) for t in ticks])
+    ax.set_xlabel("k (residues per k-mer)")
+    ax.set_yticks([ypos[n] for n in order])
+    ax.set_yticklabels([f"{n} ({n_letters[n]})" for n in order])
+    ax.set_ylim(max(ypos.values()) + 0.6, -0.6)
+    ax.set_ylabel("Alphabet (number of letters)")
+    ax.tick_params(axis="y", length=0)
+    blank = Line2D([], [], ls="none", label=" ")
+    marks = [
+        Line2D(
+            [],
+            [],
+            ls="none",
+            marker="o",
+            mfc="white",
+            mec="black",
+            mew=0.8,
+            ms=3.4,
+            label="first k with a nullomer (a possible k-mer that never appears)",
+        ),
+        Line2D(
+            [],
+            [],
+            ls="none",
+            marker="o",
+            color="black",
+            ms=3.4,
+            label="first k where under half of the possible k-mers appear",
+        ),
+    ]
+    colours = [Line2D([], [], color=COLOUR[d], lw=1.5, label=LABEL[d]) for d in dbs]
+    marks += [blank] * (len(colours) - len(marks))
+    fig.legend(
+        handles=colours + marks, loc="outside upper center", ncol=2, frameon=False
+    )
     pf.save(fig, out, formats=FORMATS)
     plt.close(fig)
 
@@ -254,6 +326,7 @@ def main(argv=None):
         na_values=na,
         keep_default_na=False,
     )
+    figure_compare(summary, args.figures / "kmer_occupancy_compare_databases")
     figure_answer(summary, args.figures / "kmer_occupancy_first_nullomer_and_half")
     figure_curves(table, summary, args.figures / "kmer_occupancy_curves")
     return 0

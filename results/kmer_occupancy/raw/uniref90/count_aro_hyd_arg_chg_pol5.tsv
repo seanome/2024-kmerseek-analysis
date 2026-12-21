@@ -1,0 +1,17 @@
+alphabet	n_letters	k	possible_kmers	n_windows	n_observed	stop_reason
+aro_hyd_arg_chg_pol5	5	1	5	46785336514	5	
+aro_hyd_arg_chg_pol5	5	2	25	46658399749	25	
+aro_hyd_arg_chg_pol5	5	3	125	46531509944	125	
+aro_hyd_arg_chg_pol5	5	4	625	46404656801	625	
+aro_hyd_arg_chg_pol5	5	5	3125	46277834735	3125	
+aro_hyd_arg_chg_pol5	5	6	15625	46151039156	15625	
+aro_hyd_arg_chg_pol5	5	7	78125	46024267312	78125	
+aro_hyd_arg_chg_pol5	5	8	390625	45897517913	390625	
+aro_hyd_arg_chg_pol5	5	9	1953125	45770789145	1953116	
+aro_hyd_arg_chg_pol5	5	10	9765625	45644079449	9742450	
+aro_hyd_arg_chg_pol5	5	11	48828125	45517387653	47069420	
+aro_hyd_arg_chg_pol5	5	12	244140625	45390713121	203304347	
+aro_hyd_arg_chg_pol5	5	13	1220703125	45264056802	724483175	
+aro_hyd_arg_chg_pol5	5	14	6103515625	45137418029	2055720710	
+aro_hyd_arg_chg_pol5	5	15	30517578125	45010796641	4656643389	
+aro_hyd_arg_chg_pol5	5	16	152587890625	44884192120	8605426210	windows_below_half_of_possible

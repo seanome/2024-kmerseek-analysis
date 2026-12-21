@@ -4,7 +4,7 @@ Occupancy: the share of possible k-mers that appear in the database. Nullomers: 
 
 `k_first_nullomer` is the smallest k with at least one nullomer. `k_half_occupancy` is the smallest k where fewer than half of the possible k-mers appear. Values ending in `_random` come from a random-letters model, not from counting: letters drawn independently with the alphabet's letter shares in the same database, in as many independent windows as the database has. `k_first_nullomer_random` is the smallest k where the model expects at least one nullomer; `k_half_occupancy_random` is the smallest k where the model's expected occupancy is below 0.5. These are model definitions, not the measured ones.
 
-Figures: [first nullomer and half occupancy](../../figures/kmer_occupancy_first_nullomer_and_half.png), [occupancy curves](../../figures/kmer_occupancy_curves.png).
+Figures: [human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupancy_compare_databases.png), [first nullomer and half occupancy](../../figures/kmer_occupancy_first_nullomer_and_half.png), [occupancy curves](../../figures/kmer_occupancy_curves.png).
 
 ## 1. Checklist
 
@@ -15,7 +15,7 @@ Figures: [first nullomer and half occupancy](../../figures/kmer_occupancy_first_
 | Stage A: Swiss-Prot and human, all 24 alphabets, on the laptop | done |
 | Merge tables, checks C3 to C7 | done |
 | Figures and captions | done |
-| Stage B: UniRef50, UniRef90, UniRef100 on Sherlock | jobs written, not run |
+| Stage B: UniRef50, UniRef90, UniRef100 on Sherlock | done |
 
 ## 2. Summary table
 
@@ -71,11 +71,86 @@ Measured values first, model values (`_random`) after. NA: not reached within th
 | swissprot | hp_pbotc_1st_ed2 | 2 | 22 | 28 | 23 | 29 | 29 | 209,008,777 |
 | swissprot | hp_thomas_dill2 | 2 | 21 | 27 | 21 | 28 | 29 | 209,008,777 |
 | swissprot | hp_thomas_dill_no_c2 | 2 | 21 | 27 | 21 | 28 | 29 | 209,008,777 |
+| uniref50 | protein20 | 20 | 6 | 8 | 6 | 8 | 8 | 12,724,096,345 |
+| uniref50 | massspec18 | 18 | 6 | 8 | 6 | 8 | 9 | 12,724,096,345 |
+| uniref50 | uniprot18 | 18 | 6 | 8 | 6 | 8 | 9 | 12,724,096,345 |
+| uniref50 | hsdm17 | 17 | 6 | 8 | 6 | 8 | 9 | 12,724,096,345 |
+| uniref50 | wass14 | 14 | 6 | 9 | 6 | 9 | 10 | 12,724,096,345 |
+| uniref50 | mmseqs12 | 12 | 6 | 9 | 6 | 9 | 10 | 12,724,096,345 |
+| uniref50 | sdm12 | 12 | 6 | 9 | 6 | 9 | 10 | 12,724,096,345 |
+| uniref50 | funcgroups8 | 8 | 8 | 11 | 7 | 11 | 12 | 12,724,096,345 |
+| uniref50 | gbmr7 | 7 | 8 | 10 | 7 | 10 | 13 | 12,724,096,345 |
+| uniref50 | dayhoff6 | 6 | 8 | 12 | 6 | 12 | 14 | 12,724,096,345 |
+| uniref50 | aro_hyd_arg_chg_pol5 | 5 | 9 | 13 | 8 | 13 | 15 | 12,724,096,345 |
+| uniref50 | wwmj5 | 5 | 11 | 14 | 10 | 14 | 15 | 12,724,096,345 |
+| uniref50 | aro_hyd_chg_pol4 | 4 | 11 | 16 | 10 | 16 | 18 | 12,724,096,345 |
+| uniref50 | gbmr4 | 4 | 10 | 14 | 8 | 13 | 18 | 12,724,096,345 |
+| uniref50 | polarity4 | 4 | 12 | 16 | 11 | 16 | 18 | 12,724,096,345 |
+| uniref50 | hp_lehninger_hpc3 | 3 | 10 | 15 | 7 | 14 | 22 | 12,724,096,345 |
+| uniref50 | hp_pbotc_1st_ed_hpc3 | 3 | 10 | 15 | 7 | 14 | 22 | 12,724,096,345 |
+| uniref50 | cys2 | 2 | 12 | 18 | 7 | 12 | 35 | 12,724,096,345 |
+| uniref50 | hp_kyte_doolittle2 | 2 | 26 | 33 | 23 | 33 | 35 | 12,724,096,345 |
+| uniref50 | hp_lehninger2 | 2 | 29 | 34 | 29 | 34 | 35 | 12,724,096,345 |
+| uniref50 | hp_lehninger_c_nonpolar2 | 2 | 29 | 34 | 29 | 34 | 35 | 12,724,096,345 |
+| uniref50 | hp_pbotc_1st_ed2 | 2 | 29 | 34 | 28 | 34 | 35 | 12,724,096,345 |
+| uniref50 | hp_thomas_dill2 | 2 | 27 | 34 | 25 | 34 | 35 | 12,724,096,345 |
+| uniref50 | hp_thomas_dill_no_c2 | 2 | 27 | 33 | 24 | 34 | 35 | 12,724,096,345 |
+| uniref90 | protein20 | 20 | 6 | 8 | 6 | 9 | 9 | 46,785,336,514 |
+| uniref90 | massspec18 | 18 | 6 | 8 | 6 | 9 | 9 | 46,785,336,514 |
+| uniref90 | uniprot18 | 18 | 6 | 8 | 6 | 9 | 9 | 46,785,336,514 |
+| uniref90 | hsdm17 | 17 | 6 | 8 | 6 | 9 | 9 | 46,785,336,514 |
+| uniref90 | wass14 | 14 | 7 | 9 | 6 | 9 | 10 | 46,785,336,514 |
+| uniref90 | mmseqs12 | 12 | 6 | 9 | 6 | 10 | 11 | 46,785,336,514 |
+| uniref90 | sdm12 | 12 | 6 | 9 | 6 | 9 | 11 | 46,785,336,514 |
+| uniref90 | funcgroups8 | 8 | 8 | 11 | 8 | 11 | 13 | 46,785,336,514 |
+| uniref90 | gbmr7 | 7 | 8 | 11 | 8 | 11 | 13 | 46,785,336,514 |
+| uniref90 | dayhoff6 | 6 | 8 | 12 | 6 | 12 | 15 | 46,785,336,514 |
+| uniref90 | aro_hyd_arg_chg_pol5 | 5 | 9 | 14 | 9 | 14 | 16 | 46,785,336,514 |
+| uniref90 | wwmj5 | 5 | 12 | 15 | 11 | 15 | 16 | 46,785,336,514 |
+| uniref90 | aro_hyd_chg_pol4 | 4 | 11 | 17 | 10 | 17 | 19 | 46,785,336,514 |
+| uniref90 | gbmr4 | 4 | 10 | 15 | 9 | 14 | 19 | 46,785,336,514 |
+| uniref90 | polarity4 | 4 | 12 | 16 | 11 | 16 | 19 | 46,785,336,514 |
+| uniref90 | hp_lehninger_hpc3 | 3 | 10 | 15 | 7 | 14 | 23 | 46,785,336,514 |
+| uniref90 | hp_pbotc_1st_ed_hpc3 | 3 | 10 | 15 | 7 | 14 | 23 | 46,785,336,514 |
+| uniref90 | cys2 | 2 | 12 | 18 | 7 | 12 | 37 | 46,785,336,514 |
+| uniref90 | hp_kyte_doolittle2 | 2 | 28 | 34 | 25 | 35 | 37 | 46,785,336,514 |
+| uniref90 | hp_lehninger2 | 2 | 30 | 36 | 30 | 36 | 37 | 46,785,336,514 |
+| uniref90 | hp_lehninger_c_nonpolar2 | 2 | 30 | 35 | 29 | 36 | 37 | 46,785,336,514 |
+| uniref90 | hp_pbotc_1st_ed2 | 2 | 30 | 35 | 31 | 36 | 37 | 46,785,336,514 |
+| uniref90 | hp_thomas_dill2 | 2 | 29 | 35 | 27 | 36 | 37 | 46,785,336,514 |
+| uniref90 | hp_thomas_dill_no_c2 | 2 | 28 | 35 | 27 | 36 | 37 | 46,785,336,514 |
+| uniref100 | protein20 | 20 | 6 | 8 | 6 | 9 | 9 | 94,116,933,477 |
+| uniref100 | massspec18 | 18 | 6 | 8 | 6 | 9 | 9 | 94,116,933,477 |
+| uniref100 | uniprot18 | 18 | 6 | 9 | 6 | 9 | 9 | 94,116,933,477 |
+| uniref100 | hsdm17 | 17 | 6 | 8 | 6 | 9 | 10 | 94,116,933,477 |
+| uniref100 | wass14 | 14 | 7 | 9 | 6 | 10 | 10 | 94,116,933,477 |
+| uniref100 | mmseqs12 | 12 | 6 | 9 | 6 | 10 | 11 | 94,116,933,477 |
+| uniref100 | sdm12 | 12 | 6 | 9 | 6 | 10 | 11 | 94,116,933,477 |
+| uniref100 | funcgroups8 | 8 | 8 | 11 | 8 | 12 | 13 | 94,116,933,477 |
+| uniref100 | gbmr7 | 7 | 8 | 11 | 8 | 11 | 14 | 94,116,933,477 |
+| uniref100 | dayhoff6 | 6 | 8 | 12 | 7 | 12 | 15 | 94,116,933,477 |
+| uniref100 | aro_hyd_arg_chg_pol5 | 5 | 9 | 14 | 9 | 14 | 17 | 94,116,933,477 |
+| uniref100 | wwmj5 | 5 | 12 | 15 | 11 | 16 | 17 | 94,116,933,477 |
+| uniref100 | aro_hyd_chg_pol4 | 4 | 11 | 17 | 10 | 17 | 19 | 94,116,933,477 |
+| uniref100 | gbmr4 | 4 | 10 | 15 | 9 | 15 | 19 | 94,116,933,477 |
+| uniref100 | polarity4 | 4 | 12 | 17 | 12 | 17 | 19 | 94,116,933,477 |
+| uniref100 | hp_lehninger_hpc3 | 3 | 10 | 16 | 7 | 14 | 24 | 94,116,933,477 |
+| uniref100 | hp_pbotc_1st_ed_hpc3 | 3 | 10 | 15 | 7 | 14 | 24 | 94,116,933,477 |
+| uniref100 | cys2 | 2 | 13 | 19 | 7 | 12 | 38 | 94,116,933,477 |
+| uniref100 | hp_kyte_doolittle2 | 2 | 28 | 35 | 26 | 36 | 38 | 94,116,933,477 |
+| uniref100 | hp_lehninger2 | 2 | 30 | 36 | 31 | 37 | 38 | 94,116,933,477 |
+| uniref100 | hp_lehninger_c_nonpolar2 | 2 | 30 | 36 | 30 | 37 | 38 | 94,116,933,477 |
+| uniref100 | hp_pbotc_1st_ed2 | 2 | 30 | 36 | 31 | 37 | 38 | 94,116,933,477 |
+| uniref100 | hp_thomas_dill2 | 2 | 29 | 35 | 28 | 37 | 38 | 94,116,933,477 |
+| uniref100 | hp_thomas_dill_no_c2 | 2 | 29 | 35 | 27 | 37 | 38 | 94,116,933,477 |
 
 ## 3. What the table shows, with hp_lehninger2 as the example
 
 - **Human (UniProt UP000005640, 2026_03).** Every possible k-mer appears up to k = 18. At k = 24 fewer than half appear. The random-letters model gives 19 and 24.
 - **Swiss-Prot (2026_03).** Every possible k-mer appears up to k = 22. At k = 28 fewer than half appear. The random-letters model gives 22 and 29.
+- **UniRef50 (2026_04).** Every possible k-mer appears up to k = 28. At k = 34 fewer than half appear. The random-letters model gives 28 and 34.
+- **UniRef90 (2026_04).** Every possible k-mer appears up to k = 29. At k = 36 fewer than half appear. The random-letters model gives 29 and 36.
+- **UniRef100 (2026_04).** Every possible k-mer appears up to k = 29. At k = 36 fewer than half appear. The random-letters model gives 30 and 37.
 
 ## 4. Measured minus model occupancy at the measured k_half_occupancy
 
@@ -131,10 +206,95 @@ Negative: fewer k-mers appear than random letters would give at the same number 
 | swissprot | hp_pbotc_1st_ed2 | 28 | 0.3047 | 0.5019 | -0.1972 |
 | swissprot | hp_thomas_dill2 | 27 | 0.4268 | 0.6382 | -0.2114 |
 | swissprot | hp_thomas_dill_no_c2 | 27 | 0.4025 | 0.5988 | -0.1963 |
+| uniref50 | protein20 | 8 | 0.2250 | 0.2749 | -0.0499 |
+| uniref50 | massspec18 | 8 | 0.3123 | 0.3665 | -0.0542 |
+| uniref50 | uniprot18 | 8 | 0.3387 | 0.3903 | -0.0516 |
+| uniref50 | hsdm17 | 8 | 0.3126 | 0.3580 | -0.0454 |
+| uniref50 | wass14 | 9 | 0.2217 | 0.2600 | -0.0382 |
+| uniref50 | mmseqs12 | 9 | 0.3205 | 0.3515 | -0.0309 |
+| uniref50 | sdm12 | 9 | 0.2481 | 0.2729 | -0.0248 |
+| uniref50 | funcgroups8 | 11 | 0.2584 | 0.2801 | -0.0217 |
+| uniref50 | gbmr7 | 10 | 0.4567 | 0.3913 | +0.0655 |
+| uniref50 | dayhoff6 | 12 | 0.3242 | 0.3195 | +0.0047 |
+| uniref50 | aro_hyd_arg_chg_pol5 | 13 | 0.4704 | 0.4558 | +0.0145 |
+| uniref50 | wwmj5 | 14 | 0.4509 | 0.4836 | -0.0327 |
+| uniref50 | aro_hyd_chg_pol4 | 16 | 0.3841 | 0.3902 | -0.0061 |
+| uniref50 | gbmr4 | 14 | 0.4150 | 0.3186 | +0.0963 |
+| uniref50 | polarity4 | 16 | 0.3516 | 0.3338 | +0.0178 |
+| uniref50 | hp_lehninger_hpc3 | 15 | 0.4446 | 0.2681 | +0.1766 |
+| uniref50 | hp_pbotc_1st_ed_hpc3 | 15 | 0.4330 | 0.2674 | +0.1656 |
+| uniref50 | cys2 | 18 | 0.4243 | 0.0601 | +0.3642 |
+| uniref50 | hp_kyte_doolittle2 | 33 | 0.4081 | 0.4214 | -0.0134 |
+| uniref50 | hp_lehninger2 | 34 | 0.4157 | 0.4807 | -0.0650 |
+| uniref50 | hp_lehninger_c_nonpolar2 | 34 | 0.4080 | 0.4700 | -0.0619 |
+| uniref50 | hp_pbotc_1st_ed2 | 34 | 0.4018 | 0.4633 | -0.0615 |
+| uniref50 | hp_thomas_dill2 | 34 | 0.3339 | 0.3761 | -0.0422 |
+| uniref50 | hp_thomas_dill_no_c2 | 33 | 0.4727 | 0.5008 | -0.0281 |
+| uniref90 | protein20 | 8 | 0.3687 | 0.5131 | -0.1444 |
+| uniref90 | massspec18 | 8 | 0.4564 | 0.5909 | -0.1345 |
+| uniref90 | uniprot18 | 8 | 0.4912 | 0.6190 | -0.1278 |
+| uniref90 | hsdm17 | 8 | 0.4435 | 0.5590 | -0.1155 |
+| uniref90 | wass14 | 9 | 0.3480 | 0.4599 | -0.1119 |
+| uniref90 | mmseqs12 | 9 | 0.4266 | 0.5215 | -0.0949 |
+| uniref90 | sdm12 | 9 | 0.3432 | 0.4239 | -0.0807 |
+| uniref90 | funcgroups8 | 11 | 0.3741 | 0.4451 | -0.0710 |
+| uniref90 | gbmr7 | 11 | 0.2662 | 0.2516 | +0.0146 |
+| uniref90 | dayhoff6 | 12 | 0.3967 | 0.4269 | -0.0303 |
+| uniref90 | aro_hyd_arg_chg_pol5 | 14 | 0.3368 | 0.3860 | -0.0491 |
+| uniref90 | wwmj5 | 15 | 0.3248 | 0.4274 | -0.1026 |
+| uniref90 | aro_hyd_chg_pol4 | 17 | 0.2905 | 0.3598 | -0.0693 |
+| uniref90 | gbmr4 | 15 | 0.3296 | 0.2967 | +0.0329 |
+| uniref90 | polarity4 | 16 | 0.4925 | 0.4993 | -0.0068 |
+| uniref90 | hp_lehninger_hpc3 | 15 | 0.4982 | 0.3121 | +0.1861 |
+| uniref90 | hp_pbotc_1st_ed_hpc3 | 15 | 0.4861 | 0.3126 | +0.1735 |
+| uniref90 | cys2 | 18 | 0.4912 | 0.0660 | +0.4251 |
+| uniref90 | hp_kyte_doolittle2 | 34 | 0.4935 | 0.5872 | -0.0937 |
+| uniref90 | hp_lehninger2 | 36 | 0.3056 | 0.4449 | -0.1393 |
+| uniref90 | hp_lehninger_c_nonpolar2 | 35 | 0.4886 | 0.6495 | -0.1609 |
+| uniref90 | hp_pbotc_1st_ed2 | 35 | 0.4935 | 0.6898 | -0.1963 |
+| uniref90 | hp_thomas_dill2 | 35 | 0.4082 | 0.5610 | -0.1528 |
+| uniref90 | hp_thomas_dill_no_c2 | 35 | 0.3845 | 0.5175 | -0.1330 |
+| uniref100 | protein20 | 8 | 0.3870 | 0.6504 | -0.2635 |
+| uniref100 | massspec18 | 8 | 0.4735 | 0.7058 | -0.2324 |
+| uniref100 | uniprot18 | 9 | 0.0947 | 0.2195 | -0.1249 |
+| uniref100 | hsdm17 | 8 | 0.4594 | 0.6696 | -0.2101 |
+| uniref100 | wass14 | 9 | 0.3640 | 0.5826 | -0.2186 |
+| uniref100 | mmseqs12 | 9 | 0.4389 | 0.6125 | -0.1736 |
+| uniref100 | sdm12 | 9 | 0.3551 | 0.5101 | -0.1550 |
+| uniref100 | funcgroups8 | 11 | 0.3902 | 0.5597 | -0.1695 |
+| uniref100 | gbmr7 | 11 | 0.2805 | 0.3147 | -0.0342 |
+| uniref100 | dayhoff6 | 12 | 0.4063 | 0.4976 | -0.0913 |
+| uniref100 | aro_hyd_arg_chg_pol5 | 14 | 0.3480 | 0.4719 | -0.1238 |
+| uniref100 | wwmj5 | 15 | 0.3485 | 0.5691 | -0.2205 |
+| uniref100 | aro_hyd_chg_pol4 | 17 | 0.3019 | 0.4552 | -0.1532 |
+| uniref100 | gbmr4 | 15 | 0.3453 | 0.3571 | -0.0118 |
+| uniref100 | polarity4 | 17 | 0.2752 | 0.3784 | -0.1032 |
+| uniref100 | hp_lehninger_hpc3 | 16 | 0.3626 | 0.2549 | +0.1078 |
+| uniref100 | hp_pbotc_1st_ed_hpc3 | 15 | 0.4958 | 0.3625 | +0.1333 |
+| uniref100 | cys2 | 19 | 0.3635 | 0.0539 | +0.3096 |
+| uniref100 | hp_kyte_doolittle2 | 35 | 0.3602 | 0.5879 | -0.2277 |
+| uniref100 | hp_lehninger2 | 36 | 0.3388 | 0.6818 | -0.3430 |
+| uniref100 | hp_lehninger_c_nonpolar2 | 36 | 0.3309 | 0.6514 | -0.3206 |
+| uniref100 | hp_pbotc_1st_ed2 | 36 | 0.3300 | 0.6937 | -0.3636 |
+| uniref100 | hp_thomas_dill2 | 35 | 0.4374 | 0.7467 | -0.3093 |
+| uniref100 | hp_thomas_dill_no_c2 | 35 | 0.4117 | 0.6938 | -0.2821 |
 
 ## 5. UniRef50 against UniRef90 against UniRef100
 
-Not computed yet: uniref50, uniref90, uniref100 have no results. The Sherlock jobs are in `tools/kmer_occupancy/sherlock/` and `scripts/kmer_occupancy_sherlock.py`.
+UniRef50 and UniRef90 are UniRef100 with similar sequences merged at 50% and 90% identity. k is the k_half_occupancy measured in UniRef100. NA: that k was not counted there.
+
+| Alphabet | k | Quantity | UniRef50 | UniRef90 | UniRef100 | UniRef50 / UniRef100 |
+|---|---|---|---|---|---|---|
+| hp_lehninger2 | 36 | n_windows | NA | 42,355,985,749 | 86,119,740,338 | NA |
+| hp_lehninger2 | 36 | n_observed | NA | 21,000,667,482 | 23,280,196,519 | NA |
+| dayhoff6 | 12 | n_windows | 12,266,046,126 | 45,390,713,121 | 91,599,836,278 | 0.13 |
+| dayhoff6 | 12 | n_observed | 705,659,083 | 863,458,735 | 884,422,989 | 0.80 |
+| protein20 | 8 | n_windows | 12,432,460,423 | 45,897,517,913 | 92,514,637,475 | 0.13 |
+| protein20 | 8 | n_observed | 5,759,763,651 | 9,438,613,273 | 9,906,385,494 | 0.58 |
+
+From UniRef100 to UniRef50: dayhoff6 (k = 12): windows fall by 87%, observed k-mers by 20%; protein20 (k = 8): windows fall by 87%, observed k-mers by 42%.
+
+n_observed(UniRef50) <= n_observed(UniRef90) <= n_observed(UniRef100) at every k counted in all three: holds for all 24 alphabets.
 
 ## 6. Checks
 
@@ -142,7 +302,7 @@ Not computed yet: uniref50, uniref90, uniref100 have no results. The Sherlock jo
 |---|---|---|---|
 | C1 | Hand example MKVLA + MKVXLA, hp_lehninger2, k = 2: 7 windows, 3 observed, 1 nullomer | pass | cargo test `c1_hand_example` |
 | C2 | First 2,000 Swiss-Prot records: Python set count equals Rust count (protein20 k 1-3, hp_lehninger2 k 5, 10, 15, dayhoff6 k 3, 5, 7) | pass | pytest `test_c2_first_2000_swissprot_records` |
-| C3 | all | pass | 0 of 739 rows break it |
+| C3 | all | pass | 0 of 2235 rows break it |
 | C4 | all | pass | 0 rises: [] |
 | C5 | all | pass | 0 (database, k) pairs differ |
 | C6 | swissprot | pass | n_observed = 20 |
@@ -159,14 +319,13 @@ The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" i
 
 - Related and duplicated proteins lower n_observed below what the same number of unrelated windows would give. This pushes the measured line below the model's.
 - Overlapping windows are not independent, and letters in proteins are not drawn independently. The model assumes both; how far that moves the model line was not measured.
-- The measured line is not always below the model. Alphabets where measured occupancy exceeds the model by more than 0.05 at some k (largest gap in brackets): human: cys2 (+0.36), gbmr4 (+0.14), hp_lehninger_hpc3 (+0.12), hp_pbotc_1st_ed_hpc3 (+0.12); swissprot: cys2 (+0.44), gbmr4 (+0.07), hp_lehninger_hpc3 (+0.17), hp_pbotc_1st_ed_hpc3 (+0.16). Each of these has a letter that is one rare residue on its own (C, or G and P in gbmr4). If that residue clusters inside proteins, k-mers with several copies of it are seen more often than independent letters would allow. This explanation was not tested here.
+- The measured line is not always below the model. Alphabets where measured occupancy exceeds the model by more than 0.05 at some k (largest gap in brackets): human: cys2 (+0.36), gbmr4 (+0.14), hp_lehninger_hpc3 (+0.12), hp_pbotc_1st_ed_hpc3 (+0.12); swissprot: cys2 (+0.44), gbmr4 (+0.07), hp_lehninger_hpc3 (+0.17), hp_pbotc_1st_ed_hpc3 (+0.16); uniref50: cys2 (+0.73), dayhoff6 (+0.07), gbmr4 (+0.19), gbmr7 (+0.08), hp_kyte_doolittle2 (+0.06), hp_lehninger_hpc3 (+0.27), hp_pbotc_1st_ed_hpc3 (+0.27), polarity4 (+0.08); uniref90: cys2 (+0.74), gbmr4 (+0.14), hp_lehninger_hpc3 (+0.28), hp_pbotc_1st_ed_hpc3 (+0.28); uniref100: cys2 (+0.71), gbmr4 (+0.10), hp_lehninger_hpc3 (+0.26), hp_pbotc_1st_ed_hpc3 (+0.26). The gap is largest where C is a letter on its own (cys2 and the two hpc3 alphabets). If C clusters inside proteins, k-mers with several copies of it are seen more often than independent letters would allow. That was not tested here, and it cannot explain every alphabet listed: polarity4 and hp_kyte_doolittle2 have no single-residue letter.
 - A nullomer is not shown to be forbidden by biology. A k-mer can be absent because the database is too small; section 4 shows how far each alphabet is from the model.
 - The k values belong to an (alphabet, database) pair, not to the alphabet alone: a larger database fills more of the space.
 - The model is a reference line, not a test of protein function.
 
 ## 9. Not computed, and why
 
-- uniref50, uniref90, uniref100: Sherlock jobs written, not run. UniRef 2026_04 FASTAs exist on Sherlock only under `$GROUP_SCRATCH`, which this work does not read; the fetch job downloads them again into `$SCRATCH` and checks the md5 against the values PR 257 recorded.
 - NA values in the summary for the databases counted: 0.
 - Rows where the model was not computed (`too_many_count_vectors`): 0.
 - The multi-pass fallback for large k was not needed and not written: every planned UniRef job fits one node (hsdm17 on UniRef100 goes to the bigmem partition).
@@ -174,6 +333,9 @@ The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" i
 ## Run details
 
 - `rustc 1.89.0 (29483883e 2025-08-04)`; Cargo.lock committed in `tools/kmer_occupancy/`.
-- human: 24 count runs, 3 s in total on 8 threads; median 1.17e+07 residues per second per thread (reading the gzip FASTA on one thread is included); largest bitmaps 0.02 GiB.
-- swissprot: 24 count runs, 46 s in total on 8 threads; median 1.66e+07 residues per second per thread (reading the gzip FASTA on one thread is included); largest bitmaps 0.86 GiB.
-- Inputs: `results/kmer_occupancy/raw/<database>/input.tsv` (path, sha256, bytes). The sha256 values equal those PR 257 recorded for the Sherlock copies. The 24 alphabets are `tools/kmer_occupancy/alphabets_24.tsv`, copied from PR 248's `tables/suppfig1_24_values.csv`.
+- human: 24 count runs, 3 s in total on 8 threads; median 1.17e+07 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 0.02 GiB.
+- swissprot: 24 count runs, 46 s in total on 8 threads; median 1.66e+07 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 0.86 GiB.
+- uniref50: 24 count runs, 8361 s in total on 16 threads; median 2.45e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 36.26 GiB.
+- uniref90: 24 count runs, 38227 s in total on 16 threads; median 2.1e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 94.36 GiB.
+- uniref100: 24 count runs, 85958 s in total on 16 threads; median 1.83e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 249.36 GiB.
+- Inputs: `results/kmer_occupancy/raw/<database>/input.tsv` (path, sha256, bytes). For human and Swiss-Prot the sha256 equals the one PR 257 recorded. For UniRef the fetch job checked the md5 of the .gz against PR 257's before counting. In all five databases the 20 residue counts equal PR 257's seqkit counts. The 24 alphabets are `tools/kmer_occupancy/alphabets_24.tsv`, copied from PR 248's `tables/suppfig1_24_values.csv`.

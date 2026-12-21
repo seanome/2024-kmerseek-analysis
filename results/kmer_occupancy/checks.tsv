@@ -1,5 +1,5 @@
 check	database	status	detail
-C3	all	pass	0 of 739 rows break it
+C3	all	pass	0 of 2235 rows break it
 C4	all	pass	0 rises: []
 C5	all	pass	0 (database, k) pairs differ
 C6	swissprot	pass	n_observed = 20

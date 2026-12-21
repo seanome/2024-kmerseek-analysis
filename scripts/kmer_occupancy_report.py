@@ -28,6 +28,60 @@ def k(x):
     return "NA" if pd.isna(x) else str(int(x))
 
 
+def uniref_section(w, table, summ):
+    """Report section 5: the three UniRef levels side by side."""
+    levels = ["uniref50", "uniref90", "uniref100"]
+    t = table.set_index(["alphabet", "database", "k"])
+    half = summ.set_index(["alphabet", "database"])["k_half_occupancy"]
+    w(
+        "UniRef50 and UniRef90 are UniRef100 with similar sequences merged at 50% and 90% identity. "
+        "k is the k_half_occupancy measured in UniRef100. NA: that k was not counted there.\n"
+    )
+    w(
+        "| Alphabet | k | Quantity | UniRef50 | UniRef90 | UniRef100 | UniRef50 / UniRef100 |"
+    )
+    w("|---|---|---|---|---|---|---|")
+    falls = []
+    for name in ["hp_lehninger2", "dayhoff6", "protein20"]:
+        kk = int(half[(name, "uniref100")])
+        ratio = {}
+        for q in ["n_windows", "n_observed"]:
+            v = [
+                int(t.loc[(name, d, kk), q]) if (name, d, kk) in t.index else None
+                for d in levels
+            ]
+            ratio[q] = None if None in (v[0], v[2]) else v[0] / v[2]
+            shown = " | ".join("NA" if x is None else f"{x:,}" for x in v)
+            r = "NA" if ratio[q] is None else f"{ratio[q]:.2f}"
+            w(f"| {name} | {kk} | {q} | {shown} | {r} |")
+        if None not in ratio.values():
+            falls.append(
+                f"{name} (k = {kk}): windows fall by {1 - ratio['n_windows']:.0%}, "
+                f"observed k-mers by {1 - ratio['n_observed']:.0%}"
+            )
+    w("")
+    w("From UniRef100 to UniRef50: " + "; ".join(falls) + ".\n")
+    broken = []
+    for name in summ["alphabet"].unique():
+        p = table[table["alphabet"] == name].pivot(
+            index="k", columns="database", values="n_observed"
+        )
+        p = p[levels].dropna()
+        bad = p[(p["uniref50"] > p["uniref90"]) | (p["uniref90"] > p["uniref100"])]
+        if len(bad):
+            broken.append(f"{name} at k = {', '.join(str(x) for x in bad.index)}")
+    w(
+        "n_observed(UniRef50) <= n_observed(UniRef90) <= n_observed(UniRef100) at every k counted in "
+        "all three: "
+        + (
+            "holds for all 24 alphabets."
+            if not broken
+            else "broken for " + "; ".join(broken) + "."
+        )
+        + "\n"
+    )
+
+
 def main():
     na = dict(na_values=["NA"], keep_default_na=False, sep="\t")
     table = pd.read_csv(RES / "kmer_occupancy.tsv", **na)
@@ -70,7 +124,8 @@ def main():
         "occupancy is below 0.5. These are model definitions, not the measured ones.\n"
     )
     w(
-        "Figures: [first nullomer and half occupancy](../../figures/kmer_occupancy_first_nullomer_and_half.png), "
+        "Figures: [human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupancy_compare_databases.png), "
+        "[first nullomer and half occupancy](../../figures/kmer_occupancy_first_nullomer_and_half.png), "
         "[occupancy curves](../../figures/kmer_occupancy_curves.png).\n"
     )
 
@@ -170,6 +225,8 @@ def main():
             f"Not computed yet: {', '.join(missing)} have no results. The Sherlock jobs are in "
             "`tools/kmer_occupancy/sherlock/` and `scripts/kmer_occupancy_sherlock.py`.\n"
         )
+    else:
+        uniref_section(w, table, summ)
 
     w("## 6. Checks\n")
     w("| Check | What | Status | Detail |\n|---|---|---|---|")
@@ -231,9 +288,10 @@ def main():
         "- The measured line is not always below the model. Alphabets where measured occupancy "
         "exceeds the model by more than 0.05 at some k (largest gap in brackets): "
         + "; ".join(pos)
-        + ". Each of these has a letter that is one rare residue on its own (C, or G and P in gbmr4). "
-        "If that residue clusters inside proteins, k-mers with several copies of it are seen more "
-        "often than independent letters would allow. This explanation was not tested here."
+        + ". The gap is largest where C is a letter on its own (cys2 and the two hpc3 alphabets). "
+        "If C clusters inside proteins, k-mers with several copies of it are seen more often than "
+        "independent letters would allow. That was not tested here, and it cannot explain every "
+        "alphabet listed: polarity4 and hp_kyte_doolittle2 have no single-residue letter."
     )
     w(
         "- A nullomer is not shown to be forbidden by biology. A k-mer can be absent because the "
@@ -281,12 +339,14 @@ def main():
         w(
             f"- {db}: 24 count runs, {lg['seconds'].sum():.0f} s in total on {int(lg['threads'].iloc[0])} "
             f"threads; median {lg['residues_per_second_per_thread'].median():.3g} residues per second per "
-            f"thread (reading the gzip FASTA on one thread is included); largest bitmaps "
+            f"thread (reading the FASTA on one thread is included); largest bitmaps "
             f"{lg['bitmap_gib'].max():.2f} GiB."
         )
     w(
-        "- Inputs: `results/kmer_occupancy/raw/<database>/input.tsv` (path, sha256, bytes). The sha256 "
-        "values equal those PR 257 recorded for the Sherlock copies. The 24 alphabets are "
+        "- Inputs: `results/kmer_occupancy/raw/<database>/input.tsv` (path, sha256, bytes). For human "
+        "and Swiss-Prot the sha256 equals the one PR 257 recorded. For UniRef the fetch job checked "
+        "the md5 of the .gz against PR 257's before counting. In all five databases the 20 residue "
+        "counts equal PR 257's seqkit counts. The 24 alphabets are "
         "`tools/kmer_occupancy/alphabets_24.tsv`, copied from PR 248's `tables/suppfig1_24_values.csv`."
     )
     (RES / "REPORT.md").write_text("\n".join(out) + "\n")
@@ -294,7 +354,7 @@ def main():
     # Captions, read from the same tables.
     hp = summ[summ["alphabet"] == "hp_lehninger2"].set_index("database")
     p20 = summ[summ["alphabet"] == "protein20"].set_index("database")
-    names = " and ".join(LABEL[d] for d in dbs)
+    names = ", ".join(LABEL[d] for d in dbs)
     cap1 = (
         "**Supplementary Fig. (k-mer occupancy).** For each of kmerseek's 24 alphabets (rows, most "
         "letters at the top; letters in parentheses) and each database (panels), the open circle is "
@@ -312,6 +372,30 @@ def main():
         else ""
     )
     (FIG / "kmer_occupancy_first_nullomer_and_half.caption.md").write_text(cap1 + "\n")
+    cmp_dbs = [d for d in ["human", "swissprot", "uniref50"] if d in dbs]
+    span = "; ".join(
+        f"{LABEL[d]}, {k(hp.loc[d, 'k_first_nullomer'])} and {k(hp.loc[d, 'k_half_occupancy'])}"
+        for d in cmp_dbs
+    )
+    cap3 = (
+        "**Supplementary Fig. (k-mer occupancy across databases).** Rows are kmerseek's 24 alphabets, "
+        "with the number of letters in parentheses. Each row has one line per database, in the colour "
+        "of that database. Open circle: the first k with a nullomer (nullomers: possible k-mers that "
+        "never appear in the database). Filled circle: the first k where occupancy (the share of "
+        "possible k-mers that appear in the database) is below half. The numbers are those k values. "
+        "The k axis is spaced by ratio: the step from 5 to 10 is as wide as the step from 10 to 20. "
+        f"For hp_lehninger2 the two k values are: {span}. In every alphabet, both k values are the same "
+        "or longer in each larger database."
+    )
+    wide = summ.pivot(
+        index="alphabet",
+        columns="database",
+        values=["k_first_nullomer", "k_half_occupancy"],
+    )
+    for col in ["k_first_nullomer", "k_half_occupancy"]:
+        steps_up = wide[col][cmp_dbs].diff(axis=1).iloc[:, 1:]
+        assert (steps_up >= 0).all(axis=None), f"caption claim is false for {col}"
+    (FIG / "kmer_occupancy_compare_databases.caption.md").write_text(cap3 + "\n")
     cap2 = (
         "**Supplementary Fig. (occupancy curves).** One panel per alphabet (letters in parentheses). "
         "Each line is the occupancy (the share of possible k-mers that appear in the database, in "
