@@ -19,19 +19,201 @@ h,hp_lehninger2,first k reaching 29.18 bits,30,residues
 h,hp_lehninger2,bits at k=30,29.932193,bits per k-mer
 h,cys2,first k reaching 29.18 bits,277,residues
 h,cys2,bits at k=277,29.261067,bits per k-mer
-i_left,region_run_evalue,0.01,0.428846,"median observed/expected, 22 settings"
-i_left,region_run_evalue,0.1,0.394714,"median observed/expected, 22 settings"
-i_left,region_run_evalue,1.0,0.415806,"median observed/expected, 22 settings"
-i_left,region_run_evalue,10.0,0.395501,"median observed/expected, 22 settings"
-i_left,region_run_evalue,100.0,0.387103,"median observed/expected, 22 settings"
-i_left,region_ka_evalue,0.01,0.490110,"median observed/expected, 22 settings"
-i_left,region_ka_evalue,0.1,0.462104,"median observed/expected, 22 settings"
-i_left,region_ka_evalue,1.0,0.545860,"median observed/expected, 22 settings"
-i_left,region_ka_evalue,10.0,0.627752,"median observed/expected, 22 settings"
-i_left,region_ka_evalue,100.0,0.705859,"median observed/expected, 22 settings"
-i_right,H/P,run,110,pairs at E<=10 (240 expected)
-i_right,H/P,step,157,pairs at E<=10 (240 expected)
-i_right,GBMR4,run,150,pairs at E<=10 (240 expected)
-i_right,GBMR4,step,209,pairs at E<=10 (240 expected)
-i_right,Protein20,run,81,pairs at E<=10 (240 expected)
-i_right,Protein20,step,210,pairs at E<=10 (240 expected)
+i,step,0.001,0.670984,"median observed/expected, 22 settings"
+i,step,0.001,0.496184,lower end of 95% interval
+i,step,0.001,0.764313,upper end of 95% interval
+i,step,0.001778,0.721834,"median observed/expected, 22 settings"
+i,step,0.001778,0.581429,lower end of 95% interval
+i,step,0.001778,0.786422,upper end of 95% interval
+i,step,0.003162,0.655002,"median observed/expected, 22 settings"
+i,step,0.003162,0.568122,lower end of 95% interval
+i,step,0.003162,0.749358,upper end of 95% interval
+i,step,0.005623,0.643289,"median observed/expected, 22 settings"
+i,step,0.005623,0.565060,lower end of 95% interval
+i,step,0.005623,0.710352,upper end of 95% interval
+i,step,0.01,0.612638,"median observed/expected, 22 settings"
+i,step,0.01,0.551141,lower end of 95% interval
+i,step,0.01,0.672926,upper end of 95% interval
+i,step,0.01778,0.610278,"median observed/expected, 22 settings"
+i,step,0.01778,0.564718,lower end of 95% interval
+i,step,0.01778,0.650179,upper end of 95% interval
+i,step,0.03162,0.628249,"median observed/expected, 22 settings"
+i,step,0.03162,0.566643,lower end of 95% interval
+i,step,0.03162,0.663661,upper end of 95% interval
+i,step,0.05623,0.618388,"median observed/expected, 22 settings"
+i,step,0.05623,0.581729,lower end of 95% interval
+i,step,0.05623,0.647755,upper end of 95% interval
+i,step,0.1,0.628683,"median observed/expected, 22 settings"
+i,step,0.1,0.598652,lower end of 95% interval
+i,step,0.1,0.652931,upper end of 95% interval
+i,step,0.1778,0.622910,"median observed/expected, 22 settings"
+i,step,0.1778,0.586740,lower end of 95% interval
+i,step,0.1778,0.654614,upper end of 95% interval
+i,step,0.3162,0.623083,"median observed/expected, 22 settings"
+i,step,0.3162,0.582955,lower end of 95% interval
+i,step,0.3162,0.646915,upper end of 95% interval
+i,step,0.5623,0.610969,"median observed/expected, 22 settings"
+i,step,0.5623,0.579545,lower end of 95% interval
+i,step,0.5623,0.630382,upper end of 95% interval
+i,step,1,0.610362,"median observed/expected, 22 settings"
+i,step,1,0.590589,lower end of 95% interval
+i,step,1,0.637624,upper end of 95% interval
+i,step,1.778,0.612066,"median observed/expected, 22 settings"
+i,step,1.778,0.586518,lower end of 95% interval
+i,step,1.778,0.634457,upper end of 95% interval
+i,step,3.162,0.603377,"median observed/expected, 22 settings"
+i,step,3.162,0.577890,lower end of 95% interval
+i,step,3.162,0.629193,upper end of 95% interval
+i,step,5.623,0.617853,"median observed/expected, 22 settings"
+i,step,5.623,0.598457,lower end of 95% interval
+i,step,5.623,0.637735,upper end of 95% interval
+i,step,10,0.625130,"median observed/expected, 22 settings"
+i,step,10,0.610964,lower end of 95% interval
+i,step,10,0.645698,upper end of 95% interval
+i,ka,0.001,0.204213,"median observed/expected, 22 settings"
+i,ka,0.001,0.094771,lower end of 95% interval
+i,ka,0.001,0.284883,upper end of 95% interval
+i,ka,0.001778,0.229674,"median observed/expected, 22 settings"
+i,ka,0.001778,0.141413,lower end of 95% interval
+i,ka,0.001778,0.281069,upper end of 95% interval
+i,ka,0.003162,0.276762,"median observed/expected, 22 settings"
+i,ka,0.003162,0.177611,lower end of 95% interval
+i,ka,0.003162,0.317155,upper end of 95% interval
+i,ka,0.005623,0.280142,"median observed/expected, 22 settings"
+i,ka,0.005623,0.213327,lower end of 95% interval
+i,ka,0.005623,0.338490,upper end of 95% interval
+i,ka,0.01,0.297567,"median observed/expected, 22 settings"
+i,ka,0.01,0.236960,lower end of 95% interval
+i,ka,0.01,0.348740,upper end of 95% interval
+i,ka,0.01778,0.296936,"median observed/expected, 22 settings"
+i,ka,0.01778,0.244203,lower end of 95% interval
+i,ka,0.01778,0.357948,upper end of 95% interval
+i,ka,0.03162,0.312741,"median observed/expected, 22 settings"
+i,ka,0.03162,0.269385,lower end of 95% interval
+i,ka,0.03162,0.367856,upper end of 95% interval
+i,ka,0.05623,0.352771,"median observed/expected, 22 settings"
+i,ka,0.05623,0.300036,lower end of 95% interval
+i,ka,0.05623,0.393303,upper end of 95% interval
+i,ka,0.1,0.375751,"median observed/expected, 22 settings"
+i,ka,0.1,0.325360,lower end of 95% interval
+i,ka,0.1,0.432409,upper end of 95% interval
+i,ka,0.1778,0.409641,"median observed/expected, 22 settings"
+i,ka,0.1778,0.356482,lower end of 95% interval
+i,ka,0.1778,0.465745,upper end of 95% interval
+i,ka,0.3162,0.442265,"median observed/expected, 22 settings"
+i,ka,0.3162,0.378426,lower end of 95% interval
+i,ka,0.3162,0.495885,upper end of 95% interval
+i,ka,0.5623,0.466385,"median observed/expected, 22 settings"
+i,ka,0.5623,0.410138,lower end of 95% interval
+i,ka,0.5623,0.518095,upper end of 95% interval
+i,ka,1,0.492707,"median observed/expected, 22 settings"
+i,ka,1,0.438058,lower end of 95% interval
+i,ka,1,0.539255,upper end of 95% interval
+i,ka,1.778,0.517670,"median observed/expected, 22 settings"
+i,ka,1.778,0.467200,lower end of 95% interval
+i,ka,1.778,0.565592,upper end of 95% interval
+i,ka,3.162,0.544722,"median observed/expected, 22 settings"
+i,ka,3.162,0.498330,lower end of 95% interval
+i,ka,3.162,0.591915,upper end of 95% interval
+i,ka,5.623,0.569550,"median observed/expected, 22 settings"
+i,ka,5.623,0.524129,lower end of 95% interval
+i,ka,5.623,0.616799,upper end of 95% interval
+i,ka,10,0.591741,"median observed/expected, 22 settings"
+i,ka,10,0.549438,lower end of 95% interval
+i,ka,10,0.641551,upper end of 95% interval
+i,run,0.001,0.379252,"median observed/expected, 22 settings"
+i,run,0.001,0.277925,lower end of 95% interval
+i,run,0.001,0.501742,upper end of 95% interval
+i,run,0.001778,0.393728,"median observed/expected, 22 settings"
+i,run,0.001778,0.294771,lower end of 95% interval
+i,run,0.001778,0.454630,upper end of 95% interval
+i,run,0.003162,0.461269,"median observed/expected, 22 settings"
+i,run,0.003162,0.350305,lower end of 95% interval
+i,run,0.003162,0.519434,upper end of 95% interval
+i,run,0.005623,0.435777,"median observed/expected, 22 settings"
+i,run,0.005623,0.350132,lower end of 95% interval
+i,run,0.005623,0.476512,upper end of 95% interval
+i,run,0.01,0.414260,"median observed/expected, 22 settings"
+i,run,0.01,0.355759,lower end of 95% interval
+i,run,0.01,0.455308,upper end of 95% interval
+i,run,0.01778,0.365838,"median observed/expected, 22 settings"
+i,run,0.01778,0.335774,lower end of 95% interval
+i,run,0.01778,0.410037,upper end of 95% interval
+i,run,0.03162,0.370860,"median observed/expected, 22 settings"
+i,run,0.03162,0.335989,lower end of 95% interval
+i,run,0.03162,0.400343,upper end of 95% interval
+i,run,0.05623,0.375598,"median observed/expected, 22 settings"
+i,run,0.05623,0.346927,lower end of 95% interval
+i,run,0.05623,0.398119,upper end of 95% interval
+i,run,0.1,0.376335,"median observed/expected, 22 settings"
+i,run,0.1,0.347582,lower end of 95% interval
+i,run,0.1,0.398975,upper end of 95% interval
+i,run,0.1778,0.384869,"median observed/expected, 22 settings"
+i,run,0.1778,0.359148,lower end of 95% interval
+i,run,0.1778,0.401653,upper end of 95% interval
+i,run,0.3162,0.383961,"median observed/expected, 22 settings"
+i,run,0.3162,0.361180,lower end of 95% interval
+i,run,0.3162,0.399965,upper end of 95% interval
+i,run,0.5623,0.384210,"median observed/expected, 22 settings"
+i,run,0.5623,0.363586,lower end of 95% interval
+i,run,0.5623,0.401787,upper end of 95% interval
+i,run,1,0.386312,"median observed/expected, 22 settings"
+i,run,1,0.366415,lower end of 95% interval
+i,run,1,0.405358,upper end of 95% interval
+i,run,1.778,0.385902,"median observed/expected, 22 settings"
+i,run,1.778,0.364625,lower end of 95% interval
+i,run,1.778,0.403562,upper end of 95% interval
+i,run,3.162,0.377798,"median observed/expected, 22 settings"
+i,run,3.162,0.357773,lower end of 95% interval
+i,run,3.162,0.396936,upper end of 95% interval
+i,run,5.623,0.375427,"median observed/expected, 22 settings"
+i,run,5.623,0.355497,lower end of 95% interval
+i,run,5.623,0.393502,upper end of 95% interval
+i,run,10,0.368499,"median observed/expected, 22 settings"
+i,run,10,0.351087,lower end of 95% interval
+i,run,10,0.385614,upper end of 95% interval
+i_setting,run,aro_hyd_arg_chg_pol5.k8.c_min_x1.1,0.318863,observed/expected at E<=1
+i_setting,run,aro_hyd_chg_pol4.k8.c_min_x1.1,0.354571,observed/expected at E<=1
+i_setting,run,dayhoff6.k6.c_max,0.277554,observed/expected at E<=1
+i_setting,run,funcgroups8.k7.c_min_x1.1,0.206430,observed/expected at E<=1
+i_setting,run,gbmr4.k13.c_max,0.807107,observed/expected at E<=1
+i_setting,run,gbmr7.k11.c_min_x1.1,1.013011,observed/expected at E<=1
+i_setting,run,hp_kyte_doolittle2.k17.c2,0.585273,observed/expected at E<=1
+i_setting,run,hp_lehninger2.k15.c2,0.418052,observed/expected at E<=1
+i_setting,run,hp_lehninger_c_nonpolar2.k15.c_max,0.441041,observed/expected at E<=1
+i_setting,run,hp_lehninger_hpc3.k15.c2,0.428205,observed/expected at E<=1
+i_setting,run,hp_pbotc_1st_ed2.k17.c_opt,0.428146,observed/expected at E<=1
+i_setting,run,hp_pbotc_1st_ed_hpc3.k15.c2,0.431005,observed/expected at E<=1
+i_setting,run,hp_thomas_dill2.k16.c2,0.484801,observed/expected at E<=1
+i_setting,run,hp_thomas_dill_no_c2.k16.c2,0.497170,observed/expected at E<=1
+i_setting,run,hsdm17.k4.c_max,0.184433,observed/expected at E<=1
+i_setting,run,mmseqs12.k5.c_max,0.223117,observed/expected at E<=1
+i_setting,run,polarity4.k9.c_max,0.561410,observed/expected at E<=1
+i_setting,run,protein20.k4.c_max,0.236186,observed/expected at E<=1
+i_setting,run,sdm12.k5.c_max,0.208063,observed/expected at E<=1
+i_setting,run,uniprot18.k4.c_max,0.211914,observed/expected at E<=1
+i_setting,run,wass14.k4.c_max,0.218507,observed/expected at E<=1
+i_setting,run,wwmj5.k7.c_max,0.324173,observed/expected at E<=1
+i_setting,step,aro_hyd_arg_chg_pol5.k8.c_min_x1.1,0.578622,observed/expected at E<=1
+i_setting,step,aro_hyd_chg_pol4.k8.c_min_x1.1,0.623024,observed/expected at E<=1
+i_setting,step,dayhoff6.k6.c_max,0.549974,observed/expected at E<=1
+i_setting,step,funcgroups8.k7.c_min_x1.1,0.424646,observed/expected at E<=1
+i_setting,step,gbmr4.k13.c_max,1.238112,observed/expected at E<=1
+i_setting,step,gbmr7.k11.c_min_x1.1,1.510707,observed/expected at E<=1
+i_setting,step,hp_kyte_doolittle2.k17.c2,0.789253,observed/expected at E<=1
+i_setting,step,hp_lehninger2.k15.c2,0.575588,observed/expected at E<=1
+i_setting,step,hp_lehninger_c_nonpolar2.k15.c_max,0.610362,observed/expected at E<=1
+i_setting,step,hp_lehninger_hpc3.k15.c2,0.600794,observed/expected at E<=1
+i_setting,step,hp_pbotc_1st_ed2.k17.c_opt,0.605228,observed/expected at E<=1
+i_setting,step,hp_pbotc_1st_ed_hpc3.k15.c2,0.610362,observed/expected at E<=1
+i_setting,step,hp_thomas_dill2.k16.c2,0.667717,observed/expected at E<=1
+i_setting,step,hp_thomas_dill_no_c2.k16.c2,0.686621,observed/expected at E<=1
+i_setting,step,hsdm17.k4.c_max,0.493961,observed/expected at E<=1
+i_setting,step,mmseqs12.k5.c_max,0.599101,observed/expected at E<=1
+i_setting,step,polarity4.k9.c_max,0.935644,observed/expected at E<=1
+i_setting,step,protein20.k4.c_max,0.799638,observed/expected at E<=1
+i_setting,step,sdm12.k5.c_max,0.484626,observed/expected at E<=1
+i_setting,step,uniprot18.k4.c_max,0.652839,observed/expected at E<=1
+i_setting,step,wass14.k4.c_max,0.642803,observed/expected at E<=1
+i_setting,step,wwmj5.k7.c_max,0.608845,observed/expected at E<=1
+i_setting,step,closer to 1 than run,20,"settings of 22, E<=1"

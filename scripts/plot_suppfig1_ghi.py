@@ -10,8 +10,9 @@ of docs/figure1/panel_b.py and figure.py at 2024-kmerseek-analysis commit c14d78
   left out, and a missing input stops the script instead of falling back.
 * h: bits per k-mer, k x H, against k. A point marks the first whole k that reaches the
   29.18 bits of a seven-residue protein20 k-mer.
-* i: E-value calibration, observed / expected false hits. Left: median over 22 SCOPe40
-  settings, kmerseek v0.5.0 (PR 232). Right: shuffled decoys, kmerseek v0.6 exact search.
+* i: E-value calibration, observed / expected chance hits of shuffled SCOPe40 queries,
+  kmerseek 0.6.0, median over 22 settings (PR 259's searches). It replaced both halves of
+  the old panel (0.5.0 SCOPe40 and 25 shuffled decoy queries) at Olga's request, 2026-12-21.
 
 Panels b-c of the same figure use collision information, -log2(sum p^2), which gives
 fewer bits than Shannon entropy when one class dominates (cys2: 0.040 against 0.106).
@@ -20,10 +21,11 @@ Inputs, all in tables/:
   swissprot_2026_03_residue_counts.csv   Swiss-Prot 2026_03, 209,008,777 residues
   suppfig1_human_aa_kosmrlj2008.tsv      human residues per 10,000, Kosmrlj et al. 2008,
                                          PNAS, Table S1 (copied from c14d78f6 panel_b.py)
-  suppfig1_scope40_evalue_check_v050.tsv c14d78f6 docs/figure1/check.tsv (PR 232 subset)
-  suppfig1_run_step_decoys_v060.tsv      c14d78f6 docs/figure1/decoys.tsv, from
-                                         seanome/kmerseek defb2b07
-                                         scripts/plot_run_evalue_step_decoys.py
+  suppfig1_evalue_calibration_v060_median.tsv
+  suppfig1_evalue_calibration_v060_by_setting.tsv
+                                         copies of ratios_median.tsv and ratios_by_setting.tsv
+                                         in analysis/figure1d-v7/results/tables/ at commit
+                                         6f562a0e (PR 259)
 Writes figures/suppfig1_24_alphabets_ghi.{pdf,svg,png} and tables/suppfig1_ghi_values.csv.
 
     python scripts/plot_suppfig1_ghi.py
@@ -42,7 +44,7 @@ import matplotlib as mpl
 mpl.use("Agg")  # same size on every machine (see plot_suppfig1_24.py)
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Patch, Rectangle  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
@@ -76,10 +78,14 @@ BOX = [
 ]  # other classes: alternating greys only separate neighbours
 RUN_INK, KA_INK = "#5a5a5a", "#b0b0b0"
 REF_K = 7  # protein20 reference length, residues
-CUTOFFS = [0.01, 0.1, 1.0, 10.0, 100.0]
-N_QUERIES = 5713
+SCORES = [  # column prefix in the tables, name, ink, marker
+    ("step", "run E-value, step-adjusted", "black", "^"),
+    ("ka", "Karlin–Altschul E-value", KA_INK, "s"),
+    ("run", "run E-value, raw", RUN_INK, "o"),
+]
 N_SETTINGS = 22
-DECOY_EXPECTED = 240  # 25 queries x (480/500) decoys x E 10
+N_CUTOFFS = 17
+SHUFFLED_QUERIES = 3 * 5713  # three shuffles of each SCOPe40 query
 
 
 def read_counts() -> dict[str, dict[str, float]]:
@@ -117,53 +123,41 @@ def shannon(d: dict[str, float], classes: list[str]) -> float:
     return -sum(v * math.log2(v) for v in p if v)
 
 
-def read_calibration() -> dict[tuple[str, str, float], float]:
-    """Observed / expected false hits per setting, method and cutoff (PR 232 subset)."""
-    methods = ["region_run_evalue", "region_ka_evalue"]
-    ratio = {}
-    for row in csv.DictReader(
-        (T / "suppfig1_scope40_evalue_check_v050.tsv").open(), delimiter="\t"
-    ):
-        name, _, method = row["name"].partition(".by_")
-        e = float(row["reported_evalue"])
-        if method in methods and int(row["n_hits_with_score"]) and e in CUTOFFS:
-            fp = int(row["n_fp"])
-            check(
-                abs(fp / N_QUERIES - float(row["measured_fp_per_query"])) < 1e-8,
-                f"{row['name']}: false hits per query do not match 5,713 queries",
-            )
-            ratio[name, method, e] = fp / N_QUERIES / e
-    settings = sorted(
-        {
-            n
-            for n, _, _ in ratio
-            if all((n, m, e) in ratio for m in methods for e in CUTOFFS)
-        }
-    )
-    check(
-        len(settings) == N_SETTINGS,
-        f"expected {N_SETTINGS} settings, got {len(settings)}",
-    )
-    return {
-        (m, e): median(ratio[n, m, e] for n in settings)
-        for m in methods
-        for e in CUTOFFS
-    }
+def read_calibration() -> tuple[dict[str, list[dict]], dict[str, dict[str, float]]]:
+    """Medians per cutoff for each score, and each setting's ratio at E <= 1.
 
-
-def read_decoys() -> list[dict]:
-    rows = list(
-        csv.DictReader((T / "suppfig1_run_step_decoys_v060.tsv").open(), delimiter="\t")
-    )
-    check(len(rows) == 3, "decoy table needs 3 alphabets")
-    for r in rows:
-        for c in ("run", "step"):
-            check(
-                # A count above 240 is a result (E-values too optimistic), so only check it fits the axis.
-                0 < int(r[c]) <= 1.15 * DECOY_EXPECTED,
-                f"decoy {r['alphabet']} {c} = {r[c]}: zero, or above the axis (276); widen it",
-            )
-    return rows
+    Both use the regions that have all three E-values (score columns ending in _m)."""
+    med: dict[str, list[dict]] = {}
+    ratios: dict[tuple[str, str], list[float]] = {}
+    at_one: dict[str, dict[str, float]] = {}
+    path = T / "suppfig1_evalue_calibration_v060_by_setting.tsv"
+    for r in csv.DictReader(path.open(), delimiter="\t"):
+        if r["set"] == "primary" and r["score_col"].endswith("_m"):
+            ratios.setdefault((r["score_col"], r["cutoff_log10"]), []).append(float(r["R"]))
+            if float(r["cutoff_log10"]) == 0:
+                at_one.setdefault(r["score_col"][:-2], {})[r["setting"]] = float(r["R"])
+    path = T / "suppfig1_evalue_calibration_v060_median.tsv"
+    for r in csv.DictReader(path.open(), delimiter="\t"):
+        if r["set"] != "primary" or not r["score_col"].endswith("_m"):
+            continue
+        v = {c: float(r[c]) for c in ("cutoff", "median_R", "lo95", "hi95", "expected_per_setting")}
+        v["sparse"] = r["sparse"] == "1"
+        each = ratios[r["score_col"], r["cutoff_log10"]]
+        check(
+            len(each) == N_SETTINGS and abs(median(each) - v["median_R"]) < 1e-9,
+            f"{r['score_col']} at {v['cutoff']:g}: median does not match the 22 settings",
+        )
+        check(
+            abs(v["expected_per_setting"] / (SHUFFLED_QUERIES * v["cutoff"]) - 1) < 1e-6
+            and v["sparse"] == (v["expected_per_setting"] < 20),
+            f"{r['score_col']} at {v['cutoff']:g}: expected chance hits do not fit 17,139 queries",
+        )
+        check(0 <= v["lo95"] <= v["median_R"] <= v["hi95"] <= 1.15, "interval leaves the axis")
+        med.setdefault(r["score_col"][:-2], []).append(v)
+    for key, *_ in SCORES:
+        med[key].sort(key=lambda v: v["cutoff"])
+        check(len(med[key]) == N_CUTOFFS, f"{key}: expected {N_CUTOFFS} cutoffs")
+    return med, at_one
 
 
 def check_alphabets() -> None:
@@ -184,8 +178,10 @@ def main() -> None:
     counts = read_counts()
     sources = list(counts)
     bits = {(a[0], s): shannon(counts[s], a[1]) for a in ALPHABETS for s in sources}
-    calib = read_calibration()
-    decoys = read_decoys()
+    calib, at_one = read_calibration()
+    closer = sum(
+        abs(at_one["step"][n] - 1) < abs(at_one["run"][n] - 1) for n in at_one["run"]
+    )
     ref_bits = REF_K * bits["protein20", "Swiss-Prot 2026_03"]
     first_k = {
         a[0]: math.ceil(round(ref_bits / bits[a[0], "Swiss-Prot 2026_03"], 9))
@@ -200,13 +196,6 @@ def main() -> None:
         [first_k[a[0]] for a in ALPHABETS] == [7, 13, 30, 277],
         f"first k changed: {first_k}; update the caption",
     )
-    for m in ("region_run_evalue", "region_ka_evalue"):
-        for e in CUTOFFS:
-            check(
-                0 <= calib[m, e] <= 1.15,
-                f"median {m} at {e} = {calib[m, e]:.2f}: widen axis",
-            )
-
     # values table, rounded so Python 3.10 and 3.12 write the same bytes
     with VALUES.open("w") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -217,15 +206,20 @@ def main() -> None:
             v = bits[a, "Swiss-Prot 2026_03"]
             w.writerow(["h", a, "first k reaching 29.18 bits", k, "residues"])
             w.writerow(["h", a, f"bits at k={k}", f"{k * v:.6f}", "bits per k-mer"])
-        for (m, e), v in calib.items():
-            w.writerow(
-                ["i_left", m, e, f"{v:.6f}", "median observed/expected, 22 settings"]
-            )
-        for r in decoys:
-            for c in ("run", "step"):
-                w.writerow(
-                    ["i_right", r["alphabet"], c, r[c], "pairs at E<=10 (240 expected)"]
-                )
+        for key, *_ in SCORES:
+            for v in calib[key]:
+                for col, unit in [
+                    ("median_R", "median observed/expected, 22 settings"),
+                    ("lo95", "lower end of 95% interval"),
+                    ("hi95", "upper end of 95% interval"),
+                ]:
+                    w.writerow(["i", key, f"{v['cutoff']:.4g}", f"{v[col]:.6f}", unit])
+        for key in ("run", "step"):
+            for n, v in sorted(at_one[key].items()):
+                w.writerow(["i_setting", key, n, f"{v:.6f}", "observed/expected at E<=1"])
+        w.writerow(
+            ["i_setting", "step", "closer to 1 than run", closer, "settings of 22, E<=1"]
+        )
 
     pf.use_style()
     w_mm, h_mm = pf.TWO_COLUMN_MM, 140.0
@@ -363,98 +357,63 @@ def main() -> None:
     text_mm(
         x0,
         y0 + 0.3,
-        "E-value calibration: observed / expected false hits",
+        "Chance hits, observed / expected from the E-value",
         fontsize=7,
         va="top",
     )
+    text_mm(
+        x0,
+        y0 + 4.6,
+        "Shuffled SCOPe40 queries, kmerseek 0.6.0, median of 22 settings",
+        fontsize=5.5,
+        color=s1.GROUP_INK,
+        va="top",
+    )
     leg = [
-        (
-            Line2D([], [], color=RUN_INK, marker="o", ms=3, lw=1.0),
-            "run E-value, raw (left)",
-        ),
-        (Patch(color=RUN_INK, lw=0), "run E-value, raw (right)"),
-        (
-            Line2D([], [], color=KA_INK, marker="s", ms=3, lw=1.0),
-            "Karlin–Altschul E-value",
-        ),
-        (
-            Patch(facecolor="white", edgecolor=RUN_INK, lw=0.8),
-            "run E-value, step-adjusted: raw × (1 − p) / ln(1/p)",
-        ),
+        (Line2D([], [], color=ink, marker=mk, ms=3, lw=1.0), name)
+        for _, name, ink, mk in SCORES
+    ] + [
         (Line2D([], [], color="black", lw=0.6, ls=":"), "observed = expected"),
+        (
+            Line2D([], [], color="none", marker="o", ms=3, mfc="white", mec="black", mew=0.7),
+            "open: under 20 hits expected",
+        ),
+        (Line2D([], [], color=RUN_INK, lw=0.5), "vertical line: 95% interval"),
     ]
     fig.legend(
         [h for h, _ in leg],
         [t for _, t in leg],
         loc="upper left",
         ncol=2,
-        bbox_to_anchor=(x0 / w_mm, 1 - (y0 + 4.5) / h_mm),
+        bbox_to_anchor=(x0 / w_mm, 1 - (y0 + 7.8) / h_mm),
         frameon=False,
         fontsize=5.5,
         handlelength=1.8,
-        columnspacing=1.0,
+        columnspacing=1.5,
         borderaxespad=0,
     )
-    yA, hA = y0 + 21, 34
-    axl = ax_mm(x0 + 8, yA, 38, hA)
-    xs = range(len(CUTOFFS))
-    axl.plot(
-        xs,
-        [calib["region_ka_evalue", e] for e in CUTOFFS],
-        color=KA_INK,
-        marker="s",
-        ms=3,
-        lw=1.0,
-    )
-    axl.plot(
-        xs,
-        [calib["region_run_evalue", e] for e in CUTOFFS],
-        color=RUN_INK,
-        marker="o",
-        ms=3,
-        lw=1.0,
-    )
-    axl.axhline(1, color="black", lw=0.6, ls=":")
-    axl.set_xticks(list(xs))
-    axl.set_xticklabels([f"{e:g}" for e in CUTOFFS])
-    axl.set_xlabel("E-value cutoff")
-    axl.set_ylabel("Observed / expected")
-    axl.set_ylim(0, 1.15)
-    axl.set_title(
-        "SCOPe40, kmerseek v0.5.0\nmedian of 22 settings, 5,713 queries",
-        fontsize=6,
-        pad=3,
-    )
-    axr = ax_mm(x0 + 52, yA, 30, hA)
-    for j, r in enumerate(decoys):
-        axr.bar(j - 0.18, int(r["run"]) / DECOY_EXPECTED, 0.34, color=RUN_INK, lw=0)
-        axr.bar(
-            j + 0.18,
-            int(r["step"]) / DECOY_EXPECTED,
-            0.34,
-            facecolor="white",
-            edgecolor=RUN_INK,
-            lw=0.8,
-        )
-    axr.axhline(1, color="black", lw=0.6, ls=":")
-    labels = {"H/P": "hp_lehninger2", "GBMR4": "gbmr4", "Protein20": "protein20"}
-    axr.set_xticks(range(3))
-    axr.set_xticklabels(
-        [f"{labels[r['alphabet']]}\nk = {r['k']}" for r in decoys], fontsize=5.5
-    )
-    axr.set_ylim(0, 1.15)
-    axr.set_yticklabels([])
-    axr.set_title(
-        "Shuffled decoys, kmerseek v0.6\n25 queries, E ≤ 10, 240 expected",
-        fontsize=6,
-        pad=3,
-    )
+    ax = ax_mm(x0 + 9, y0 + 20, 72, 35)  # its bottom lines up with panel h's
+    for z, (key, _, ink, mk) in enumerate(SCORES):
+        d = calib[key]
+        x = [math.log10(v["cutoff"]) for v in d]
+        ax.vlines(x, [v["lo95"] for v in d], [v["hi95"] for v in d], color=ink, lw=0.5)
+        ax.plot(x, [v["median_R"] for v in d], color=ink, lw=1.0, zorder=3 + z)
+        for a, v in zip(x, d):
+            ax.plot(a, v["median_R"], marker=mk, ms=3, mec=ink, mew=0.7, zorder=6 + z,
+                    mfc="white" if v["sparse"] else ink, ls="none")  # fmt: skip
+    ax.axhline(1, color="black", lw=0.6, ls=":")
+    ax.set_xticks([-3, -2, -1, 0, 1])
+    ax.set_xticklabels(["0.001", "0.01", "0.1", "1", "10"])
+    ax.set_xlabel("E-value cutoff")
+    ax.set_ylabel("Observed / expected")
+    ax.set_ylim(0, 1.15)
 
     s1.assert_no_text_collisions(fig)
     s1.save(fig, STEM)
     print(f"wrote {STEM}.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm) and {VALUES}")
     for a, _, _, _ in ALPHABETS:
         print(a, *(f"{bits[a, s]:.3f}" for s in sources), "first k", first_k[a])
+    print(f"step-adjusted closer to 1 than raw at E <= 1: {closer} of {N_SETTINGS} settings")
 
 
 if __name__ == "__main__":

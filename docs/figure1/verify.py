@@ -29,7 +29,7 @@ LEHNINGER_H, LEHNINGER_P = set("AFGILMPVWY"), set("CDEHKNQRST")
 SOURCES = {
     "sf1_pfam_class_agreement_by_identity.csv": "3597ccb76eb4259c3921b803b842fd371e54a70182e5dcbd55406b8eb03d69d6",  # 106cf24d:tables/
     "sf1_ced9_bcl2_pfam_pair.csv": "4484f168f3c4bda5d20aedbded382047d9f3e0b29089a2518c7e0426945b0793",  # 106cf24d:tables/
-    "suppfig1_ghi_values.csv": "4f39c47bdfd7a705477518bc12cc8821f40ba20701448c30d32e7d98e8c1a2cf",  # cadcbf6e:tables/
+    "suppfig1_ghi_values.csv": "7d25af08b7d13aef2645a06bb039c538756c045c8d34c9611d0462b284ae9929",  # tables/, from scripts/plot_suppfig1_ghi.py (panel i: kmerseek 0.6.0)
     "suppfig1_24_values.csv": "6ff5ceeda384159d42e0694e3060a5f4268a796121c4d5f09c324e0647a95261",  # cadcbf6e:tables/
     "alphabets_v060.tsv": "f51714f69f647f53525c24802dae6b7f9cec3c8b0478e652666c47aec1c82674",  # ee533262:docs/figure1b/ (PR 257)
     "bits_per_letter_wide.tsv": "f70d1231fe452dfdcba4042a4888150145efc32a2f2a7cc0fd1781683fdeff51",  # ee533262:docs/figure1b/ (PR 257)
@@ -298,7 +298,7 @@ def main():
             return "H" if "L" in group else "P" if "K" in group else None
         agreed = [aa for aa in "ACDEFGHIKLMNPQRSTVWY" if len({side(a, aa) for a in hps}) == 1 and side(hps[0], aa)]
         assert "".join(agreed) == "ADEFHIKLMNQRSTV", agreed  # AFILMV hydrophobic, DEHKNQRST polar
-        # Supplementary Fig. 1g-i values (PR 248, cadcbf6e), which the Results text cites.
+        # Supplementary Fig. S1g-i values, which the Results text cites.
         ghi = {(r["panel"], r["alphabet_or_method"], r["source_or_cutoff"]): r["value"] for r in rows(ROOT / "suppfig1_ghi_values.csv", ",")}
         bits = {a: float(ghi["g", a, "Swiss-Prot 2026_03"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
         target = 7 * bits["protein20"]
@@ -316,9 +316,15 @@ def main():
             p_cys = (lo + hi) / 2
             h = -(p_cys * math.log2(p_cys) + (1 - p_cys) * math.log2(1 - p_cys))
             lo, hi = (p_cys, hi) if h < bits["cys2"] else (lo, p_cys)
-        decoys = {m: {k: int(ghi["i_right", m, k]) for k in ("run", "step")} for m in ("H/P", "GBMR4", "Protein20")}
-        expected = 25 * 480 / 500 * 10
-        assert expected == 240 and all(abs(d["step"] - expected) < abs(d["run"] - expected) for d in decoys.values())
+        medians = {(r["panel"], r["alphabet_or_method"], r["source_or_cutoff"]): float(r["value"])
+                   for r in rows(ROOT / "suppfig1_ghi_values.csv", ",") if r["panel"] == "i" and r["unit"].startswith("median")}
+        med = {k: medians["i", k, "1"] for k in ("run", "step", "ka")}
+        gbmr = {a: float(ghi["i_setting", "step", s]) for a, s in (("gbmr7", "gbmr7.k11.c_min_x1.1"), ("gbmr4", "gbmr4.k13.c_max"))}
+        closer = int(ghi["i_setting", "step", "closer to 1 than run"])
+        step_flat = [v for (p, m, c), v in medians.items() if m == "step" and float(c) >= 0.01]
+        above_one = {s for (p, m, s), v in ghi.items() if p == "i_setting" and m == "step" and s != "closer to 1 than run" and float(v) > 1}
+        assert above_one == {"gbmr7.k11.c_min_x1.1", "gbmr4.k13.c_max"}
+        assert 1.55 <= 1 / max(step_flat) and 1 / min(step_flat) < 1.66  # "about 1.6 times"
 
         kept = [r for r in trace if r["kept"] == "True"]
         n_match = sum(r["CED9_HP"] == r["BCL2_HP"] for r in kept)
@@ -362,8 +368,9 @@ def main():
                 f"{first_u50['hp_lehninger2']} for Lehninger H/P;": 1, f"needs {first_u50['cys2']}": 1,
                 f"A {first_k['hp_lehninger2']}-residue hydrophobic–polar k-mer": 2,
                 f"H/P carries {(first_u50['hp_lehninger2'] - 1) * u50['hp_lehninger2']:.2f} bits": 1,
-                f"{expected:.0f} are expected per alphabet: 25 × 10 × 480/500": 1,
-                **{f"{d['step']} against {d['run']} for {m}": 1 for m, d in zip(["Lehninger H/P", "GBMR4", "Protein20"], decoys.values())},
+                f"a median of {med['run']:.2f}, {med['step']:.2f} and {med['ka']:.2f} background matches": 1,
+                f"closer to one in {closer} of the 22 settings": 1, f"to {gbmr['gbmr7']:.2f} and {gbmr['gbmr4']:.2f}": 1,
+                f"between {min(step_flat):.2f} and {max(step_flat):.2f} of the expected": 1,
                 f"{len(agreed)} of the 20": 2, f"{WORDS[n_mismatch]} H/P mismatches": 1, f"{n_match} positions share": 1,
                 f"ends {WORDS[kept_ends[1] - 179]} residues beyond": 1, f"at {pid:.1f}% identity": 1,
                 f"at {first_u50['hp_lehninger2'] - 1} residues": 1, "nearly tenfold": 2,
