@@ -10,8 +10,9 @@ Inputs (--collect)
   --fp      folder of <name>.fp_per_query.tsv and <name>.evalue_check.tsv written by
             nextflow-runs/scope40-hitlists/bin/scope40_curves.py (make fp-per-query-sbatch).
             Names: the seven tools of scope40_roc_curves.py; kmerseek.<alphabet>.k<k>.<setting>
-            (kmerseek 0.5.0, ranked by its region E-value, or by the Jaccard index for the one
-            exact search); the same with .by_<column> when ranked by another score column.
+            (kmerseek 0.5.0 or 0.6.0, see --version; ranked by its region E-value, or by the
+            Jaccard index for the one exact search); the same with .by_<column> when ranked by
+            another score column (0.5.0 only).
   --merged  folder written by scope40_merge_measured.py (make merge-measured-sbatch).
 
 Outputs
@@ -25,6 +26,15 @@ Outputs
   figures/scope40_reported_evalue_against_measured_kmerseek_v050.{svg,png}
   figures/scope40_fp_per_query_by_score_column_kmerseek_v050.{svg,png}
   figures/scope40_fp_per_query_eight_searches_merged_kmerseek_v050.{svg,png}
+
+--version v060 (kmerseek 0.6.0; the default, v050, is everything above): --merged is not
+read, and the outputs are
+  tables/scope40_fp_per_query_curves_v060.tsv
+  tables/scope40_fp_per_query_at_v060.tsv
+  tables/scope40_evalue_check_v060.tsv
+  figures/scope40_fp_per_query_tools_and_kmerseek_v060.{svg,png}
+  figures/scope40_reported_evalue_against_measured_kmerseek_v060.{svg,png}  (region E-value only)
+There is no merged figure and no by-score-column figure for 0.6.0: those curves were not made.
 
 Without --collect the figures are redrawn from the tables.
 """
@@ -47,6 +57,8 @@ CURVES = TABLES / "scope40_fp_per_query_curves.tsv"
 AT = TABLES / "scope40_fp_per_query_at.tsv"
 CHECK = TABLES / "scope40_evalue_check.tsv"
 MERGE = TABLES / "scope40_merge_measured_summary.tsv"
+# kmerseek version: the label in figure legends and the suffix of 0.6.0 tables and figures
+VERSION_LABEL = {"v050": "0.5.0", "v060": "0.6.0"}
 LEVELS = ["family", "superfamily", "fold"]
 N_QUERIES = 5713
 READ_AT = (0.1, 1.0, 10.0)
@@ -81,6 +93,8 @@ def split_name(name):
 
 
 def collect(fp_dir, merged_dir):
+    """Read every curve and E-value check in fp_dir and write the curves and check tables.
+    merged_dir is None for 0.6.0: then no merged list is read and no merge summary written."""
     curves, checks = [], []
     for path in sorted(fp_dir.glob("*.fp_per_query.tsv")):
         name = path.name[: -len(".fp_per_query.tsv")]
@@ -94,7 +108,8 @@ def collect(fp_dir, merged_dir):
         d = pl.read_csv(path, separator="\t")
         assert d["n_queries"].unique().to_list() == [N_QUERIES], name
         checks.append(d.drop("n_queries").select(pl.lit(name).alias("name"), pl.all()))
-    for name in sorted(p.name[: -len(".fp_per_query.tsv")] for p in merged_dir.glob("merged_*.fp_per_query.tsv")):
+    merged = [] if merged_dir is None else merged_dir.glob("merged_*.fp_per_query.tsv")
+    for name in sorted(p.name[: -len(".fp_per_query.tsv")] for p in merged):
         d = pl.read_csv(merged_dir / f"{name}.fp_per_query.tsv", separator="\t",
                         schema_overrides={"worst_score_in_list": pl.Float64})
         assert d["n_queries"].unique().to_list() == [N_QUERIES], name
@@ -103,6 +118,8 @@ def collect(fp_dir, merged_dir):
     TABLES.mkdir(exist_ok=True)
     curves.write_csv(CURVES, separator="\t", float_precision=6)
     checks.write_csv(CHECK, separator="\t")
+    if merged_dir is None:
+        return curves, checks, None
     summary = pl.read_csv(merged_dir / "merge_summary.tsv", separator="\t")
     summary.write_csv(MERGE, separator="\t", float_precision=5)
     return curves, checks, summary
@@ -138,7 +155,7 @@ def xy(d, level):
     return d["fp_per_query"].to_numpy(), d[f"sensitivity_{level}"].to_numpy()
 
 
-def draw_tools(curves):
+def draw_tools(curves, version="v050"):
     """Figure 1: every tool and every kmerseek search, its own ranking."""
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
@@ -170,15 +187,16 @@ def draw_tools(curves):
         if g in present:
             size = f"{lo} letters" if lo == hi else f"{lo} to {hi} letters"
             handles.append(Line2D([], [], color=GROUP_COLOUR[g], linewidth=0.5, alpha=0.8,
-                                  label=f"kmerseek 0.5.0, alphabet with {size}"))
+                                  label=f"kmerseek {VERSION_LABEL[version]}, alphabet with {size}"))
     fig.legend(handles=handles, loc="outside upper center", ncol=4)
-    pf.save(fig, FIGURES / "scope40_fp_per_query_tools_and_kmerseek_v050")
+    pf.save(fig, FIGURES / f"scope40_fp_per_query_tools_and_kmerseek_{version}")
     plt.close(fig)
     return len(kmerseek), len(tools)
 
 
-def draw_check(checks):
-    """Figure 2: reported E-value cut-off against different-fold hits per query."""
+def draw_check(checks, version="v050"):
+    """Figure 2: reported E-value cut-off against different-fold hits per query.
+    For 0.6.0 only the first panel: there are no curves ranked by the other two E-values."""
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
@@ -186,7 +204,14 @@ def draw_check(checks):
     panels = [("", "Region E-value\n(the column hits are ranked by)"),
               ("region_ka_evalue", "Extended regions only\n(Karlin-Altschul E-value)"),
               ("region_run_evalue", "Longest exact run only\n(run E-value)")]
-    fig, axs = pf.figure(pf.TWO_COLUMN_MM, 72, ncols=3)
+    if version == "v050":
+        fig, axs = pf.figure(pf.TWO_COLUMN_MM, 72, ncols=3)
+        legend_ncol = 3
+    else:
+        panels = panels[:1]
+        fig, ax = pf.figure(pf.ONE_COLUMN_MM, 100, ncols=1)
+        axs = [ax]
+        legend_ncol = 2
     line = np.array([1e-4, 1e4])
     n_drawn = {}
     for ax, (col, title), letter in zip(axs, panels, "abc"):
@@ -214,7 +239,8 @@ def draw_check(checks):
         ax.set_aspect("equal")
         ax.set_xlabel("Reported E-value cut-off")
         ax.set_title(title, loc="center")
-        pf.panel_label(ax, letter)
+        if len(panels) > 1:
+            pf.panel_label(ax, letter)
     axs[0].set_ylabel("Different-fold hits per query\nat or below the cut-off")
     handles = [Line2D([], [], color="black", linewidth=0.5, label="reported = measured"),
                Patch(color="#e6e6e6", label="within 2-fold")]
@@ -223,8 +249,8 @@ def draw_check(checks):
         if g in present:
             size = f"{lo} letters" if lo == hi else f"{lo} to {hi} letters"
             handles.append(Line2D([], [], color=GROUP_COLOUR[g], linewidth=0.5, label=f"one search, alphabet with {size}"))
-    fig.legend(handles=handles, loc="outside upper center", ncol=3)
-    pf.save(fig, FIGURES / "scope40_reported_evalue_against_measured_kmerseek_v050")
+    fig.legend(handles=handles, loc="outside upper center", ncol=legend_ncol)
+    pf.save(fig, FIGURES / f"scope40_reported_evalue_against_measured_kmerseek_{version}")
     plt.close(fig)
     return n_drawn
 
@@ -304,27 +330,38 @@ def draw_merged(curves, summary):
 
 
 def main():
+    global CURVES, AT, CHECK
     ap = argparse.ArgumentParser()
     ap.add_argument("--collect", action="store_true")
     ap.add_argument("--fp", type=Path)
     ap.add_argument("--merged", type=Path)
+    ap.add_argument("--version", choices=sorted(VERSION_LABEL), default="v050",
+                    help="kmerseek version of the curves: v050 (default) or v060")
     a = ap.parse_args()
+    if a.version == "v060":
+        if a.merged is not None:
+            ap.error("--merged is not read with --version v060")
+        CURVES = TABLES / "scope40_fp_per_query_curves_v060.tsv"
+        AT = TABLES / "scope40_fp_per_query_at_v060.tsv"
+        CHECK = TABLES / "scope40_evalue_check_v060.tsv"
     if a.collect:
-        curves, checks, summary = collect(a.fp, a.merged)
+        curves, checks, summary = collect(a.fp, a.merged if a.version == "v050" else None)
     else:
         curves = pl.read_csv(CURVES, separator="\t", schema_overrides={"worst_score_in_list": pl.Float64})
         checks = pl.read_csv(CHECK, separator="\t")
-        summary = pl.read_csv(MERGE, separator="\t")
+        summary = pl.read_csv(MERGE, separator="\t") if a.version == "v050" else None
     at = read_at(curves)
     pf.use_style()
-    print("figure 1: kmerseek searches and tools drawn:", draw_tools(curves))
-    print("figure 2: searches drawn per panel:", draw_check(checks))
-    print("figure 3: score columns drawn:", draw_by_column(curves))
-    print("figure 4: best single search:", draw_merged(curves, summary))
+    print("figure 1: kmerseek searches and tools drawn:", draw_tools(curves, a.version))
+    print("figure 2: searches drawn per panel:", draw_check(checks, a.version))
+    if a.version == "v050":
+        print("figure 3: score columns drawn:", draw_by_column(curves))
+        print("figure 4: best single search:", draw_merged(curves, summary))
     with pl.Config(tbl_rows=-1, tbl_cols=-1, float_precision=3, fmt_str_lengths=60, tbl_width_chars=200):
         own = at.filter(~pl.col("name").str.contains(".by_", literal=True))
         print(own.pivot(on="fp_per_query", index="name", values="sensitivity_family").sort("1.0", descending=True))
-        print(summary)
+        if summary is not None:
+            print(summary)
         one = checks.filter((pl.col("reported_evalue") - 1.0).abs() < 1e-9).select(
             "name", "n_fp", pl.col("measured_fp_per_query").alias("measured_at_reported_1"))
         print(one.sort("measured_at_reported_1"))
