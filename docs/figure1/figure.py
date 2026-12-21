@@ -492,24 +492,22 @@ KAPPA_H = bbot + 46  # height of the κ panel
 AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
 
 # ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
-# k × H with Swiss-Prot 2026_03 Shannon bits per letter (PR 248's Supplementary Fig. S1h values, copied here
-# as suppfig1_ghi_values.csv), residues treated as independent. Dashed line: the bits of a 7-residue
-# amino-acid k-mer. Each point is the first whole k that reaches it.
-with open('suppfig1_ghi_values.csv', encoding='utf-8') as handle:
-    ghi = list(csv.DictReader(handle))
-H_sp = {r_['alphabet_or_method']: float(r_['value']) for r_ in ghi if r_['panel'] == 'g' and r_['source_or_cutoff'] == 'Swiss-Prot 2026_03'}
-first_k_c = {r_['alphabet_or_method']: int(r_['value']) for r_ in ghi if r_['panel'] == 'h' and r_['source_or_cutoff'].startswith('first k')}
-target_c = 7 * H_sp['protein20']
-for a_ in ['protein20', 'dayhoff6', 'hp_lehninger2', 'cys2']:  # recomputed here, and must agree with the table
-    assert first_k_c[a_] == math.ceil(round(target_c / H_sp[a_], 9)), a_
+# k × H with UniRef50 2026_04 Shannon bits per letter (bits_per_letter_wide.tsv, PR 257), residues treated as
+# independent; UniRef50 and no Cys2 at Olga's request (2026-12-21). Dashed line: the bits of a 7-residue
+# amino-acid k-mer. Each point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
+CDB = 'UniRef50 (2026_04)'
+H_c = {a_: float(bits_db[a_][CDB]) for a_ in ['protein20', 'dayhoff6', 'hp_lehninger2']}
+target_c = 7 * H_c['protein20']
+first_k_c = {a_: math.ceil(round(target_c / h_, 9)) for a_, h_ in H_c.items()}
+assert first_k_c == {'protein20': 7, 'dayhoff6': 13, 'hp_lehninger2': 30}, first_k_c  # as quoted in the legend
 C_AT = len(s)
 group(f'translate(618 {KMERSEEK_H})')
 title(0, 36, 'c', 'A 30-letter H/P word carries as many bits as 7 amino acids')
-t(0, 60, 'Bits per k-mer = k × bits per letter (Swiss-Prot 2026_03 frequencies,', 15, muted)
+t(0, 60, 'Bits per k-mer = k × bits per letter (UniRef50 2026_04 frequencies,', 15, muted)
 t(0, 80, 'letters treated as independent)', 15, muted)
-lines_c = [('protein20', ink, 'Protein20'), ('dayhoff6', teal, 'Dayhoff6'), ('hp_lehninger2', hpc, 'H/P'), ('cys2', other, 'Cys2')]
+lines_c = [('protein20', ink, 'Protein20'), ('dayhoff6', teal, 'Dayhoff6'), ('hp_lehninger2', hpc, 'H/P')]
 for k, (a_, c_, lab) in enumerate(lines_c):
-    xx = [0, 140, 280, 420][k]
+    xx = [0, 160, 320][k]
     l(xx, 101, xx + 28, 101, c_, 2.4); t(xx + 36, 106, lab, 15)
 l(0, 130, 28, 130, muted, 1.6, '7 5'); t(36, 135, f'{target_c:.2f} bits: a 7-residue amino-acid k-mer', 15)
 dot(14, 159, muted, 5); t(36, 164, 'first whole k that reaches it', 15)
@@ -525,13 +523,12 @@ t(Xc(KMAX / 2), cbot + 42, 'k-mer length k (letters)', 15, ink, 0, 'middle')
 group(f'translate({CX0 - 50},{(ctop + cbot) / 2}) rotate(-90)'); t(0, 0, 'Bits per k-mer', 15, ink, 0, 'middle'); end()
 l(Xc(0), Yc(target_c), Xc(KMAX), Yc(target_c), muted, 1.6, '7 5')
 for a_, c_, lab in lines_c[::-1]:
-    kend = min(KMAX, BMAX / H_sp[a_])
-    l(Xc(0), Yc(0), Xc(kend), Yc(kend * H_sp[a_]), c_, 2.4)
-for a_, c_, lab in lines_c[:3]:
+    kend = min(KMAX, BMAX / H_c[a_])
+    l(Xc(0), Yc(0), Xc(kend), Yc(kend * H_c[a_]), c_, 2.4)
+for a_, c_, lab in lines_c:
     k_ = first_k_c[a_]
-    dot(Xc(k_), Yc(k_ * H_sp[a_]), c_, 5)
-    t(Xc(k_) + (-8 if a_ == 'protein20' else 0), Yc(k_ * H_sp[a_]) - 12, k_, 15, c_, 1, 'end' if a_ == 'protein20' else 'middle')
-t(Xc(KMAX), Yc(KMAX * H_sp['cys2']) - 10, f'Cys2: k = {first_k_c["cys2"]} →', 15, ink, 0, 'end')
+    dot(Xc(k_), Yc(k_ * H_c[a_]), c_, 5)
+    t(Xc(k_) + (-8 if a_ == 'protein20' else 0), Yc(k_ * H_c[a_]) - 12, k_, 15, c_, 1, 'end' if a_ == 'protein20' else 'middle')
 end()  # panel c
 end()  # translate
 C_END = len(s)

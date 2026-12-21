@@ -572,18 +572,16 @@
 <g id="panel-c">
 <text x="0" y="36" font-family="Arial" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">c</text>
 <text x="22" y="36" font-family="Arial" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">A 30-letter H/P word carries as many bits as 7 amino acids</text>
-<text x="0" y="60" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Bits per k-mer = k × bits per letter (Swiss-Prot 2026_03 frequencies,</text>
+<text x="0" y="60" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Bits per k-mer = k × bits per letter (UniRef50 2026_04 frequencies,</text>
 <text x="0" y="80" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">letters treated as independent)</text>
 <line x1="0" y1="101" x2="28" y2="101" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
 <text x="36" y="106" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Protein20</text>
-<line x1="140" y1="101" x2="168" y2="101" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
-<text x="176" y="106" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Dayhoff6</text>
-<line x1="280" y1="101" x2="308" y2="101" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
-<text x="316" y="106" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">H/P</text>
-<line x1="420" y1="101" x2="448" y2="101" stroke="#c4c4c4" stroke-width="2.4" stroke-dasharray="none"/>
-<text x="456" y="106" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Cys2</text>
+<line x1="160" y1="101" x2="188" y2="101" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
+<text x="196" y="106" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Dayhoff6</text>
+<line x1="320" y1="101" x2="348" y2="101" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
+<text x="356" y="106" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">H/P</text>
 <line x1="0" y1="130" x2="28" y2="130" stroke="#465d6e" stroke-width="1.6" stroke-dasharray="7 5"/>
-<text x="36" y="135" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">29.18 bits: a 7-residue amino-acid k-mer</text>
+<text x="36" y="135" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">29.22 bits: a 7-residue amino-acid k-mer</text>
 <circle cx="14" cy="159" r="5" fill="#465d6e"/>
 <text x="36" y="164" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">first whole k that reaches it</text>
 <line x1="70" y1="560" x2="550" y2="560" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
@@ -605,18 +603,16 @@
 <g transform="translate(20,402.0) rotate(-90)">
 <text x="0" y="0" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="middle">Bits per k-mer</text>
 </g>
-<line x1="70" y1="329.51" x2="550" y2="329.51" stroke="#465d6e" stroke-width="1.6" stroke-dasharray="7 5"/>
-<line x1="70" y1="560" x2="550" y2="533.3" stroke="#c4c4c4" stroke-width="2.4" stroke-dasharray="none"/>
-<line x1="70" y1="560" x2="550" y2="307.77" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
-<line x1="70" y1="560" x2="335.76" y2="244" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
-<line x1="70" y1="560" x2="213.95" y2="244" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
-<circle cx="175" cy="329.51" r="5" fill="#152d40"/>
-<text x="167" y="317.51" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">7</text>
-<circle cx="265" cy="328.14" r="5" fill="#009E73"/>
-<text x="265" y="316.14" font-family="Arial" font-size="15" font-weight="700" fill="#009E73" text-anchor="middle">13</text>
-<circle cx="520" cy="323.54" r="5" fill="#CC79A7"/>
-<text x="520" y="311.54" font-family="Arial" font-size="15" font-weight="700" fill="#CC79A7" text-anchor="middle">30</text>
-<text x="550" y="523.3" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="end">Cys2: k = 277 →</text>
+<line x1="70" y1="329.16" x2="550" y2="329.16" stroke="#465d6e" stroke-width="1.6" stroke-dasharray="7 5"/>
+<line x1="70" y1="560" x2="550" y2="307.34" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
+<line x1="70" y1="560" x2="335.93" y2="244" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
+<line x1="70" y1="560" x2="213.74" y2="244" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="175" cy="329.16" r="5" fill="#152d40"/>
+<text x="167" y="317.16" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">7</text>
+<circle cx="265" cy="328.28" r="5" fill="#009E73"/>
+<text x="265" y="316.28" font-family="Arial" font-size="15" font-weight="700" fill="#009E73" text-anchor="middle">13</text>
+<circle cx="520" cy="323.13" r="5" fill="#CC79A7"/>
+<text x="520" y="311.13" font-family="Arial" font-size="15" font-weight="700" fill="#CC79A7" text-anchor="middle">30</text>
 </g>
 </g>
 </svg>

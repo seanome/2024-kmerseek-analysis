@@ -17,7 +17,7 @@ if sys.version_info < (3, 8):
     sys.exit("Run with Python 3.8 or later: the SVG checks use ElementTree's {*} namespace wildcard.")
 
 ROOT = Path(__file__).resolve().parent
-INPUTS = ("figure.py", "proteins.txt", "suppfig1_ghi_values.csv", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv",
+INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv",
           "alphabets_v060.tsv", "bits_per_letter_wide.tsv")
 OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values.tsv", "extension.tsv",
            "SuppFig-alphabets.svg", "SuppFig-alphabets-illustrator.svg",
@@ -305,6 +305,11 @@ def main():
         first_k = {a: math.ceil(target / bits[a] - 1e-9) for a in bits}  # the first whole k that reaches 7 protein20 letters
         for a, k in first_k.items():
             assert int(ghi["h", a, "first k reaching 29.18 bits"]) == k, (a, k)
+        # Figure 1c and its Results paragraph use UniRef50 bits per letter (Olga, 2026-12-21).
+        wide = {r["kmerseek_moltype"]: r for r in rows(ROOT / "bits_per_letter_wide.tsv")}
+        u50 = {a: float(wide[a]["UniRef50 (2026_04)"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
+        target_u50 = 7 * u50["protein20"]
+        first_u50 = {a: math.ceil(round(target_u50 / u50[a], 9)) for a in u50}
         p_cys = 0.0  # the cysteine share whose Shannon entropy is Cys2's bits per letter
         lo, hi = 1e-6, 0.5
         for _ in range(60):
@@ -352,16 +357,16 @@ def main():
                 "five share their amino acid": 1, "at least 24 matching positions": 1,
                 f"{int(cys20['n_pairs']) - int(cys20['n_kappa_defined']):,} pairs": 1, f"other {int(cys20['n_kappa_defined']):,} pairs": 1,
                 f"{bits['hp_lehninger2']:.3f} bits per letter": 1, f"{bits['cys2']:.3f} bits per letter": 1,
-                f"only {p_cys * 100:.2f}% of Swiss-Prot residues": 1, f"{target:.2f} bits": 2,  # the Results paragraph and the note on panel h
-                f"{first_k['dayhoff6']} residues for Dayhoff6": 1,
-                f"{first_k['hp_lehninger2']} for Lehninger H/P and {first_k['cys2']} for Cys2": 1,
+                f"only {p_cys * 100:.2f}% of Swiss-Prot residues": 1, f"{target:.2f} bits": 1, f"{target_u50:.2f} bits": 1,  # the note on S1h (Swiss-Prot); the Results paragraph (UniRef50)
+                f"{first_u50['dayhoff6']} residues for Dayhoff6": 1,
+                f"{first_u50['hp_lehninger2']} for Lehninger H/P;": 1, f"needs {first_u50['cys2']}": 1,
                 f"A {first_k['hp_lehninger2']}-residue hydrophobic–polar k-mer": 2,
-                f"{(first_k['hp_lehninger2'] - 1) * bits['hp_lehninger2']:.2f} and {(first_k['cys2'] - 1) * bits['cys2']:.2f} bits": 1,
+                f"H/P carries {(first_u50['hp_lehninger2'] - 1) * u50['hp_lehninger2']:.2f} bits": 1,
                 f"{expected:.0f} are expected per alphabet: 25 × 10 × 480/500": 1,
                 **{f"{d['step']} against {d['run']} for {m}": 1 for m, d in zip(["Lehninger H/P", "GBMR4", "Protein20"], decoys.values())},
                 f"{len(agreed)} of the 20": 2, f"{WORDS[n_mismatch]} H/P mismatches": 1, f"{n_match} positions share": 1,
                 f"ends {WORDS[kept_ends[1] - 179]} residues beyond": 1, f"at {pid:.1f}% identity": 1,
-                f"at {first_k['hp_lehninger2'] - 1} and {first_k['cys2'] - 1} residues": 1, "nearly tenfold": 2,
+                f"at {first_u50['hp_lehninger2'] - 1} residues": 1, "nearly tenfold": 2,
                 f"H/P {collision['hp_lehninger2']:.3f} and Cys2 {collision['cys2']:.3f} bits per letter": 1,
                 f"Cys2 length of {int(s24['cys2']['kstar'])} residues": 1,
             },
