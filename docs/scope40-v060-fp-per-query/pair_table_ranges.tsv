@@ -1,0 +1,32 @@
+setting	has_query_domain	has_target_domain	n_rows	has_region_evalue	region_evalue_min	region_evalue_max	region_evalue_n_null	region_evalue_n_nan	region_evalue_n_inf	has_jaccard	jaccard_min	jaccard_max	jaccard_n_null	jaccard_n_nan	jaccard_n_inf
+aro_hyd_arg_chg_pol5.k8.c_min_x1.1	true	true	48770485	true	1.3617430132113352e-33	7348816.120972866	0	0	0	true					
+aro_hyd_chg_pol4.k8.c_min_x1.1	true	true	71160754	true	1.1999757870041457e-32	7607540.753898594	0	0	0	true					
+dayhoff6.k6.c_max	true	true	132033436	true	1.4354991362349204e-60	4159646.6861046543	0	0	0	true					
+dayhoff6.k8.c_max	true	true	13509945	true	1.1370594431360569e-64	1266871.1770820036	0	0	0	true					
+funcgroups8.k7.c_min_x1.1	true	true	22952351	true	1.7596623193747684e-62	4167444.1127136745	0	0	0	true					
+gbmr4.k13.c_max	true	true	17603915	true	2.1818568718373193e-12	958796.4518564931	0	0	0	true					
+gbmr7.k11.c_min_x1.1	true	true	38558819	true	1.1451195199731726e-34	4509981.689179399	0	0	0	true					
+hp_kyte_doolittle2.k17.c2	true	true	26677754	true	1.0833589707122152e-22	14849522.637637328	0	0	0	true					
+hp_lehninger2.k15.c2	true	true	49159868	true	3.3429838957788757e-21	12653205.14170036	0	0	0	true					
+hp_lehninger_c_nonpolar2.k15.c_max	true	true	51018394	true	2.5471222217778624e-22	18276764.682193015	0	0	0	true					
+hp_lehninger_hpc3.k15.c2	true	true	36927314	true	2.4922141750877883e-19	925228.8968019981	0	0	0	true					
+hp_pbotc_1st_ed2.k17.c_opt	true	true	13757427	true	3.825161924618855e-27	3470013.180386615	0	0	0	true					
+hp_pbotc_1st_ed_hpc3.k15.c2	true	true	36642446	true	8.201234283460455e-23	756023.7597749264	0	0	0	true					
+hp_thomas_dill2.k16.c2	true	true	32882692	true	8.234803781235173e-31	18345813.440787617	0	0	0	true					
+hp_thomas_dill2.k18.c2	true	true	8985077	true	7.023152732481794e-29	3656903.4246873236	0	0	0	true					
+hp_thomas_dill_no_c2.k16.c2	true	true	35622203	true	1.829061091293413e-27	21756514.5011802	0	0	0	true					
+hsdm17.k4.c_max	true	true	113801909	true	5.389955638317444e-77	3609725.0619655834	0	0	0	true					
+hsdm17.k5.c_max	true	true	16995796	true	2.9863011643595047e-89	1522026.0703057111	0	0	0	true					
+massspec18.k4.exact	true	true	60367575	true	2.0877757797285464e-89	246304.55498370426	0	0	0	true	0.001053740779768177	0.23671497584541062	0	0	0
+mmseqs12.k5.c_max	true	true	39981813	true	8.237679694916609e-91	1035594.5966821958	0	0	0	true					
+mmseqs12.k6.c_max	true	true	3199049	true	1.8827655433896834e-85	152981.16895044214	0	0	0	true					
+polarity4.k9.c_max	true	true	68424651	true	6.774422714840001e-33	14707787.626683414	0	0	0	true					
+protein20.k4.c_max	true	true	22137903	true	8.110341659731651e-103	1364759.3052303544	0	0	0	true					
+protein20.k5.c_max	true	true	576290	true	3.594960944619191e-86	40427.92369579074	0	0	0	true					
+sdm12.k5.c_max	true	true	88632255	true	7.203032398637358e-70	2220241.9341038982	0	0	0	true					
+sdm12.k7.c_max	true	true	1492065	true	2.2684528549957267e-58	181447.0305417408	0	0	0	true					
+uniprot18.k4.c_max	true	true	45460202	true	4.5193326052156195e-94	1115118.111035703	0	0	0	true					
+uniprot18.k5.c_max	true	true	1599120	true	2.1985505553567762e-79	109494.56570040352	0	0	0	true					
+wass14.k4.c_max	true	true	105750789	true	1.950122465666732e-82	1807727.6690731419	0	0	0	true					
+wwmj5.k7.c_max	true	true	67505531	true	2.1802759364320615e-56	5709344.822132211	0	0	0	true					
+wwmj5.k9.c_max	true	true	3313269	true	8.194528896299396e-44	608761.7254515112	0	0	0	true					
