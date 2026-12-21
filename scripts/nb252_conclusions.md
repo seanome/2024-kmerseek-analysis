@@ -26,7 +26,8 @@ still stops above both. 28 pairs and labels went from no call or misplaced to co
 went the other way, because the search now runs from the family protein's side and finds a
 shorter alignment: human stefin A to human cystatin C (14.0%, reactive site) went from
 correct to no call, and bloodworm globin to soybean leghemoglobin (19.9%) from correct to
-misplaced. Each pair and label, before and after, is in
+misplaced. One more, human hemoglobin beta to barley hemoglobin (20.0%), went from no
+call to misplaced. Each pair and label, before and after, is in
 `tables/nb252_mmseqs2_prefilter_per_pair.tsv`.
 
 * Globins. Below 84% identity, kmerseek placed the heme iron histidine on only two pairs.
