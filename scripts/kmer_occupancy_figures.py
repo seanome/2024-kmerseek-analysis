@@ -1,0 +1,259 @@
+"""Figures for k-mer occupancy and nullomers across kmerseek's 24 alphabets.
+
+Reads results/kmer_occupancy/kmer_occupancy.tsv and kmer_occupancy_summary.tsv and draws
+only the databases that have results so far.
+
+    figures/kmer_occupancy_first_nullomer_and_half.{pdf,svg,png}  (the answer)
+    figures/kmer_occupancy_curves.{pdf,svg,png}                   (the detail)
+
+Occupancy: the share of possible k-mers that appear in the database.
+Nullomers: possible k-mers that never appear in the database.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FixedLocator, NullLocator
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "notebooks"))
+import pubfig as pf  # noqa: E402
+
+DATABASES = ["human", "swissprot", "uniref50", "uniref90", "uniref100"]
+LABEL = {
+    "human": "Human",
+    "swissprot": "Swiss-Prot",
+    "uniref50": "UniRef50",
+    "uniref90": "UniRef90",
+    "uniref100": "UniRef100",
+}
+# Swiss-Prot is vermillion, as in Figure 1b (PR 257). UniRef: three shades of one blue,
+# lightest for UniRef50. Human: reddish purple. Colour-blind safe against each other.
+COLOUR = {
+    "human": "#CC79A7",
+    "swissprot": "#D55E00",
+    "uniref50": "#7FB8DA",
+    "uniref90": "#2E7EBB",
+    "uniref100": "#08306B",
+}
+GUIDE = "#e3e3e3"
+FORMATS = ("pdf", "svg", "png")
+
+
+def row_order(summary):
+    """Alphabets by n_letters, largest first; ties by name (the SF1 order)."""
+    a = summary[["alphabet", "n_letters"]].drop_duplicates()
+    a = a.sort_values(["n_letters", "alphabet"], ascending=[False, True])
+    return list(a["alphabet"]), dict(zip(a["alphabet"], a["n_letters"]))
+
+
+def size_group(n):
+    return 0 if n == 20 else 1 if n >= 12 else 2 if n >= 4 else 3
+
+
+def y_positions(order, n_letters, gap=0.8):
+    """Rows top to bottom, with a gap between size groups (20; 12-18; 4-8; 2-3 letters)."""
+    y, pos, prev = 0.0, {}, None
+    for name in order:
+        g = size_group(n_letters[name])
+        if prev is not None and g != prev:
+            y += gap
+        pos[name] = y
+        y += 1
+        prev = g
+    return pos
+
+
+def figure_answer(summary, out):
+    order, n_letters = row_order(summary)
+    ypos = y_positions(order, n_letters)
+    dbs = [d for d in DATABASES if d in set(summary["database"])]
+    ks = pd.concat([summary["k_first_nullomer"], summary["k_half_occupancy"]]).dropna()
+    xlim = (ks.min() / 1.25, ks.max() * 1.35)
+
+    fig, axs = pf.figure(
+        pf.TWO_COLUMN_MM, 150, ncols=len(dbs), sharey=True, squeeze=False
+    )
+    axs = axs[0]
+    for ax, db in zip(axs, dbs):
+        s = summary[summary["database"] == db].set_index("alphabet")
+        c = COLOUR[db]
+        for name in order:
+            y = ypos[name]
+            ax.axhline(y, color=GUIDE, lw=0.3, zorder=0)
+            r = s.loc[name]
+            k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
+            if pd.notna(k1) and pd.notna(kh):
+                ax.plot([k1, kh], [y, y], color=c, lw=0.8, zorder=1)
+            if pd.notna(kh):
+                ax.plot(kh, y, "o", ms=3.2, color=c, mec=c, zorder=3)
+                ax.annotate(
+                    f"{int(kh)}",
+                    (kh, y),
+                    xytext=(4, 0),
+                    textcoords="offset points",
+                    va="center",
+                    ha="left",
+                    fontsize=5,
+                )
+            if pd.notna(k1):
+                ax.plot(
+                    k1,
+                    y,
+                    "o",
+                    ms=5.5 if k1 == kh else 4,
+                    mfc="none",
+                    mec=c,
+                    mew=0.8,
+                    zorder=2,
+                )
+                ax.annotate(
+                    f"{int(k1)}",
+                    (k1, y),
+                    xytext=(-4.5, 0),
+                    textcoords="offset points",
+                    va="center",
+                    ha="right",
+                    fontsize=5,
+                )
+            if pd.isna(k1) or pd.isna(kh):
+                ax.text(
+                    1.0,
+                    y,
+                    "not reached",
+                    transform=ax.get_yaxis_transform(),
+                    ha="right",
+                    va="center",
+                    fontsize=5,
+                    color="#555555",
+                )
+        ax.set_xscale("log")
+        ax.set_xlim(*xlim)
+        ticks = [
+            t for t in (2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40) if xlim[0] <= t <= xlim[1]
+        ]
+        ax.xaxis.set_major_locator(FixedLocator(ticks))
+        ax.xaxis.set_minor_locator(NullLocator())
+        ax.set_xticklabels([str(t) for t in ticks])
+        ax.set_xlabel("k (residues per k-mer)")
+        ax.set_title(f"{LABEL[db]}", color="black", pad=3)
+        ax.tick_params(axis="y", length=0)
+    axs[0].set_yticks([ypos[n] for n in order])
+    axs[0].set_yticklabels([f"{n} ({n_letters[n]})" for n in order])
+    axs[0].set_ylim(max(ypos.values()) + 0.7, -0.7)
+    axs[0].set_ylabel("Alphabet (number of letters)")
+
+    handles = [
+        Line2D(
+            [],
+            [],
+            ls="none",
+            marker="o",
+            mfc="none",
+            mec="black",
+            mew=0.8,
+            ms=4,
+            label="first k with a nullomer (a possible k-mer that never appears)",
+        ),
+        Line2D(
+            [],
+            [],
+            ls="none",
+            marker="o",
+            color="black",
+            ms=3.2,
+            label="first k where under half of the possible k-mers appear",
+        ),
+    ] + [Line2D([], [], color=COLOUR[d], lw=1.5, label=LABEL[d]) for d in dbs]
+    fig.legend(handles=handles, loc="outside upper center", ncol=2, frameon=False)
+    pf.save(fig, out, formats=FORMATS)
+    plt.close(fig)
+
+
+def figure_curves(table, summary, out):
+    order, n_letters = row_order(summary)
+    dbs = [d for d in DATABASES if d in set(table["database"])]
+    ncols = 6
+    nrows = int(np.ceil(len(order) / ncols))
+    fig, axs = pf.figure(pf.TWO_COLUMN_MM, 165, nrows=nrows, ncols=ncols, squeeze=False)
+    for i, name in enumerate(order):
+        ax = axs[i // ncols][i % ncols]
+        t = table[table["alphabet"] == name]
+        for db in dbs:
+            d = t[t["database"] == db].sort_values("k")
+            ax.plot(d["k"], 100 * d["occupancy"], color=COLOUR[db], lw=0.9, zorder=3)
+            e = d.dropna(subset=["expected_occupancy_random"])
+            ax.plot(
+                e["k"],
+                100 * e["expected_occupancy_random"],
+                color=COLOUR[db],
+                lw=0.8,
+                ls=(0, (2.5, 1.5)),
+                zorder=2,
+            )
+        kmax = int(t["k"].max())
+        step = 1 if kmax <= 8 else 2 if kmax <= 16 else 5
+        ax.set_xlim(1, kmax)
+        ax.set_xticks(
+            [k for k in range(1, kmax + 1) if k % step == 0 or (k == 1 and step != 2)]
+        )
+        ax.set_ylim(-3, 103)
+        ax.set_yticks([0, 50, 100])
+        ax.axhline(50, color=GUIDE, lw=0.3, zorder=0)
+        ax.set_title(f"{name} ({n_letters[name]})", fontsize=6, pad=2)
+        if i % ncols == 0:
+            ax.set_ylabel("Occupancy (%)")
+        if i // ncols == nrows - 1:
+            ax.set_xlabel("k")
+    for j in range(len(order), nrows * ncols):
+        axs[j // ncols][j % ncols].set_visible(False)
+    handles = [
+        Line2D([], [], color="black", lw=0.9, label="solid: measured"),
+        Line2D(
+            [],
+            [],
+            color="black",
+            lw=0.8,
+            ls=(0, (2.5, 1.5)),
+            label="dashed: random-letters model, not measured",
+        ),
+    ]
+    handles += [Line2D([], [], color=COLOUR[d], lw=1.5, label=LABEL[d]) for d in dbs]
+    fig.legend(
+        handles=handles, loc="outside upper center", ncol=len(handles), frameon=False
+    )
+    pf.save(fig, out, formats=FORMATS)
+    plt.close(fig)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--results", type=Path, default=REPO / "results/kmer_occupancy")
+    p.add_argument("--figures", type=Path, default=REPO / "figures")
+    args = p.parse_args(argv)
+    pf.use_style()
+    na = ["NA"]
+    table = pd.read_csv(
+        args.results / "kmer_occupancy.tsv",
+        sep="\t",
+        na_values=na,
+        keep_default_na=False,
+    )
+    summary = pd.read_csv(
+        args.results / "kmer_occupancy_summary.tsv",
+        sep="\t",
+        na_values=na,
+        keep_default_na=False,
+    )
+    figure_answer(summary, args.figures / "kmer_occupancy_first_nullomer_and_half")
+    figure_curves(table, summary, args.figures / "kmer_occupancy_curves")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

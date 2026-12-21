@@ -1,0 +1,6 @@
+check	database	status	detail
+C3	all	pass	0 of 739 rows break it
+C4	all	pass	0 rises: []
+C5	all	pass	0 (database, k) pairs differ
+C6	swissprot	pass	n_observed = 20
+C7	swissprot	pass	20 counts vs origin/codex/all-alphabet-figure:tables/swissprot_2026_03_residue_counts.csv; differences: none
