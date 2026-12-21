@@ -41,7 +41,7 @@ export NXF_OPTS := -Xms1g -Xmx$(HEAD_XMX)
 NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile sherlock -resume \
          --fasta $(FASTA) --pdbstyle $(PDBSTYLE) --outdir $(OUTDIR) --tea_env $(TEA_ENV) $(NF_ARGS)
 
-.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch fp-per-query-sbatch fp-per-query-v060-sbatch merge-measured-sbatch run-sbatch watch stop
+.PHONY: test lint pdbstyle tea-env score-kmerseek curves-sbatch true-pairs-sbatch fp-per-query-sbatch fp-per-query-v060-sbatch fp-per-query-v060-sf-rule-sbatch merge-measured-sbatch run-sbatch watch stop
 
 # tea_convert (github.com/PickyBinders/tea, pinned to the commit the commands were read from).
 # TEA has no published container, and it cannot be installed on a bare Sherlock node: it needs
@@ -143,6 +143,18 @@ fp-per-query-v060-sbatch:
 	 TASKS=$(FP_V060_TASKS) \
 	 sbatch --array=$(if $(FP_ARRAY),$(FP_ARRAY),1-$$n) --mem=48G --time=30:00 --export=ALL \
 	   --output=$(OUTDIR)/fp_per_query_v060/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
+
+# The 38 lists again with a different-superfamily hit counted as false.
+FP_SF_TASKS := $(MAKEFILE_DIR)/curves/tasks_fp_per_query_v060_sf_rule.tsv
+FP_EXTRA_SF := $(FP_EXTRA) --fp-rule different-superfamily
+fp-per-query-v060-sf-rule-sbatch:
+	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
+	mkdir -p $(OUTDIR)/fp_per_query_v060_sf_rule/logs
+	n=$$(wc -l < $(FP_SF_TASKS)); \
+	 HERE=$(MAKEFILE_DIR) OUT=$(OUTDIR) SUBDIR=fp_per_query_v060_sf_rule EXTRA="$(FP_EXTRA_SF)" \
+	 TASKS=$(FP_SF_TASKS) \
+	 sbatch --array=$(if $(FP_ARRAY),$(FP_ARRAY),1-$$n) --mem=48G --time=30:00 --export=ALL \
+	   --output=$(OUTDIR)/fp_per_query_v060_sf_rule/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
 
 # The draft's eight kmerseek searches merged into one list, by reported E-value and by
 # measured different-fold hits per query (bin/scope40_merge_measured.py): one job, files in

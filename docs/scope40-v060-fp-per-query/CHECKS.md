@@ -98,3 +98,20 @@ The collector got `--version {v050,v060}`, default `v050`. With v060: the table 
 | 0.1 | 29 | 1 (gbmr4.k13.c_max: 0) | 0 |
 | 1 | 29 | 1 (gbmr4.k13.c_max: 0) | 0 |
 | 10 | 29 | 0 | 1 (gbmr4.k13.c_max: ratio 0.0013) |
+
+## Part 2
+
+**2.1** `scope40_curves.py` got `--fp-rule {different-fold,different-superfamily}`, default `different-fold`. The new `is_false(rule)` marks a false hit: label 0 (different fold), or with the superfamily rule label 0 or 3 (same fold, another superfamily). `fp_per_query` sorts by a key that is 0 for a false hit and the label for a true one. Under the default rule this key equals the label, so the order is unchanged. With the superfamily rule, `sensitivity_fold` is written empty. Output file names are unchanged.
+
+Byte-identity of the default rule on real data: array job 56611229 rescored foldseek, kmerseek.dayhoff6.k6.c_max and kmerseek.massspec18.k4.exact with the new scorer at the default rule. Its 4 output files are byte-identical (`cmp`) to those in `fp_per_query/` and `fp_per_query_v060/`. PASS.
+
+**2.2** Three tests were added to `tests/test_scope40_curves.py`, with the domains D1 to D5 and the expected rows from the prompt. First, the default-rule half was run against the untouched scorer (`SF_TESTS_DEFAULT_ONLY=1`), and it passed, so those expectations are right. Then `make test PYTHON=$SCRATCH/venvs/nb275/bin/python` passed all tests, old and new. Mutation check: a copy of the scorer with the old label-only sort fails test 2 with first row `(0, 0.0, 0.1, 1.0, 0.5, None)`, so test 2 catches a wrong tie order. PASS.
+
+**2.3** `curves/tasks_fp_per_query_v060_sf_rule.tsv` has 38 lines: the 7 tool lines of `tasks_fp_per_query.tsv` unchanged (they are its lines 1-7), then the 31 lines of `tasks_fp_per_query_v060.tsv`. The target `fp-per-query-v060-sf-rule-sbatch` was added after `fp-per-query-v060-sbatch` and to `.PHONY`. Pilot: array job 56611293, tasks 1 (foldseek) and 10 (kmerseek.dayhoff6.k6.c_max), both COMPLETED. Full run: array job 56611401, 38 COMPLETED, all on the first attempt. The largest MaxRSS was 21.7 GB (task 10) and the longest time was under 1 minute. `fp_per_query_v060_sf_rule/` holds 38 `*.fp_per_query.tsv` and 30 `*.evalue_check.tsv`. PASS.
+
+**2.4** The collector got `--fp-rule`, and `different-superfamily` is allowed only with `--version v060`. It was run with `--collect --version v060 --fp-rule different-superfamily --fp .../fp_per_query_v060_sf_rule` and exited 0. The outputs have the suffix `_v060_sf_rule`, two panels, no fold column, and the axes say "Different-superfamily hits per query". The read-limits and calibration tables were rebuilt with `--suffix v060_sf_rule`.
+
+**2.5**
+- a. `tables/scope40_fp_per_query_v060_both_rules.tsv`: 38 names × 3 readings = 114 rows, no missing value.
+- b. `docs/scope40-v060-fp-per-query/compare_rules.py` joins the two E-value check tables: 30 settings, 1,950 rows. On 0 rows does the superfamily rule have fewer false hits than the default rule. PASS.
+- c. `git status --short` shows no 0.5.0 file and no Part 1 v060 file modified. Rerunning the Part 1 collection with the edited collector rewrote the same five v060 tables byte for byte. The two Part 1 SVGs differed only in their `dc:date` and in matplotlib's random element IDs; the committed copies were put back. PASS.

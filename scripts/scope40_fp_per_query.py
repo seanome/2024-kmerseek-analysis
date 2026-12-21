@@ -36,6 +36,11 @@ read, and the outputs are
   figures/scope40_reported_evalue_against_measured_kmerseek_v060.{svg,png}  (region E-value only)
 There is no merged figure and no by-score-column figure for 0.6.0: those curves were not made.
 
+--fp-rule different-superfamily (only with --version v060): the curves in --fp count a hit in
+another superfamily as false (scope40_curves.py --fp-rule). The outputs get the suffix
+_v060_sf_rule in place of _v060, have no fold level (two panels, no fold column), and the
+axes say "Different-superfamily hits per query".
+
 Without --collect the figures are redrawn from the tables.
 """
 import argparse
@@ -59,7 +64,9 @@ CHECK = TABLES / "scope40_evalue_check.tsv"
 MERGE = TABLES / "scope40_merge_measured_summary.tsv"
 # kmerseek version: the label in figure legends and the suffix of 0.6.0 tables and figures
 VERSION_LABEL = {"v050": "0.5.0", "v060": "0.6.0"}
-LEVELS = ["family", "superfamily", "fold"]
+LEVELS = ["family", "superfamily", "fold"]  # --fp-rule different-superfamily drops "fold"
+FP_LABEL = "Different-fold hits per query"  # the x axis; "Different-superfamily ..." with that rule
+OUT_SUFFIX = None  # suffix of the 0.6.0 figures: "v060", or "v060_sf_rule" with that rule
 N_QUERIES = 5713
 READ_AT = (0.1, 1.0, 10.0)
 MIN_FP = 10  # a measured count below 10 different-fold hits is too noisy to draw
@@ -115,6 +122,9 @@ def collect(fp_dir, merged_dir):
         assert d["n_queries"].unique().to_list() == [N_QUERIES], name
         curves.append(d.drop("n_queries").select(pl.lit(name).alias("name"), pl.all()))
     curves, checks = pl.concat(curves), pl.concat(checks)
+    if "fold" not in LEVELS:  # the superfamily rule writes sensitivity_fold empty: leave it out
+        assert curves["sensitivity_fold"].null_count() == curves.height
+        curves = curves.drop("sensitivity_fold")
     TABLES.mkdir(exist_ok=True)
     curves.write_csv(CURVES, separator="\t", float_precision=6)
     checks.write_csv(CHECK, separator="\t")
@@ -163,7 +173,7 @@ def draw_tools(curves, version="v050"):
     names = [n for n in curves["name"].unique(maintain_order=True) if ".by_" not in n and not n.startswith("merged_")]
     kmerseek = sorted(n for n in names if kmerseek_parts(n))
     tools = [n for n in TOOLS if n in names]
-    fig, axs = pf.figure(pf.TWO_COLUMN_MM, 68, ncols=3, sharey=False)
+    fig, axs = pf.figure(pf.TWO_COLUMN_MM, 68, ncols=len(LEVELS), sharey=False)
     for ax, lv, letter in zip(axs, LEVELS, "abc"):
         for name in kmerseek + tools:
             x, y = xy(curves.filter(pl.col("name") == name), lv)
@@ -177,7 +187,7 @@ def draw_tools(curves, version="v050"):
         ratio_axis(ax)
         ax.set_ylim(0, 1.02)
         ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0", "0.25", "0.5", "0.75", "1"])
-        ax.set_xlabel("Different-fold hits per query")
+        ax.set_xlabel(FP_LABEL)
         ax.set_title(lv.capitalize(), loc="center")
         pf.panel_label(ax, letter)
     axs[0].set_ylabel("Share of relatives found\n(mean of 5,713 queries)")
@@ -189,7 +199,7 @@ def draw_tools(curves, version="v050"):
             handles.append(Line2D([], [], color=GROUP_COLOUR[g], linewidth=0.5, alpha=0.8,
                                   label=f"kmerseek {VERSION_LABEL[version]}, alphabet with {size}"))
     fig.legend(handles=handles, loc="outside upper center", ncol=4)
-    pf.save(fig, FIGURES / f"scope40_fp_per_query_tools_and_kmerseek_{version}")
+    pf.save(fig, FIGURES / f"scope40_fp_per_query_tools_and_kmerseek_{OUT_SUFFIX or version}")
     plt.close(fig)
     return len(kmerseek), len(tools)
 
@@ -241,7 +251,7 @@ def draw_check(checks, version="v050"):
         ax.set_title(title, loc="center")
         if len(panels) > 1:
             pf.panel_label(ax, letter)
-    axs[0].set_ylabel("Different-fold hits per query\nat or below the cut-off")
+    axs[0].set_ylabel(f"{FP_LABEL}\nat or below the cut-off")
     handles = [Line2D([], [], color="black", linewidth=0.5, label="reported = measured"),
                Patch(color="#e6e6e6", label="within 2-fold")]
     present = {alphabet_size_group(kmerseek_parts(split_name(n)[0])[1]) for n in checks["name"].unique()}
@@ -250,7 +260,7 @@ def draw_check(checks, version="v050"):
             size = f"{lo} letters" if lo == hi else f"{lo} to {hi} letters"
             handles.append(Line2D([], [], color=GROUP_COLOUR[g], linewidth=0.5, label=f"one search, alphabet with {size}"))
     fig.legend(handles=handles, loc="outside upper center", ncol=legend_ncol)
-    pf.save(fig, FIGURES / f"scope40_reported_evalue_against_measured_kmerseek_{version}")
+    pf.save(fig, FIGURES / f"scope40_reported_evalue_against_measured_kmerseek_{OUT_SUFFIX or version}")
     plt.close(fig)
     return n_drawn
 
@@ -330,20 +340,30 @@ def draw_merged(curves, summary):
 
 
 def main():
-    global CURVES, AT, CHECK
+    global CURVES, AT, CHECK, LEVELS, FP_LABEL, OUT_SUFFIX
     ap = argparse.ArgumentParser()
     ap.add_argument("--collect", action="store_true")
     ap.add_argument("--fp", type=Path)
     ap.add_argument("--merged", type=Path)
     ap.add_argument("--version", choices=sorted(VERSION_LABEL), default="v050",
                     help="kmerseek version of the curves: v050 (default) or v060")
+    ap.add_argument("--fp-rule", choices=["different-fold", "different-superfamily"], default="different-fold",
+                    help="the rule the curves in --fp were made with (scope40_curves.py --fp-rule); "
+                    "different-superfamily only with --version v060")
     a = ap.parse_args()
+    if a.fp_rule == "different-superfamily" and a.version != "v060":
+        ap.error("--fp-rule different-superfamily needs --version v060")
     if a.version == "v060":
         if a.merged is not None:
             ap.error("--merged is not read with --version v060")
-        CURVES = TABLES / "scope40_fp_per_query_curves_v060.tsv"
-        AT = TABLES / "scope40_fp_per_query_at_v060.tsv"
-        CHECK = TABLES / "scope40_evalue_check_v060.tsv"
+        sfx = "v060" if a.fp_rule == "different-fold" else "v060_sf_rule"
+        CURVES = TABLES / f"scope40_fp_per_query_curves_{sfx}.tsv"
+        AT = TABLES / f"scope40_fp_per_query_at_{sfx}.tsv"
+        CHECK = TABLES / f"scope40_evalue_check_{sfx}.tsv"
+        OUT_SUFFIX = sfx
+    if a.fp_rule == "different-superfamily":
+        LEVELS = ["family", "superfamily"]
+        FP_LABEL = "Different-superfamily hits per query"
     if a.collect:
         curves, checks, summary = collect(a.fp, a.merged if a.version == "v050" else None)
     else:

@@ -46,6 +46,10 @@ only the benchmark queries): query, target, label (family, superfamily or fold).
 4. With --evalue-grid (a score that is an E-value, --lower-first): for cut-offs from 1e-12
    to 1e4, four per factor of 10, the number of different-fold hits of those queries with a
    score at or below the cut-off, per query. Equal to the cut-off if the E-value is right.
+   With --fp-rule different-superfamily, 3 and 4 count a hit in another superfamily as false
+   (Edgar's rule for a false hit, drive5.com/reseek/scop40.html): a same-fold hit in another
+   superfamily is then false, sorts first among equal scores, and sensitivity_fold is empty.
+   Curves 1 and 2 do not change.
 
 Outputs: <outdir>/<name>.per_query.parquet and <outdir>/<name>.precision_recall.tsv; with
 --fp-per-query <outdir>/<name>.fp_per_query.tsv; with --evalue-grid
@@ -183,13 +187,29 @@ def query_codes(dom, queries_file=None):
     return q["idx"]
 
 
-def fp_per_query(h, dom, higher_first, codes):
-    """Curve 3 of the top of this file, one row per kept count of different-fold hits."""
+def is_false(rule):
+    """True for a hit that counts as a false positive under --fp-rule: a different fold
+    (label 0) by default; with different-superfamily, also a same-fold hit in another
+    superfamily (label 3)."""
+    if rule == "different-fold":
+        return pl.col("label") == 0
+    if rule == "different-superfamily":
+        return pl.col("label").is_in([0, 3])
+    raise ValueError(f"unknown --fp-rule {rule!r}")
+
+
+def fp_per_query(h, dom, higher_first, codes, rule="different-fold"):
+    """Curve 3 of the top of this file, one row per kept count of false positives (rule:
+    see is_false). With different-superfamily, sensitivity_fold is written empty."""
     n_queries = len(codes)
+    false = is_false(rule)
     w = (h.filter(pl.col("q").is_in(codes.to_list()))
-         .sort(["score", "label", "q", "t"], descending=[higher_first, False, False, False])
+         # false positives first among equal scores: their sort key is 0, a true hit's is its
+         # label (1-3). Under the default rule this key equals the label itself.
+         .with_columns(pl.when(false).then(0).otherwise(pl.col("label")).cast(pl.Int8).alias("fp_first"))
+         .sort(["score", "fp_first", "q", "t"], descending=[higher_first, False, False, False])
          .select(
-             (pl.col("label") == 0).cast(pl.Int64).cum_sum().alias("n_fp"),
+             false.cast(pl.Int64).cum_sum().alias("n_fp"),
              (pl.when(pl.col("label") == 1).then(1 / pl.col("famn")).otherwise(0.0)).cum_sum().alias("tp_family"),
              (pl.when(pl.col("label") == 2).then(1 / (pl.col("sfn") - pl.col("famn"))).otherwise(0.0))
              .cum_sum().alias("tp_superfamily"),
@@ -204,19 +224,24 @@ def fp_per_query(h, dom, higher_first, codes):
             .agg(pl.col("score").last(), *[pl.col(f"tp_{lv}").last() for lv in LEVELS]))
     grid = pl.DataFrame({"n_fp": sorted(keep)}, schema={"n_fp": pl.Int64})
     # no row for n_fp = 0 when the best-scoring hit of all is a false positive
-    return (grid.join(rows, on="n_fp", how="left").sort("n_fp")
-            .with_columns(*[pl.col(f"tp_{lv}").fill_null(0.0) for lv in LEVELS])
-            .select("n_fp", (pl.col("n_fp") / n_queries).alias("fp_per_query"),
-                    pl.col("score").alias("worst_score_in_list"),
-                    *[(pl.col(f"tp_{lv}") / n_queries).alias(f"sensitivity_{lv}") for lv in LEVELS],
-                    pl.lit(n_queries).alias("n_queries")))
+    out = (grid.join(rows, on="n_fp", how="left").sort("n_fp")
+           .with_columns(*[pl.col(f"tp_{lv}").fill_null(0.0) for lv in LEVELS])
+           .select("n_fp", (pl.col("n_fp") / n_queries).alias("fp_per_query"),
+                   pl.col("score").alias("worst_score_in_list"),
+                   *[(pl.col(f"tp_{lv}") / n_queries).alias(f"sensitivity_{lv}") for lv in LEVELS],
+                   pl.lit(n_queries).alias("n_queries")))
+    if rule == "different-superfamily":
+        # a fold hit is a false positive here, so there is no fold-level sensitivity
+        out = out.with_columns(pl.lit(None, dtype=pl.Float64).alias("sensitivity_fold"))
+    return out
 
 
-def evalue_check(h, codes):
-    """Curve 4: different-fold hits per query at or below each reported E-value cut-off."""
+def evalue_check(h, codes, rule="different-fold"):
+    """Curve 4: false positives per query (rule: see is_false) at or below each reported
+    E-value cut-off."""
     n_queries = len(codes)
     hq = h.filter(pl.col("q").is_in(codes.to_list()) & pl.col("score").is_finite())
-    fp = np.sort(hq.filter(pl.col("label") == 0)["score"].to_numpy())
+    fp = np.sort(hq.filter(is_false(rule))["score"].to_numpy())
     n_fp = np.searchsorted(fp, EVALUE_GRID, side="right")
     return pl.DataFrame({"reported_evalue": EVALUE_GRID, "n_fp": n_fp,
                          "measured_fp_per_query": n_fp / n_queries,
@@ -243,6 +268,11 @@ def main():
                     "this file's first column (for --fp-per-query and --evalue-grid)")
     ap.add_argument("--only-new", action="store_true",
                     help="write only the --fp-per-query and --evalue-grid files")
+    ap.add_argument("--fp-rule", choices=["different-fold", "different-superfamily"], default="different-fold",
+                    help="which hit counts as false in the --fp-per-query and --evalue-grid files: one in "
+                    "another fold (default), or one in another superfamily (Edgar's rule, "
+                    "drive5.com/reseek/scop40.html); with different-superfamily, sensitivity_fold is "
+                    "written empty. Output file names do not change.")
     a = ap.parse_args()
     if a.evalue_grid and a.higher_first:
         ap.error("--evalue-grid needs a score that is an E-value (--lower-first)")
@@ -251,12 +281,12 @@ def main():
     a.outdir.mkdir(parents=True, exist_ok=True)
     codes = query_codes(dom, a.queries)
     if a.fp_per_query:
-        fq = fp_per_query(h, dom, a.higher_first, codes)
+        fq = fp_per_query(h, dom, a.higher_first, codes, a.fp_rule)
         fq.write_csv(a.outdir / f"{a.name}.fp_per_query.tsv", separator="\t")
-        print(f"{a.name}: {len(codes)} queries, {fq['n_fp'][-1]} different-fold hits, family "
+        print(f"{a.name}: {len(codes)} queries, {fq['n_fp'][-1]} {a.fp_rule} hits, family "
               f"sensitivity {fq['sensitivity_family'][-1]:.4f} over the whole list", file=sys.stderr)
     if a.evalue_grid:
-        evalue_check(h, codes).write_csv(a.outdir / f"{a.name}.evalue_check.tsv", separator="\t")
+        evalue_check(h, codes, a.fp_rule).write_csv(a.outdir / f"{a.name}.evalue_check.tsv", separator="\t")
     if a.only_new:
         return
     s = ranked(h, a.higher_first)
