@@ -1,264 +1,579 @@
-import csv, math, subprocess
+"""Draw Figure 1 as SVG: a, the CED-9/BCL2 extension; b, class agreement against pair identity.
+
+Run from this folder with Python 3.8 or later. `--svg-only` skips the Inkscape PDF/PNG export.
+"""
+import csv, hashlib, math, os, re, subprocess, sys
 from html import escape
-from statistics import median
-# One colour, one meaning, across all four panels (Okabe-Ito, per the seanome-style skill).
-ink='#152d40'; muted='#465d6e'; line='#d1dce2'
-hyd='#E69F00'; pol='#56B4E9'  # residue classes: hydrophobic, polar
-hpc='#CC79A7'; teal='#009E73'; red='#D55E00'  # alphabets H/P, Dayhoff6, Cys2 (Protein20 is ink)
-bh1c=ink  # UniProt BH1 motif: drawn as an outline box with no fill, so it shares no colour with a data class
-seedc='#F0E442'; seedline='#b8ab00'  # exact seed (fill) and extension (outline)
-runc='#5a5a5a'; kac='#b0b0b0'  # E-value methods: run, Karlin-Altschul; step-adjusted is white with a runc outline
-ICON={'search': 'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z', 'database': 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z'}
-s=['<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="213.195mm" viewBox="0 0 1200 1398">']
-def t(x,y,v,z=21,c=ink,b=0,a='start',mono=False):
- f='Liberation Mono' if mono else 'Liberation Sans'
- s.append(f'<text x="{x}" y="{y}" font-family="{f}" font-size="{z}" font-weight="{700 if b else 400}" fill="{c}" text-anchor="{a}">{escape(str(v))}</text>')
-def l(x,y,u,v,c=line,w=1.5,d=''):
- s.append(f'<line x1="{x}" y1="{y}" x2="{u}" y2="{v}" stroke="{c}" stroke-width="{w}" stroke-dasharray="{d or "none"}"/>')
-def r(x,y,w,h,c):
- s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}"/>')
-def box(x,y,w,h,fill,stroke,sw=2):
- s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
-def icon(name,x,y,size=20,c=ink):
- # Material Symbols Outlined (Apache 2.0), 960-unit viewBox with y from -960 to 0.
- s.append(f'<path transform="translate({x} {y}) scale({size/960}) translate(0 960)" d="{ICON[name]}" fill="{c}"/>')
-def ring(x,y,c,r=6):
- s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="white" stroke="{c}" stroke-width="2.4"/>')
-def dot(x,y,c,r=6):
- s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>')
-def title(x,y,label,txt):
- s.append(f'<g id="panel-{label}">')
- t(x,y,label,32,ink,1);t(x+38,y,txt,26,ink,1)
-def end():s.append('</g>')
-r(0,0,1200,1398,'white')
-title(18,36,'a','Kmerseek extends an exact seed in a reduced alphabet')
-q='QCPMSYGRLIGLISFGGFV';h='RDGVNWGRIVAFFEFGGVM'
-hp=['AFGILMPVWY','CDEHKNQRST']
-def enc(q):return ''.join('H' if x in hp[0] else 'P' for x in q)
-assert enc(q)==enc(h) and sum(x==y for x,y in zip(q,h))==5
-def tiles(x,y,word,w=18):
- for j,c in enumerate(word):
-  r(x+j*w,y-19,w-1,25,hyd if c=='H' else pol)
-  t(x+j*w+w/2-.5,y,c,min(19,w*1.4),ink,1,'middle',True)
-proteins=open("proteins.txt").read().splitlines()
-assert [len(p) for p in proteins]==[280,239]
+
+if not __debug__:
+    sys.exit('Run without -O: the checks in this script are asserts.')
+if set(sys.argv[1:]) - {'--svg-only'}:
+    sys.exit(f'Unknown option: {" ".join(sys.argv[1:])}. The only option is --svg-only.')
+
+# One colour, one meaning, across both panels (Okabe-Ito, per the seanome-style skill). Pink is the
+# Lehninger H/P alphabet in both: its match score in a, its lines in b.
+ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
+hyd = '#E69F00'; pol = '#56B4E9'  # residue classes: hydrophobic, polar (panel a)
+hpc = '#CC79A7'; hpc_pale = '#E8BCD6'; teal = '#009E73'; cysc = '#0072B2'; other = '#c4c4c4'
+# alphabets: H/P (Lehninger), the other H/P alphabets, Dayhoff6, Cys2, the other 13; Protein20 is ink
+bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere
+seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
+barc = '#9aa5ad'  # pairs per bin (b)
+bandc, band = '#465d6e', 0.15  # pale grey band joining the kept regions in step 3 and its key; no other area is this grey
+# Nature Biotechnology: text 5-7 pt, panel letters 8 pt bold, at most 170 mm tall. At 183 mm wide one
+# unit is 0.432 pt, so text is at most 16 units (6.9 pt) and panel letters 18.5 units (8 pt).
+TEXT, LETTER = 16, 18.5
+PDF_FONTS = {b'ArialMT', b'Arial-BoldMT', b'CourierNewPSMT', b'CourierNewPS-BoldMT'}
+SANS = 'Liberation Sans, Arial, Helvetica, sans-serif'
+MONO = 'Liberation Mono, Courier New, monospace'
+ICON = {'search': 'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z', 'database': 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z'}
+
+s = []
+
+
+def n(v):
+    """Coordinates to two decimals, so the SVG does not depend on float noise."""
+    return f'{v + 0.0:.2f}'.rstrip('0').rstrip('.')
+
+
+def t(x, y, v, z=TEXT, c=ink, b=0, a='start', mono=False):
+    assert z <= TEXT or z == LETTER, z
+    s.append(f'<text x="{n(x)}" y="{n(y)}" font-family="{MONO if mono else SANS}" font-size="{z}" '
+             f'font-weight="{700 if b else 400}" fill="{c}" text-anchor="{a}">{escape(str(v))}</text>')
+
+
+def l(x, y, u, v, c=line, w=1.5, d=''):
+    s.append(f'<line x1="{n(x)}" y1="{n(y)}" x2="{n(u)}" y2="{n(v)}" stroke="{c}" stroke-width="{w}" stroke-dasharray="{d or "none"}"/>')
+
+
+def poly(pts, c, w=3, d=''):
+    s.append(f'<polyline points="{" ".join(f"{n(x)},{n(y)}" for x, y in pts)}" fill="none" stroke="{c}" '
+             f'stroke-width="{w}" stroke-linejoin="round" stroke-dasharray="{d or "none"}"/>')
+
+
+def r(x, y, w, h, c):
+    assert w >= 0 and h >= 0
+    s.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}" fill="{c}"/>')
+
+
+def box(x, y, w, h, fill, stroke, sw=2):
+    assert w >= 0 and h >= 0
+    s.append(f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
+
+
+def icon(name, x, y, size=20, c=ink):
+    # Material Symbols Outlined (Apache 2.0), 960-unit viewBox with y from -960 to 0.
+    s.append(f'<path transform="translate({n(x)} {n(y)}) scale({size / 960}) translate(0 960)" d="{ICON[name]}" fill="{c}"/>')
+
+
+def ring(x, y, c, rad=6):
+    s.append(f'<circle cx="{n(x)}" cy="{n(y)}" r="{rad}" fill="white" stroke="{c}" stroke-width="2.4"/>')
+
+
+def dot(x, y, c, rad=6):
+    s.append(f'<circle cx="{n(x)}" cy="{n(y)}" r="{rad}" fill="{c}"/>')
+
+
+def star(x, y, c, rad=9):
+    pts = []
+    for i in range(10):
+        a = math.pi / 2 + i * math.pi / 5
+        rr = rad if i % 2 == 0 else rad * 0.42
+        pts.append(f'{n(x + rr * math.cos(a))},{n(y - rr * math.sin(a))}')
+    s.append(f'<polygon points="{" ".join(pts)}" fill="{c}" stroke="white" stroke-width="1"/>')
+
+
+def group(transform):
+    s.append(f'<g transform="{transform}">')
+
+
+def title(x, y, label, txt=''):
+    # Panel titles stay in the artwork while the figure is drafted (Olga, 2026-12-21); they will come out,
+    # and the panels move up, once she says so. The same titles are in caption.md.
+    s.append(f'<g id="panel-{label}">')
+    t(x, y, label, LETTER, ink, 1)
+    if txt:
+        t(x + 22, y, txt, TEXT, ink, 1)
+
+
+def end():
+    s.append('</g>')
+
+
+def tiles(x, y, word, w=18):
+    for j, c in enumerate(word):
+        r(x + j * w, y - 19, w - 1, 25, hyd if c == 'H' else pol)
+        t(x + j * w + w / 2 - .5, y, c, min(TEXT, w * 1.28), ink, 1, 'middle', True)
+
+
+# ---------------------------------------------------------------- Figure 1: kmerseek's steps
+# Figure 1 is this one panel (Olga, 2026-12-21); the example alphabets and κ are a supplementary figure,
+# drawn below from the same global list s and cut out of it before Figure 1 is written.
+KMERSEEK_AT = len(s)
+s.append('<g id="kmerseek-row" transform="translate(0 0)">')
+title(18, 36, 'a', 'Kmerseek extends an exact match in a biochemical alphabet')
+hp = ['AFGILMPVWY', 'CDEHKNQRST']
+
+
+def enc(q):
+    return ''.join('H' if x in hp[0] else 'P' for x in q)
+
+
+with open('proteins.txt', encoding='utf-8') as handle:
+    proteins = handle.read().splitlines()
+assert [len(p) for p in proteins] == [280, 239]
 # 1-based CED-9 coordinates, with BCL2 position = CED-9 position - 24.
-A,B=map(enc,proteins)
-def same(i):return A[i-1]==B[i-25]
-k=17; C=2; X=8
-scores={i:k for i in range(163,180)}
-assert all(map(same,scores))
-def walk(i,d):
- best=score=k; peak=i
- while score>best-X:
-  i+=d
-  assert 25<=i<=min(len(A),len(B)+24)
-  score+=1 if same(i) else -C
-  scores[i]=score
-  if score>best:peak=i;best=score
- return peak,i
-left,lo=walk(163,-1)
-right,hi=walk(179,1)
-N=right-left+1;M=sum(same(i) for i in range(left,right+1));S=M-C*(N-M)
-assert (lo,left,right,hi,N,M,S)==(156,163,188,192,26,24,20)
-assert S==scores[left]+scores[right]-k
-with open('extension.tsv','w') as out:
- print('CED9','BCL2','CED9_AA','BCL2_AA','CED9_HP','BCL2_HP','score','seed','retained','stop',sep='\t',file=out)
- for i in sorted(scores):print(i,i-24,proteins[0][i-1],proteins[1][i-25],A[i-1],B[i-25],scores[i],163<=i<=179,left<=i<=right,i in (lo,hi),sep='\t',file=out)
-for x,txt in [(18,'1   Encode each protein'),(304,'2   Extend a shared 17-mer in both directions'),(924,'3   Map the match to BH1')]:t(x,80,txt,20,ink,1)
-for i,(name,seq) in enumerate(zip(['CED-9','BCL2'],proteins)):
- y=130+i*106
- t(18,y,name,19,ink,1);t(224,y+29,'…',18)
- icon(['search','database'][i],88,y-16,20)
- t(113,y,['Query','Target, in a database'][i],16,muted)
- for j,c in enumerate(seq[:10]):t(27.5+20*j,y+29,c,21,ink,0,'middle',True)
- tiles(18,y+60,enc(seq[:10]),20)
- t(224,y+60,'…',18)
-for i,(c,word) in enumerate([('H','Hydrophobic'),('P','Polar')]):
- tiles(18,350+33*i,c,23);t(51,350+33*i,word,18)
-t(18,429,'Lehninger H/P alphabet',17,muted)
-w=13.5
-pos=lambda i:398+w*(i-lo)
-Y=lambda v:261-(v-8)*10
-t(304,116,'Score',17,ink,1)
-s.append(f'<rect x="{pos(162.5)}" y="130" width="{k*w}" height="143" fill="{seedc}" fill-opacity="0.45"/>')
-for v in [8,12,16,20]:
- l(pos(lo)-7,Y(v),pos(hi)+7,Y(v),line,1)
- t(378,Y(v)+5,v,15,muted,0,'end')
-t(pos(171),154,'Exact seed',17,ink,1,'middle')
-for side,start in [(-1,163),(1,179)]:
- a=pos(start);b=a+side*65
- l(a,111,b,111,ink,2)
- l(b,111,b-side*8,106,ink,2);l(b,111,b-side*8,116,ink,2)
-t(pos(171),116,'17 H/P matches',16,ink,1,'middle')
-for i in [lo,hi]:l(pos(i),130,pos(i),275,ink,2,'2 3')
-for i in range(lo,hi):l(pos(i),Y(scores[i]),pos(i+1),Y(scores[i+1]),hpc,3)
-for i in [left,right]:
- l(pos(i),Y(scores[i]),pos(i),276,'#b9c4cb',1.2)
- ring(pos(i),Y(scores[i]),hpc,5.8)
- t(pos(i),Y(scores[i])-12,scores[i],16,ink,1,'middle')
+A, B = map(enc, proteins)
+
+
+def same(i):
+    return A[i - 1] == B[i - 25]
+
+
+# kmerseek v0.6.0 (src/rust/search.rs): find_matched_regions merges the overlapping exact
+# 17-mer matches on one diagonal into one exact run; xdrop_walk then extends each side,
+# +1 per H/P match and -2 per mismatch, and stops once the score is more than 8 below its best.
+ksize, C, XDROP = 17, 2, 8
+seed_lo = 163
+seed_hi = seed_lo
+while same(seed_hi + 1):
+    seed_hi += 1
+assert not same(seed_lo - 1) and (seed_lo, seed_hi) == (163, 181)
+L = seed_hi - seed_lo + 1
+assert L - ksize + 1 == 3  # three shared 17-mers, as figures/fig1_values.json records
+scores = {i: L for i in range(seed_lo, seed_hi + 1)}
+
+
+def walk(i, d):
+    best = score = L
+    peak = i
+    while True:
+        i += d
+        assert 25 <= i <= min(len(A), len(B) + 24)
+        score += 1 if same(i) else -C
+        scores[i] = score
+        if score > best:
+            peak, best = i, score
+        elif best - score > XDROP:
+            return peak, i
+
+
+left, lo = walk(seed_lo, -1)
+right, hi = walk(seed_hi, 1)
+N = right - left + 1
+M = sum(same(i) for i in range(left, right + 1))
+S = M - C * (N - M)
+assert (lo, left, right, hi, N, M, S) == (155, 163, 188, 194, 26, 24, 20)
+assert S == scores[left] + scores[right] - L
+ident = sum(proteins[0][i - 1] == proteins[1][i - 25] for i in range(left, right + 1))
+assert ident == 5  # caption and results: five identical amino acids of 26
+with open('extension.tsv', 'w', encoding='utf-8', newline='\n') as out:
+    print('CED9', 'BCL2', 'CED9_AA', 'BCL2_AA', 'CED9_HP', 'BCL2_HP', 'score', 'seed', 'kept', 'stop', sep='\t', file=out)
+    for i in sorted(scores):
+        print(i, i - 24, proteins[0][i - 1], proteins[1][i - 25], A[i - 1], B[i - 25], scores[i],
+              seed_lo <= i <= seed_hi, left <= i <= right, i in (lo, hi), sep='\t', file=out)
+
+# Step headings, then the keys, before any mark they explain.
+for x, num, txt in [(18, '1', 'Convert into biochemical alphabet'), (304, '2', 'Extend the exact match in both directions'), (924, '3', 'Map overlapping features')]:
+    t(x, 80, num, TEXT, ink, 1)
+    t(x + 16, 80, txt, TEXT, ink, 1)
+tiles(18, 112, 'H', 23); t(47, 112, 'Hydrophobic', 16)
+tiles(150, 112, 'P', 23); t(179, 112, 'Polar', 16)
+t(18, 140, 'Lehninger H/P alphabet', 16, muted)
+t(18, 160, 'H AFGILMPVWY  P CDEHKNQRST', 13, muted, 0, 'start', True)  # kmerseek v0.6.0 alphabets.rs
+l(310, 101, 310, 112, ink, 2); t(320, 112, 'Class match +1', 16)
+t(448, 113, '×', 16, ink, 1, 'middle'); t(460, 112, f'mismatch −{C}', 16)
+l(574, 98, 574, 116, ink, 2, '2 3'); t(584, 112, f'X-drop stop: more than {XDROP} below best', 16)
+l(310, 132, 310, 142, hpc, 1.2); ring(310, 132, hpc, 5.8); t(322, 138, 'Best endpoint', 16)
+box(452, 128, 14, 11, seedc, seedline, 1.6); t(474, 138, f'Exact seed ({L} aa)', 16)
+box(626, 128, 14, 11, 'white', seedline, 1.6); t(648, 138, f'Extension (+{N - L} aa)', 16)
+t(806, 138, 'A', 16, faint, 0, 'middle', True); t(818, 138, 'not kept', 16)
+box(924, 101, 14, 11, 'none', bh1c, BH1W); t(946, 112, 'BH1 motif (20 aa)', 16)
+s.append(f'<polygon points="930,128 944,128 938,139 924,139" fill="{bandc}" fill-opacity="{band}"/>')  # leans like the band
+t(952, 138, 'Same columns in both', 16)
+
+D = 56  # everything below the keys
+group(f'translate(0 {D})')
+for i, (name, seq) in enumerate(zip(['CED-9', 'BCL2'], proteins)):
+    y = 130 + i * 106
+    t(18, y, name, 16, ink, 1); t(224, y + 29, '…', 16)
+    icon(['search', 'database'][i], 88, y - 16, 20)
+    t(113, y, ['Query', 'Target, in a database'][i], 16, muted)
+    for j, c in enumerate(seq[:10]):
+        t(27.5 + 20 * j, y + 29, c, 16, ink, 0, 'middle', True)
+    s.append(f'<g id="step1-{name.lower()}">')  # verify.py reads these H/P letters back
+    tiles(18, y + 60, enc(seq[:10]), 20)
+    end()
+    t(224, y + 60, '…', 16)
+
+w = 12.5
+pos = lambda i: 398 + w * (i - lo)
+Yscore = lambda v: 261 - (v - 8) * 10
+assert pos(hi) + 7 < 924  # stays left of step 3
+assert min(scores.values()) >= 8 and max(scores.values()) <= 20
+t(304, 116, 'Score', 16, ink, 1)
+s.append(f'<rect x="{n(pos(seed_lo - .5))}" y="130" width="{n(L * w)}" height="143" fill="{seedc}" fill-opacity="0.45"/>')
+for v in [8, 12, 16, 20]:
+    l(pos(lo) - 7, Yscore(v), pos(hi) + 7, Yscore(v), line, 1)
+    t(378, Yscore(v) + 5, v, 15, muted, 0, 'end')
+t(pos((seed_lo + seed_hi) / 2), 205, 'Exact seed', 16, ink, 1, 'middle')
+t(pos((seed_lo + seed_hi) / 2), 226, f'{L - ksize + 1} shared {ksize}-mers', 16, ink, 0, 'middle')
+for side, start in [(-1, seed_lo), (1, seed_hi)]:
+    a = pos(start); b = a + side * 65
+    l(a, 111, b, 111, ink, 2)
+    l(b, 111, b - side * 8, 106, ink, 2); l(b, 111, b - side * 8, 116, ink, 2)
+t(pos((seed_lo + seed_hi) / 2), 116, f'{L} H/P matches', 16, ink, 1, 'middle')
+for i in [lo, hi]:
+    l(pos(i), 130, pos(i), 275, ink, 2, '2 3')
+poly([(pos(i), Yscore(scores[i])) for i in range(lo, hi + 1)], hpc, 3)
+for i in [left, right]:
+    l(pos(i), Yscore(scores[i]), pos(i), 276, hpc, 1.2)
+    ring(pos(i), Yscore(scores[i]), hpc, 5.8)
+    t(pos(i), Yscore(scores[i]) - 12, scores[i], 16, ink, 1, 'middle')
 # UniProt BH1 annotations share columns on this ungapped alignment.
-bh1 = ((160,179),(136,155))
-assert tuple(i+24 for i in bh1[1]) == bh1[0]
-assert bh1[0][1]-bh1[0][0]+1 == 20
+bh1 = ((160, 179), (136, 155))
+assert tuple(i + 24 for i in bh1[1]) == bh1[0]
+assert bh1[0][1] - bh1[0][0] + 1 == 20
 s.append('<g id="bh1-alignment">')
-for j,(start,finish) in enumerate(bh1):
- x=pos(start+24*j-.5)
- width=(finish-start+1)*w
- box(x,[297,397][j],width,20,'none',bh1c,2)
-box(x,420,width,20,'none',bh1c,2)
-t(x+width/2,435,'BH1 motif (20 aa)',16,ink,1,'middle')
+for j, (start, finish) in enumerate(bh1):
+    x = pos(start + 24 * j - .5)
+    width = (finish - start + 1) * w
+    box(x, [297, 397][j], width, 20, 'none', bh1c, BH1W)
+t(x + width / 2, 435, f'BH1 motif ({bh1[0][1] - bh1[0][0] + 1} aa)', 16, ink, 1, 'middle')
 end()
-for i in range(lo,hi+1):
- x=pos(i);keep=left<=i<=right
- for j,seq in enumerate(proteins):
-  y=[313,413][j];z=[342,384][j]
-  aa1=seq[i-1-j*24];c=enc(aa1)
-  t(x,y,aa1,17,ink if keep or bh1[0][0]<=i<=bh1[0][1] else '#758796',0,'middle',True)
-  if keep:tiles(x-w/2+.5,z,c,w)
-  else:t(x,z,c,16,muted,0,'middle',True)
- if same(i):l(x,352,x,361,ink if keep else line,2)
- else:t(x,362,'×',17,ink if keep else muted,1,'middle')
-for y,name in [(313,'CED-9'),(342,'CED-9 H/P'),(384,'BCL2 H/P'),(413,'BCL2')]:t(294,y,name,16,ink,1)
-box(pos(left-.5),278,N*w,7,'white',seedline,1.6);r(pos(162.5),278,k*w,7,seedc)
-t(294,286,'Kept',16,ink,1)
-ring(305,458,hpc,5);t(317,464,'Best endpoint',16)
-l(452,449,452,468,ink,2,'2 3');t(464,464,'X-drop stop',16)
-t(592,464,'+1 match     −2 mismatch     X = 8',17,ink,1)
-x0=928;scale=.78
-a=x0+(left-1)*scale;b=x0+(left-25)*scale;ww=N*scale
-s.append(f'<polygon points="{a},162 {a+ww},162 {b+ww},249 {b},249" fill="{line}" fill-opacity="0.6" stroke="none"/>')
-for name,n,start,x,y,bh in [('CED-9',280,left,a,162,160),('BCL2',239,left-24,b,249,136)]:
- direction=-1 if name=='CED-9' else 1
- assert start-bh==3 and bh+19==start+k-1
- l(x0,y,x0+n*scale,y,muted,4)
- box(x,y-7,ww,14,'white',seedline,1.6);box(x,y-7,k*scale,14,seedc,seedline,1.6)
- box(x0+(bh-1)*scale,y+direction*15-5,20*scale,10,'none',bh1c,1.8)
- ty=y+direction*38+6
- t(x0,ty,name,19,ink,1)
- t(x0+72,ty,f'BH1 {bh}–{bh+19}',18,bh1c,1)
- t(x0+n*scale+6,y+6,n,16,muted)
- t(x0,y-direction*24+6,f'{start}–{start+N-1}',17,ink,1)
-for i,(fill,edge,txt) in enumerate([('none',bh1c,'BH1 motif (20 aa)'),(seedc,seedline,'Exact seed (17 aa)'),('white',seedline,'Extension (+9 aa)')]):
- box(937,314+i*26,14,11,fill,edge,1.6);t(961,326+i*26,txt,17,ink)
-t(1050,412,'24 of 26 H/P matches',19,ink,1,'middle')
-t(1050,446,'S = 24 − 2 × 2 = 20',20,ink,1,'middle')
-end();l(18,477,1182,477)
-import sys
-from pathlib import Path
-subprocess.run([sys.executable,'panel_b.py','--preview'],check=True)
-panel=Path('Figure1b-preview.svg').read_text()
-s.append('<g transform="translate(0 478)">'+panel[panel.index('<g id="panel-b"'):panel.index('</svg>')]+'</g>')
-s.append('<g transform="translate(0 390)">')
-l(18,575,1182,575)
-aa={a:int(n) for a,n,f in list(csv.reader(open('aa.tsv'),delimiter='\t'))[1:]}
-groups=[list(sorted(aa)),['C','AGPST','DENQ','HKR','ILMV','FWY'],hp,['C','ADEFGHIKLMNPQRSTVWY']]
-names=['Protein20','Dayhoff6','H/P','Cys2'];cols=[ink,teal,hpc,red]
-bits=[]
-for g in groups:
- p=[sum(aa[c] for c in a)/sum(aa.values()) for a in g]
- bits.append(-sum(v*math.log2(v) for v in p))
-title(18,616,'c','How long is a 29.2-bit k-mer?')
-t(18,650,'Independent draws from Swiss-Prot residue frequencies',19,muted)
-X=lambda k:88+k*14
-Y=lambda v:923-v*6.45
-for v in [0,10,20,30,40]:
- y=Y(v);l(88,y,536,y);t(74,y+6,v,18,muted,0,'end')
-for k in range(0,33,4):t(X(k),949,k,18,muted,0,'middle')
-t(310,986,'k-mer length (residues)',21,ink,0,'middle')
-s.append('<g transform="translate(28,796) rotate(-90)">');t(0,0,'Mean bits per k-mer',20,ink,0,'middle');end()
-target=bits[0]*7
-l(88,Y(target),536,Y(target),'#8c9ba5',1.8,'7 5')
-for i,B in enumerate(bits):
- k=round(target/B);stop=min(32,38/B);print(names[i],B,k)
- l(X(0),Y(0),X(stop),Y(stop*B),cols[i],4)
- if i<3:
-  dot(X(k),Y(B*k),cols[i],7)
-  t(X(k)-18,Y(B*k)-14,k,21,cols[i],1,'end')
-for x,y,i in [(94,693,0),(243,794,1),(383,837,2),(281,892,3)]:
- t(x,y,names[i]+('   k = 276 →' if i==3 else ''),19,cols[i],1)
+for i in range(lo, hi + 1):
+    x = pos(i); keep = left <= i <= right
+    for j, seq in enumerate(proteins):
+        y = [313, 413][j]; z = [342, 384][j]
+        aa1 = seq[i - 1 - j * 24]
+        t(x, y, aa1, 16, ink if keep else faint, 0, 'middle', True)
+        if keep:
+            tiles(x - w / 2 + .5, z, enc(aa1), w)
+        else:
+            t(x, z, enc(aa1), 16, faint, 0, 'middle', True)
+    if same(i):
+        l(x, 352, x, 361, ink if keep else faint, 2)
+    else:
+        t(x, 362, '×', 16, ink if keep else faint, 1, 'middle')
+for y, name in [(313, 'CED-9'), (342, 'CED-9 H/P'), (384, 'BCL2 H/P'), (413, 'BCL2')]:
+    t(294, y, name, 16, ink, 1)
+box(pos(left - .5), 278, N * w, 7, 'white', seedline, 1.6)
+r(pos(seed_lo - .5), 278, L * w, 7, seedc)
+t(294, 286, 'Kept', 16, ink, 1)
+
+# Step 3: whole proteins as lines, the BH1 motif as a box on the line, the kept region as a bar
+# beside it (below CED-9, above BCL2) and a pale grey band joining the two kept bars.
+x0 = 928; scale = .78
+a = x0 + (left - 1) * scale; b = x0 + (left - 25) * scale; ww = N * scale
+s.append(f'<polygon points="{n(a)},182 {n(a + ww)},182 {n(b + ww)},229 {n(b)},229" fill="{bandc}" fill-opacity="{band}" stroke="none"/>')
+for name, plen, start, x, y, bh in [('CED-9', 280, left, a, 162, 160), ('BCL2', 239, left - 24, b, 249, 136)]:
+    direction = -1 if name == 'CED-9' else 1
+    assert start - bh == 3 and bh + 19 == start + ksize - 1
+    by = y + 10 if direction < 0 else y - 20
+    l(x0, y, x0 + plen * scale, y, muted, 4)
+    box(x0 + (bh - 1) * scale, y - 7, 20 * scale, 14, 'none', bh1c, BH1W)
+    box(x, by, ww, 10, 'white', seedline, 1.6); box(x + (seed_lo - left) * scale, by, L * scale, 10, seedc, seedline, 1.6)
+    ty = y + direction * 38 + 6
+    t(x0, ty, name, 16, ink, 1)
+    t(x0 + 64, ty, f'BH1 {bh}–{bh + 19}', 16, ink, 1)
+    t(x0 + plen * scale + 6, y + 6, plen, 16, muted)
+    t(x + ww + 6, by + 10, f'{start}–{start + N - 1}', 16, ink, 1)
+t(1050, 350, f'{M} of {N} H/P matches', 16, ink, 1, 'middle')
+t(1050, 380, f'S = {M} − {C} × {N - M} = {S}', 16, ink, 1, 'middle')
+end()  # translate
+end()  # panel a
+end()  # kmerseek row
+KMERSEEK_END = len(s)
+KMERSEEK_H = 506  # the panel's height
+PB = 0  # the supplementary figure's panels a and b start at its top
+
+# ---------------------------------------------------------------- supplementary figure: alphabets and κ
+
+# ---------------------------------------------------------------- panel a (example alphabets, top left)
+# Four example alphabets: each box is one class, so one letter. Dots: bits per letter, -sum p log2 p over
+# the class frequencies, in three databases (PR 257's seqkit counts) and with every amino acid at 5%.
+with open('alphabets_v060.tsv', encoding='utf-8') as handle:
+    classes = {}
+    for r_ in csv.DictReader(handle, delimiter='\t'):
+        classes.setdefault(r_['alphabet'], []).append(r_['residues'])
+with open('bits_per_letter_wide.tsv', encoding='utf-8') as handle:
+    bits_db = {r_['kmerseek_moltype']: r_ for r_ in csv.DictReader(handle, delimiter='\t')}
+ex = [('protein20', 'Protein20', 'Amino acids', ink), ('dayhoff6', 'Dayhoff6', 'Substitution groups', teal),
+      ('hp_lehninger2', 'H/P', 'Hydrophobic or polar', hpc)]  # Cys2 left out of b (Olga, 2026-12-21)
+for a_, *_ in ex:  # every alphabet is a partition of the 20 amino acids
+    assert sorted(''.join(classes[a_])) == sorted('ACDEFGHIKLMNPQRSTVWY'), a_
+assert classes['hp_lehninger2'] == hp
+uniform = {a_: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in classes[a_]) for a_, *_ in ex}
+# v14 printed these uniform values; they follow from the class sizes alone.
+assert [f'{uniform[a_]:.3f}' for a_, *_ in ex] == ['4.322', '2.466', '1.000']
+dbs = [('UniRef50', 'UniRef50 (2026_04)'), ('Swiss-Prot', 'Swiss-Prot (2026_03)'),
+       ('Human proteome', 'Human (2026_03)'), ('Uniform', None)]
+bits_of = lambda a_, col: uniform[a_] if col is None else float(bits_db[a_][col])
+
+group(f'translate(0 {PB})')
+title(18, 36, 'a', 'Biochemical alphabets differ in the information one letter carries')
+t(18, 60, 'Each box is one class, written as one letter', 16, muted)
+RB = [94, 124, 154]  # row baselines
+for (a_, name, desc, c), y in zip(ex, RB):
+    t(18, y, name, 16, c, 1)
+    t(112, y, desc, 15, muted)
+    x = 270
+    for g in classes[a_]:
+        w = 14 if a_ == 'protein20' else 8.4 * len(g) + 8
+        if a_ == 'hp_lehninger2':
+            fill = hyd if g == hp[0] else pol
+        else:
+            fill = line
+        r(x, y - 17, w, 24, fill)
+        t(x + w / 2, y, g, 14, ink, 1, 'middle', True)
+        x += w + (1 if a_ == 'protein20' else 3)
+    assert x < 600, (a_, x)
+t(18, 202, 'Bits per letter in each database; each alphabet on its own scale', 16, muted)
+
+
+def nice_step(span):
+    """The 1, 2 or 5 times a power of ten nearest above span / 3, for 3 or 4 ticks."""
+    raw = span / 3
+    mag = 10 ** math.floor(math.log10(raw))
+    return next(m * mag for m in (1, 2, 5, 10) if m * mag >= raw)
+
+
+PT, PBOT, PW = 246, 450, 120  # subpanel plot top, bottom and width
+for k, (a_, name, desc, c) in enumerate(ex):
+    px = 60 + k * 180  # left edge of the plot; its tick labels sit in the 36 units before it
+    vals = [bits_of(a_, col) for _, col in dbs]
+    step = nice_step(max(vals) - min(vals))
+    lo, hi = math.floor(min(vals) / step) * step, math.ceil(max(vals) / step) * step
+    digits = max(0, -math.floor(math.log10(step)))
+    Y = lambda v, lo=lo, hi=hi: PBOT - (v - lo) / (hi - lo) * (PBOT - PT)
+    t(px + PW / 2, 228, name, 15, c, 1, 'middle')
+    v = lo
+    while v <= hi + step / 2:
+        l(px, Y(v), px + PW, Y(v), line, 1)
+        t(px - 5, Y(v) + 5, f'{v:.{digits}f}', 13, muted, 0, 'end')
+        v += step
+    for j, ((label, col), val) in enumerate(zip(dbs, vals)):
+        x = px + (j + 0.5) * PW / len(dbs)
+        assert PT - 0.01 <= Y(val) <= PBOT + 0.01, (a_, label, val)
+        dot(x, Y(val), c, 5)
+        group(f'translate({n(x + 4)} {PBOT + 10}) rotate(-60)')
+        t(0, 0, label.replace(' proteome', ''), 13, ink, 0, 'end')
+        end()
+    assert px + PW < 588, px
+end()  # panel a
+end()  # translate
+CX = 600  # panel c sits right of panel b, below panel a
+
+# ---------------------------------------------------------------- panel b (kappa against identity, top right)
+with open('sf1_pfam_class_agreement_by_identity.csv', encoding='utf-8') as handle:
+    rows = list(csv.DictReader(handle))
+bins = [b for b in dict.fromkeys(r_['identity_bin'] for r_ in rows) if b != 'all']
+assert len(bins) == 10
+alph = list(dict.fromkeys(r_['alphabet'] for r_ in rows))
+assert len(alph) == 24
+hp_alph = [x for x in alph if x.startswith('hp_')]
+assert len(hp_alph) == 8 and 'hp_lehninger2' in hp_alph
+main = [('protein20', ink), ('hp_lehninger2', hpc), ('dayhoff6', teal)]  # Cys2 is a grey line (Olga, 2026-12-21)
+# Drawing order: Protein20 last, because Cys2's line lies within 4 units of it and the title compares
+# H/P with Protein20. GBMR4 goes above the pale H/P lines: it agrees more than Lehninger H/P in
+# every bin, and the caption says so.
+on_top_last = main[::-1]
+rest = [x for x in alph if x not in hp_alph and x not in dict(main)]
+assert len(rest) == 14
+val = {(r_['alphabet'], r_['identity_bin']): r_ for r_ in rows}
+counts = [int(val['protein20', bn]['n_pairs']) for bn in bins]
+assert sum(counts) == 148482 == int(val['protein20', 'all']['n_pairs'])
+assert all(int(val[x, bn]['n_pairs']) == c for x in alph for bn, c in zip(bins, counts))
+ident = [float(val['protein20', bn]['mean_identity']) * 100 for bn in bins]
+with open('sf1_ced9_bcl2_pfam_pair.csv', encoding='utf-8') as handle:
+    pair = {r_['alphabet']: r_ for r_ in csv.DictReader(handle)}
+assert set(pair) == set(alph) and all(p['n_cols'] == '99' for p in pair.values())
+pid = float(pair['protein20']['seqid_ali']) * 100
+assert round(pid * 99 / 100) == 21
+
+with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
+    # One row per line point in panel c. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
+    # for Cys2); observed and chance agreement are drawn, for the four main alphabets, in the supplementary figure.
+    print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
+          'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
+    for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
+        drawn = 'kappa; observed and chance in Supplementary Fig. same-class' if x in dict(main) else 'kappa'
+        for bn in bins:
+            v = val[x, bn]
+            print(x, bn, v['mean_identity'], v['n_pairs'], v['n_kappa_defined'], v['n_kappa_zero'], v['kappa'],
+                  v['observed_agreement'], v['chance_agreement'], drawn, sep='\t', file=out)
+    for x, _ in main:  # the stars: one pair, 99 aligned positions
+        p = pair[x]
+        print(x, 'CED-9 vs BCL2', p['seqid_ali'], 1, 1, int(float(p['kappa']) == 0), p['kappa'],
+              p['observed_agreement'], p['chance_agreement'], 'star', sep='\t', file=out)
+
+group(f'translate({CX} {PB})')
+title(0, 36, 'b', 'H/P classes agree beyond chance more than amino acids do')
+t(0, 60, 'Pfam-A 38.2 seed alignments (hand-curated family alignments):', 15, muted)
+t(0, 80, f'{sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 15, muted)
+
+
+def key(x, y, c, label, marker=True, dash='', w=2.4):
+    l(x, y - 5, x + 28, y - 5, c, w, dash)
+    if marker:
+        dot(x + 14, y - 5, c, 4)
+    t(x + 36, y, label, 15)
+
+
+key(0, 106, ink, 'Protein20 (amino acids)')
+key(276, 106, hpc, 'H/P (hydrophobic or polar)')
+key(0, 130, teal, 'Dayhoff6 (6 substitution groups)')
+key(276, 130, other, '14 other alphabets', False, w=1.6)
+key(0, 154, hpc_pale, '7 other H/P alphabets (2 keep C apart)', False, w=1.6)
+for k, (_, c) in enumerate(main):  # the same filled stars as in the plot, one per highlighted alphabet
+    star(6 + 13 * k, 173, c, 7)
+t(50, 178, 'CED-9 vs BCL2, Bcl-2 domain (99 positions)', 15)
+t(0, 202, 'κ (Cohen’s kappa): 0 = agreement expected by chance;', 15, muted)
+t(0, 220, '1 = every aligned position in the same class', 15, muted)
+
+top, bot, btop, bbot = 244, 470, 500, 560
+X0, XS = 70, 4.6  # x of 0% identity, units per percentage point
+
+
+def pointer(x, y, up):
+    # Label above the H/P star, `up` units higher, with a plain line down to it.
+    t(x, y - up, 'CED-9 vs BCL2', 15, ink, 0, 'middle')
+    l(x, y - up + 6, x, y - 13, ink, 1.2)
+
+
+Yk = lambda v: bot - (v + 0.06) / 1.06 * (bot - top)
+Yb = lambda c: bbot - c / 40000 * (bbot - btop)
+X = lambda p: X0 + p * XS
+for v in [0, .2, .4, .6, .8, 1]:
+    l(X(0), Yk(v), X(100), Yk(v), line, 1)
+    t(X(0) - 10, Yk(v) + 5, f'{v:.1f}', 15, muted, 0, 'end')
+group(f'translate({X0 - 56},{(top + bot) / 2}) rotate(-90)'); t(0, 0, 'κ, mean over pairs', 15, ink, 0, 'middle'); end()
+l(X(0), Yb(0), X(100), Yb(0), line, 1)
+for c in [0, 20000, 40000]:
+    l(X(0) - 5, Yb(c), X(0), Yb(c), muted, 1)
+    t(X(0) - 10, Yb(c) + 5, f'{c // 1000}k' if c else 0, 15, muted, 0, 'end')
+group(f'translate({X0 - 56},{(btop + bbot) / 2}) rotate(-90)'); t(0, 0, 'Pairs', 15, ink, 0, 'middle'); end()
+for p, c in zip(ident, counts):
+    r(X(p) - 11, Yb(c), 22, bbot - Yb(c), barc)
+    t(X(p), Yb(c) - 5, f'{c:,}', 13, ink, 0, 'middle')
+for p in range(0, 101, 20):
+    t(X(p), bbot + 19, p, 15, muted, 0, 'middle')
+t(X(50), bbot + 38, 'Sequence identity of the pair (%)', 15, ink, 0, 'middle')
+for x in rest:
+    if x != 'gbmr4':
+        poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
+for x in hp_alph:
+    if x != 'hp_lehninger2':
+        poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], hpc_pale, 1.6)
+poly([(X(p), Yk(float(val['gbmr4', bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
+for x, c in on_top_last:
+    pts = [(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)]
+    poly(pts, c, 2.4)
+    for px_, py_ in pts:
+        dot(px_, py_, c, 4)
+for x, c in on_top_last:
+    star(X(pid), Yk(float(pair[x]['kappa'])), c)
+pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 60)
+end()  # panel b
+end()  # translate
+AH = bbot + 46  # height of the supplementary alphabets figure
+l(588, 14, 588, AH - 10, line, 1)  # between its panels a and b
+kmerseek_part = s[KMERSEEK_AT:KMERSEEK_END]
+alphabet_part = s[:KMERSEEK_AT] + s[KMERSEEK_END:]
+
+
+def svg_doc(parts, height):
+    assert height * 183 / 1200 <= 170, height  # Nature Biotechnology: at most 170 mm tall
+    head_ = f'<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="{n(height * 183 / 1200)}mm" viewBox="0 0 1200 {height}">'
+    return '\n'.join([head_, f'<rect x="0" y="0" width="1200" height="{height}" fill="white"/>'] + parts + ['</svg>']) + '\n'
+
+
+def write(prefix, svg_text):
+    """Write the SVG, its Illustrator copy and (without --svg-only) the PDF, preview and their hashes."""
+    with open(prefix + '.svg', 'w', encoding='utf-8', newline='\n') as out:
+        out.write(svg_text)
+    # Copy for Adobe Illustrator, which reads only the first font name: Arial and Courier New,
+    # which have the same letter widths as Liberation Sans and Mono, so nothing moves.
+    ill = svg_text.replace(SANS, 'Arial').replace(MONO, 'Courier New')
+    with open(prefix + '-illustrator.svg', 'w', encoding='utf-8', newline='\n') as out:
+        out.write(ill)
+    if '--svg-only' in sys.argv:
+        return
+    # Export from the Illustrator copy: Inkscape embeds the first installed font in a list, so the main
+    # SVG would give a Liberation PDF wherever Liberation is installed. A fixed creation date keeps the
+    # date out of the PDF; Inkscape 1.4.4 still changes a few compressed bytes between exports, so the
+    # hash below is of this export, written together with it.
+    env = dict(os.environ, SOURCE_DATE_EPOCH='0')
+    for opt in [['--export-filename=' + prefix + '.pdf'], ['--export-filename=' + prefix + '-preview.png', '--export-width=2400']]:
+        subprocess.run(['inkscape', prefix + '-illustrator.svg'] + opt, check=True, env=env)
+    # The repository's pre-commit hook stores PNGs with 256 colours; do it here so the hash below
+    # is the hash of the committed file.
+    subprocess.run([sys.executable, '../../scripts/shrink_png.py', prefix + '-preview.png'], check=True)
+    with open(prefix + '.pdf', 'rb') as handle:
+        fonts = set(re.findall(rb'/BaseFont /[A-Z]{6}\+([\w-]+)', handle.read()))
+    # Inkscape silently uses another font where Arial or Courier New is not installed.
+    # Only Arial and Courier New; a figure with no sequence letters has no Courier New.
+    assert b'ArialMT' in fonts and fonts <= PDF_FONTS, f'PDF fonts are {sorted(fonts)}: install Arial and Courier New and export again'
+    # verify.py checks the three hashes, so a PDF or preview from an older drawing fails it.
+    with open(prefix + '-exports.txt', 'w', encoding='utf-8', newline='\n') as out:
+        print(hashlib.sha256(ill.encode('utf-8')).hexdigest(), prefix + '-illustrator.svg', file=out)
+        for name in [prefix + '.pdf', prefix + '-preview.png']:
+            with open(name, 'rb') as handle:
+                print(hashlib.sha256(handle.read()).hexdigest(), name, file=out)
+
+
+write('Figure1-v15', svg_doc(kmerseek_part, KMERSEEK_H))
+write('SuppFig-alphabets', svg_doc(alphabet_part, AH))
+
+# ------------------------------------------- supplementary figure: same-class share, and what κ measures
+# Olga, 2026-12-21: the observed and chance shares move out of Figure 1c into the supplement, with one
+# worked example: the gap between observed and chance, divided by (100 - chance), is κ.
+s = []
+SW_ = 584  # 89 mm, one column, at the same units per point as Figure 1
+t(18, 30, f'Pfam-A 38.2 seed alignments: {sum(counts):,} pairs, 10-point identity bins', 15, muted)
+for k, (x, c) in enumerate(main):
+    lab = {'protein20': 'Protein20', 'hp_lehninger2': 'H/P', 'dayhoff6': 'Dayhoff6'}[x]
+    xx = 18 + k * 150
+    l(xx, 52, xx + 28, 52, c, 2.4); dot(xx + 14, 52, c, 4); t(xx + 34, 57, lab, 15)
+l(18, 76, 46, 76, muted, 2.4); t(52, 81, 'observed', 15)
+l(150, 76, 178, 76, muted, 2.2, '7 5'); t(184, 81, 'expected by chance', 15)
+star(340, 76, muted, 7); t(352, 81, 'CED-9 vs BCL2', 15)
+STOP, SBOT, SX0, SXS = 110, 380, 70, 4.9
+Ys_ = lambda v: SBOT - v / 100 * (SBOT - STOP)
+Xs_ = lambda p: SX0 + p * SXS
+for v in [0, 20, 40, 60, 80, 100]:
+    l(Xs_(0), Ys_(v), Xs_(100), Ys_(v), line, 1)
+    t(Xs_(0) - 10, Ys_(v) + 5, v, 15, muted, 0, 'end')
+group(f'translate({SX0 - 52},{(STOP + SBOT) / 2}) rotate(-90)'); t(0, 0, 'Same class (% of aligned positions)', 15, ink, 0, 'middle'); end()
+for p in range(0, 101, 20):
+    t(Xs_(p), SBOT + 20, p, 15, muted, 0, 'middle')
+t(Xs_(50), SBOT + 40, 'Sequence identity of the pair (%)', 15, ink, 0, 'middle')
+for x, c in on_top_last:
+    poly([(Xs_(p), Ys_(float(val[x, bn]['chance_agreement']) * 100)) for p, bn in zip(ident, bins)], c, 2.2, '7 5')
+for x, c in on_top_last:
+    pts = [(Xs_(p), Ys_(float(val[x, bn]['observed_agreement']) * 100)) for p, bn in zip(ident, bins)]
+    poly(pts, c, 2.4)
+    for px_, py_ in pts:
+        dot(px_, py_, c, 4)
+for x, c in on_top_last:
+    star(Xs_(pid), Ys_(float(pair[x]['observed_agreement']) * 100), c)
+# The worked example: H/P in the 20-30% bin, a measuring bracket from the chance line to the observed point.
+EXB = '(0.2, 0.3]'
+ex_v = val['hp_lehninger2', EXB]
+obs, chance, kap = (float(ex_v[c_]) for c_ in ('observed_agreement', 'chance_agreement', 'kappa'))
+bx = Xs_(ident[bins.index(EXB)]) + 12
+y_o, y_c = Ys_(obs * 100), Ys_(chance * 100)
+s.append(f'<g id="kappa-bracket">')
+l(bx, y_o, bx, y_c, ink, 1.6)
+l(bx - 6, y_o, bx + 6, y_o, ink, 1.6)
+l(bx - 6, y_c, bx + 6, y_c, ink, 1.6)
+t(bx - 10, (y_o + y_c) / 2 + 5, f'{100 * (obs - chance):.1f}', 15, ink, 1, 'end')
 end()
-l(587,600,587,992)
-from pathlib import Path
-import sys
-fresh='--v060' in sys.argv
-prefix='Figure1-v060' if fresh else 'Figure1-v14'
-ticks=[.01,.1,1,10,100]
-methods=['region_run_evalue','region_ka_evalue']
-if fresh:
- data=[]
- for slug in Path('tasks.txt').read_text().splitlines():
-  for method in methods:
-   name=f'kmerseek.{slug}.by_{method}'
-   for row in csv.DictReader(open(f'curves/{name}.evalue_check.tsv'),delimiter='\t'):
-    assert int(row['n_queries'])==5713
-    data.append(dict(row,name=name))
-else:
- data=list(csv.DictReader(open('check.tsv'),delimiter='\t'))
-D={}
-for row in data:
- name,_,method=row['name'].partition('.by_')
- e=float(row['reported_evalue'])
- if method in methods and int(row['n_hits_with_score']) and e in ticks:
-  assert abs(int(row['n_fp'])/5713-float(row['measured_fp_per_query']))<1e-8
-  D[name,method,e]=int(row['n_fp'])/5713/e
-settings=sorted({n for n,m,e in D if all((n,v,x) in D for v in methods for x in ticks)})
-assert settings
-if not fresh:assert len(settings)==22
-with open(prefix+'-values.tsv','w') as out:
- print('setting','cutoff','run_ratio','ka_ratio',sep='\t',file=out)
- for name in settings:
-  for e in ticks:print(name,e,*[D[name,m,e] for m in methods],sep='\t',file=out)
-title(610,616,'d','E-value calibration')
-def mark(x,y,i):
- if i==0:dot(x,y,runc,5.6)
- elif i==3:r(x-5,y-5,10,10,runc)
- elif i==1:r(x-5,y-5,10,10,kac)
- else:box(x-5,y-5,10,10,'white',runc,1.6)
-def legend(x,y,i,label):
- mark(x,y-6,i);t(x+11,y,label,17)
-version='0.6.0-rc1' if fresh else '0.5.0'
-center=930 if fresh else 798
-t(center,656,'SCOPe40  ·  v'+version,20,ink,1,'middle')
-t(center,683,f'{len(settings)} settings, 5,713 queries',18,muted,0,'middle')
-legend(center-111,717,0,'Run');legend(center-40,717,1,'Karlin–Altschul')
-if not fresh:
- t(1065,656,'Shuffled decoys  ·  v0.6',20,ink,1,'middle')
- t(1065,683,'25 queries, E ≤ 10',18,muted,0,'middle')
- legend(958,717,3,'Run');legend(1021,717,2,'Step-adjusted')
- l(938,636,938,992)
-Y=lambda v:912-v*153
-for v in [0,.25,.5,.75,1]:
- y=Y(v);t(666,y+6,f'{v:g}',17,muted,0,'end')
- for a,b in ([(678,1170)] if fresh else [(678,921),(952,1182)]):
-  l(a,y,b,y,'#8c9ba5' if v==1 else line,1.6,'6 4' if v==1 else '')
-s.append('<g transform="translate(613,834) rotate(-90)">');t(0,0,'Observed / expected',19,ink,0,'middle');end()
-for i,m in enumerate(methods):
- pts=[]
- for j,e in enumerate(ticks):
-  x=center+(j-2)*(108 if fresh else 52)
-  vals=[D[n,m,e] for n in settings]
-  y=Y(median(vals))
-  assert y>=730,'Expand calibration axis'
-  if not i:t(x,939,f'{e:g}',17,muted,0,'middle')
-  if pts:l(*pts[-1],x,y,[runc,kac][i],2.6)
-  pts.append((x,y))
-  if e==1:print(m,median(vals),sum(.5<=v<=2 for v in vals))
- for x,y in pts:mark(x,y,i)
-t(center,977,'E-value cutoff',20,ink,0,'middle')
-if not fresh:
- for j,a in enumerate(csv.DictReader(open('decoys.tsv'),delimiter='\t')):
-  x=986+j*78
-  for i,m in enumerate(['run','step']):
-   n=int(a[m]);y=Y(n/240);xx=x+(-12 if not i else 12)
-   (r(xx-10,y,20,912-y,runc) if not i else box(xx-9,y+1,18,910-y,'white',runc,2))
-  t(x,939,a['alphabet'],16,ink,0,'middle');t(x,966,'k = '+a['k'],17,muted,0,'middle')
-end()
-end()
-open(prefix+'.svg','w').write('\n'.join(s+['</svg>']))
-# Copy for Adobe Illustrator: same artwork with the fonts installed on macOS.
-# Liberation Sans/Mono have the same letter widths as Arial/Courier New, so nothing moves.
-open(prefix+'-illustrator.svg','w').write('\n'.join(s+['</svg>']).replace('Liberation Sans','Arial').replace('Liberation Mono','Courier New'))
-if '--svg-only' not in sys.argv:
- for opt in [['--export-filename='+prefix+'.pdf'],['--export-filename='+prefix+'.png','--export-width=4320']]:
-  subprocess.run(['inkscape',prefix+'.svg']+opt,check=True)
+gap = 100 * (obs - chance)
+assert abs(gap / (100 - 100 * chance) - kap) < 0.002, (gap, chance, kap)  # the bracket arithmetic is κ
+t(18, SBOT + 74, f'Bracket: H/P at 20–30% identity. Observed {100 * obs:.1f}%, chance {100 * chance:.1f}%,', 15)
+t(18, SBOT + 94, f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.2f}', 15)
+t(18, SBOT + 114, f'(mean κ over the {int(ex_v["n_pairs"]):,} pairs: {kap:.3f}).', 15, muted)
+SH = SBOT + 126
+head = f'<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="{n(SH * 89 / SW_)}mm" viewBox="0 0 {SW_} {SH}">'
+write('SuppFig-same-class', '\n'.join([head, f'<rect x="0" y="0" width="{SW_}" height="{SH}" fill="white"/>'] + s + ['</svg>']) + '\n')
