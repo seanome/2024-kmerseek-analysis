@@ -37,6 +37,7 @@ SETTINGS = ["hp_lehninger2.k15.c2", "gbmr4.k13.c_max", "protein20.k4.c_max", "da
 TITLES = {"hp_lehninger2.k15.c2": "hp_lehninger2, k = 15", "gbmr4.k13.c_max": "gbmr4, k = 13",
           "protein20.k4.c_max": "protein20, k = 4", "dayhoff6.k6.c_max": "dayhoff6, k = 6"}
 RULES = ["pair", "region", "region-scaled", "region-length-scaled"]
+ONE_HIT_GREY = "#7F7F7F"  # the 1-chance-hit-per-query line in row b
 RULE_COLOUR = {"pair": "#000000", "region": "#56B4E9", "region-scaled": "#0072B2",
                "region-length-scaled": "#D55E00"}
 SEG_COLOUR = {"0": "#D9D9D9", "(0,0.5)": "#E6C27A", ">=0.5": "#8C6D1F"}
@@ -114,7 +115,7 @@ def main():
                 v = r[f"false_seg_{lab}_per_query"][0]
                 ax.bar(i, v, bottom=bottom, color=SEG_COLOUR[lab], width=0.7, edgecolor=RULE_COLOUR[rule], linewidth=0.8)
                 bottom += v
-        ax.axhline(1.0, color="#000000", ls="--", lw=0.6)
+        ax.axhline(1.0, color=ONE_HIT_GREY, ls="--", lw=0.6)  # grey: black is the pair rule
         ax.set_xticks(range(len(RULES)), [RULE_SHORT[r] for r in RULES], rotation=30, ha="right", fontsize=5)
         if j == 0:
             ax.set_ylabel("Chance hits per shuffled\nquery at E ≤ 1")
@@ -216,8 +217,10 @@ def main():
     ax.set_title("Step-adjusted E-value cut-off\nset on shuffled queries", fontsize=6)
 
     rule_h = [mlines.Line2D([], [], color=RULE_COLOUR[r], label=f"Pr(same) rule: {r}") for r in RULES]
-    e1 = [mlines.Line2D([], [], color="#000000", marker="o", ls="none", ms=3, label="a: nominal E = 1")]
-    seg_h = [mpatches.Patch(facecolor=SEG_COLOUR[k], edgecolor="#555555", label=f"b: {SEG_LABEL[k]}") for k in SEG_COLOUR]
+    e1 = [mlines.Line2D([], [], color="#888888", marker="o", ls="none", ms=3,
+                        label="a: nominal E = 1 (dot in the rule's colour)")]
+    seg_h = [mlines.Line2D([], [], color=ONE_HIT_GREY, ls="--", lw=0.6, label="b: 1 chance hit per query")]
+    seg_h += [mpatches.Patch(facecolor=SEG_COLOUR[k], edgecolor="#555555", label=f"b: {SEG_LABEL[k]}") for k in SEG_COLOUR]
     c_h = [mlines.Line2D([], [], ls="none", label="c: region-scaled and region-length-scaled only"),
            mlines.Line2D([], [], color="#555555", marker="o", ms=3, label="c: SEG masks part of the region"),
            mlines.Line2D([], [], color="#555555", marker="o", ms=3, mfc="white", label="c: SEG masks none of it (bins of ≥ 1,000 regions)")]

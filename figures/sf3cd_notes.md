@@ -2,7 +2,8 @@
 
 Figure: `figures/sf3cd_seed_lengths_runs.{pdf,png,svg}`. Script: `scripts/plot_sf3cd.py`.
 Every drawn value is in `figures/sf3cd_seed_lengths_runs_values.tsv`, read from
-`tables/suppfig1_24_values.csv` (commit 3f400df). Nothing was recomputed.
+`tables/suppfig1_24_values.csv` as merged in PR 269 (PR 248's final table, in which all 24
+alphabets have a predicted diamond). Nothing was recomputed.
 
 ## k*
 
@@ -20,7 +21,7 @@ Every drawn value is in `figures/sf3cd_seed_lengths_runs_values.tsv`, read from
 
 | Mark | Panel | Meaning |
 |---|---|---|
-| light grey square | c | one k-size to test, from k_min to k_max |
+| light grey square | c | one k-size to test, from k_min (the lower of the two diamonds) to k_max |
 | number in "# k-sizes" | c | count of the grey squares in that row |
 | purple filled diamond | c | k at which a seed is shared by about 100 proteins, measured in the human proteome |
 | dark grey open diamond | c | the same k, predicted from Swiss-Prot chance-match bits |

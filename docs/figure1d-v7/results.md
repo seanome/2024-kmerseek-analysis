@@ -1,5 +1,8 @@
 # Figure 1d: how often kmerseek's E-values come true on shuffled queries (v7, kmerseek 0.6.0)
 
+"Figure 1d" is this work's name from the Figure 1 v14 layout. Figure 1 v15 has no calibration panel, and
+where this panel goes in the paper is not decided yet (noted in the code review of PR 269, 2026-12-21).
+
 Panel: `analysis/figure1d-v7/figure/figure1d_calibration.{svg,pdf,png}` (89 × 62 mm).
 Supplement: `analysis/figure1d-v7/figure/figure1d_supplement_per_setting.{svg,pdf,png}`
 (183 × 120 mm). Tables: `analysis/figure1d-v7/results/tables/`. The plan, fixed before any

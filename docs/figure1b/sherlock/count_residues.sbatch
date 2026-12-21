@@ -89,7 +89,11 @@ printf 'duplicate_ids\t%s\n' "$dups" >> "$TMP/checks.tsv"
 command rm -f "$TMP/ids.txt"
 
 seqkit stats -j "$THREADS" -a -T -t protein "$FASTA" > "$TMP/seqkit_stats.tsv"
-wait "$pid_gz" "$pid_sha" "$pid_other"
+# One wait per job: `wait a b c` returns only the last job's status.
+wait "$pid_gz"
+wait "$pid_sha" || { echo "sha256sum failed" >&2; exit 3; }
+wait "$pid_other" || { echo "non-letter symbol count failed" >&2; exit 3; }
+[ -s "$TMP/input_sha256.txt" ] || { echo "empty sha256" >&2; exit 3; }
 grep -qx ok "$TMP/gzip_test.txt" || { echo "gzip test failed" >&2; exit 3; }
 
 # Second count of a deterministic subset, by a different route.

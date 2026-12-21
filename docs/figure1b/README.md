@@ -106,10 +106,13 @@ Counting from scratch, on Sherlock (`docs/figure1b/sherlock/`):
 
     sbatch setup_env.sbatch                       # seqkit, pigz, datamash in $GROUP_HOME
     sbatch download_uniref.sbatch uniref50        # and uniref90, uniref100
-    sbatch count_residues.sbatch UniRef50 $GROUP_SCRATCH/uniprot/2026_04/uniref/uniref50/uniref50.fasta.gz '^UniRef50_' $GROUP_SCRATCH/uniprot/fig1b-counts
+    sbatch count_residues.sbatch UniRef50 $SCRATCH/uniprot/2026_04/uniref/uniref50/uniref50.fasta.gz '^UniRef50_' $SCRATCH/uniprot/fig1b-counts
     sbatch run_count_tests.sbatch <repo copy>     # the seqkit tests
 
-then copy `$GROUP_SCRATCH/uniprot/fig1b-counts/<database>/` into `counts/`.
+then copy `$SCRATCH/uniprot/fig1b-counts/<database>/` into `counts/`.
+
+The 2026-12-19 downloads and counts were written to `$GROUP_SCRATCH/uniprot/` (see
+`provenance.md`); the scripts now write to your own `$SCRATCH`, so the group's space is not used.
 
 ## Putting panel b into Figure 1
 

@@ -48,8 +48,13 @@ FIGURES = ROOT / "figures"
 TABLES = ROOT / "tables"
 
 
-def round_half_up(x: float) -> int:
-    return math.floor(x + 0.5)
+def first_whole_k(x: float) -> int:
+    """The smallest whole k with k * bits >= the reference: the first k that reaches the line.
+
+    Rounded to 9 decimals first so that protein20's 7.000000000000001 stays 7. Supplementary
+    Fig. S1h and Figure 1c use the same rule (HP 30, not the nearest 29, which falls short).
+    """
+    return math.ceil(round(x, 9))
 
 
 def compute(bits) -> tuple[float, list[dict]]:
@@ -59,10 +64,10 @@ def compute(bits) -> tuple[float, list[dict]]:
     for mol, name, colour, decimals in ALPHABETS:
         b = bits[DATABASE, mol]
         k_equal = reference / b
-        k = round_half_up(k_equal)
+        k = first_whole_k(k_equal)
         printed_bits = f"{b:.{decimals}f}"
         division = printed_reference / float(printed_bits)
-        if round_half_up(division) != k:
+        if first_whole_k(round(division, 2)) != k:  # printed values carry 2-4 decimals
             raise ValueError(f"{mol}: {printed_reference} / {printed_bits} = {division}, not {k}")
         rows.append({"alphabet": mol, "name": name, "colour": colour, "bits": b,
                      "k_equal": k_equal, "k": k, "printed_bits": printed_bits,
@@ -103,9 +108,9 @@ def draw(reference: float, rows: list[dict]) -> None:
     fig.text(*mm(x2 + 6.5, top - step), "7 protein20 letters", va="center", fontsize=6)
     fig.add_artist(Line2D([(x2 + 2.5) / WIDTH_MM], [(top - 2 * step) / HEIGHT_MM],
                           marker="o", ms=3.5, color="#4d4d4d", lw=0))
-    fig.text(*mm(x2 + 6.5, top - 2 * step), "line meets 7 letters;", va="center",
+    fig.text(*mm(x2 + 6.5, top - 2 * step), "first whole k that reaches", va="center",
              fontsize=6)
-    fig.text(*mm(x2 + 6.5, top - 3 * step), "number = k (residues)", va="center",
+    fig.text(*mm(x2 + 6.5, top - 3 * step), "7 letters; number = that k", va="center",
              fontsize=6)
     fig.text(*mm(x2, top - 4 * step), "HP = hp_lehninger2", va="center", fontsize=6)
 
@@ -151,7 +156,7 @@ def write_table(reference: float, rows: list[dict], release: str) -> None:
     printed_reference = f"{reference:.{REFERENCE_DECIMALS}f}"
     with (TABLES / "sf3b_kmer_length.tsv").open("w") as out:
         out.write("alphabet\tdisplay_name\tdatabase\trelease\tbits_per_letter\treference_bits\t"
-                  "k_equal\tk_rounded\tprinted_bits\tprinted_reference\t"
+                  "k_equal\tk_first\tprinted_bits\tprinted_reference\t"
                   "printed_reference_over_printed_bits\tsource\n")
         for r in rows:
             out.write("\t".join([

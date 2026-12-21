@@ -187,9 +187,10 @@ def draw(folder: Path = HERE) -> list[list[str]]:
 
     # "standard" keeps the page at exactly 183 x 72 mm; the style's default ("tight")
     # would crop or grow it to the drawn content.
-    with plt.rc_context({"savefig.bbox": "standard"}):
-        fig.savefig(folder / f"{STEM}.svg")
-        fig.savefig(folder / f"{STEM}.pdf")
+    # A fixed hash salt and no dates make the SVG and PDF the same bytes on every build.
+    with plt.rc_context({"savefig.bbox": "standard", "svg.hashsalt": "figure1b"}):
+        fig.savefig(folder / f"{STEM}.svg", metadata={"Date": None})
+        fig.savefig(folder / f"{STEM}.pdf", metadata={"CreationDate": None, "ModDate": None})
         fig.savefig(folder / f"{STEM}.png", dpi=600)
     pf.to_256_colours(folder / f"{STEM}.png")
     plt.close(fig)

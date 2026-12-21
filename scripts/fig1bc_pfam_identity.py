@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figure 1b-c: class agreement in Pfam seed pairs against the pair's sequence identity.
+"""Class agreement (drawn as Figure 1b-c before Figure 1 v15) in Pfam seed pairs against the pair's sequence identity.
 
 b: mean Cohen's kappa over pairs, one line per alphabet.
 c: percent of aligned positions in the same class, observed and expected by chance,

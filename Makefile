@@ -20,7 +20,7 @@ help:
 	@echo "  leaderboard-alphabets  Write results/leaderboard/alphabets/ (the alphabet page's"
 	@echo "                         tables) from notebooks 230 and 291 and PR 116's CSV"
 	@echo ""
-	@echo "Figure 1b:"
+	@echo "Bits per letter (docs/figure1b):"
 	@echo "  figure1b   Tables and panel b (bits per letter) from the seqkit counts in"
 	@echo "             docs/figure1b/counts/, then its tests; see docs/figure1b/README.md"
 	@echo ""
@@ -88,7 +88,7 @@ leaderboard-tables:
 leaderboard-alphabets:
 	$(LEADERBOARD_PYTHON) scripts/build_leaderboard_alphabets.py --outdir results/leaderboard/alphabets
 
-## Figure 1b: bits per letter of four kmerseek alphabets in UniRef100/90/50, Swiss-Prot and
+## Bits per letter (docs/figure1b, drawn as Figure 1b before Figure 1 v15): bits per letter of four kmerseek alphabets in UniRef100/90/50, Swiss-Prot and
 ## human. Reads the seqkit counts copied from Sherlock into docs/figure1b/counts/ (the
 ## counting jobs are in docs/figure1b/sherlock/; see docs/figure1b/README.md). Takes seconds.
 FIGURE1B_PYTHON ?= $(LEADERBOARD_PYTHON)

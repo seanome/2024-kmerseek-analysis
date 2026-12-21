@@ -185,6 +185,12 @@ of those top queries is 0, as for all queries. The excess is not carried by a fe
 - One shuffle seed (seed 1) for the rule study; the main run has seeds 1 to 3.
 - The shuffle keeps composition but not the placement of low-complexity tracts. A control that
   shuffles only outside SEG tracts was not run.
+- The committed bins (`bins_a_by_seg.tsv`, `bins_long.tsv`, panel c) were reduced before
+  `reduce_regions_lc.py` left out each shuffled query's hits to its own source domain, so they
+  still count them as chance hits. Only protein20 k4 has many: 268–288 of its 4,981 chance-hit
+  regions at step E ≤ 1 under region-length-scaled (5.4–5.8%); dayhoff6 15–16 of 3,187, gbmr4
+  3–4 of 7,189, hp_lehninger2 none. Panel c's rates for protein20 are that much too high until
+  `jobs/composition_search.sbatch` is rerun (code review of PR 269, 2026-12-21).
 - Panel c shows region-scaled and region-length-scaled only. It shows an A / k bin only when at
   least 1,000 regions were searched in it; the tables keep every bin. Rates above 0 are on a log
   axis; bins with 0 chance hits are drawn in a separate strip below it, labelled "0 hits".

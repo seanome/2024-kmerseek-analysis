@@ -171,7 +171,10 @@ class LcReducer(rr.Reducer):
         df = df.with_columns((pl.col("region_end") - pl.col("region_start")).alias("span"))
         self._check(df)
         df = add_bins(df)
-        b = lc_bins(df)
+        # A shuffled query's own source domain is not a chance hit (analysis plan): leave it out of
+        # the bins, as the hits tables do (query == target is the source domain).
+        b = lc_bins(df.filter(pl.col("query_name") != pl.col("target_name"))
+                    if self.args.query_set == "shuffled" else df)
         self.lc["bins"] = b if self.lc["bins"] is None else pl.concat([self.lc["bins"], b]).group_by(BIN_KEYS).agg(pl.all().sum())
         self.lc["pairs"].append(lc_pairs(df, self.args.pair_cap))
         low = pl.any_horizontal([pl.col(s) <= self.args.sample_cap for s in SCORES]).fill_null(False)

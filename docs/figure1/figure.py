@@ -572,7 +572,7 @@ end()
 gap = 100 * (obs - chance)
 assert abs(gap / (100 - 100 * chance) - kap) < 0.002, (gap, chance, kap)  # the bracket arithmetic is κ
 t(18, SBOT + 74, f'Bracket: H/P at 20–30% identity. Observed {100 * obs:.1f}%, chance {100 * chance:.1f}%,', 15)
-t(18, SBOT + 94, f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.2f}', 15)
+t(18, SBOT + 94, f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.3f}', 15)  # 3 decimals, as the legend gives it
 t(18, SBOT + 114, f'(mean κ over the {int(ex_v["n_pairs"]):,} pairs: {kap:.3f}).', 15, muted)
 SH = SBOT + 126
 head = f'<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="{n(SH * 89 / SW_)}mm" viewBox="0 0 {SW_} {SH}">'

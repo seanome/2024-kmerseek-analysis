@@ -477,7 +477,7 @@ def concentration(base, queries, labels_dir, out):
                 H = int(v.sum())
                 t = 10.0 ** x
                 half = int(np.searchsorted(np.cumsum(v), H / 2) + 1) if H else 0
-                top = g.sort("hits", descending=True).head(top1).join(seg, on="query", how="left")
+                top = g.sort(["hits", "query"], descending=[True, False]).head(top1).join(seg, on="query", how="left")
                 rows.append({"setting": setting, "rule": rule, "score_col": col, "cutoff": t, "hits": H,
                              "expected": nq * t, "R": H / (nq * t),
                              "share_top10": float(v[:10].sum() / H) if H else None,
@@ -488,12 +488,15 @@ def concentration(base, queries, labels_dir, out):
                              "top1pct_median_seg_fraction": top["seg_masked_fraction"].median(),
                              "all_median_seg_fraction": seg.filter(pl.col("query").is_in(queries))["seg_masked_fraction"].median()})
                 if col in ("step_o", "run_o", "ka_o") and x == 0.0:
-                    topq.append(g.sort("hits", descending=True).head(10).join(seg, on="query", how="left")
+                    topq.append(g.sort(["hits", "query"], descending=[True, False]).head(10).join(seg, on="query", how="left")
                                 .with_columns(pl.lit(setting).alias("setting"), pl.lit(rule).alias("rule")))
     pl.DataFrame(rows, infer_schema_length=None).sort(["setting", "rule", "score_col", "cutoff"]).write_csv(
         out / "concentration.tsv", separator="\t")
     if topq:
-        pl.concat(topq).write_csv(out / "concentration_top_queries.tsv", separator="\t")
+        # Ties broken by query name, and a fixed row order, so a rebuild writes the same file.
+        (pl.concat(topq).sort(["setting", "rule", "score_col", "hits", "query"],
+                              descending=[False, False, False, True, False])
+         .write_csv(out / "concentration_top_queries.tsv", separator="\t"))
 
 
 def main():

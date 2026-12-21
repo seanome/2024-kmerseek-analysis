@@ -247,17 +247,24 @@ def main():
         for *pts, (stroke, dash) in left_lines:
             hit = [a for a in unmatched if close_line(pts, kappa_lines[a])]
             assert len(hit) == 1 and (stroke not in colour or colour[stroke] == hit[0]), (stroke, hit)
+            # A main alphabet's line must carry its own colour, not grey.
+            assert hit[0] not in colour.values() or colour.get(stroke) == hit[0], (hit[0], stroke)
             unmatched -= set(hit)
+        assert not unmatched, unmatched
         # Supplementary figure: observed (solid) and chance (dashed) share for the three main alphabets, and
         # the κ bracket for H/P at 20-30% identity, whose ends are the observed and chance shares of that bin.
         supp = ElementTree.parse(work / "SuppFig-same-class.svg")
         sl = [([tuple(map(float, q.split(","))) for q in e.get("points").split()], e.get("stroke"), e.get("stroke-dasharray"))
               for e in supp.getroot().iter() if e.tag.endswith("}polyline")]
         assert len(sl) == 6, len(sl)
+        drawn = set()
         for pts, stroke, dash in sl:
             key = "chance_agreement" if dash not in (None, "none") else "observed_agreement"
+            drawn.add((colour[stroke], key))
             want = [(70 + p * 4.9, 380 - float(by_bin[colour[stroke], b][key]) * 270) for p, b in zip(ident, bins)]
             assert close_line(pts, want), (colour[stroke], key)
+        # Every main alphabet once observed and once chance: no line drawn twice, none missing.
+        assert drawn == {(a, k) for a in colour.values() for k in ("observed_agreement", "chance_agreement")}, drawn
         bracket = [e for e in supp.find(".//*[@id='kappa-bracket']") if e.tag.endswith("}line")]
         upright = [e for e in bracket if e.get("x1") == e.get("x2")]
         assert len(bracket) == 3 and len(upright) == 1

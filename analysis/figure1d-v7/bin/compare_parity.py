@@ -55,9 +55,15 @@ def compare(rc1: pl.DataFrame, rel: pl.DataFrame) -> dict:
             fa, fb = numeric(a), numeric(b)
             if fa.null_count() == a.null_count() and fb.null_count() == b.null_count():
                 denom = pl.max_horizontal(fa.abs(), fb.abs())
-                rel_d = ((fa - fb).abs() / denom).fill_nan(0.0)
-                both_inf = (fa == fb)
-                rel_d = pl.select(pl.when(both_inf).then(0.0).otherwise(rel_d)).to_series()
+                # Equal values (inf == inf, NaN and NaN) differ by 0; two finite values by their
+                # relative difference; any other change (a number to inf or NaN, +inf to -inf) by inf,
+                # so it always counts as beyond float noise.
+                same = (fa == fb).fill_null(False) | (fa.is_nan() & fb.is_nan()).fill_null(False)
+                finite = (fa.is_finite() & fb.is_finite()).fill_null(False)
+                # A null on either side is counted once, by the is_null term below.
+                rel_d = pl.select(pl.when(same | fa.is_null() | fb.is_null()).then(0.0)
+                                  .when(finite).then((fa - fb).abs() / denom)
+                                  .otherwise(float("inf"))).to_series()
                 info["max_rel_diff"] = float(rel_d.max() or 0.0)
                 info["n_beyond_tol"] = int((rel_d > REL_TOL).sum()) + int((fa.is_null() != fb.is_null()).sum())
             else:

@@ -31,10 +31,13 @@ def title(x,y,label,txt):
  t(x,y,label,32,ink,1);t(x+38,y,txt,26,ink,1)
 def end():s.append('</g>')
 import sys
-# --panel d writes only panel d (E-value calibration) to SF4-evalue-calibration-provisional.svg,
-# with 'HP' for 'H/P' and 'provisional' in the heading. Without the flag this file draws
-# what figure.py draws. Copied from figure.py at fe176b4.
+# Run only as `python figure_sf4.py --panel d`: it writes panel d (E-value calibration) to
+# SF4-evalue-calibration-provisional.svg, with 'HP' for 'H/P' and 'provisional' in the heading.
+# The code is copied from figure.py at fe176b4 (Figure 1 v14). Without the flag it would redraw
+# v14 and overwrite v15's extension.tsv in this folder, so it refuses; figure.py draws Figure 1.
 PANEL_D=sys.argv[sys.argv.index('--panel')+1]=='d' if '--panel' in sys.argv else False
+if not PANEL_D:
+ raise SystemExit('figure_sf4.py draws only SF4: run it with --panel d. Figure 1 is drawn by figure.py.')
 if PANEL_D:
  r(585,585,615,415,'white')
  s.append('<g>')  # balances the second end() below, which in Figure 1 closes panels c+d
@@ -268,7 +271,8 @@ end()
 if PANEL_D:
  svg=['<svg xmlns="http://www.w3.org/2000/svg" width="93.79mm" height="63.29mm" viewBox="585 585 615 415">']
  svg+=s[s.index('<g>')-1:]  # the white background, then panel d
- open('SF4-evalue-calibration-provisional.svg','w').write('\n'.join(svg+['</svg>']))
+ # Arial and Courier New by name, so a rebuild on a machine without them does not embed Liberation fonts.
+ open('SF4-evalue-calibration-provisional.svg','w').write('\n'.join(svg+['</svg>']).replace('Liberation Sans','Arial').replace('Liberation Mono','Courier New'))
  sys.exit(0)
 open(prefix+'.svg','w').write('\n'.join(s+['</svg>']))
 # Copy for Adobe Illustrator: same artwork with the fonts installed on macOS.

@@ -73,6 +73,8 @@ def main() -> None:
     for name, (sp, u50) in CHECKS.items():
         got = (by_name[name]["kstar_swissprot"], by_name[name]["kstar_uniref50"])
         print(f"check {name}: expected {sp}->{u50}, got {got[0]}->{got[1]}")
+        if got != (sp, u50):
+            raise SystemExit(f"STOP: {name} k* is {got[0]}->{got[1]}, expected {sp}->{u50}")
     rows.sort(key=lambda r: (-r["n_letters"], r["alphabet"]))
     with OUT.open("w", newline="") as fh:
         w = csv.DictWriter(

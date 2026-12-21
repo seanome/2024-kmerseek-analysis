@@ -57,12 +57,12 @@ LABEL_MM = 27.0  # alphabet names, left of the first plot in each row
 PANEL_MM = (W_MM - LABEL_MM - 1.0) / COLS  # one small plot plus its kappa column
 PLOT_MM = 15.5  # the same-class axis
 KAPPA_DX_MM = 17.3  # kappa numbers start this far right of the plot's left edge
-ROW_PITCH_MM = 2.8
-GROUP_GAP_MM = 2.6
+ROW_PITCH_MM = 2.2
+GROUP_GAP_MM = 2.0
 HEAD_MM = 6.0  # bin title and n above each plot
 AXIS_MM = 7.5  # x axis below each plot
 TOP_MM = 19.0  # header and legend
-MAX_H_MM = 240.0
+MAX_H_MM = pf.MAX_HEIGHT_MM  # 170, Nature Biotechnology
 
 
 def check(ok: bool, msg: str) -> None:

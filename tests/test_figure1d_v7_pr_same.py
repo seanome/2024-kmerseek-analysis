@@ -187,9 +187,19 @@ def test_tables_match_kmerseek_v060_source():
         match = re.search(rf"const {const}: &\[&str\] = &\[([^\]]*)\]", flat)
         assert match, const
         assert re.findall(r'"([A-Z]+)"', match.group(1)) == clusters, name
+    # Each two- and three-class alphabet against its own table in alphabets.rs, in class order,
+    # so a partition given to the wrong alphabet fails.
+    static = {"hp_lehninger2": "LEHNINGER_HP", "hp_thomas_dill2": "THOMAS_DILL_HP",
+              "hp_kyte_doolittle2": "KYTE_DOOLITTLE_HP", "hp_thomas_dill_no_c2": "THOMAS_DILL_NO_C_HP",
+              "hp_lehninger_c_nonpolar2": "LEHNINGER_C_NONPOLAR_HP",
+              "hp_lehninger_hpc3": "LEHNINGER_HPC", "hp_pbotc_1st_ed2": "PBOTC_1ST_ED_HP",
+              "hp_pbotc_1st_ed_hpc3": "PBOTC_1ST_ED_HPC", "cys2": "CYS2"}
+    assert set(static) == set(kp._HP)
     for name, pairs in kp._HP.items():
-        residues = [r for _, r in pairs]
-        assert all(f'b"{r}"' in flat for r in residues), name
+        match = re.search(rf"static {static[name]}: LazyLock<HashMap<u8, u8>> = "
+                          r"LazyLock::new\(\|\| build_\w+\(([^)]*)\)\)", flat)
+        assert match, name
+        assert re.findall(r'b"([A-Z]+)"', match.group(1)) == [r for _, r in pairs], name
 
 
 def test_karlin_altschul_lambda_solves_its_equation():
