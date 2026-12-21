@@ -166,7 +166,21 @@ def read_decoys() -> list[dict]:
     return rows
 
 
+def check_alphabets() -> None:
+    """Stop if the classes typed in ALPHABETS differ from tables/suppfig1_24_values.csv."""
+    table = {
+        r["alphabet"]: sorted(r["classes"].split())
+        for r in csv.DictReader((T / "suppfig1_24_values.csv").open())
+    }
+    for name, classes, _, _ in ALPHABETS:
+        check(
+            sorted(classes) == table.get(name),
+            f"{name}: classes differ from suppfig1_24_values.csv",
+        )
+
+
 def main() -> None:
+    check_alphabets()
     counts = read_counts()
     sources = list(counts)
     bits = {(a[0], s): shannon(counts[s], a[1]) for a in ALPHABETS for s in sources}
