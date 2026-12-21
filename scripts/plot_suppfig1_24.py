@@ -2,6 +2,8 @@
 """Rebuild the five-panel alphabet figure with all 24 amino-acid alphabets.
 
 Layout adapted from plot_suppfig1_alphabets.py at 79a38a65.
+Panel c (k-mer occupancy) replaced the notebook 274 seed lengths on 2026-12-21; that panel is
+still drawn by plot_sf3cd.py. Its counts come from PR 271.
 Definitions: seanome/kmerseek at 22fc998a8d00e24faf9db6e4a6e25c8f95a727c3.
 Original 19 measurements: suppfig1 worktree at 2c9ecfad.
 Run this script with numpy, polars, matplotlib and seaborn installed.
@@ -32,6 +34,9 @@ sys.path.insert(0, str(REPO / "notebooks"))
 import hp_conservation_utils as hc  # noqa: E402
 import pubfig as pf  # noqa: E402
 
+# Panel c: exact k-mer counts from tools/kmer_occupancy (PR 271).
+OCCUPANCY = REPO / "tables/suppfig1_kmer_occupancy.tsv"
+KSIZES = REPO / "tables/ksizes_to_test_24_alphabets.tsv"
 SWISSPROT_COUNTS = REPO / "tables/swissprot_2026_03_residue_counts.csv"
 PFAM_PAIRS = Path("/Users/olga/data/pfam/230_pfam_seed_pair_class_agreement.parquet")
 FIG = REPO / "figures"
@@ -48,30 +53,35 @@ SIZE_GROUPS = [
 ]
 
 # One meaning per colour, across the paper's figures: purple = a measured value of an
-# alphabet, coral = k*, grey = the log2(n) reference. Blues in a only separate neighbours.
+# alphabet, grey = the log2(n) reference. Blues in a only separate neighbours. Panel c has
+# one colour per database, the colours of PR 271's figures.
 PURPLE = "#7B3294"
-CORAL = "#F07A5A"
 REF_GREY = "#8C8C8C"
 JOIN = "#CFCFCF"
 GUIDE = "#E6E6E6"
-CELL_GREY = "#D9D9D9"  # one square per k-size to test
-PRED_GREY = "#595959"  # a seed length predicted from Swiss-Prot bits
 BLUE_LIGHT = "#B9CCF0"
 BLUE_DARK = "#8FAAE0"
 GROUP_INK = "#595959"
 MONO = "Courier New"
+DATABASES = [  # top to bottom within a row of c, smallest database first
+    ("human", "Human", "#CC79A7"),
+    ("swissprot", "Swiss-Prot", "#D55E00"),
+    ("uniref50", "UniRef50", "#4FA3D1"),
+]
+DB_DY_MM = 1.55  # between the database lines of one row in c
 
 # Layout, mm at printed size (183 mm, two columns).
 W_MM = pf.TWO_COLUMN_MM
 COLS = {  # left edge, width
     "a": (27.0, 51.0),
     "b": (82.0, 21.0),
-    "c": (107.0, 27.0),
-    "d": (146.0, 15.5),
-    "e": (166.5, 15.5),
+    "c": (108.0, 31.0),
+    "d": (147.0, 13.5),
+    "e": (169.0, 13.0),
 }
-COUNT_X_MM = 3.5  # the "# k-sizes" column, this far right of panel c
-ROW_MM = 4.6
+COUNT_X_MM = 4.0  # the "# k-sizes" column, this far right of panel c
+KSTAR_X_MM = 1.2  # the k* column, this far left of panel e
+ROW_MM = 5.0
 GROUP_GAP_MM = 4.2
 TOP_MM = 33.5  # legend and column headers
 BOTTOM_MM = 9.0  # x axes
@@ -263,54 +273,55 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     ax_b.set_xticks([0, 1, 2, 3, 4])
     ax_b.set_xlabel("Bits per letter")
 
-    # c: the k-sizes to test, k_min to k_max, with the four seed lengths that set them.
-    # Where two coincide, the open mark is drawn larger behind the filled one.
+    # c: k-mer occupancy, one line per database, from the first k with a nullomer (open) to
+    # the first k where under half of the possible k-mers appear (filled).
     ax_c = axes["c"]
-    for y, lo, hi in zip(ys, t["k_min"], t["k_max"]):
-        for k in (range(lo, hi + 1) if lo is not None and hi is not None else []):
-            ax_c.add_patch(
-                Rectangle(
-                    (k - 0.42, y - 0.75), 0.84, 1.5, facecolor=CELL_GREY, lw=0, zorder=1
+    occ = pl.read_csv(OCCUPANCY, separator="\t")
+    test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
+    check(set(occ["alphabet"]) == set(test) == set(names), "panel c alphabets differ")
+    first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
+    for a, b in zip(ys, ys[1:]):
+        if b - a < ROW_MM + 0.01:  # not across the gap between size groups
+            ax_c.axhline((a + b) / 2, color=GUIDE, lw=0.3, zorder=0)
+    for y, name in zip(ys, names):
+        for i, (db, _, colour) in enumerate(DATABASES):
+            r, yy = first[name, db], y + (i - 1) * DB_DY_MM
+            k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
+            ax_c.plot([k1, kh], [yy, yy], color=colour, lw=0.8, zorder=1)
+            ax_c.plot(k1, yy, "o", ms=2.6, mfc="white", mec=colour, mew=0.6, zorder=2)
+            ax_c.plot(kh, yy, "o", ms=2.6, mfc=colour, mec=colour, mew=0.6, zorder=3)
+            for k, dx, ha in ((k1, -2.4, "right"), (kh, 2.4, "left")):
+                ax_c.annotate(
+                    str(k),
+                    (k, yy),
+                    xytext=(dx, 0),
+                    textcoords="offset points",
+                    ha=ha,
+                    va="center_baseline",
+                    fontsize=5,
                 )
-            )
-    ax_c.scatter(
-        t["k100_predicted"],
-        ys,
-        s=20,
-        marker="D",
-        facecolor="white",
-        edgecolor=PRED_GREY,
-        lw=0.7,
-        zorder=2,
-    )
-    ax_c.scatter(
-        t["k100_measured"],
-        ys,
-        s=8,
-        marker="D",
-        facecolor=PURPLE,
-        edgecolor="white",
-        lw=0.3,
-        zorder=3,
-    )
-    ax_c.scatter(
-        t["k_max"], ys, s=18, facecolor="white", edgecolor=CORAL, lw=0.9, zorder=2
-    )
-    ax_c.scatter(t["kstar"], ys, s=8, color=CORAL, lw=0, zorder=3)
-    for y, n in zip(ys, t["n_ksizes"]):
+        lo = first[name, "human"]["k_first_nullomer"]
+        hi = first[name, "uniref50"]["k_half_occupancy"]
+        saved = test[name]
+        check(
+            (saved["k_min"], saved["k_max"], saved["n_ksizes"])
+            == (lo, hi, hi - lo + 1),
+            f"{name}: k-sizes to test differ from the counts",
+        )
         ax_c.text(
             1 + COUNT_X_MM / COLS["c"][1],
             y,
-            str(n) if n is not None else "—",
+            str(hi - lo + 1),
             transform=ax_c.get_yaxis_transform(),
             ha="right",
             va="center",
             fontsize=6,
         )
     ax_c.set_xscale("log")
-    ax_c.set_xlim(4, 1000)
-    ax_c.set_xticks([5, 20, 100, 700], ["5", "20", "100", "700"])
-    ax_c.set_xlabel("Seed length k (residues)")
+    ax_c.set_xlim(3.3, 42)
+    ax_c.set_xticks([4, 6, 10, 20, 30], ["4", "6", "10", "20", "30"])
+    ax_c.xaxis.set_minor_locator(mpl.ticker.NullLocator())
+    ax_c.set_xlabel("k (residues per k-mer)")
 
     # d: kappa.
     ax_d = axes["d"]
@@ -335,6 +346,16 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     )
     ax_e.scatter(sh, ys, s=6, color=PURPLE, lw=0, zorder=3)
     e_max = 8
+    for y, k in zip(ys, t["kstar"]):
+        ax_e.text(
+            -KSTAR_X_MM / COLS["e"][1],
+            y,
+            str(k),
+            transform=ax_e.get_yaxis_transform(),
+            ha="right",
+            va="center",
+            fontsize=6,
+        )
     check(
         float((100 * t[f"{ds}_share_hi"]).max()) < e_max - 1.6,
         "panel e axis too short for its intervals and numbers",
@@ -364,7 +385,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     headers = {
         "a": "Classes; width = share of\nSwiss-Prot 2026_03 residues",
         "b": "Information\nper letter",
-        "c": "Seed lengths to test,\nshortest to longest",
+        "c": "Possible k-mers that\nappear in each database",
         "d": "Class agreement\nabove chance",
         "e": "Pairs with a\nrun ≥ k*",
     }
@@ -398,6 +419,14 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         va="bottom",
         fontsize=6,
         linespacing=1.1,
+    )
+    fig.text(
+        (COLS["e"][0] - KSTAR_X_MM) / W_MM,
+        y_head,
+        "k*",
+        ha="right",
+        va="bottom",
+        fontsize=6,
     )
     # Data source for d and e, above their panel letters, with a rule spanning both columns.
     y_src = (BOTTOM_MM + block_mm + 11.0) / h_mm
@@ -440,31 +469,30 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         ),
         (
             mark(marker="D", ms=3.2, mfc=PURPLE, mec="white", mew=0.3),
-            "measured in the human proteome: bits (b, below its row; — unavailable);"
-            "\nk at which a seed is shared by about 100 proteins (c)",
-        ),
-        (
-            mark(marker="D", ms=3.6, mfc="white", mec=PRED_GREY, mew=0.7),
-            "the same k, predicted from Swiss-Prot bits (c)",
-        ),
-        (
-            mark(marker="o", ms=2.6, color=CORAL),
-            "k*: one chance match expected in Swiss-Prot (c)",
-        ),
-        (
-            mark(marker="o", ms=3.6, mfc="white", mec=CORAL, mew=0.9),
-            "longest k to test: the same, with bits measured in the human proteome (c)",
-        ),
-        (
-            Patch(facecolor=CELL_GREY),
-            "one square per k to test, from the lower k of the two diamonds to the open circle;"
-            "\n# k-sizes counts them (c)",
+            "measured in the human proteome (b, below its row; — unavailable)",
         ),
         (
             Line2D([], [], color=PURPLE, lw=0.8),
-            "95% interval: bootstrap (d), Wilson (e); — = unavailable",
+            "95% interval: bootstrap (d), Wilson (e)",
         ),
         (mark(), "run (e): aligned columns in a row, no gap, same class in both"),
+        *[
+            (Line2D([], [], color=c, lw=1.2), f"{label} (c)")
+            for _, label, c in DATABASES
+        ],
+        (
+            mark(marker="o", ms=3, mfc="white", mec="black", mew=0.6),
+            "first k with a nullomer, a possible k-mer that never appears (c)",
+        ),
+        (
+            mark(marker="o", ms=3, color="black"),
+            "first k where under half of the possible k-mers appear (c)",
+        ),
+        (
+            mark(),
+            "# k-sizes to test: human open circle to UniRef50 filled circle (c)",
+        ),
+        (mark(), "k*: the k with one chance match expected in Swiss-Prot (e)"),
     ]
     fig.legend(
         [h for h, _ in handles],
