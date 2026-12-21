@@ -70,15 +70,14 @@ HIGHLIGHT = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]
 SPREAD = "hp_lehninger2"
 LW, MS = 1.2, 2.6
 # Random two-class alphabet control (scripts/fig1bc_random_two_class.py), drawn only
-# with --control: hatched band = 2.5th to 97.5th percentile over 200 alphabets, long
-# dashes = median. Long dashes, so the median is not read as the short-dash chance line.
+# with --control: light grey fill = 2.5th to 97.5th percentile over 200 alphabets, drawn
+# under every line so it never crosses them; long dashes = median. Long dashes, so the median is not read as the short-dash chance line.
 CONTROL_INK = "#555555"
 CONTROL_DASH = (0, (6, 2))
-CONTROL_HATCH = "////"
-CONTROL_HATCH_LW = 0.35  # thin, so the band stays quieter than the alphabet lines
+CONTROL_FILL = "#E6E6E6"  # lighter than OTHER_GREY, so the 13 grey lines stay visible on it
 CONTROL_LABEL = (
     "200 random two-class alphabets with class sizes like hp_lehninger2\n"
-    "(hatched: middle 95%; dashed: median)"
+    "(shaded: middle 95%; dashed: median)"
 )
 
 
@@ -176,18 +175,15 @@ def _stars(ax, pair: pl.DataFrame, col: str, scale: float) -> None:
 
 
 def _band(ax, band: pl.DataFrame, lo: str, hi: str, mid: str) -> None:
-    """The random-alphabet control: hatched band from lo to hi, long dashes at mid."""
+    """The random-alphabet control: light fill from lo to hi, long dashes at mid."""
     x = 100 * band["mean_identity_share"].to_numpy()
     ax.fill_between(
         x,
         band[lo].to_numpy(),
         band[hi].to_numpy(),
-        facecolor="none",
-        edgecolor=CONTROL_INK,
-        hatch=CONTROL_HATCH,
-        hatch_linewidth=CONTROL_HATCH_LW,
+        facecolor=CONTROL_FILL,
         lw=0,
-        zorder=1.5,
+        zorder=0.5,
     )
     ax.plot(x, band[mid].to_numpy(), color=CONTROL_INK, lw=0.8, ls=CONTROL_DASH)
 
@@ -433,13 +429,7 @@ def draw(
         la.append(
             (
                 (
-                    Patch(
-                        facecolor="none",
-                        edgecolor=CONTROL_INK,
-                        hatch=CONTROL_HATCH,
-                        hatch_linewidth=CONTROL_HATCH_LW,
-                        lw=0,
-                    ),
+                    Patch(facecolor=CONTROL_FILL, lw=0),
                     Line2D([], [], color=CONTROL_INK, lw=0.8, ls=CONTROL_DASH),
                 ),
                 CONTROL_LABEL,
