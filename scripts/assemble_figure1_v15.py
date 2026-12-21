@@ -22,7 +22,8 @@ SVG_NS = "http://www.w3.org/2000/svg"
 PAGE_W_MM = 183.0
 MM_PER_PT = 25.4 / 72
 
-# (commit, path) of each finished panel file.
+# (commit, path) of each finished panel file. The file is read from the working tree
+# when it is there; the commit is where it was made, and is used only as a fallback.
 PANELS = [
     ("a", "38d46e4a", "docs/figure1/Figure1a-v15.svg"),
     ("bc", "43a2c656", "figures/sf1_pfam_class_agreement_vs_identity_v4.svg"),
@@ -37,16 +38,33 @@ def size_mm(value: str) -> float:
     return float(m.group(1)) * (1.0 if m.group(2) == "mm" else MM_PER_PT)
 
 
+def read_panel(commit: str, path: str) -> tuple[bytes, str]:
+    """Return the panel file's bytes and where they came from.
+
+    Reads the working-tree file if it exists. Otherwise reads it from `commit`, which
+    must be in this clone (it may be missing after a squash merge or before the PR that
+    made it is fetched).
+    """
+    file = REPO / path
+    if file.exists():
+        return file.read_bytes(), path
+    result = subprocess.run(
+        ["git", "show", f"{commit}:{path}"], cwd=REPO, capture_output=True
+    )
+    if result.returncode != 0:
+        raise SystemExit(
+            f"{path} is not in the working tree and commit {commit} cannot be read "
+            f"({result.stderr.decode().strip()}). Check out or fetch the branch that "
+            f"holds {path}."
+        )
+    return result.stdout, f"{commit}:{path}"
+
+
 def main() -> None:
     page_h = 0.0
     nested = []
     for name, commit, path in PANELS:
-        raw = subprocess.run(
-            ["git", "show", f"{commit}:{path}"],
-            cwd=REPO,
-            check=True,
-            capture_output=True,
-        ).stdout
+        raw, source = read_panel(commit, path)
         root = etree.fromstring(raw, etree.XMLParser(remove_blank_text=False))
         w_mm, h_mm = size_mm(root.get("width")), size_mm(root.get("height"))
         vb = [float(v) for v in root.get("viewBox").split()]
@@ -60,7 +78,7 @@ def main() -> None:
         root.set("preserveAspectRatio", "xMinYMin meet")
         root.set("id", f"panel-file-{name}")
         print(
-            f"{name}: {commit}:{path} {w_mm:.3f} x {h_mm:.3f} mm, viewBox {vb[2]:g} x {vb[3]:g},"
+            f"{name}: {source} {w_mm:.3f} x {h_mm:.3f} mm, viewBox {vb[2]:g} x {vb[3]:g},"
             f" scale on paper {scale:.4f}, placed at y = {page_h:.3f} mm"
         )
         nested.append(root)
