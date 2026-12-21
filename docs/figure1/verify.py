@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent
 INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv",
           "alphabets_v060.tsv", "bits_per_letter_wide.tsv")
 OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values.tsv", "extension.tsv",
+           "SuppFig-alphabets.svg", "SuppFig-alphabets-illustrator.svg",
            "SuppFig-same-class.svg", "SuppFig-same-class-illustrator.svg")
 # kmerseek v0.6.0, src/rust/alphabets.rs: build_hp(b"AFGILMPVWY", b"CDEHKNQRST") for hp_lehninger2.
 # Written out here, not imported from figure.py, so a wrong class there cannot pass.
@@ -114,10 +115,22 @@ def main():
         view = re.search(r'viewBox="0 0 (\d+) (\d+)"', illustrator)
         assert (width, height) == (2400, round(2400 * int(view[2]) / int(view[1]))), (width, height)
 
+        # Each supplementary figure was exported from its own Illustrator SVG, with the same check.
+        for prefix in ["SuppFig-alphabets"]:
+            ill = (work / f"{prefix}-illustrator.svg").read_text(encoding="utf-8")
+            got = [x.split() for x in (ROOT / f"{prefix}-exports.txt").read_text(encoding="utf-8").splitlines()]
+            assert [x[1] for x in got] == [f"{prefix}-illustrator.svg", f"{prefix}.pdf", f"{prefix}-preview.png"]
+            assert got[0][0] == hashlib.sha256(ill.encode("utf-8")).hexdigest(), "re-export: python figure.py"
+            for digest, name in got[1:]:
+                assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
+
+        # Figure 1 is kmerseek's steps alone (2026-12-21); the example alphabets (a) and κ (b) are the
+        # supplementary figure SuppFig-alphabets.
         xml = ElementTree.parse(work / "Figure1-v15.svg")
-        for letter in "abc":
-            assert xml.find(f".//*[@id='panel-{letter}']") is not None
-        assert xml.find(".//*[@id='panel-d']") is None
+        assert xml.find(".//*[@id='panel-a']") is not None and xml.find(".//*[@id='panel-b']") is None
+        alph = ElementTree.parse(work / "SuppFig-alphabets.svg")
+        assert alph.find(".//*[@id='panel-a']") is not None and alph.find(".//*[@id='panel-b']") is not None
+        assert alph.find(".//*[@id='panel-c']") is None and alph.find(".//*[@id='kmerseek-row']") is None
         # Panel a: three alphabets, each a partition of the 20 amino acids, and per alphabet one dot per
         # database (UniRef50, Swiss-Prot, human, uniform) whose heights are a straight-line function of
         # the bits in bits_per_letter_wide.tsv (PR 257) or, for uniform, of the class sizes.
@@ -131,7 +144,7 @@ def main():
         uniform = {a: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in groups[a]) for a in shown}
         assert [round(uniform[a], 3) for a in shown] == [4.322, 2.466, 1.0]
         want_b = {a: [float(bits[a][c]) for c in ("UniRef50 (2026_04)", "Swiss-Prot (2026_03)", "Human (2026_03)")] + [uniform[a]] for a in shown}
-        dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in xml.find(".//*[@id='panel-a']").findall(".//{*}circle"))
+        dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in alph.find(".//*[@id='panel-a']").findall(".//{*}circle"))
         assert len(dots) == 12, len(dots)
         for k, a in enumerate(shown):
             four = dots[4 * k: 4 * k + 4]
@@ -156,7 +169,7 @@ def main():
         trace = rows(work / "extension.tsv")
         # Read the drawing back: step 2 rows, ticks and crosses, the score line, and the step 3 labels.
         items = placed(xml.getroot())
-        # Panel c (kmerseek's steps) is the bottom row: its positions below are in that row's coordinates.
+        # Kmerseek's steps sit in one group; its positions below are in that group's coordinates.
         row = re.match(r"translate\(0 ([\d.]+)\)$", xml.find(".//*[@id='kmerseek-row']").get("transform"))
         yc = float(row[1])
         texts = [(float(e.get("x")) + dx, float(e.get("y")) + dy - yc, e.text) for e, dx, dy in items
@@ -217,15 +230,15 @@ def main():
         alphabets = list(dict.fromkeys(r["alphabet"] for r in table))
         assert len(bins) == 10 and len(alphabets) == 24
         values = rows(work / "Figure1-v15-values.tsv")
-        assert len(values) == 24 * 10 + 3  # every line drawn in panel b, plus the three stars
+        assert len(values) == 24 * 10 + 3  # every line drawn in the κ panel, plus the three stars
         get = {(r["alphabet"], r["identity_bin"]): r for r in values}
         for column_name in ["kappa", "observed_agreement", "chance_agreement", "mean_identity", "n_pairs", "n_kappa_defined", "n_kappa_zero"]:
             assert all(get[a, b][column_name] == by_bin[a, b][column_name] for a in alphabets for b in bins), column_name
-        # Panel b read back from the SVG: every 10-point line is one alphabet's κ.
+        # The κ panel (SuppFig-alphabets b) read back: every 10-point line is one alphabet's κ.
         ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
         colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6"}  # Cys2 is a grey line
         lines = [[tuple(map(float, q.split(","))) for q in e.get("points").split()] + [(e.get("stroke"), e.get("stroke-dasharray"))]
-                 for e, dx, dy in items if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
+                 for e, dx, dy in placed(alph.getroot()) if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
         kappa_lines = {a: [(70 + p * 4.6, 470 - (float(by_bin[a, b]["kappa"]) + 0.06) / 1.06 * 226) for p, b in zip(ident, bins)] for a in alphabets}
         close_line = lambda got, want: all(abs(u - w) < 0.006 and abs(v - z) < 0.006 for (u, v), (w, z) in zip(got, want))
         left_lines, right_lines = [x for x in lines if x[0][0] < 650], [x for x in lines if x[0][0] >= 650]

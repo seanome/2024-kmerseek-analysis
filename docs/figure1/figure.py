@@ -106,12 +106,12 @@ def tiles(x, y, word, w=18):
         t(x + j * w + w / 2 - .5, y, c, min(TEXT, w * 1.28), ink, 1, 'middle', True)
 
 
-# ---------------------------------------------------------------- panel c (kmerseek's steps, bottom row)
-# Drawn first in its own coordinates, then moved below panels a and b: Olga, 2026-12-21, swapped the rows
-# so the alphabets come first. The row's y offset is known only once a and b are drawn.
+# ---------------------------------------------------------------- Figure 1: kmerseek's steps
+# Figure 1 is this one panel (Olga, 2026-12-21); the example alphabets and κ are a supplementary figure,
+# drawn below from the same global list s and cut out of it before Figure 1 is written.
 KMERSEEK_AT = len(s)
-s.append(None)  # replaced by the translate group below
-title(18, 36, 'c', 'Kmerseek extends an exact match in a biochemical alphabet')
+s.append('<g id="kmerseek-row" transform="translate(0 0)">')
+title(18, 36, 'a', 'Kmerseek extends an exact match in a biochemical alphabet')
 hp = ['AFGILMPVWY', 'CDEHKNQRST']
 
 
@@ -281,10 +281,13 @@ for name, plen, start, x, y, bh in [('CED-9', 280, left, a, 162, 160), ('BCL2', 
 t(1050, 350, f'{M} of {N} H/P matches', 16, ink, 1, 'middle')
 t(1050, 380, f'S = {M} − {C} × {N - M} = {S}', 16, ink, 1, 'middle')
 end()  # translate
-end()  # panel c
+end()  # panel a
 end()  # kmerseek row
-KMERSEEK_H = 506  # the row's height
-PB = 0  # panels a and b are the top row
+KMERSEEK_END = len(s)
+KMERSEEK_H = 506  # the panel's height
+PB = 0  # the supplementary figure's panels a and b start at its top
+
+# ---------------------------------------------------------------- supplementary figure: alphabets and κ
 
 # ---------------------------------------------------------------- panel a (example alphabets, top left)
 # Four example alphabets: each box is one class, so one letter. Dots: bits per letter, -sum p log2 p over
@@ -473,14 +476,18 @@ for x, c in on_top_last:
 pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 60)
 end()  # panel b
 end()  # translate
-YC = bbot + 46  # top of the kmerseek row
-s[KMERSEEK_AT] = f'<g id="kmerseek-row" transform="translate(0 {YC})">'
-l(588, 14, 588, YC - 20, line, 1)  # between panels a and b
-l(18, YC - 1, 1182, YC - 1)  # above panel c
-HEIGHT = YC + KMERSEEK_H
-assert HEIGHT * 183 / 1200 <= 170, HEIGHT  # Nature Biotechnology: at most 170 mm tall
-head = f'<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="{n(HEIGHT * 183 / 1200)}mm" viewBox="0 0 1200 {HEIGHT}">'
-body = [head, f'<rect x="0" y="0" width="1200" height="{HEIGHT}" fill="white"/>'] + s + ['</svg>']
+AH = bbot + 46  # height of the supplementary alphabets figure
+l(588, 14, 588, AH - 10, line, 1)  # between its panels a and b
+kmerseek_part = s[KMERSEEK_AT:KMERSEEK_END]
+alphabet_part = s[:KMERSEEK_AT] + s[KMERSEEK_END:]
+
+
+def svg_doc(parts, height):
+    assert height * 183 / 1200 <= 170, height  # Nature Biotechnology: at most 170 mm tall
+    head_ = f'<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="{n(height * 183 / 1200)}mm" viewBox="0 0 1200 {height}">'
+    return '\n'.join([head_, f'<rect x="0" y="0" width="1200" height="{height}" fill="white"/>'] + parts + ['</svg>']) + '\n'
+
+
 def write(prefix, svg_text):
     """Write the SVG, its Illustrator copy and (without --svg-only) the PDF, preview and their hashes."""
     with open(prefix + '.svg', 'w', encoding='utf-8', newline='\n') as out:
@@ -515,7 +522,8 @@ def write(prefix, svg_text):
                 print(hashlib.sha256(handle.read()).hexdigest(), name, file=out)
 
 
-write('Figure1-v15', '\n'.join(body) + '\n')
+write('Figure1-v15', svg_doc(kmerseek_part, KMERSEEK_H))
+write('SuppFig-alphabets', svg_doc(alphabet_part, AH))
 
 # ------------------------------------------- supplementary figure: same-class share, and what κ measures
 # Olga, 2026-12-21: the observed and chance shares move out of Figure 1c into the supplement, with one
