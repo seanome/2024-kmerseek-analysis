@@ -115,3 +115,7 @@ Byte-identity of the default rule on real data: array job 56611229 rescored fold
 - a. `tables/scope40_fp_per_query_v060_both_rules.tsv`: 38 names × 3 readings = 114 rows, no missing value.
 - b. `docs/scope40-v060-fp-per-query/compare_rules.py` joins the two E-value check tables: 30 settings, 1,950 rows. On 0 rows does the superfamily rule have fewer false hits than the default rule. PASS.
 - c. `git status --short` shows no 0.5.0 file and no Part 1 v060 file modified. Rerunning the Part 1 collection with the edited collector rewrote the same five v060 tables byte for byte. The two Part 1 SVGs differed only in their `dc:date` and in matplotlib's random element IDs; the committed copies were put back. PASS.
+
+## Part 3
+
+**3.1** A separate agent in its own worktree, which had not seen this work, recomputed 15 numbered claims from `fp_per_query_v060/` and `fp_per_query_v060_sf_rule/`; its scripts are in `$SCRATCH/indep-check-v060/`. 14 held. One was wrong: the kmerseek setting that changes most between the rules is massspec18.k4.exact (0.000298), not hsdm17.k4.c_max. The bound of 0.0003 holds. None of the files was wrong, so none was changed. The README names no setting there and explains why MMseqs2's readings do not move (whole-number scores, ties). After the README edits, 1.7 b-d and 2.5 a-b were run again: all PASS.
