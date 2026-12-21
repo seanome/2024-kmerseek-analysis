@@ -1,0 +1,28 @@
+case	kind	rule	column	earlier_value	source	release_value	ratio_release_to_earlier
+DSPP decoy x TBC1D10B	fixedK	region	region_run_evalue	7.5	kmerseek PR 175 body table	7.505415576333502	1.000722076844467
+DSPP decoy x TBC1D10B	fixedK	region-length-scaled	region_run_evalue	3.9	kmerseek PR 175 body table	3.873728691673662	0.9932637670958109
+DSPP decoy x TBC1D10B	fixedK	region-scaled	region_run_evalue	0.00017	kmerseek PR 175 body table	0.00017237243673097306	1.0139555101821944
+elastin decoy x FMN2	fixedK	region	region_run_evalue	1400000.0	kmerseek PR 175 body table	1405040.2986190002	1.0036002132992858
+elastin decoy x FMN2	fixedK	region-length-scaled	region_run_evalue	1400000.0	kmerseek PR 175 body table	1351661.2167444793	0.965472297674628
+elastin decoy x FMN2	fixedK	region-scaled	region_run_evalue	37850.0	kmerseek PR 175 body table	37801.347410489485	0.9987145947289163
+DSPP decoy x TBC1D10B	fixedK	region-scaled	region_pr_same	0.5946443836869596	search.rs test region_scaled_calls_the_dspp...	0.5946443836869596	1.0
+DSPP decoy x TBC1D10B	fixedK	region-scaled	region_run_evalue	0.00017259507283101446	search.rs test region_scaled_calls_the_dspp...	0.00017237243673097306	0.9987100668843578
+DSPP decoy x TBC1D10B	fixedK	region-scaled	region_ka_evalue	1070.7477556862211	search.rs test region_scaled_calls_the_dspp...	1069.3747531485867	0.9987177161657887
+elastin decoy x FMN2	fixedK	region-scaled	region_pr_same	0.7136159417481317	search.rs test region_scaled_calls_the_dspp...	0.7136159417481317	1.0
+elastin decoy x FMN2	fixedK	region-scaled	region_run_evalue	37850.29004315043	search.rs test region_scaled_calls_the_dspp...	37801.347410489485	0.9987069416745512
+elastin decoy x FMN2	fixedK	region-scaled	region_evalue	32126.22081462186	search.rs test region_scaled_calls_the_dspp...	32084.67973733231	0.9987069416745512
+elastin decoy x FMN2	exact	region	region_pr_same	0.7764515430454585	search.rs test eln_fmn2_exact_run_under_each_region_rule	0.7764515430454585	1.0
+elastin decoy x FMN2	exact	region	region_run_evalue	517.9878507024121	search.rs test eln_fmn2_exact_run_under_each_region_rule	517.316514765946	0.9987039542808663
+elastin decoy x FMN2	exact	region-scaled	region_run_evalue	0.5024853931426377	search.rs test eln_fmn2_exact_run_under_each_region_rule	0.5018360924368184	0.998707821730382
+elastin decoy x FMN2	exact	region-length-scaled	region_pr_same	0.7705952970898058	search.rs test eln_fmn2_exact_run_under_each_region_rule	0.7705952970898058	1.0
+elastin decoy x FMN2	exact	region-length-scaled	region_run_evalue	337.3800777617938	search.rs test eln_fmn2_exact_run_under_each_region_rule	336.9429347133718	0.998704300943547
+elastin decoy x FMN2	exact	region-length-scaled	region_evalue	297.0029449770891	search.rs test eln_fmn2_exact_run_under_each_region_rule	296.6181185415185	0.998704300943547
+DSPP decoy x TBC1D10B	fixedK	pair	region_run_evalue	4.18e-10	notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))	4.188125696435968e-10	1.0019439465157818
+DSPP decoy x TBC1D10B	fixedK	pair	region_ka_evalue	0.0003674725595660137	notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))	0.0003563874623637164	0.9698342177838017
+DSPP decoy x TBC1D10B	fixedK	pair	region_pr_same	0.477	notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))	0.47736889369182883	1.000773362037377
+elastin decoy x FMN2	fixedK	pair	region_run_evalue	25.3	notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))	25.360812189879596	1.0024036438687587
+elastin decoy x FMN2	fixedK	pair	region_ka_evalue	1.6259612497966465e-18	notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))	1.6112429728371025e-18	0.9909479534266977
+elastin decoy x FMN2	fixedK	pair	region_pr_same	0.565	notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))	0.5647303419599081	0.9995227291325809
+A0A0G2JKW9 decoy x SRSF11	fixedK	pair	region_run_evalue	0.000127	notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))	0.0001275555360874562	1.00437429990123
+A0A0G2JKW9 decoy x SRSF11	fixedK	pair	region_ka_evalue	0.011456155443064364	notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))	0.0110590296692011	0.9653351618842003
+A0A0G2JKW9 decoy x SRSF11	fixedK	pair	region_pr_same	0.424	notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))	0.4242424242424243	1.0005717552887365

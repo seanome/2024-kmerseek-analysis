@@ -1,0 +1,14 @@
+{
+ "n_queries": 5713,
+ "same_length": 5713,
+ "same_residue_counts": 5713,
+ "same_dipeptide_counts": 5713,
+ "identical_to_source": 0,
+ "duplicate_shuffles": 0,
+ "identity_mean": 0.09154213886824608,
+ "identity_median": 0.08401084010840108,
+ "identity_p99": 0.21666666666666667,
+ "identity_max": 0.68,
+ "queries_identity_ge_0.5": 3,
+ "queries_with_nonstandard_residues": 102
+}
