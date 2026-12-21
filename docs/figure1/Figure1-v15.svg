@@ -2,13 +2,13 @@
 <rect x="0" y="0" width="1200" height="1108" fill="white"/>
 <g id="panel-a">
 <text x="18" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">a</text>
-<text x="40" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Kmerseek extends an exact seed in a two-letter hydrophobic–polar alphabet</text>
+<text x="40" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Kmerseek extends an exact match in a biochemical alphabet</text>
 <text x="18" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">1</text>
-<text x="34" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Encode each protein</text>
+<text x="34" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Convert into biochemical alphabet</text>
 <text x="304" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">2</text>
 <text x="320" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Extend the exact match in both directions</text>
 <text x="924" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">3</text>
-<text x="940" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Map the match to BH1</text>
+<text x="940" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Map overlapping features</text>
 <rect x="18" y="93" width="22" height="25" fill="#E69F00"/>
 <text x="29" y="112" font-family="Liberation Mono, Courier New, monospace" font-size="16" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
 <text x="47" y="112" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Hydrophobic</text>

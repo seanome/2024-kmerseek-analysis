@@ -104,7 +104,7 @@ def tiles(x, y, word, w=18):
 
 
 # ---------------------------------------------------------------- panel a
-title(18, 36, 'a', 'Kmerseek extends an exact seed in a two-letter hydrophobic–polar alphabet')
+title(18, 36, 'a', 'Kmerseek extends an exact match in a biochemical alphabet')
 hp = ['AFGILMPVWY', 'CDEHKNQRST']
 
 
@@ -167,7 +167,7 @@ with open('extension.tsv', 'w', encoding='utf-8', newline='\n') as out:
               seed_lo <= i <= seed_hi, left <= i <= right, i in (lo, hi), sep='\t', file=out)
 
 # Step headings, then the keys, before any mark they explain.
-for x, num, txt in [(18, '1', 'Encode each protein'), (304, '2', 'Extend the exact match in both directions'), (924, '3', 'Map the match to BH1')]:
+for x, num, txt in [(18, '1', 'Convert into biochemical alphabet'), (304, '2', 'Extend the exact match in both directions'), (924, '3', 'Map overlapping features')]:
     t(x, 80, num, TEXT, ink, 1)
     t(x + 16, 80, txt, TEXT, ink, 1)
 tiles(18, 112, 'H', 23); t(47, 112, 'Hydrophobic', 16)
