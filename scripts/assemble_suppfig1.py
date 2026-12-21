@@ -2,7 +2,7 @@
 """Assemble Supplementary Fig. S1 into one PDF, one preview PNG and one legend file.
 
 Pages, each drawn by its own script (this script draws nothing):
-  1. panels a-e (plot_suppfig1_24.py) with panels m-n under them (plot_suppfig1_bottom.py)
+  1. panels a-e (plot_suppfig1_24.py) with panel m under them (plot_suppfig1_bottom.py)
   2. panel f (sf1_pfam_class_agreement.py)
   3. panels g-i (plot_suppfig1_ghi.py)
   4. panel j (docs/figure1/figure.py, SuppFig-alphabets)
@@ -46,7 +46,7 @@ def inner(text: str) -> str:
 
 def page1(tmp: Path) -> Path:
     top = (FIG / "suppfig1_24_alphabets.svg").read_text(encoding="utf-8")
-    bottom = (FIG / "suppfig1_24_alphabets_mn.svg").read_text(encoding="utf-8")
+    bottom = (FIG / "suppfig1_24_alphabets_m.svg").read_text(encoding="utf-8")
     (w1, h1), (w2, h2) = svg_size(top), svg_size(bottom)
     assert abs(w1 - w2) < 0.5, (w1, w2)
     # Nested sizes in plain user units (= pt here): a "pt" unit inside would be scaled again by 4/3.
@@ -69,7 +69,7 @@ def page1(tmp: Path) -> Path:
 
 def legend() -> str:
     a_i = (FIG / "suppfig1_24_alphabets_caption.md").read_text(encoding="utf-8").strip()
-    bottom = (FIG / "suppfig1_24_alphabets_mn_caption.md").read_text(encoding="utf-8").strip()
+    bottom = (FIG / "suppfig1_24_alphabets_m_caption.md").read_text(encoding="utf-8").strip()
     f1 = (F1 / "caption.md").read_text(encoding="utf-8")
     start = f1.index("**Supplementary Fig. S1j–k.")
     j_l = f1[start:f1.index("\n---", start)].strip()
