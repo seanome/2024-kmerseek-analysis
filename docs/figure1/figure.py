@@ -87,10 +87,10 @@ def group(transform):
     s.append(f'<g transform="{transform}">')
 
 
-def title(x, y, label, txt):
+def title(x, y, label):
+    # Panel titles are in the legend (caption.md), not the figure: only the letter is drawn.
     s.append(f'<g id="panel-{label}">')
     t(x, y, label, LETTER, ink, 1)
-    t(x + 22, y, txt, TEXT, ink, 1)
 
 
 def end():
@@ -104,7 +104,7 @@ def tiles(x, y, word, w=18):
 
 
 # ---------------------------------------------------------------- panel a
-title(18, 36, 'a', 'Kmerseek extends an exact match in a biochemical alphabet')
+title(18, 36, 'a')
 hp = ['AFGILMPVWY', 'CDEHKNQRST']
 
 
@@ -279,6 +279,82 @@ PB = 506
 l(18, PB - 1, 1182, PB - 1)
 
 # ---------------------------------------------------------------- panel b
+# Four example alphabets: each box is one class, so one letter. Dots: bits per letter, -sum p log2 p over
+# the class frequencies, in three databases (PR 257's seqkit counts) and with every amino acid at 5%.
+with open('alphabets_v060.tsv', encoding='utf-8') as handle:
+    classes = {}
+    for r_ in csv.DictReader(handle, delimiter='\t'):
+        classes.setdefault(r_['alphabet'], []).append(r_['residues'])
+with open('bits_per_letter_wide.tsv', encoding='utf-8') as handle:
+    bits_db = {r_['kmerseek_moltype']: r_ for r_ in csv.DictReader(handle, delimiter='\t')}
+ex = [('protein20', 'Protein20', 'Amino acids', ink), ('dayhoff6', 'Dayhoff6', 'Substitution groups', teal),
+      ('hp_lehninger2', 'H/P', 'Hydrophobic or polar', hpc), ('cys2', 'Cys2', 'Cysteine or not', cysc)]
+for a_, *_ in ex:  # every alphabet is a partition of the 20 amino acids
+    assert sorted(''.join(classes[a_])) == sorted('ACDEFGHIKLMNPQRSTVWY'), a_
+assert classes['hp_lehninger2'] == hp
+uniform = {a_: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in classes[a_]) for a_, *_ in ex}
+# v14 printed these uniform values; they follow from the class sizes alone.
+assert [f'{uniform[a_]:.3f}' for a_, *_ in ex] == ['4.322', '2.466', '1.000', '0.286']
+dbs = [('UniRef50', 'UniRef50 (2026_04)'), ('Swiss-Prot', 'Swiss-Prot (2026_03)'),
+       ('Human proteome', 'Human (2026_03)'), ('Uniform', None)]
+bits_of = lambda a_, col: uniform[a_] if col is None else float(bits_db[a_][col])
+
+group(f'translate(0 {PB})')
+title(18, 36, 'b')
+t(48, 36, 'Each box is one class, written as one letter', 16, muted)
+RB = [74, 104, 134, 164]  # row baselines
+for (a_, name, desc, c), y in zip(ex, RB):
+    t(18, y, name, 16, c, 1)
+    t(112, y, desc, 15, muted)
+    x = 270
+    for g in classes[a_]:
+        w = 14 if a_ == 'protein20' else 8.4 * len(g) + 8
+        if a_ == 'hp_lehninger2':
+            fill = hyd if g == hp[0] else pol
+        else:
+            fill = line
+        r(x, y - 17, w, 24, fill)
+        t(x + w / 2, y, g, 14, ink, 1, 'middle', True)
+        x += w + (1 if a_ == 'protein20' else 3)
+    assert x < 600, (a_, x)
+t(600, 36, 'Bits per letter in each database; each alphabet on its own scale', 16, muted)
+
+
+def nice_step(span):
+    """The 1, 2 or 5 times a power of ten nearest above span / 3, for 3 or 4 ticks."""
+    raw = span / 3
+    mag = 10 ** math.floor(math.log10(raw))
+    return next(m * mag for m in (1, 2, 5, 10) if m * mag >= raw)
+
+
+PT, PBOT, PW = 76, 150, 100  # subpanel plot top, bottom and width
+for k, (a_, name, desc, c) in enumerate(ex):
+    px = 636 + k * 146  # left edge of the plot; its tick labels sit in the 36 units before it
+    vals = [bits_of(a_, col) for _, col in dbs]
+    step = nice_step(max(vals) - min(vals))
+    lo, hi = math.floor(min(vals) / step) * step, math.ceil(max(vals) / step) * step
+    digits = max(0, -math.floor(math.log10(step)))
+    Y = lambda v, lo=lo, hi=hi: PBOT - (v - lo) / (hi - lo) * (PBOT - PT)
+    t(px + PW / 2, 62, name, 15, c, 1, 'middle')
+    v = lo
+    while v <= hi + step / 2:
+        l(px, Y(v), px + PW, Y(v), line, 1)
+        t(px - 5, Y(v) + 5, f'{v:.{digits}f}', 13, muted, 0, 'end')
+        v += step
+    for j, ((label, col), val) in enumerate(zip(dbs, vals)):
+        x = px + (j + 0.5) * PW / len(dbs)
+        assert PT - 0.01 <= Y(val) <= PBOT + 0.01, (a_, label, val)
+        dot(x, Y(val), c, 5)
+        group(f'translate({n(x + 4)} {PBOT + 10}) rotate(-60)')
+        t(0, 0, label.replace(' proteome', ''), 13, ink, 0, 'end')
+        end()
+end()  # panel b
+end()  # translate
+HB = 228
+PC = PB + HB
+l(18, PC - 1, 1182, PC - 1)
+
+# ---------------------------------------------------------------- panel b
 with open('sf1_pfam_class_agreement_by_identity.csv', encoding='utf-8') as handle:
     rows = list(csv.DictReader(handle))
 bins = [b for b in dict.fromkeys(r_['identity_bin'] for r_ in rows) if b != 'all']
@@ -321,9 +397,9 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
         print(x, 'CED-9 vs BCL2', p['seqid_ali'], 1, 1, int(float(p['kappa']) == 0), p['kappa'],
               p['observed_agreement'], p['chance_agreement'], 'star', sep='\t', file=out)
 
-group(f'translate(0 {PB})')
-title(18, 36, 'b', 'Hydrophobic–polar classes agree beyond chance more than amino acids do')
-t(18, 60, f'Pfam-A 38.2 seed alignments (hand-curated family alignments): {sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 16, muted)
+group(f'translate(0 {PC})')
+title(18, 36, 'c')
+t(48, 36, f'Pfam-A 38.2 seed alignments (hand-curated family alignments): {sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 16, muted)
 
 
 def key(x, y, c, label, marker=True, dash='', w=2.4):
@@ -333,21 +409,21 @@ def key(x, y, c, label, marker=True, dash='', w=2.4):
     t(x + 36, y, label, 16)
 
 
-key(18, 88, ink, 'Protein20 (amino acids)')
-key(300, 88, hpc, 'H/P, Lehninger (hydrophobic or polar)')
-key(690, 88, hpc_pale, '7 other H/P alphabets (2 keep C apart)', False, w=1.6)
-key(18, 114, teal, 'Dayhoff6 (6 substitution groups)')
-key(300, 114, cysc, 'Cys2 (cysteine or not)')
-key(690, 114, other, '13 other alphabets', False, w=1.6)
+key(18, 62, ink, 'Protein20 (amino acids)')
+key(300, 62, hpc, 'H/P, Lehninger (hydrophobic or polar)')
+key(690, 62, hpc_pale, '7 other H/P alphabets (2 keep C apart)', False, w=1.6)
+key(18, 86, teal, 'Dayhoff6 (6 substitution groups)')
+key(300, 86, cysc, 'Cys2 (cysteine or not)')
+key(690, 86, other, '13 other alphabets', False, w=1.6)
 for k, (_, c) in enumerate(main):  # the same filled stars as in the plots, one per highlighted alphabet
-    star(24 + 13 * k, 135, c, 7)
-t(80, 140, 'CED-9 vs BCL2, Bcl-2 domain (99 positions), for these four alphabets', 16)
-t(690, 140, 'Right plot:', 16, muted)
-l(780, 135, 808, 135, muted, 2.4); t(816, 140, 'observed', 16)
-l(900, 135, 928, 135, muted, 2.2, '7 5'); t(936, 140, 'expected by chance', 16)
-t(18, 166, 'κ (Cohen’s kappa): 0 = agreement expected by chance; 1 = every aligned position in the same class', 16, muted)
+    star(24 + 13 * k, 105, c, 7)
+t(80, 110, 'CED-9 vs BCL2, Bcl-2 domain (99 positions), for these four alphabets', 16)
+t(690, 110, 'Right plot:', 16, muted)
+l(780, 105, 808, 105, muted, 2.4); t(816, 110, 'observed', 16)
+l(900, 105, 928, 105, muted, 2.2, '7 5'); t(936, 110, 'expected by chance', 16)
+t(18, 134, 'κ (Cohen’s kappa): 0 = agreement expected by chance; 1 = every aligned position in the same class', 16, muted)
 
-top, bot, btop, bbot = 200, 440, 480, 550
+top, bot, btop, bbot = 150, 270, 296, 334  # panel c is short so Figure 1 fits 170 mm
 
 
 def pointer(x, y, up):
@@ -359,7 +435,7 @@ def pointer(x, y, up):
 Yk = lambda v: bot - (v + 0.06) / 1.06 * (bot - top)
 Ys = lambda v: bot - v / 100 * (bot - top)
 Yb = lambda c: bbot - c / 40000 * (bbot - btop)
-for x0, lab in [(100, 'κ, mean over pairs'), (700, 'Same class (% of aligned positions)')]:
+for x0, lab in [(100, 'κ, mean'), (700, 'Same class (%)')]:
     X = lambda p, x0=x0: x0 + p * 4.6
     if x0 == 100:
         for v in [0, .2, .4, .6, .8, 1]:
@@ -379,8 +455,8 @@ for x0, lab in [(100, 'κ, mean over pairs'), (700, 'Same class (% of aligned po
         r(X(p) - 11, Yb(c), 22, bbot - Yb(c), barc)
         t(X(p), Yb(c) - 5, f'{c:,}', 13, ink, 0, 'middle')
     for p in range(0, 101, 20):
-        t(X(p), bbot + 22, p, 15, muted, 0, 'middle')
-    t(X(50), bbot + 42, 'Sequence identity of the pair (%)', 16, ink, 0, 'middle')
+        t(X(p), bbot + 19, p, 15, muted, 0, 'middle')
+    t(X(50), bbot + 38, 'Sequence identity of the pair (%)', 16, ink, 0, 'middle')
     if x0 == 100:
         for x in rest:
             if x != 'gbmr4':
@@ -396,7 +472,7 @@ for x0, lab in [(100, 'κ, mean over pairs'), (700, 'Same class (% of aligned po
                 dot(px, py, c, 4)
         for x, c in on_top_last:
             star(X(pid), Yk(float(pair[x]['kappa'])), c)
-        pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 72)
+        pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 40)
     else:
         for x, c in on_top_last:
             poly([(X(p), Ys(float(val[x, bn]['chance_agreement']) * 100)) for p, bn in zip(ident, bins)], c, 2.2, '7 5')
@@ -407,9 +483,9 @@ for x0, lab in [(100, 'κ, mean over pairs'), (700, 'Same class (% of aligned po
                 dot(px, py, c, 4)
         for x, c in on_top_last:
             star(X(pid), Ys(float(pair[x]['observed_agreement']) * 100), c)
-end()  # panel b
+end()  # panel c
 end()  # translate
-HEIGHT = PB + bbot + 52
+HEIGHT = PC + bbot + 46
 assert HEIGHT * 183 / 1200 <= 170, HEIGHT  # Nature Biotechnology: at most 170 mm tall
 head = f'<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="{n(HEIGHT * 183 / 1200)}mm" viewBox="0 0 1200 {HEIGHT}">'
 body = [head, f'<rect x="0" y="0" width="1200" height="{HEIGHT}" fill="white"/>'] + s + ['</svg>']

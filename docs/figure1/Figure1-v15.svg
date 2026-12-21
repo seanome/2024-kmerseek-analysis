@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="168.97mm" viewBox="0 0 1200 1108">
-<rect x="0" y="0" width="1200" height="1108" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="169.88mm" viewBox="0 0 1200 1114">
+<rect x="0" y="0" width="1200" height="1114" fill="white"/>
 <g id="panel-a">
 <text x="18" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">a</text>
-<text x="40" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Kmerseek extends an exact match in a biochemical alphabet</text>
 <text x="18" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">1</text>
 <text x="34" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Convert into biochemical alphabet</text>
 <text x="304" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">2</text>
@@ -428,261 +427,434 @@
 <g transform="translate(0 506)">
 <g id="panel-b">
 <text x="18" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">b</text>
-<text x="40" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Hydrophobic–polar classes agree beyond chance more than amino acids do</text>
-<text x="18" y="60" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">Pfam-A 38.2 seed alignments (hand-curated family alignments): 148,482 pairs with at least 50 aligned positions, in 10-point identity bins</text>
-<line x1="18" y1="83" x2="46" y2="83" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
-<circle cx="32" cy="83" r="4" fill="#152d40"/>
-<text x="54" y="88" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Protein20 (amino acids)</text>
-<line x1="300" y1="83" x2="328" y2="83" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
-<circle cx="314" cy="83" r="4" fill="#CC79A7"/>
-<text x="336" y="88" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">H/P, Lehninger (hydrophobic or polar)</text>
-<line x1="690" y1="83" x2="718" y2="83" stroke="#E8BCD6" stroke-width="1.6" stroke-dasharray="none"/>
-<text x="726" y="88" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">7 other H/P alphabets (2 keep C apart)</text>
-<line x1="18" y1="109" x2="46" y2="109" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
-<circle cx="32" cy="109" r="4" fill="#009E73"/>
-<text x="54" y="114" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Dayhoff6 (6 substitution groups)</text>
-<line x1="300" y1="109" x2="328" y2="109" stroke="#0072B2" stroke-width="2.4" stroke-dasharray="none"/>
-<circle cx="314" cy="109" r="4" fill="#0072B2"/>
-<text x="336" y="114" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Cys2 (cysteine or not)</text>
-<line x1="690" y1="109" x2="718" y2="109" stroke="#c4c4c4" stroke-width="1.6" stroke-dasharray="none"/>
-<text x="726" y="114" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">13 other alphabets</text>
-<polygon points="24,128 22.27,132.62 17.34,132.84 21.2,135.91 19.89,140.66 24,137.94 28.11,140.66 26.8,135.91 30.66,132.84 25.73,132.62" fill="#152d40" stroke="white" stroke-width="1"/>
-<polygon points="37,128 35.27,132.62 30.34,132.84 34.2,135.91 32.89,140.66 37,137.94 41.11,140.66 39.8,135.91 43.66,132.84 38.73,132.62" fill="#CC79A7" stroke="white" stroke-width="1"/>
-<polygon points="50,128 48.27,132.62 43.34,132.84 47.2,135.91 45.89,140.66 50,137.94 54.11,140.66 52.8,135.91 56.66,132.84 51.73,132.62" fill="#009E73" stroke="white" stroke-width="1"/>
-<polygon points="63,128 61.27,132.62 56.34,132.84 60.2,135.91 58.89,140.66 63,137.94 67.11,140.66 65.8,135.91 69.66,132.84 64.73,132.62" fill="#0072B2" stroke="white" stroke-width="1"/>
-<text x="80" y="140" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">CED-9 vs BCL2, Bcl-2 domain (99 positions), for these four alphabets</text>
-<text x="690" y="140" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">Right plot:</text>
-<line x1="780" y1="135" x2="808" y2="135" stroke="#465d6e" stroke-width="2.4" stroke-dasharray="none"/>
-<text x="816" y="140" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">observed</text>
-<line x1="900" y1="135" x2="928" y2="135" stroke="#465d6e" stroke-width="2.2" stroke-dasharray="7 5"/>
-<text x="936" y="140" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">expected by chance</text>
-<text x="18" y="166" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">κ (Cohen’s kappa): 0 = agreement expected by chance; 1 = every aligned position in the same class</text>
-<line x1="100" y1="426.42" x2="560" y2="426.42" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="90" y="431.42" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.0</text>
-<line x1="100" y1="381.13" x2="560" y2="381.13" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="90" y="386.13" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.2</text>
-<line x1="100" y1="335.85" x2="560" y2="335.85" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="90" y="340.85" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.4</text>
-<line x1="100" y1="290.57" x2="560" y2="290.57" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="90" y="295.57" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.6</text>
-<line x1="100" y1="245.28" x2="560" y2="245.28" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="90" y="250.28" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.8</text>
-<line x1="100" y1="200" x2="560" y2="200" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="90" y="205" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">1.0</text>
-<g transform="translate(38,320.0) rotate(-90)">
-<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">κ, mean over pairs</text>
+<text x="48" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">Each box is one class, written as one letter</text>
+<text x="18" y="74" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Protein20</text>
+<text x="112" y="74" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Amino acids</text>
+<rect x="270" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="277" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">A</text>
+<rect x="285" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="292" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">C</text>
+<rect x="300" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="307" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">D</text>
+<rect x="315" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="322" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">E</text>
+<rect x="330" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="337" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">F</text>
+<rect x="345" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="352" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">G</text>
+<rect x="360" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="367" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="375" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="382" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">I</text>
+<rect x="390" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="397" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">K</text>
+<rect x="405" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="412" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">L</text>
+<rect x="420" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="427" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">M</text>
+<rect x="435" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="442" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">N</text>
+<rect x="450" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="457" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">P</text>
+<rect x="465" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="472" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">Q</text>
+<rect x="480" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="487" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">R</text>
+<rect x="495" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="502" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">S</text>
+<rect x="510" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="517" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">T</text>
+<rect x="525" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="532" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">V</text>
+<rect x="540" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="547" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">W</text>
+<rect x="555" y="57" width="14" height="24" fill="#d1dce2"/>
+<text x="562" y="74" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">Y</text>
+<text x="18" y="104" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#009E73" text-anchor="start">Dayhoff6</text>
+<text x="112" y="104" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Substitution groups</text>
+<rect x="270" y="87" width="16.4" height="24" fill="#d1dce2"/>
+<text x="278.2" y="104" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">C</text>
+<rect x="289.4" y="87" width="50" height="24" fill="#d1dce2"/>
+<text x="314.4" y="104" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">AGPST</text>
+<rect x="342.4" y="87" width="41.6" height="24" fill="#d1dce2"/>
+<text x="363.2" y="104" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">DENQ</text>
+<rect x="387" y="87" width="33.2" height="24" fill="#d1dce2"/>
+<text x="403.6" y="104" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">HKR</text>
+<rect x="423.2" y="87" width="41.6" height="24" fill="#d1dce2"/>
+<text x="444" y="104" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">ILMV</text>
+<rect x="467.8" y="87" width="33.2" height="24" fill="#d1dce2"/>
+<text x="484.4" y="104" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">FWY</text>
+<text x="18" y="134" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#CC79A7" text-anchor="start">H/P</text>
+<text x="112" y="134" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Hydrophobic or polar</text>
+<rect x="270" y="117" width="92" height="24" fill="#E69F00"/>
+<text x="316" y="134" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">AFGILMPVWY</text>
+<rect x="365" y="117" width="92" height="24" fill="#56B4E9"/>
+<text x="411" y="134" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">CDEHKNQRST</text>
+<text x="18" y="164" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#0072B2" text-anchor="start">Cys2</text>
+<text x="112" y="164" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Cysteine or not</text>
+<rect x="270" y="147" width="16.4" height="24" fill="#d1dce2"/>
+<text x="278.2" y="164" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">C</text>
+<rect x="289.4" y="147" width="167.6" height="24" fill="#d1dce2"/>
+<text x="373.2" y="164" font-family="Liberation Mono, Courier New, monospace" font-size="14" font-weight="700" fill="#152d40" text-anchor="middle">ADEFGHIKLMNPQRSTVWY</text>
+<text x="600" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">Bits per letter in each database; each alphabet on its own scale</text>
+<text x="686" y="62" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#152d40" text-anchor="middle">Protein20</text>
+<line x1="636" y1="150" x2="736" y2="150" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="631" y="155" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">4.1</text>
+<line x1="636" y1="125.33" x2="736" y2="125.33" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="631" y="130.33" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">4.2</text>
+<line x1="636" y1="100.67" x2="736" y2="100.67" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="631" y="105.67" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">4.3</text>
+<line x1="636" y1="76" x2="736" y2="76" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="631" y="81" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">4.4</text>
+<circle cx="648.5" cy="131.68" r="5" fill="#152d40"/>
+<g transform="translate(652.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">UniRef50</text>
 </g>
-<line x1="100" y1="550" x2="560" y2="550" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<line x1="95" y1="550" x2="100" y2="550" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
-<text x="90" y="555" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
-<line x1="95" y1="515" x2="100" y2="515" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
-<text x="90" y="520" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">20k</text>
-<line x1="95" y1="480" x2="100" y2="480" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
-<text x="90" y="485" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">40k</text>
-<g transform="translate(38,515.0) rotate(-90)">
+<circle cx="673.5" cy="133.21" r="5" fill="#152d40"/>
+<g transform="translate(677.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Swiss-Prot</text>
+</g>
+<circle cx="698.5" cy="130.98" r="5" fill="#152d40"/>
+<g transform="translate(702.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Human</text>
+</g>
+<circle cx="723.5" cy="95.26" r="5" fill="#152d40"/>
+<g transform="translate(727.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Uniform</text>
+</g>
+<text x="832" y="62" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#009E73" text-anchor="middle">Dayhoff6</text>
+<line x1="782" y1="150" x2="882" y2="150" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="777" y="155" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">2.2</text>
+<line x1="782" y1="125.33" x2="882" y2="125.33" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="777" y="130.33" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">2.3</text>
+<line x1="782" y1="100.67" x2="882" y2="100.67" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="777" y="105.67" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">2.4</text>
+<line x1="782" y1="76" x2="882" y2="76" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="777" y="81" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">2.5</text>
+<circle cx="794.5" cy="136.12" r="5" fill="#009E73"/>
+<g transform="translate(798.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">UniRef50</text>
+</g>
+<circle cx="819.5" cy="135.77" r="5" fill="#009E73"/>
+<g transform="translate(823.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Swiss-Prot</text>
+</g>
+<circle cx="844.5" cy="130.09" r="5" fill="#009E73"/>
+<g transform="translate(848.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Human</text>
+</g>
+<circle cx="869.5" cy="84.4" r="5" fill="#009E73"/>
+<g transform="translate(873.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Uniform</text>
+</g>
+<text x="978" y="62" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#CC79A7" text-anchor="middle">H/P</text>
+<line x1="928" y1="150" x2="1028" y2="150" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="923" y="155" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">0.997</text>
+<line x1="928" y1="125.33" x2="1028" y2="125.33" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="923" y="130.33" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">0.998</text>
+<line x1="928" y1="100.67" x2="1028" y2="100.67" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="923" y="105.67" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">0.999</text>
+<line x1="928" y1="76" x2="1028" y2="76" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="923" y="81" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">1.000</text>
+<circle cx="940.5" cy="89.39" r="5" fill="#CC79A7"/>
+<g transform="translate(944.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">UniRef50</text>
+</g>
+<circle cx="965.5" cy="131.75" r="5" fill="#CC79A7"/>
+<g transform="translate(969.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Swiss-Prot</text>
+</g>
+<circle cx="990.5" cy="76.31" r="5" fill="#CC79A7"/>
+<g transform="translate(994.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Human</text>
+</g>
+<circle cx="1015.5" cy="76" r="5" fill="#CC79A7"/>
+<g transform="translate(1019.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Uniform</text>
+</g>
+<text x="1124" y="62" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#0072B2" text-anchor="middle">Cys2</text>
+<line x1="1074" y1="150" x2="1174" y2="150" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="1069" y="155" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">0.1</text>
+<line x1="1074" y1="113" x2="1174" y2="113" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="1069" y="118" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">0.2</text>
+<line x1="1074" y1="76" x2="1174" y2="76" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="1069" y="81" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#465d6e" text-anchor="end">0.3</text>
+<circle cx="1086.5" cy="142.73" r="5" fill="#0072B2"/>
+<g transform="translate(1090.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">UniRef50</text>
+</g>
+<circle cx="1111.5" cy="147.91" r="5" fill="#0072B2"/>
+<g transform="translate(1115.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Swiss-Prot</text>
+</g>
+<circle cx="1136.5" cy="128.57" r="5" fill="#0072B2"/>
+<g transform="translate(1140.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Human</text>
+</g>
+<circle cx="1161.5" cy="81.03" r="5" fill="#0072B2"/>
+<g transform="translate(1165.5 160) rotate(-60)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="end">Uniform</text>
+</g>
+</g>
+</g>
+<line x1="18" y1="733" x2="1182" y2="733" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<g transform="translate(0 734)">
+<g id="panel-c">
+<text x="18" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">c</text>
+<text x="48" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">Pfam-A 38.2 seed alignments (hand-curated family alignments): 148,482 pairs with at least 50 aligned positions, in 10-point identity bins</text>
+<line x1="18" y1="57" x2="46" y2="57" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="32" cy="57" r="4" fill="#152d40"/>
+<text x="54" y="62" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Protein20 (amino acids)</text>
+<line x1="300" y1="57" x2="328" y2="57" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="314" cy="57" r="4" fill="#CC79A7"/>
+<text x="336" y="62" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">H/P, Lehninger (hydrophobic or polar)</text>
+<line x1="690" y1="57" x2="718" y2="57" stroke="#E8BCD6" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="726" y="62" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">7 other H/P alphabets (2 keep C apart)</text>
+<line x1="18" y1="81" x2="46" y2="81" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="32" cy="81" r="4" fill="#009E73"/>
+<text x="54" y="86" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Dayhoff6 (6 substitution groups)</text>
+<line x1="300" y1="81" x2="328" y2="81" stroke="#0072B2" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="314" cy="81" r="4" fill="#0072B2"/>
+<text x="336" y="86" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Cys2 (cysteine or not)</text>
+<line x1="690" y1="81" x2="718" y2="81" stroke="#c4c4c4" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="726" y="86" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">13 other alphabets</text>
+<polygon points="24,98 22.27,102.62 17.34,102.84 21.2,105.91 19.89,110.66 24,107.94 28.11,110.66 26.8,105.91 30.66,102.84 25.73,102.62" fill="#152d40" stroke="white" stroke-width="1"/>
+<polygon points="37,98 35.27,102.62 30.34,102.84 34.2,105.91 32.89,110.66 37,107.94 41.11,110.66 39.8,105.91 43.66,102.84 38.73,102.62" fill="#CC79A7" stroke="white" stroke-width="1"/>
+<polygon points="50,98 48.27,102.62 43.34,102.84 47.2,105.91 45.89,110.66 50,107.94 54.11,110.66 52.8,105.91 56.66,102.84 51.73,102.62" fill="#009E73" stroke="white" stroke-width="1"/>
+<polygon points="63,98 61.27,102.62 56.34,102.84 60.2,105.91 58.89,110.66 63,107.94 67.11,110.66 65.8,105.91 69.66,102.84 64.73,102.62" fill="#0072B2" stroke="white" stroke-width="1"/>
+<text x="80" y="110" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">CED-9 vs BCL2, Bcl-2 domain (99 positions), for these four alphabets</text>
+<text x="690" y="110" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">Right plot:</text>
+<line x1="780" y1="105" x2="808" y2="105" stroke="#465d6e" stroke-width="2.4" stroke-dasharray="none"/>
+<text x="816" y="110" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">observed</text>
+<line x1="900" y1="105" x2="928" y2="105" stroke="#465d6e" stroke-width="2.2" stroke-dasharray="7 5"/>
+<text x="936" y="110" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">expected by chance</text>
+<text x="18" y="134" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">κ (Cohen’s kappa): 0 = agreement expected by chance; 1 = every aligned position in the same class</text>
+<line x1="100" y1="263.21" x2="560" y2="263.21" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="268.21" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.0</text>
+<line x1="100" y1="240.57" x2="560" y2="240.57" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="245.57" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.2</text>
+<line x1="100" y1="217.92" x2="560" y2="217.92" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="222.92" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.4</text>
+<line x1="100" y1="195.28" x2="560" y2="195.28" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="200.28" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.6</text>
+<line x1="100" y1="172.64" x2="560" y2="172.64" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="177.64" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.8</text>
+<line x1="100" y1="150" x2="560" y2="150" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="155" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">1.0</text>
+<g transform="translate(38,210.0) rotate(-90)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">κ, mean</text>
+</g>
+<line x1="100" y1="334" x2="560" y2="334" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<line x1="95" y1="334" x2="100" y2="334" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="339" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
+<line x1="95" y1="315" x2="100" y2="315" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="320" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">20k</text>
+<line x1="95" y1="296" x2="100" y2="296" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
+<text x="90" y="301" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">40k</text>
+<g transform="translate(38,315.0) rotate(-90)">
 <text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">Pairs</text>
 </g>
-<rect x="128.04" y="549.16" width="22" height="0.84" fill="#9aa5ad"/>
-<text x="139.04" y="544.16" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">479</text>
-<rect x="165.75" y="522.13" width="22" height="27.87" fill="#9aa5ad"/>
-<text x="176.75" y="517.13" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">15,928</text>
-<rect x="205.06" y="485.1" width="22" height="64.9" fill="#9aa5ad"/>
-<text x="216.06" y="480.1" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">37,085</text>
-<rect x="249.36" y="489.6" width="22" height="60.4" fill="#9aa5ad"/>
-<text x="260.36" y="484.6" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">34,512</text>
-<rect x="295.23" y="505.96" width="22" height="44.04" fill="#9aa5ad"/>
-<text x="306.23" y="500.96" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">25,168</text>
-<rect x="341.28" y="521.4" width="22" height="28.6" fill="#9aa5ad"/>
-<text x="352.28" y="516.4" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">16,340</text>
-<rect x="386.83" y="530.27" width="22" height="19.73" fill="#9aa5ad"/>
-<text x="397.83" y="525.27" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">11,277</text>
-<rect x="431.99" y="538.48" width="22" height="11.52" fill="#9aa5ad"/>
-<text x="442.99" y="533.48" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">6,584</text>
-<rect x="476.08" y="548.8" width="22" height="1.2" fill="#9aa5ad"/>
-<text x="487.08" y="543.8" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">688</text>
-<rect x="528.46" y="549.26" width="22" height="0.74" fill="#9aa5ad"/>
-<text x="539.46" y="544.26" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">421</text>
-<text x="100" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
-<text x="192" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">20</text>
-<text x="284" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">40</text>
-<text x="376" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">60</text>
-<text x="468" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">80</text>
-<text x="560" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">100</text>
-<text x="330" y="592" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">Sequence identity of the pair (%)</text>
-<polyline points="139.04,400.55 176.75,378.2 216.06,355.63 260.36,331.92 306.23,308.34 352.28,285.94 397.83,265.34 442.99,245.74 487.08,228.28 539.46,207.95" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,397.94 176.75,374.93 216.06,351.97 260.36,328.15 306.23,304.59 352.28,282.62 397.83,262.53 442.99,243.73 487.08,227.02 539.46,207.7" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,409.38 176.75,388.56 216.06,365.96 260.36,341.49 306.23,316.89 352.28,293.35 397.83,271.39 442.99,250.74 487.08,231.53 539.46,208.99" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,411.15 176.75,389.02 216.06,368.13 260.36,345.81 306.23,323.23 352.28,301.56 397.83,280.38 442.99,258.8 487.08,237.74 539.46,209.96" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,412.4 176.75,392.29 216.06,371.15 260.36,348.07 306.23,324.56 352.28,301.57 397.83,279.29 442.99,257.17 487.08,236.15 539.46,209.76" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,417.37 176.75,397.9 216.06,377.23 260.36,354.21 306.23,330.53 352.28,306.96 397.83,283.79 442.99,260.69 487.08,238.1 539.46,210.64" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,412.91 176.75,390.96 216.06,367.62 260.36,342.23 306.23,316.79 352.28,292.75 397.83,270.54 442.99,249.52 487.08,230.54 539.46,208.54" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,405.4 176.75,383.9 216.06,362.18 260.36,338.68 306.23,314.53 352.28,291.09 397.83,269.02 442.99,248.34 487.08,229.81 539.46,208.49" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,406.51 176.75,384.94 216.06,362.31 260.36,338.31 306.23,314.52 352.28,292.27 397.83,271.48 442.99,251.32 487.08,232.56 539.46,208.96" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,421.23 176.75,401.94 216.06,381.7 260.36,358.69 306.23,334.77 352.28,310.61 397.83,286.65 442.99,262.73 487.08,239.15 539.46,211" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,420.65 176.75,401.31 216.06,380.91 260.36,357.86 306.23,333.93 352.28,309.82 397.83,285.88 442.99,262.07 487.08,238.52 539.46,210.64" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,396.25 176.75,374.57 216.06,352.56 260.36,329.71 306.23,306.93 352.28,285.5 397.83,265.36 442.99,246.26 487.08,228.83 539.46,207.93" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,374.86 176.75,350.82 216.06,329.15 260.36,308.31 306.23,288.43 352.28,270.41 397.83,253.85 442.99,238.15 487.08,224.31 539.46,206.16" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,380.72 176.75,357.24 216.06,335.53 260.36,314.42 306.23,293.72 352.28,275.12 397.83,257.88 442.99,241.54 487.08,226.74 539.46,207.6" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,382.69 176.75,358.65 216.06,336.52 260.36,315.01 306.23,293.97 352.28,275.07 397.83,257.71 442.99,241.23 487.08,226.52 539.46,207.6" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,373.76 176.75,348.97 216.06,327.03 260.36,306.16 306.23,286.18 352.28,268.47 397.83,252.35 442.99,237.33 487.08,224.24 539.46,206.39" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,375.86 176.75,350.56 216.06,328.26 260.36,307.05 306.23,286.71 352.28,268.68 397.83,252.39 442.99,237.21 487.08,224.11 539.46,206.39" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,368.49 176.75,343.3 216.06,321.69 260.36,301.53 306.23,282.58 352.28,265.82 397.83,250.66 442.99,236.14 487.08,223.53 539.46,206.25" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,371.2 176.75,345.3 216.06,323.6 260.36,303.21 306.23,283.82 352.28,266.65 397.83,251.03 442.99,236.32 487.08,223.53 539.46,206.24" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,379.36 176.75,353.97 216.06,330.03 260.36,306.94 306.23,285.72 352.28,267.56 397.83,251.95 442.99,237.01 487.08,224.04 539.46,206.71" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
-<polyline points="139.04,420.35 176.75,399.58 216.06,379.33 260.36,357.31 306.23,332.35 352.28,306.36 397.83,282.28 442.99,259.39 487.08,237.57 539.46,211.62" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="139.04" cy="420.35" r="4" fill="#0072B2"/>
-<circle cx="176.75" cy="399.58" r="4" fill="#0072B2"/>
-<circle cx="216.06" cy="379.33" r="4" fill="#0072B2"/>
-<circle cx="260.36" cy="357.31" r="4" fill="#0072B2"/>
-<circle cx="306.23" cy="332.35" r="4" fill="#0072B2"/>
-<circle cx="352.28" cy="306.36" r="4" fill="#0072B2"/>
-<circle cx="397.83" cy="282.28" r="4" fill="#0072B2"/>
-<circle cx="442.99" cy="259.39" r="4" fill="#0072B2"/>
-<circle cx="487.08" cy="237.57" r="4" fill="#0072B2"/>
-<circle cx="539.46" cy="211.62" r="4" fill="#0072B2"/>
-<polyline points="139.04,400.19 176.75,376.23 216.06,351.6 260.36,325.88 306.23,300.85 352.28,278.26 397.83,258.04 442.99,239.7 487.08,224.32 539.46,207.04" fill="none" stroke="#009E73" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="139.04" cy="400.19" r="4" fill="#009E73"/>
-<circle cx="176.75" cy="376.23" r="4" fill="#009E73"/>
-<circle cx="216.06" cy="351.6" r="4" fill="#009E73"/>
-<circle cx="260.36" cy="325.88" r="4" fill="#009E73"/>
-<circle cx="306.23" cy="300.85" r="4" fill="#009E73"/>
-<circle cx="352.28" cy="278.26" r="4" fill="#009E73"/>
-<circle cx="397.83" cy="258.04" r="4" fill="#009E73"/>
-<circle cx="442.99" cy="239.7" r="4" fill="#009E73"/>
-<circle cx="487.08" cy="224.32" r="4" fill="#009E73"/>
-<circle cx="539.46" cy="207.04" r="4" fill="#009E73"/>
-<polyline points="139.04,383.2 176.75,359.15 216.06,337.11 260.36,315.6 306.23,294.44 352.28,275.42 397.83,257.87 442.99,241.31 487.08,226.55 539.46,207.65" fill="none" stroke="#CC79A7" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="139.04" cy="383.2" r="4" fill="#CC79A7"/>
-<circle cx="176.75" cy="359.15" r="4" fill="#CC79A7"/>
-<circle cx="216.06" cy="337.11" r="4" fill="#CC79A7"/>
-<circle cx="260.36" cy="315.6" r="4" fill="#CC79A7"/>
-<circle cx="306.23" cy="294.44" r="4" fill="#CC79A7"/>
-<circle cx="352.28" cy="275.42" r="4" fill="#CC79A7"/>
-<circle cx="397.83" cy="257.87" r="4" fill="#CC79A7"/>
-<circle cx="442.99" cy="241.31" r="4" fill="#CC79A7"/>
-<circle cx="487.08" cy="226.55" r="4" fill="#CC79A7"/>
-<circle cx="539.46" cy="207.65" r="4" fill="#CC79A7"/>
-<polyline points="139.04,420.94 176.75,401.74 216.06,381.4 260.36,358.35 306.23,334.36 352.28,310.14 397.83,286.16 442.99,262.29 487.08,238.85 539.46,210.9" fill="none" stroke="#152d40" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="139.04" cy="420.94" r="4" fill="#152d40"/>
-<circle cx="176.75" cy="401.74" r="4" fill="#152d40"/>
-<circle cx="216.06" cy="381.4" r="4" fill="#152d40"/>
-<circle cx="260.36" cy="358.35" r="4" fill="#152d40"/>
-<circle cx="306.23" cy="334.36" r="4" fill="#152d40"/>
-<circle cx="352.28" cy="310.14" r="4" fill="#152d40"/>
-<circle cx="397.83" cy="286.16" r="4" fill="#152d40"/>
-<circle cx="442.99" cy="262.29" r="4" fill="#152d40"/>
-<circle cx="487.08" cy="238.85" r="4" fill="#152d40"/>
-<circle cx="539.46" cy="210.9" r="4" fill="#152d40"/>
-<polygon points="197.58,419.73 195.35,425.67 189.02,425.94 193.98,429.89 192.29,436.01 197.58,432.51 202.87,436.01 201.17,429.89 206.14,425.94 199.8,425.67" fill="#0072B2" stroke="white" stroke-width="1"/>
-<polygon points="197.58,338.2 195.35,344.14 189.02,344.42 193.98,348.37 192.29,354.48 197.58,350.98 202.87,354.48 201.17,348.37 206.14,344.42 199.8,344.14" fill="#009E73" stroke="white" stroke-width="1"/>
-<polygon points="197.58,301.01 195.35,306.95 189.02,307.23 193.98,311.18 192.29,317.29 197.58,313.79 202.87,317.29 201.17,311.18 206.14,307.23 199.8,306.95" fill="#CC79A7" stroke="white" stroke-width="1"/>
-<polygon points="197.58,380.69 195.35,386.63 189.02,386.91 193.98,390.86 192.29,396.97 197.58,393.47 202.87,396.97 201.17,390.86 206.14,386.91 199.8,386.63" fill="#152d40" stroke="white" stroke-width="1"/>
-<text x="197.58" y="238.01" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">CED-9 vs BCL2</text>
-<line x1="197.58" y1="244.01" x2="197.58" y2="297.01" stroke="#152d40" stroke-width="1.2" stroke-dasharray="none"/>
-<line x1="700" y1="440" x2="1160" y2="440" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="690" y="445" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
-<line x1="700" y1="392" x2="1160" y2="392" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="690" y="397" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">20</text>
-<line x1="700" y1="344" x2="1160" y2="344" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="690" y="349" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">40</text>
-<line x1="700" y1="296" x2="1160" y2="296" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="690" y="301" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">60</text>
-<line x1="700" y1="248" x2="1160" y2="248" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="690" y="253" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">80</text>
-<line x1="700" y1="200" x2="1160" y2="200" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<text x="690" y="205" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">100</text>
-<g transform="translate(638,320.0) rotate(-90)">
-<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">Same class (% of aligned positions)</text>
+<rect x="128.04" y="333.54" width="22" height="0.46" fill="#9aa5ad"/>
+<text x="139.04" y="328.54" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">479</text>
+<rect x="165.75" y="318.87" width="22" height="15.13" fill="#9aa5ad"/>
+<text x="176.75" y="313.87" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">15,928</text>
+<rect x="205.06" y="298.77" width="22" height="35.23" fill="#9aa5ad"/>
+<text x="216.06" y="293.77" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">37,085</text>
+<rect x="249.36" y="301.21" width="22" height="32.79" fill="#9aa5ad"/>
+<text x="260.36" y="296.21" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">34,512</text>
+<rect x="295.23" y="310.09" width="22" height="23.91" fill="#9aa5ad"/>
+<text x="306.23" y="305.09" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">25,168</text>
+<rect x="341.28" y="318.48" width="22" height="15.52" fill="#9aa5ad"/>
+<text x="352.28" y="313.48" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">16,340</text>
+<rect x="386.83" y="323.29" width="22" height="10.71" fill="#9aa5ad"/>
+<text x="397.83" y="318.29" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">11,277</text>
+<rect x="431.99" y="327.75" width="22" height="6.25" fill="#9aa5ad"/>
+<text x="442.99" y="322.75" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">6,584</text>
+<rect x="476.08" y="333.35" width="22" height="0.65" fill="#9aa5ad"/>
+<text x="487.08" y="328.35" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">688</text>
+<rect x="528.46" y="333.6" width="22" height="0.4" fill="#9aa5ad"/>
+<text x="539.46" y="328.6" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">421</text>
+<text x="100" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
+<text x="192" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">20</text>
+<text x="284" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">40</text>
+<text x="376" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">60</text>
+<text x="468" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">80</text>
+<text x="560" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">100</text>
+<text x="330" y="372" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">Sequence identity of the pair (%)</text>
+<polyline points="139.04,250.28 176.75,239.1 216.06,227.82 260.36,215.96 306.23,204.17 352.28,192.97 397.83,182.67 442.99,172.87 487.08,164.14 539.46,153.98" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,248.97 176.75,237.46 216.06,225.98 260.36,214.08 306.23,202.3 352.28,191.31 397.83,181.27 442.99,171.86 487.08,163.51 539.46,153.85" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,254.69 176.75,244.28 216.06,232.98 260.36,220.74 306.23,208.44 352.28,196.67 397.83,185.7 442.99,175.37 487.08,165.77 539.46,154.49" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,255.58 176.75,244.51 216.06,234.06 260.36,222.9 306.23,211.62 352.28,200.78 397.83,190.19 442.99,179.4 487.08,168.87 539.46,154.98" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,256.2 176.75,246.15 216.06,235.58 260.36,224.04 306.23,212.28 352.28,200.78 397.83,189.64 442.99,178.59 487.08,168.08 539.46,154.88" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,258.68 176.75,248.95 216.06,238.61 260.36,227.1 306.23,215.27 352.28,203.48 397.83,191.89 442.99,180.35 487.08,169.05 539.46,155.32" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,256.45 176.75,245.48 216.06,233.81 260.36,221.12 306.23,208.4 352.28,196.37 397.83,185.27 442.99,174.76 487.08,165.27 539.46,154.27" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,252.7 176.75,241.95 216.06,231.09 260.36,219.34 306.23,207.26 352.28,195.54 397.83,184.51 442.99,174.17 487.08,164.9 539.46,154.25" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,253.25 176.75,242.47 216.06,231.16 260.36,219.16 306.23,207.26 352.28,196.14 397.83,185.74 442.99,175.66 487.08,166.28 539.46,154.48" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,260.62 176.75,250.97 216.06,240.85 260.36,229.35 306.23,217.39 352.28,205.31 397.83,193.32 442.99,181.37 487.08,169.57 539.46,155.5" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,260.33 176.75,250.65 216.06,240.45 260.36,228.93 306.23,216.96 352.28,204.91 397.83,192.94 442.99,181.04 487.08,169.26 539.46,155.32" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,248.12 176.75,237.29 216.06,226.28 260.36,214.86 306.23,203.47 352.28,192.75 397.83,182.68 442.99,173.13 487.08,164.42 539.46,153.97" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,237.43 176.75,225.41 216.06,214.57 260.36,204.15 306.23,194.21 352.28,185.21 397.83,176.92 442.99,169.08 487.08,162.15 539.46,153.08" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,240.36 176.75,228.62 216.06,217.77 260.36,207.21 306.23,196.86 352.28,187.56 397.83,178.94 442.99,170.77 487.08,163.37 539.46,153.8" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,241.34 176.75,229.33 216.06,218.26 260.36,207.51 306.23,196.98 352.28,187.54 397.83,178.86 442.99,170.62 487.08,163.26 539.46,153.8" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,236.88 176.75,224.49 216.06,213.52 260.36,203.08 306.23,193.09 352.28,184.23 397.83,176.18 442.99,168.67 487.08,162.12 539.46,153.2" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,237.93 176.75,225.28 216.06,214.13 260.36,203.52 306.23,193.36 352.28,184.34 397.83,176.19 442.99,168.6 487.08,162.05 539.46,153.2" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,234.24 176.75,221.65 216.06,210.84 260.36,200.77 306.23,191.29 352.28,182.91 397.83,175.33 442.99,168.07 487.08,161.77 539.46,153.12" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,235.6 176.75,222.65 216.06,211.8 260.36,201.61 306.23,191.91 352.28,183.32 397.83,175.51 442.99,168.16 487.08,161.77 539.46,153.12" fill="none" stroke="#E8BCD6" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,239.68 176.75,226.99 216.06,215.02 260.36,203.47 306.23,192.86 352.28,183.78 397.83,175.97 442.99,168.5 487.08,162.02 539.46,153.36" fill="none" stroke="#c4c4c4" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="139.04,260.17 176.75,249.79 216.06,239.67 260.36,228.65 306.23,216.18 352.28,203.18 397.83,191.14 442.99,179.69 487.08,168.78 539.46,155.81" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="139.04" cy="260.17" r="4" fill="#0072B2"/>
+<circle cx="176.75" cy="249.79" r="4" fill="#0072B2"/>
+<circle cx="216.06" cy="239.67" r="4" fill="#0072B2"/>
+<circle cx="260.36" cy="228.65" r="4" fill="#0072B2"/>
+<circle cx="306.23" cy="216.18" r="4" fill="#0072B2"/>
+<circle cx="352.28" cy="203.18" r="4" fill="#0072B2"/>
+<circle cx="397.83" cy="191.14" r="4" fill="#0072B2"/>
+<circle cx="442.99" cy="179.69" r="4" fill="#0072B2"/>
+<circle cx="487.08" cy="168.78" r="4" fill="#0072B2"/>
+<circle cx="539.46" cy="155.81" r="4" fill="#0072B2"/>
+<polyline points="139.04,250.09 176.75,238.12 216.06,225.8 260.36,212.94 306.23,200.42 352.28,189.13 397.83,179.02 442.99,169.85 487.08,162.16 539.46,153.52" fill="none" stroke="#009E73" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="139.04" cy="250.09" r="4" fill="#009E73"/>
+<circle cx="176.75" cy="238.12" r="4" fill="#009E73"/>
+<circle cx="216.06" cy="225.8" r="4" fill="#009E73"/>
+<circle cx="260.36" cy="212.94" r="4" fill="#009E73"/>
+<circle cx="306.23" cy="200.42" r="4" fill="#009E73"/>
+<circle cx="352.28" cy="189.13" r="4" fill="#009E73"/>
+<circle cx="397.83" cy="179.02" r="4" fill="#009E73"/>
+<circle cx="442.99" cy="169.85" r="4" fill="#009E73"/>
+<circle cx="487.08" cy="162.16" r="4" fill="#009E73"/>
+<circle cx="539.46" cy="153.52" r="4" fill="#009E73"/>
+<polyline points="139.04,241.6 176.75,229.57 216.06,218.56 260.36,207.8 306.23,197.22 352.28,187.71 397.83,178.93 442.99,170.66 487.08,163.27 539.46,153.83" fill="none" stroke="#CC79A7" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="139.04" cy="241.6" r="4" fill="#CC79A7"/>
+<circle cx="176.75" cy="229.57" r="4" fill="#CC79A7"/>
+<circle cx="216.06" cy="218.56" r="4" fill="#CC79A7"/>
+<circle cx="260.36" cy="207.8" r="4" fill="#CC79A7"/>
+<circle cx="306.23" cy="197.22" r="4" fill="#CC79A7"/>
+<circle cx="352.28" cy="187.71" r="4" fill="#CC79A7"/>
+<circle cx="397.83" cy="178.93" r="4" fill="#CC79A7"/>
+<circle cx="442.99" cy="170.66" r="4" fill="#CC79A7"/>
+<circle cx="487.08" cy="163.27" r="4" fill="#CC79A7"/>
+<circle cx="539.46" cy="153.83" r="4" fill="#CC79A7"/>
+<polyline points="139.04,260.47 176.75,250.87 216.06,240.7 260.36,229.17 306.23,217.18 352.28,205.07 397.83,193.08 442.99,181.15 487.08,169.42 539.46,155.45" fill="none" stroke="#152d40" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="139.04" cy="260.47" r="4" fill="#152d40"/>
+<circle cx="176.75" cy="250.87" r="4" fill="#152d40"/>
+<circle cx="216.06" cy="240.7" r="4" fill="#152d40"/>
+<circle cx="260.36" cy="229.17" r="4" fill="#152d40"/>
+<circle cx="306.23" cy="217.18" r="4" fill="#152d40"/>
+<circle cx="352.28" cy="205.07" r="4" fill="#152d40"/>
+<circle cx="397.83" cy="193.08" r="4" fill="#152d40"/>
+<circle cx="442.99" cy="181.15" r="4" fill="#152d40"/>
+<circle cx="487.08" cy="169.42" r="4" fill="#152d40"/>
+<circle cx="539.46" cy="155.45" r="4" fill="#152d40"/>
+<polygon points="197.58,255.36 195.35,261.3 189.02,261.58 193.98,265.53 192.29,271.64 197.58,268.14 202.87,271.64 201.17,265.53 206.14,261.58 199.8,261.3" fill="#0072B2" stroke="white" stroke-width="1"/>
+<polygon points="197.58,214.6 195.35,220.54 189.02,220.82 193.98,224.77 192.29,230.88 197.58,227.38 202.87,230.88 201.17,224.77 206.14,220.82 199.8,220.54" fill="#009E73" stroke="white" stroke-width="1"/>
+<polygon points="197.58,196.01 195.35,201.95 189.02,202.23 193.98,206.17 192.29,212.29 197.58,208.79 202.87,212.29 201.17,206.17 206.14,202.23 199.8,201.95" fill="#CC79A7" stroke="white" stroke-width="1"/>
+<polygon points="197.58,235.85 195.35,241.79 189.02,242.06 193.98,246.01 192.29,252.13 197.58,248.63 202.87,252.13 201.17,246.01 206.14,242.06 199.8,241.79" fill="#152d40" stroke="white" stroke-width="1"/>
+<text x="197.58" y="165.01" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">CED-9 vs BCL2</text>
+<line x1="197.58" y1="171.01" x2="197.58" y2="192.01" stroke="#152d40" stroke-width="1.2" stroke-dasharray="none"/>
+<line x1="700" y1="270" x2="1160" y2="270" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="275" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
+<line x1="700" y1="246" x2="1160" y2="246" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="251" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">20</text>
+<line x1="700" y1="222" x2="1160" y2="222" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="227" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">40</text>
+<line x1="700" y1="198" x2="1160" y2="198" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="203" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">60</text>
+<line x1="700" y1="174" x2="1160" y2="174" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="179" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">80</text>
+<line x1="700" y1="150" x2="1160" y2="150" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="155" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">100</text>
+<g transform="translate(638,210.0) rotate(-90)">
+<text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">Same class (%)</text>
 </g>
-<line x1="700" y1="550" x2="1160" y2="550" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
-<line x1="695" y1="550" x2="700" y2="550" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
-<text x="690" y="555" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
-<line x1="695" y1="515" x2="700" y2="515" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
-<text x="690" y="520" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">20k</text>
-<line x1="695" y1="480" x2="700" y2="480" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
-<text x="690" y="485" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">40k</text>
-<g transform="translate(638,515.0) rotate(-90)">
+<line x1="700" y1="334" x2="1160" y2="334" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<line x1="695" y1="334" x2="700" y2="334" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="339" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
+<line x1="695" y1="315" x2="700" y2="315" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="320" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">20k</text>
+<line x1="695" y1="296" x2="700" y2="296" stroke="#465d6e" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="301" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">40k</text>
+<g transform="translate(638,315.0) rotate(-90)">
 <text x="0" y="0" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">Pairs</text>
 </g>
-<rect x="728.04" y="549.16" width="22" height="0.84" fill="#9aa5ad"/>
-<text x="739.04" y="544.16" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">479</text>
-<rect x="765.75" y="522.13" width="22" height="27.87" fill="#9aa5ad"/>
-<text x="776.75" y="517.13" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">15,928</text>
-<rect x="805.06" y="485.1" width="22" height="64.9" fill="#9aa5ad"/>
-<text x="816.06" y="480.1" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">37,085</text>
-<rect x="849.36" y="489.6" width="22" height="60.4" fill="#9aa5ad"/>
-<text x="860.36" y="484.6" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">34,512</text>
-<rect x="895.23" y="505.96" width="22" height="44.04" fill="#9aa5ad"/>
-<text x="906.23" y="500.96" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">25,168</text>
-<rect x="941.28" y="521.4" width="22" height="28.6" fill="#9aa5ad"/>
-<text x="952.28" y="516.4" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">16,340</text>
-<rect x="986.83" y="530.27" width="22" height="19.73" fill="#9aa5ad"/>
-<text x="997.83" y="525.27" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">11,277</text>
-<rect x="1031.99" y="538.48" width="22" height="11.52" fill="#9aa5ad"/>
-<text x="1042.99" y="533.48" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">6,584</text>
-<rect x="1076.08" y="548.8" width="22" height="1.2" fill="#9aa5ad"/>
-<text x="1087.08" y="543.8" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">688</text>
-<rect x="1128.46" y="549.26" width="22" height="0.74" fill="#9aa5ad"/>
-<text x="1139.46" y="544.26" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">421</text>
-<text x="700" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
-<text x="792" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">20</text>
-<text x="884" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">40</text>
-<text x="976" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">60</text>
-<text x="1068" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">80</text>
-<text x="1160" y="572" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">100</text>
-<text x="930" y="592" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">Sequence identity of the pair (%)</text>
-<polyline points="739.04,207.21 776.75,207.51 816.06,208.34 860.36,209.18 906.23,209.6 952.28,210.26 997.83,210.62 1042.99,211.43 1087.08,211.73 1139.46,212.46" fill="none" stroke="#0072B2" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<polyline points="739.04,385.36 776.75,384.49 816.06,384.05 860.36,383.45 906.23,383 952.28,382.74 997.83,382.21 1042.99,381.69 1087.08,380.77 1139.46,382.83" fill="none" stroke="#009E73" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<polyline points="739.04,318.14 776.75,317.41 816.06,317.32 860.36,317.21 906.23,317.04 952.28,317.1 997.83,316.93 1042.99,316.92 1087.08,317.12 1139.46,317.05" fill="none" stroke="#CC79A7" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<polyline points="739.04,425.08 776.75,424.42 816.06,424 860.36,423.55 906.23,423.14 952.28,422.81 997.83,422.4 1042.99,421.98 1087.08,421.67 1139.46,421.71" fill="none" stroke="#152d40" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<polyline points="739.04,206.85 776.75,205.84 816.06,205.25 860.36,204.63 906.23,203.79 952.28,203.11 997.83,202.44 1042.99,201.81 1087.08,201.2 1139.46,200.44" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="739.04" cy="206.85" r="4" fill="#0072B2"/>
-<circle cx="776.75" cy="205.84" r="4" fill="#0072B2"/>
-<circle cx="816.06" cy="205.25" r="4" fill="#0072B2"/>
-<circle cx="860.36" cy="204.63" r="4" fill="#0072B2"/>
-<circle cx="906.23" cy="203.79" r="4" fill="#0072B2"/>
-<circle cx="952.28" cy="203.11" r="4" fill="#0072B2"/>
-<circle cx="997.83" cy="202.44" r="4" fill="#0072B2"/>
-<circle cx="1042.99" cy="201.81" r="4" fill="#0072B2"/>
-<circle cx="1087.08" cy="201.2" r="4" fill="#0072B2"/>
-<circle cx="1139.46" cy="200.44" r="4" fill="#0072B2"/>
-<polyline points="739.04,363.9 776.75,343.59 816.06,323.21 860.36,301.96 906.23,281.46 952.28,263.13 997.83,246.65 1042.99,231.79 1087.08,219.38 1139.46,205.68" fill="none" stroke="#009E73" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="739.04" cy="363.9" r="4" fill="#009E73"/>
-<circle cx="776.75" cy="343.59" r="4" fill="#009E73"/>
-<circle cx="816.06" cy="323.21" r="4" fill="#009E73"/>
-<circle cx="860.36" cy="301.96" r="4" fill="#009E73"/>
-<circle cx="906.23" cy="281.46" r="4" fill="#009E73"/>
-<circle cx="952.28" cy="263.13" r="4" fill="#009E73"/>
-<circle cx="997.83" cy="246.65" r="4" fill="#009E73"/>
-<circle cx="1042.99" cy="231.79" r="4" fill="#009E73"/>
-<circle cx="1087.08" cy="219.38" r="4" fill="#009E73"/>
-<circle cx="1139.46" cy="205.68" r="4" fill="#009E73"/>
-<polyline points="739.04,295.61 776.75,282.47 816.06,270.98 860.36,259.8 906.23,248.77 952.28,238.95 997.83,229.82 1042.99,221.27 1087.08,213.68 1139.46,203.94" fill="none" stroke="#CC79A7" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="739.04" cy="295.61" r="4" fill="#CC79A7"/>
-<circle cx="776.75" cy="282.47" r="4" fill="#CC79A7"/>
-<circle cx="816.06" cy="270.98" r="4" fill="#CC79A7"/>
-<circle cx="860.36" cy="259.8" r="4" fill="#CC79A7"/>
-<circle cx="906.23" cy="248.77" r="4" fill="#CC79A7"/>
-<circle cx="952.28" cy="238.95" r="4" fill="#CC79A7"/>
-<circle cx="997.83" cy="229.82" r="4" fill="#CC79A7"/>
-<circle cx="1042.99" cy="221.27" r="4" fill="#CC79A7"/>
-<circle cx="1087.08" cy="213.68" r="4" fill="#CC79A7"/>
-<circle cx="1139.46" cy="203.94" r="4" fill="#CC79A7"/>
-<polyline points="739.04,419.63 776.75,399.95 816.06,379.44 860.36,356.33 906.23,332.4 952.28,308.37 997.83,284.6 1042.99,261.04 1087.08,238 1139.46,210.68" fill="none" stroke="#152d40" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="739.04" cy="419.63" r="4" fill="#152d40"/>
-<circle cx="776.75" cy="399.95" r="4" fill="#152d40"/>
-<circle cx="816.06" cy="379.44" r="4" fill="#152d40"/>
-<circle cx="860.36" cy="356.33" r="4" fill="#152d40"/>
-<circle cx="906.23" cy="332.4" r="4" fill="#152d40"/>
-<circle cx="952.28" cy="308.37" r="4" fill="#152d40"/>
-<circle cx="997.83" cy="284.6" r="4" fill="#152d40"/>
-<circle cx="1042.99" cy="261.04" r="4" fill="#152d40"/>
-<circle cx="1087.08" cy="238" r="4" fill="#152d40"/>
-<circle cx="1139.46" cy="210.68" r="4" fill="#152d40"/>
-<polygon points="797.58,195.85 795.35,201.79 789.02,202.07 793.98,206.02 792.29,212.13 797.58,208.63 802.87,212.13 801.17,206.02 806.14,202.07 799.8,201.79" fill="#0072B2" stroke="white" stroke-width="1"/>
-<polygon points="797.58,314.64 795.35,320.58 789.02,320.86 793.98,324.8 792.29,330.92 797.58,327.42 802.87,330.92 801.17,324.8 806.14,320.86 799.8,320.58" fill="#009E73" stroke="white" stroke-width="1"/>
-<polygon points="797.58,249.18 795.35,255.12 789.02,255.4 793.98,259.35 792.29,265.46 797.58,261.96 802.87,265.46 801.17,259.35 806.14,255.4 799.8,255.12" fill="#CC79A7" stroke="white" stroke-width="1"/>
-<polygon points="797.58,380.09 795.35,386.03 789.02,386.31 793.98,390.26 792.29,396.37 797.58,392.87 802.87,396.37 801.17,390.26 806.14,386.31 799.8,386.03" fill="#152d40" stroke="white" stroke-width="1"/>
+<rect x="728.04" y="333.54" width="22" height="0.46" fill="#9aa5ad"/>
+<text x="739.04" y="328.54" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">479</text>
+<rect x="765.75" y="318.87" width="22" height="15.13" fill="#9aa5ad"/>
+<text x="776.75" y="313.87" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">15,928</text>
+<rect x="805.06" y="298.77" width="22" height="35.23" fill="#9aa5ad"/>
+<text x="816.06" y="293.77" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">37,085</text>
+<rect x="849.36" y="301.21" width="22" height="32.79" fill="#9aa5ad"/>
+<text x="860.36" y="296.21" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">34,512</text>
+<rect x="895.23" y="310.09" width="22" height="23.91" fill="#9aa5ad"/>
+<text x="906.23" y="305.09" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">25,168</text>
+<rect x="941.28" y="318.48" width="22" height="15.52" fill="#9aa5ad"/>
+<text x="952.28" y="313.48" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">16,340</text>
+<rect x="986.83" y="323.29" width="22" height="10.71" fill="#9aa5ad"/>
+<text x="997.83" y="318.29" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">11,277</text>
+<rect x="1031.99" y="327.75" width="22" height="6.25" fill="#9aa5ad"/>
+<text x="1042.99" y="322.75" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">6,584</text>
+<rect x="1076.08" y="333.35" width="22" height="0.65" fill="#9aa5ad"/>
+<text x="1087.08" y="328.35" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">688</text>
+<rect x="1128.46" y="333.6" width="22" height="0.4" fill="#9aa5ad"/>
+<text x="1139.46" y="328.6" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#152d40" text-anchor="middle">421</text>
+<text x="700" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
+<text x="792" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">20</text>
+<text x="884" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">40</text>
+<text x="976" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">60</text>
+<text x="1068" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">80</text>
+<text x="1160" y="353" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">100</text>
+<text x="930" y="372" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="middle">Sequence identity of the pair (%)</text>
+<polyline points="739.04,153.61 776.75,153.76 816.06,154.17 860.36,154.59 906.23,154.8 952.28,155.13 997.83,155.31 1042.99,155.71 1087.08,155.86 1139.46,156.23" fill="none" stroke="#0072B2" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polyline points="739.04,242.68 776.75,242.24 816.06,242.02 860.36,241.73 906.23,241.5 952.28,241.37 997.83,241.1 1042.99,240.84 1087.08,240.39 1139.46,241.41" fill="none" stroke="#009E73" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polyline points="739.04,209.07 776.75,208.71 816.06,208.66 860.36,208.61 906.23,208.52 952.28,208.55 997.83,208.47 1042.99,208.46 1087.08,208.56 1139.46,208.53" fill="none" stroke="#CC79A7" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polyline points="739.04,262.54 776.75,262.21 816.06,262 860.36,261.78 906.23,261.57 952.28,261.41 997.83,261.2 1042.99,260.99 1087.08,260.84 1139.46,260.85" fill="none" stroke="#152d40" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polyline points="739.04,153.42 776.75,152.92 816.06,152.63 860.36,152.31 906.23,151.9 952.28,151.55 997.83,151.22 1042.99,150.91 1087.08,150.6 1139.46,150.22" fill="none" stroke="#0072B2" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="739.04" cy="153.42" r="4" fill="#0072B2"/>
+<circle cx="776.75" cy="152.92" r="4" fill="#0072B2"/>
+<circle cx="816.06" cy="152.63" r="4" fill="#0072B2"/>
+<circle cx="860.36" cy="152.31" r="4" fill="#0072B2"/>
+<circle cx="906.23" cy="151.9" r="4" fill="#0072B2"/>
+<circle cx="952.28" cy="151.55" r="4" fill="#0072B2"/>
+<circle cx="997.83" cy="151.22" r="4" fill="#0072B2"/>
+<circle cx="1042.99" cy="150.91" r="4" fill="#0072B2"/>
+<circle cx="1087.08" cy="150.6" r="4" fill="#0072B2"/>
+<circle cx="1139.46" cy="150.22" r="4" fill="#0072B2"/>
+<polyline points="739.04,231.95 776.75,221.8 816.06,211.6 860.36,200.98 906.23,190.73 952.28,181.56 997.83,173.32 1042.99,165.9 1087.08,159.69 1139.46,152.84" fill="none" stroke="#009E73" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="739.04" cy="231.95" r="4" fill="#009E73"/>
+<circle cx="776.75" cy="221.8" r="4" fill="#009E73"/>
+<circle cx="816.06" cy="211.6" r="4" fill="#009E73"/>
+<circle cx="860.36" cy="200.98" r="4" fill="#009E73"/>
+<circle cx="906.23" cy="190.73" r="4" fill="#009E73"/>
+<circle cx="952.28" cy="181.56" r="4" fill="#009E73"/>
+<circle cx="997.83" cy="173.32" r="4" fill="#009E73"/>
+<circle cx="1042.99" cy="165.9" r="4" fill="#009E73"/>
+<circle cx="1087.08" cy="159.69" r="4" fill="#009E73"/>
+<circle cx="1139.46" cy="152.84" r="4" fill="#009E73"/>
+<polyline points="739.04,197.8 776.75,191.23 816.06,185.49 860.36,179.9 906.23,174.38 952.28,169.48 997.83,164.91 1042.99,160.63 1087.08,156.84 1139.46,151.97" fill="none" stroke="#CC79A7" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="739.04" cy="197.8" r="4" fill="#CC79A7"/>
+<circle cx="776.75" cy="191.23" r="4" fill="#CC79A7"/>
+<circle cx="816.06" cy="185.49" r="4" fill="#CC79A7"/>
+<circle cx="860.36" cy="179.9" r="4" fill="#CC79A7"/>
+<circle cx="906.23" cy="174.38" r="4" fill="#CC79A7"/>
+<circle cx="952.28" cy="169.48" r="4" fill="#CC79A7"/>
+<circle cx="997.83" cy="164.91" r="4" fill="#CC79A7"/>
+<circle cx="1042.99" cy="160.63" r="4" fill="#CC79A7"/>
+<circle cx="1087.08" cy="156.84" r="4" fill="#CC79A7"/>
+<circle cx="1139.46" cy="151.97" r="4" fill="#CC79A7"/>
+<polyline points="739.04,259.82 776.75,249.98 816.06,239.72 860.36,228.16 906.23,216.2 952.28,204.18 997.83,192.3 1042.99,180.52 1087.08,169 1139.46,155.34" fill="none" stroke="#152d40" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="739.04" cy="259.82" r="4" fill="#152d40"/>
+<circle cx="776.75" cy="249.98" r="4" fill="#152d40"/>
+<circle cx="816.06" cy="239.72" r="4" fill="#152d40"/>
+<circle cx="860.36" cy="228.16" r="4" fill="#152d40"/>
+<circle cx="906.23" cy="216.2" r="4" fill="#152d40"/>
+<circle cx="952.28" cy="204.18" r="4" fill="#152d40"/>
+<circle cx="997.83" cy="192.3" r="4" fill="#152d40"/>
+<circle cx="1042.99" cy="180.52" r="4" fill="#152d40"/>
+<circle cx="1087.08" cy="169" r="4" fill="#152d40"/>
+<circle cx="1139.46" cy="155.34" r="4" fill="#152d40"/>
+<polygon points="797.58,143.42 795.35,149.37 789.02,149.64 793.98,153.59 792.29,159.71 797.58,156.2 802.87,159.71 801.17,153.59 806.14,149.64 799.8,149.37" fill="#0072B2" stroke="white" stroke-width="1"/>
+<polygon points="797.58,202.82 795.35,208.76 789.02,209.04 793.98,212.99 792.29,219.1 797.58,215.6 802.87,219.1 801.17,212.99 806.14,209.04 799.8,208.76" fill="#009E73" stroke="white" stroke-width="1"/>
+<polygon points="797.58,170.09 795.35,176.03 789.02,176.31 793.98,180.26 792.29,186.37 797.58,182.87 802.87,186.37 801.17,180.26 806.14,176.31 799.8,176.03" fill="#CC79A7" stroke="white" stroke-width="1"/>
+<polygon points="797.58,235.55 795.35,241.49 789.02,241.76 793.98,245.71 792.29,251.83 797.58,248.33 802.87,251.83 801.17,245.71 806.14,241.76 799.8,241.49" fill="#152d40" stroke="white" stroke-width="1"/>
 </g>
 </g>
 </svg>

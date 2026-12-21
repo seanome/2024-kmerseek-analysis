@@ -17,7 +17,8 @@ if sys.version_info < (3, 8):
     sys.exit("Run with Python 3.8 or later: the SVG checks use ElementTree's {*} namespace wildcard.")
 
 ROOT = Path(__file__).resolve().parent
-INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv")
+INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv",
+          "alphabets_v060.tsv", "bits_per_letter_wide.tsv")
 OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values.tsv", "extension.tsv")
 # kmerseek v0.6.0, src/rust/alphabets.rs: build_hp(b"AFGILMPVWY", b"CDEHKNQRST") for hp_lehninger2.
 # Written out here, not imported from figure.py, so a wrong class there cannot pass.
@@ -28,6 +29,8 @@ SOURCES = {
     "sf1_ced9_bcl2_pfam_pair.csv": "4484f168f3c4bda5d20aedbded382047d9f3e0b29089a2518c7e0426945b0793",  # 106cf24d:tables/
     "suppfig1_ghi_values.csv": "4f39c47bdfd7a705477518bc12cc8821f40ba20701448c30d32e7d98e8c1a2cf",  # cadcbf6e:tables/
     "suppfig1_24_values.csv": "6ff5ceeda384159d42e0694e3060a5f4268a796121c4d5f09c324e0647a95261",  # cadcbf6e:tables/
+    "alphabets_v060.tsv": "f51714f69f647f53525c24802dae6b7f9cec3c8b0478e652666c47aec1c82674",  # ee533262:docs/figure1b/ (PR 257)
+    "bits_per_letter_wide.tsv": "f70d1231fe452dfdcba4042a4888150145efc32a2f2a7cc0fd1781683fdeff51",  # ee533262:docs/figure1b/ (PR 257)
 }
 PDF_FONTS = {b"ArialMT", b"Arial-BoldMT", b"CourierNewPSMT", b"CourierNewPS-BoldMT"}
 SANS = "Liberation Sans, Arial, Helvetica, sans-serif"
@@ -111,9 +114,31 @@ def main():
         assert (width, height) == (2400, round(2400 * int(view[2]) / int(view[1]))), (width, height)
 
         xml = ElementTree.parse(work / "Figure1-v15.svg")
-        for letter in "ab":
+        for letter in "abc":
             assert xml.find(f".//*[@id='panel-{letter}']") is not None
-        assert xml.find(".//*[@id='panel-c']") is None  # old b-d are Supplementary Fig. 1g-i in PR 248
+        assert xml.find(".//*[@id='panel-d']") is None
+        # Panel b: four alphabets, each a partition of the 20 amino acids, and per alphabet one dot per
+        # database (UniRef50, Swiss-Prot, human, uniform) whose heights are a straight-line function of
+        # the bits in bits_per_letter_wide.tsv (PR 257) or, for uniform, of the class sizes.
+        groups = {}
+        for r in rows(ROOT / "alphabets_v060.tsv"):
+            groups.setdefault(r["alphabet"], []).append(r["residues"])
+        bits = {r["kmerseek_moltype"]: r for r in rows(ROOT / "bits_per_letter_wide.tsv")}
+        shown = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]
+        for a in shown:
+            assert sorted("".join(groups[a])) == sorted("ACDEFGHIKLMNPQRSTVWY"), a
+        uniform = {a: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in groups[a]) for a in shown}
+        assert [round(uniform[a], 3) for a in shown] == [4.322, 2.466, 1.0, 0.286]
+        want_b = {a: [float(bits[a][c]) for c in ("UniRef50 (2026_04)", "Swiss-Prot (2026_03)", "Human (2026_03)")] + [uniform[a]] for a in shown}
+        dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in xml.find(".//*[@id='panel-b']").findall(".//{*}circle"))
+        assert len(dots) == 16, len(dots)
+        for k, a in enumerate(shown):
+            four = dots[4 * k: 4 * k + 4]
+            assert {f for _, _, f in four} == {["#152d40", "#009E73", "#CC79A7", "#0072B2"][k]}, (a, four)
+            v, y = want_b[a], [cy for _, cy, _ in four]
+            i, j = v.index(min(v)), v.index(max(v))
+            slope = (y[j] - y[i]) / (v[j] - v[i])
+            assert slope < 0 and all(abs(y[i] + slope * (q - v[i]) - cy) < 0.02 for q, cy in zip(v, y)), (a, v, y)
         motif = xml.find(".//*[@id='bh1-alignment']")
         blocks = motif.findall("{*}rect")
         assert len(blocks) == 2  # one BH1 box per protein row
@@ -188,17 +213,17 @@ def main():
         alphabets = list(dict.fromkeys(r["alphabet"] for r in table))
         assert len(bins) == 10 and len(alphabets) == 24
         values = rows(work / "Figure1-v15-values.tsv")
-        assert len(values) == 24 * 10 + 4  # every line drawn in panel b, plus the four stars
+        assert len(values) == 24 * 10 + 4  # every line drawn in panel c, plus the four stars
         get = {(r["alphabet"], r["identity_bin"]): r for r in values}
         for column_name in ["kappa", "observed_agreement", "chance_agreement", "mean_identity", "n_pairs", "n_kappa_defined", "n_kappa_zero"]:
             assert all(get[a, b][column_name] == by_bin[a, b][column_name] for a in alphabets for b in bins), column_name
-        # Panel b read back from the SVG: every 10-point line is one alphabet's κ (left, x from 100) or,
+        # Panel c read back from the SVG: every 10-point line is one alphabet's κ (left, x from 100) or,
         # for the four main alphabets, its observed (solid) or chance (dashed) share (right, x from 700).
         ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
         colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6", "#0072B2": "cys2"}
         lines = [[tuple(map(float, q.split(","))) for q in e.get("points").split()] + [(e.get("stroke"), e.get("stroke-dasharray"))]
                  for e, dx, dy in items if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
-        kappa_lines = {a: [(100 + p * 4.6, 440 - (float(by_bin[a, b]["kappa"]) + 0.06) / 1.06 * 240) for p, b in zip(ident, bins)] for a in alphabets}
+        kappa_lines = {a: [(100 + p * 4.6, 270 - (float(by_bin[a, b]["kappa"]) + 0.06) / 1.06 * 120) for p, b in zip(ident, bins)] for a in alphabets}
         close_line = lambda got, want: all(abs(u - w) < 0.006 and abs(v - z) < 0.006 for (u, v), (w, z) in zip(got, want))
         left_lines, right_lines = [x for x in lines if x[0][0] < 650], [x for x in lines if x[0][0] >= 650]
         assert len(left_lines) == 24 and len(right_lines) == 8
@@ -209,12 +234,12 @@ def main():
             unmatched -= set(hit)
         for *pts, (stroke, dash) in right_lines:
             key = "chance_agreement" if dash not in (None, "none") else "observed_agreement"
-            want = [(700 + p * 4.6, 440 - float(by_bin[colour[stroke], b][key]) * 240) for p, b in zip(ident, bins)]
+            want = [(700 + p * 4.6, 270 - float(by_bin[colour[stroke], b][key]) * 120) for p, b in zip(ident, bins)]
             assert close_line(pts, want), (colour[stroke], key)
         assert get["cys2", "(0.2, 0.3]"]["n_kappa_defined"] == by_bin["cys2", "(0.2, 0.3]"]["n_kappa_defined"]
         assert get["hp_lehninger2", "CED-9 vs BCL2"]["kappa"].startswith("0.5141")
         assert get["cys2", "CED-9 vs BCL2"]["kappa"].startswith("-0.0102")
-        # H/P agrees more than amino acids in every identity bin (the panel b title).
+        # H/P agrees more than amino acids in every identity bin (the panel c title).
         assert all(float(by_bin["hp_lehninger2", b]["kappa"]) > float(by_bin["protein20", b]["kappa"]) for b in bins)
         # Every H/P alphabet's interval lies above Protein20's in every bin, pairs or whole families resampled.
         hps = [a for a in alphabets if a.startswith("hp_")]
