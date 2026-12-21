@@ -91,7 +91,7 @@ def title(x, y, label, txt='', shown=None):
     # Panel titles stay in the artwork while the figure is drafted (Olga, 2026-12-21); they will come out,
     # and the panels move up, once she says so. The same titles are in caption.md.
     s.append(f'<g id="panel-{label}">')
-    # shown: the letter printed, when it differs from the id (the alphabet figures are panels j-l of Supplementary Fig. S1).
+    # shown: the letter printed, when it differs from the id (the alphabets figure is panel j of Supplementary Fig. S1).
     t(x, y, shown or label, LETTER, ink, 1)
     if txt:
         t(x + 22, y, txt, TEXT, ink, 1)
@@ -407,7 +407,7 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
     print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
     for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
-        drawn = 'kappa; observed and chance in Supplementary Fig. S1l' if x in dict(main) else 'kappa'
+        drawn = 'kappa; observed and chance in Supplementary Fig. S1k' if x in dict(main) else 'kappa'
         for bn in bins:
             v = val[x, bn]
             print(x, bn, v['mean_identity'], v['n_pairs'], v['n_kappa_defined'], v['n_kappa_zero'], v['kappa'],
@@ -417,8 +417,9 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
         print(x, 'CED-9 vs BCL2', p['seqid_ali'], 1, 1, int(float(p['kappa']) == 0), p['kappa'],
               p['observed_agreement'], p['chance_agreement'], 'star', sep='\t', file=out)
 
+KAPPA_AT = len(s)  # Olga, 2026-12-21: κ against identity is Figure 1b again, under panel a
 group(f'translate({CX} {PB})')
-title(0, 36, 'b', 'H/P classes agree beyond chance more than amino acids do', 'k')
+title(0, 36, 'b', 'H/P classes agree beyond chance more than amino acids do')
 t(0, 60, 'Pfam-A 38.2 seed alignments (hand-curated family alignments):', 15, muted)
 t(0, 80, f'{sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 15, muted)
 
@@ -486,10 +487,58 @@ for x, c in on_top_last:
 pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 60)
 end()  # panel b
 end()  # translate
-AH = bbot + 46  # height of the supplementary alphabets figure
-l(588, 14, 588, AH - 10, line, 1)  # between its panels a and b
-kmerseek_part = s[KMERSEEK_AT:KMERSEEK_END]
-alphabet_part = s[:KMERSEEK_AT] + s[KMERSEEK_END:]
+KAPPA_END = len(s)
+KAPPA_H = bbot + 46  # height of the κ panel
+AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
+
+# ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
+# k × H with Swiss-Prot 2026_03 Shannon bits per letter (PR 248's Supplementary Fig. S1h values, copied here
+# as suppfig1_ghi_values.csv), residues treated as independent. Dashed line: the bits of a 7-residue
+# amino-acid k-mer. Each point is the first whole k that reaches it.
+with open('suppfig1_ghi_values.csv', encoding='utf-8') as handle:
+    ghi = list(csv.DictReader(handle))
+H_sp = {r_['alphabet_or_method']: float(r_['value']) for r_ in ghi if r_['panel'] == 'g' and r_['source_or_cutoff'] == 'Swiss-Prot 2026_03'}
+first_k_c = {r_['alphabet_or_method']: int(r_['value']) for r_ in ghi if r_['panel'] == 'h' and r_['source_or_cutoff'].startswith('first k')}
+target_c = 7 * H_sp['protein20']
+for a_ in ['protein20', 'dayhoff6', 'hp_lehninger2', 'cys2']:  # recomputed here, and must agree with the table
+    assert first_k_c[a_] == math.ceil(round(target_c / H_sp[a_], 9)), a_
+C_AT = len(s)
+group(f'translate(618 {KMERSEEK_H})')
+title(0, 36, 'c', 'A 30-letter H/P word carries as many bits as 7 amino acids')
+t(0, 60, 'Bits per k-mer = k × bits per letter (Swiss-Prot 2026_03 frequencies,', 15, muted)
+t(0, 80, 'letters treated as independent)', 15, muted)
+lines_c = [('protein20', ink, 'Protein20'), ('dayhoff6', teal, 'Dayhoff6'), ('hp_lehninger2', hpc, 'H/P'), ('cys2', other, 'Cys2')]
+for k, (a_, c_, lab) in enumerate(lines_c):
+    xx = [0, 140, 280, 420][k]
+    l(xx, 101, xx + 28, 101, c_, 2.4); t(xx + 36, 106, lab, 15)
+l(0, 130, 28, 130, muted, 1.6, '7 5'); t(36, 135, f'{target_c:.2f} bits: a 7-residue amino-acid k-mer', 15)
+dot(14, 159, muted, 5); t(36, 164, 'first whole k that reaches it', 15)
+ctop, cbot, CX0, CXS, KMAX, BMAX = 244, 560, 70, 15, 32, 40
+Xc = lambda k: CX0 + k * CXS
+Yc = lambda b: cbot - b / BMAX * (cbot - ctop)
+for v in range(0, BMAX + 1, 10):
+    l(Xc(0), Yc(v), Xc(KMAX), Yc(v), line, 1)
+    t(Xc(0) - 10, Yc(v) + 5, v, 15, muted, 0, 'end')
+for k in range(0, KMAX + 1, 8):
+    t(Xc(k), cbot + 22, k, 15, muted, 0, 'middle')
+t(Xc(KMAX / 2), cbot + 42, 'k-mer length k (letters)', 15, ink, 0, 'middle')
+group(f'translate({CX0 - 50},{(ctop + cbot) / 2}) rotate(-90)'); t(0, 0, 'Bits per k-mer', 15, ink, 0, 'middle'); end()
+l(Xc(0), Yc(target_c), Xc(KMAX), Yc(target_c), muted, 1.6, '7 5')
+for a_, c_, lab in lines_c[::-1]:
+    kend = min(KMAX, BMAX / H_sp[a_])
+    l(Xc(0), Yc(0), Xc(kend), Yc(kend * H_sp[a_]), c_, 2.4)
+for a_, c_, lab in lines_c[:3]:
+    k_ = first_k_c[a_]
+    dot(Xc(k_), Yc(k_ * H_sp[a_]), c_, 5)
+    t(Xc(k_) + (-8 if a_ == 'protein20' else 0), Yc(k_ * H_sp[a_]) - 12, k_, 15, c_, 1, 'end' if a_ == 'protein20' else 'middle')
+t(Xc(KMAX), Yc(KMAX * H_sp['cys2']) - 10, f'Cys2: k = {first_k_c["cys2"]} →', 15, ink, 0, 'end')
+end()  # panel c
+end()  # translate
+C_END = len(s)
+# Figure 1: kmerseek's steps (a), then κ against identity (b) below, its left edge at panel a's (x 18).
+kmerseek_part = (s[KMERSEEK_AT:KMERSEEK_END] + [f'<g id="kappa-row" transform="translate({18 - CX} {KMERSEEK_H})">']
+                 + s[KAPPA_AT:KAPPA_END] + ['</g>'] + s[C_AT:C_END])
+alphabet_part = s[:KMERSEEK_AT] + s[KMERSEEK_END:KAPPA_AT]
 
 
 def svg_doc(parts, height):
@@ -532,7 +581,7 @@ def write(prefix, svg_text):
                 print(hashlib.sha256(handle.read()).hexdigest(), name, file=out)
 
 
-write('Figure1-v15', svg_doc(kmerseek_part, KMERSEEK_H))
+write('Figure1-v15', svg_doc(kmerseek_part, KMERSEEK_H + KAPPA_H))
 write('SuppFig-alphabets', svg_doc(alphabet_part, AH))
 
 # ------------------------------------------- supplementary figure: same-class share, and what κ measures
@@ -540,7 +589,7 @@ write('SuppFig-alphabets', svg_doc(alphabet_part, AH))
 # worked example: the gap between observed and chance, divided by (100 - chance), is κ.
 s = []
 SW_ = 584  # 89 mm, one column, at the same units per point as Figure 1
-s.append('<g id="panel-l">'); t(4, 30, 'l', LETTER, ink, 1); end()
+s.append('<g id="panel-k">'); t(4, 30, 'k', LETTER, ink, 1); end()
 t(26, 30, f'Pfam-A 38.2 seed alignments: {sum(counts):,} pairs, 10-point identity bins', 15, muted)
 for k, (x, c) in enumerate(main):
     lab = {'protein20': 'Protein20', 'hp_lehninger2': 'H/P', 'dayhoff6': 'Dayhoff6'}[x]

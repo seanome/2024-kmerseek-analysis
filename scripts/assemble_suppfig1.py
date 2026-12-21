@@ -5,10 +5,10 @@ Pages, each drawn by its own script (this script draws nothing):
   1. panels a-e (plot_suppfig1_24.py) with panels m-n under them (plot_suppfig1_bottom.py)
   2. panel f (sf1_pfam_class_agreement.py)
   3. panels g-i (plot_suppfig1_ghi.py)
-  4. panels j-k (docs/figure1/figure.py, SuppFig-alphabets)
-  5. panel l (docs/figure1/figure.py, SuppFig-same-class)
+  4. panel j (docs/figure1/figure.py, SuppFig-alphabets)
+  5. panel k (docs/figure1/figure.py, SuppFig-same-class)
 Page 1 is joined as SVG and exported with Inkscape; the pages are joined with pdfunite
-(poppler). The legend is the a-i legend file followed by the j-l text of
+(poppler). The legend is the a-i legend file followed by the j-k text of
 docs/figure1/caption.md, copied, so each text keeps one source.
 """
 from __future__ import annotations
@@ -71,7 +71,7 @@ def legend() -> str:
     a_i = (FIG / "suppfig1_24_alphabets_caption.md").read_text(encoding="utf-8").strip()
     bottom = (FIG / "suppfig1_24_alphabets_mn_caption.md").read_text(encoding="utf-8").strip()
     f1 = (F1 / "caption.md").read_text(encoding="utf-8")
-    start = f1.index("**Supplementary Fig. S1j–l.")
+    start = f1.index("**Supplementary Fig. S1j–k.")
     j_l = f1[start:f1.index("\n---", start)].strip()
     return ("<!-- Written by scripts/assemble_suppfig1.py; edit the source files it names. -->\n\n"
             f"# Supplementary Fig. S1\n\n{a_i}\n\n{bottom}\n\n{j_l}\n")  # fmt: skip

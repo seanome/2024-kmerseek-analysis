@@ -17,7 +17,7 @@ if sys.version_info < (3, 8):
     sys.exit("Run with Python 3.8 or later: the SVG checks use ElementTree's {*} namespace wildcard.")
 
 ROOT = Path(__file__).resolve().parent
-INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv",
+INPUTS = ("figure.py", "proteins.txt", "suppfig1_ghi_values.csv", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv",
           "alphabets_v060.tsv", "bits_per_letter_wide.tsv")
 OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values.tsv", "extension.tsv",
            "SuppFig-alphabets.svg", "SuppFig-alphabets-illustrator.svg",
@@ -127,9 +127,11 @@ def main():
         # Figure 1 is kmerseek's steps alone (2026-12-21); the example alphabets (a) and κ (b) are the
         # supplementary figure SuppFig-alphabets.
         xml = ElementTree.parse(work / "Figure1-v15.svg")
-        assert xml.find(".//*[@id='panel-a']") is not None and xml.find(".//*[@id='panel-b']") is None
+        # Since 2026-12-21: Figure 1 is kmerseek's steps (a), κ against identity (b) and bits per k-mer (c);
+        # the supplementary SuppFig-alphabets holds only the example alphabets (its id panel-a, printed j).
+        assert all(xml.find(f".//*[@id='panel-{p}']") is not None for p in "abc")
         alph = ElementTree.parse(work / "SuppFig-alphabets.svg")
-        assert alph.find(".//*[@id='panel-a']") is not None and alph.find(".//*[@id='panel-b']") is not None
+        assert alph.find(".//*[@id='panel-a']") is not None and alph.find(".//*[@id='panel-b']") is None
         assert alph.find(".//*[@id='panel-c']") is None and alph.find(".//*[@id='kmerseek-row']") is None
         # Panel a: three alphabets, each a partition of the 20 amino acids, and per alphabet one dot per
         # database (UniRef50, Swiss-Prot, human, uniform) whose heights are a straight-line function of
@@ -234,11 +236,11 @@ def main():
         get = {(r["alphabet"], r["identity_bin"]): r for r in values}
         for column_name in ["kappa", "observed_agreement", "chance_agreement", "mean_identity", "n_pairs", "n_kappa_defined", "n_kappa_zero"]:
             assert all(get[a, b][column_name] == by_bin[a, b][column_name] for a in alphabets for b in bins), column_name
-        # The κ panel (SuppFig-alphabets b) read back: every 10-point line is one alphabet's κ.
+        # The κ panel (Figure 1b) read back: every 10-point line is one alphabet's κ.
         ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
         colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6"}  # Cys2 is a grey line
         lines = [[tuple(map(float, q.split(","))) for q in e.get("points").split()] + [(e.get("stroke"), e.get("stroke-dasharray"))]
-                 for e, dx, dy in placed(alph.getroot()) if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
+                 for e, dx, dy in placed(xml.getroot()) if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
         kappa_lines = {a: [(70 + p * 4.6, 470 - (float(by_bin[a, b]["kappa"]) + 0.06) / 1.06 * 226) for p, b in zip(ident, bins)] for a in alphabets}
         close_line = lambda got, want: all(abs(u - w) < 0.006 and abs(v - z) < 0.006 for (u, v), (w, z) in zip(got, want))
         left_lines, right_lines = [x for x in lines if x[0][0] < 650], [x for x in lines if x[0][0] >= 650]
