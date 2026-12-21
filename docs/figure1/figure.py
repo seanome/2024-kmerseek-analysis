@@ -87,11 +87,12 @@ def group(transform):
     s.append(f'<g transform="{transform}">')
 
 
-def title(x, y, label, txt=''):
+def title(x, y, label, txt='', shown=None):
     # Panel titles stay in the artwork while the figure is drafted (Olga, 2026-12-21); they will come out,
     # and the panels move up, once she says so. The same titles are in caption.md.
     s.append(f'<g id="panel-{label}">')
-    t(x, y, label, LETTER, ink, 1)
+    # shown: the letter printed, when it differs from the id (the alphabet figures are panels j-l of Supplementary Fig. S1).
+    t(x, y, shown or label, LETTER, ink, 1)
     if txt:
         t(x + 22, y, txt, TEXT, ink, 1)
 
@@ -239,7 +240,14 @@ for j, (start, finish) in enumerate(bh1):
     x = pos(start + 24 * j - .5)
     width = (finish - start + 1) * w
     box(x, [297, 397][j], width, 20, 'none', bh1c, BH1W)
-t(x + width / 2, 435, f'BH1 motif ({bh1[0][1] - bh1[0][0] + 1} aa)', 16, ink, 1, 'middle')
+# Identity inside the BH1 motif, counted from the two sequences drawn (Olga, 2026-12-21: the Results say
+# 25% amino acid identity but 90% in H/P).
+bh1_cols = range(bh1[0][0], bh1[0][1] + 1)
+bh1_aa = sum(proteins[0][i - 1] == proteins[1][i - 1 - 24] for i in bh1_cols)
+bh1_hp = sum(same(i) for i in bh1_cols)
+assert (bh1_aa, bh1_hp) == (5, 18), (bh1_aa, bh1_hp)
+t(x + width / 2, 435, f'BH1 motif ({len(bh1_cols)} aa): {bh1_aa / len(bh1_cols):.0%} same amino acid, '
+  f'{bh1_hp / len(bh1_cols):.0%} same H/P class', 16, ink, 1, 'middle')
 end()
 for i in range(lo, hi + 1):
     x = pos(i); keep = left <= i <= right
@@ -311,7 +319,7 @@ dbs = [('UniRef50', 'UniRef50 (2026_04)'), ('Swiss-Prot', 'Swiss-Prot (2026_03)'
 bits_of = lambda a_, col: uniform[a_] if col is None else float(bits_db[a_][col])
 
 group(f'translate(0 {PB})')
-title(18, 36, 'a', 'Biochemical alphabets differ in the information one letter carries')
+title(18, 36, 'a', 'Biochemical alphabets differ in the information one letter carries', 'j')
 t(18, 60, 'Each box is one class, written as one letter', 16, muted)
 RB = [94, 124, 154]  # row baselines
 for (a_, name, desc, c), y in zip(ex, RB):
@@ -397,7 +405,7 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
     print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
     for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
-        drawn = 'kappa; observed and chance in Supplementary Fig. same-class' if x in dict(main) else 'kappa'
+        drawn = 'kappa; observed and chance in Supplementary Fig. S1l' if x in dict(main) else 'kappa'
         for bn in bins:
             v = val[x, bn]
             print(x, bn, v['mean_identity'], v['n_pairs'], v['n_kappa_defined'], v['n_kappa_zero'], v['kappa'],
@@ -408,7 +416,7 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
               p['observed_agreement'], p['chance_agreement'], 'star', sep='\t', file=out)
 
 group(f'translate({CX} {PB})')
-title(0, 36, 'b', 'H/P classes agree beyond chance more than amino acids do')
+title(0, 36, 'b', 'H/P classes agree beyond chance more than amino acids do', 'k')
 t(0, 60, 'Pfam-A 38.2 seed alignments (hand-curated family alignments):', 15, muted)
 t(0, 80, f'{sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 15, muted)
 
@@ -530,7 +538,8 @@ write('SuppFig-alphabets', svg_doc(alphabet_part, AH))
 # worked example: the gap between observed and chance, divided by (100 - chance), is κ.
 s = []
 SW_ = 584  # 89 mm, one column, at the same units per point as Figure 1
-t(18, 30, f'Pfam-A 38.2 seed alignments: {sum(counts):,} pairs, 10-point identity bins', 15, muted)
+s.append('<g id="panel-l">'); t(4, 30, 'l', LETTER, ink, 1); end()
+t(26, 30, f'Pfam-A 38.2 seed alignments: {sum(counts):,} pairs, 10-point identity bins', 15, muted)
 for k, (x, c) in enumerate(main):
     lab = {'protein20': 'Protein20', 'hp_lehninger2': 'H/P', 'dayhoff6': 'Dayhoff6'}[x]
     xx = 18 + k * 150
