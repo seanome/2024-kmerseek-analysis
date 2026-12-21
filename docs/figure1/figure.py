@@ -23,7 +23,7 @@ bandc, band = '#465d6e', 0.15  # pale grey band joining the kept regions in step
 # Nature Biotechnology: text 5-7 pt, panel letters 8 pt bold, at most 170 mm tall. At 183 mm wide one
 # unit is 0.432 pt, so text is at most 16 units (6.9 pt) and panel letters 18.5 units (8 pt).
 TEXT, LETTER = 16, 18.5
-PDF_FONTS = {b'ArialMT', b'Arial-BoldMT', b'CourierNewPSMT', b'CourierNewPS-BoldMT'}
+PDF_FONTS = {b'ArialMT', b'Arial-BoldMT', b'CourierNewPSMT', b'CourierNewPS-BoldMT', b'CourierNewPS-ItalicMT', b'Arial-ItalicMT'}
 SANS = 'Liberation Sans, Arial, Helvetica, sans-serif'
 MONO = 'Liberation Mono, Courier New, monospace'
 ICON = {'search': 'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z', 'database': 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-479q89 0 179-25.5T760-679q-11-29-100.5-55T480-760q-91 0-178.5 25.5T200-679q14 30 101.5 55T480-599Zm0 199q42 0 81-4t74.5-11.5q35.5-7.5 67-18.5t57.5-25v-120q-26 14-57.5 25t-67 18.5Q600-528 561-524t-81 4q-42 0-82-4t-75.5-11.5Q287-543 256-554t-56-25v120q25 14 56 25t66.5 18.5Q358-408 398-404t82 4Zm0 200q46 0 93.5-7t87.5-18.5q40-11.5 67-26t32-29.5v-98q-26 14-57.5 25t-67 18.5Q600-328 561-324t-81 4q-42 0-82-4t-75.5-11.5Q287-343 256-354t-56-25v99q5 15 31.5 29t66.5 25.5q40 11.5 88 18.5t94 7Z'}
@@ -36,10 +36,10 @@ def n(v):
     return f'{v + 0.0:.2f}'.rstrip('0').rstrip('.')
 
 
-def t(x, y, v, z=TEXT, c=ink, b=0, a='start', mono=False):
+def t(x, y, v, z=TEXT, c=ink, b=0, a='start', mono=False, it=False):
     assert z <= TEXT or z == LETTER, z
     s.append(f'<text x="{n(x)}" y="{n(y)}" font-family="{MONO if mono else SANS}" font-size="{z}" '
-             f'font-weight="{700 if b else 400}" fill="{c}" text-anchor="{a}">{escape(str(v))}</text>')
+             f'font-weight="{700 if b else 400}"' + (' font-style="italic"' if it else '') + f' fill="{c}" text-anchor="{a}">{escape(str(v))}</text>')
 
 
 def l(x, y, u, v, c=line, w=1.5, d=''):
@@ -188,7 +188,9 @@ l(574, 98, 574, 116, ink, 2, '2 3'); t(584, 112, f'X-drop stop: more than {XDROP
 l(310, 132, 310, 142, hpc, 1.2); ring(310, 132, hpc, 5.8); t(322, 138, 'Best endpoint', 16)
 box(452, 128, 14, 11, seedc, seedline, 1.6); t(474, 138, f'Exact seed ({L} aa)', 16)
 box(626, 128, 14, 11, 'white', seedline, 1.6); t(648, 138, f'Extension (+{N - L} aa)', 16)
-t(806, 138, 'A', 16, faint, 0, 'middle', True); t(818, 138, 'not kept', 16)
+# Two encodings each (Olga, 2026-12-21): kept residues black and bold, residues outside the kept region grey and italic.
+t(800, 138, 'A', 16, ink, 1, 'middle', True); t(812, 138, 'kept', 16)
+t(800, 162, 'A', 16, faint, 0, 'middle', True, True); t(812, 162, 'not kept', 16, faint, 0, 'start', False, True)
 box(924, 101, 14, 11, 'none', bh1c, BH1W); t(946, 112, 'BH1 motif (20 aa)', 16)
 s.append(f'<polygon points="930,128 944,128 938,139 924,139" fill="{bandc}" fill-opacity="{band}"/>')  # leans like the band
 t(952, 138, 'Same columns in both', 16)
@@ -254,11 +256,11 @@ for i in range(lo, hi + 1):
     for j, seq in enumerate(proteins):
         y = [313, 413][j]; z = [342, 384][j]
         aa1 = seq[i - 1 - j * 24]
-        t(x, y, aa1, 16, ink if keep else faint, 0, 'middle', True)
+        t(x, y, aa1, 16, ink if keep else faint, 1 if keep else 0, 'middle', True, not keep)
         if keep:
             tiles(x - w / 2 + .5, z, enc(aa1), w)
         else:
-            t(x, z, enc(aa1), 16, faint, 0, 'middle', True)
+            t(x, z, enc(aa1), 16, faint, 0, 'middle', True, True)
     if same(i):
         l(x, 352, x, 361, ink if keep else faint, 2)
     else:
