@@ -64,24 +64,23 @@ BLUE_DARK = "#8FAAE0"
 GROUP_INK = "#595959"
 MONO = "Courier New"
 DATABASES = [  # top to bottom within a row of c, smallest database first
-    ("human", "Human", "#CC79A7"),
     ("swissprot", "Swiss-Prot", "#D55E00"),
     ("uniref50", "UniRef50", "#4FA3D1"),
 ]
-DB_DY_MM = 1.55  # between the database lines of one row in c
+DB_DY_MM = 1.8  # between the database lines of one row in c
 
 # Layout, mm at printed size (183 mm, two columns).
 W_MM = pf.TWO_COLUMN_MM
 COLS = {  # left edge, width
     "a": (27.0, 51.0),
     "b": (82.0, 21.0),
-    "c": (108.0, 31.0),
+    "c": (108.0, 27.0),
     "d": (147.0, 13.5),
     "e": (169.0, 13.0),
 }
-COUNT_X_MM = 4.0  # the "# k-sizes" column, this far right of panel c
+COUNT_X_MM = 8.0  # the "k to test" column, this far right of panel c
 KSTAR_X_MM = 1.2  # the k* column, this far left of panel e
-ROW_MM = 5.0
+ROW_MM = 4.6
 GROUP_GAP_MM = 4.2
 TOP_MM = 33.5  # legend and column headers
 BOTTOM_MM = 9.0  # x axes
@@ -285,7 +284,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
             ax_c.axhline((a + b) / 2, color=GUIDE, lw=0.3, zorder=0)
     for y, name in zip(ys, names):
         for i, (db, _, colour) in enumerate(DATABASES):
-            r, yy = first[name, db], y + (i - 1) * DB_DY_MM
+            r, yy = first[name, db], y + (i - (len(DATABASES) - 1) / 2) * DB_DY_MM
             k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
             ax_c.plot([k1, kh], [yy, yy], color=colour, lw=0.8, zorder=1)
             ax_c.plot(k1, yy, "o", ms=2.6, mfc="white", mec=colour, mew=0.6, zorder=2)
@@ -300,6 +299,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
                     va="center_baseline",
                     fontsize=5,
                 )
+        # The k-sizes to test start at the human value, which is in the table, not drawn.
         lo = first[name, "human"]["k_first_nullomer"]
         hi = first[name, "uniref50"]["k_half_occupancy"]
         saved = test[name]
@@ -311,7 +311,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         ax_c.text(
             1 + COUNT_X_MM / COLS["c"][1],
             y,
-            str(hi - lo + 1),
+            f"{lo}–{hi}",
             transform=ax_c.get_yaxis_transform(),
             ha="right",
             va="center",
@@ -414,7 +414,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     fig.text(
         (COLS["c"][0] + COLS["c"][1] + COUNT_X_MM) / W_MM,
         y_head,
-        "#\nk-sizes",
+        "k to\ntest",
         ha="right",
         va="bottom",
         fontsize=6,
@@ -490,7 +490,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         ),
         (
             mark(),
-            "# k-sizes to test: human open circle to UniRef50 filled circle (c)",
+            "k to test: first k with a nullomer in human (not drawn),\nto the UniRef50 filled circle (c)",
         ),
         (mark(), "k*: the k with one chance match expected in Swiss-Prot (e)"),
     ]
