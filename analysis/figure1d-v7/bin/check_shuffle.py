@@ -54,6 +54,12 @@ def main():
     with open(a.out_json, "w") as fh:
         json.dump(summary, fh, indent=1)
     print(json.dumps(summary, indent=1))
+    # A dinucleotide-preserving shuffle keeps length, residue counts and dipeptide counts; stop the
+    # job (make_shuffles.sbatch runs under set -e) if any query lost one of them.
+    bad = {k: summary[k] for k in ("same_length", "same_residue_counts", "same_dipeptide_counts")
+           if summary[k] != summary["n_queries"]}
+    if bad:
+        raise SystemExit(f"shuffle check failed for {a.out_json}: {bad} of {summary['n_queries']} queries")
 
 
 if __name__ == "__main__":

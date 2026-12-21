@@ -19,11 +19,15 @@ Rows (one column per setting in rows a-c):
 from __future__ import annotations
 
 import argparse
+import os
+
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # fixed dates in SVG/PDF, so a rebuild writes the same bytes
 import json
 import math
 import sys
 from pathlib import Path
 
+import matplotlib as mpl
 import matplotlib.lines as mlines
 import matplotlib.patches as mpatches
 import matplotlib.ticker as mticker
@@ -230,7 +234,8 @@ def main():
     fig.legend(handles=rule_h + e1 + seg_h + c_h + d_h, loc="outside upper center", ncol=4, fontsize=5)
     for ax, letter in zip(axs[:, 0], "abcd"):
         pf.panel_label(ax, letter)
-    pf.save(fig, a.out, formats=("svg", "pdf", "png"))
+    with mpl.rc_context({"savefig.bbox": None, "svg.hashsalt": "figure1d-v7"}):  # page at the size asked for; fixed ids
+        pf.save(fig, a.out, formats=("svg", "pdf", "png"))
 
 
 if __name__ == "__main__":

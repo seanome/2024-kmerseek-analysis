@@ -78,10 +78,11 @@ def files(base: Path, rule: str, qs: str, setting: str) -> dict[str, Path]:
 
 
 def complete(f: dict[str, Path]) -> bool:
-    """Both summaries written and both programs exited 0 (a failed kmerseek still leaves an
-    empty-stream summary behind)."""
+    """Both summaries written, both programs exited 0 (a failed kmerseek still leaves an
+    empty-stream summary behind), and the job got past its row-count check: fit.txt is written
+    only after kmerseek's row count matches the reducer's."""
     return (f["summary.json"].exists() and f["lc_summary.json"].exists() and f["status"].exists()
-            and f["status"].read_text().startswith("kmerseek=0 reducer=0"))
+            and f["status"].read_text().startswith("kmerseek=0 reducer=0") and f["fit.txt"].exists())
 
 
 def load_pairs(f: dict[str, Path]) -> pl.DataFrame:
@@ -439,7 +440,8 @@ def examples(base, domains, fastas, target_fasta, out, per_kind=3):
                 j = j.with_columns((a.log10() - b.log10()).alias("log10_rule_over_rls"))
                 for direction, flt, order in (("within E<=1 under rls only", (b <= 1) & (a > 1), True),
                                               (f"within E<=1 under {rule} only", (a <= 1) & (b > 1), False)):
-                    pick = j.filter(flt).sort("log10_rule_over_rls", descending=order).head(per_kind)
+                    pick = (j.filter(flt).sort(["log10_rule_over_rls", "query", "target"], descending=[order, False, False],
+                                              nulls_last=True).head(per_kind))  # ties broken by name
                     for r in pick.iter_rows(named=True):
                         row = {"query_set": qs, "setting": setting, "rule": rule, "direction": direction,
                                "relation": r["relation"], "query": r["query"], "target": r["target"],

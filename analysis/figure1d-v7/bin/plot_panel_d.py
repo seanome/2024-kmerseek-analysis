@@ -9,6 +9,9 @@ with 95% fold-bootstrap bands. Supplement: every setting's curve per score, and 
 operational regions.
 """
 import argparse
+import os
+
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # fixed dates in SVG/PDF, so a rebuild writes the same bytes
 import sys
 from pathlib import Path
 
@@ -83,7 +86,8 @@ def main():
     ax.set_ylabel(f"Chance hits, observed / expected\n(median of {n_set} settings)")
     ax.legend(handles=legend_handles(), loc="upper left", frameon=False, borderaxespad=0.2,
               handlelength=1.8, labelspacing=0.3)
-    pf.save(fig, str(a.out / "figure1d_calibration"), formats=("svg", "pdf", "png"))
+    with plt.rc_context({"savefig.bbox": None, "svg.hashsalt": "figure1d-v7"}):  # page at the size asked for; fixed ids
+        pf.save(fig, str(a.out / "figure1d_calibration"), formats=("svg", "pdf", "png"))
     plt.close(fig)
 
     # ---- supplement: per-setting curves, matched regions ----
@@ -111,10 +115,14 @@ def main():
                     marker=marker if suffix == "m" else None, markersize=3)
         axes_common(ax, ymax)
         ax.set_ylabel(f"Observed / expected (median)")
-        ax.text(0.02, 0.98, f"{label}\nsolid, with markers: regions with all three scores\ndotted, no markers: every region with this score",
-                transform=ax.transAxes, va="top")
+        ax.text(0.02, 0.98, label, transform=ax.transAxes, va="top")
+        if j == 0:  # one legend for d-f, in the first panel of the row
+            ax.legend(handles=[Line2D([], [], color=pf.GREY, marker="o", markersize=3, label="solid, with markers: regions with all three scores"),
+                               Line2D([], [], color=pf.GREY, linestyle=(0, (1.5, 1.5)), label="dotted, no markers: every region with this score")],
+                      loc="upper left", bbox_to_anchor=(0.0, 0.9), frameon=False)
         pf.panel_label(ax, "def"[j])
-    pf.save(fig, str(a.out / "figure1d_supplement_per_setting"), formats=("svg", "pdf", "png"))
+    with plt.rc_context({"savefig.bbox": None, "svg.hashsalt": "figure1d-v7"}):  # page at the size asked for; fixed ids
+        pf.save(fig, str(a.out / "figure1d_supplement_per_setting"), formats=("svg", "pdf", "png"))
     plt.close(fig)
 
 

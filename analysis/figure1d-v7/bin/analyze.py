@@ -16,7 +16,7 @@ Writes (all TSV unless noted):
   real_proxy.tsv            real queries: different-fold hits per query / t
   sensitivity_fixed.tsv     real queries: family, superfamily, fold recovery at fixed cut-offs
   sensitivity_burden.tsv    held-out recovery at matched false-hit burden (5 fold groups)
-  counterexamples.tsv       the settings and queries farthest from nominal
+  counterexamples_queries.tsv  the settings and queries farthest from nominal
 """
 from __future__ import annotations
 
