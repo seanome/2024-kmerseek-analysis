@@ -46,6 +46,7 @@ MAIN = [
     ("cys2", "cys2", "Cysteine vs. other", (0.100, 0.160), "{:.3f}"),
 ]
 # Shared colours (docs/figure1/figure.py at fe176b4): hydrophobic gold, polar blue.
+# fe176b4 is on branch olgabot/fig1a-ced9-bcl2-v15, not on main.
 HYDROPHOBIC, POLAR = "#E69F00", "#56B4E9"
 BOX_FILLS = ("#e5edf1", "#d0dee6")  # alternate class boxes, no meaning beyond "next class"
 REFERENCE_COLOUR = "black"  # filled diamond: UniRef50
