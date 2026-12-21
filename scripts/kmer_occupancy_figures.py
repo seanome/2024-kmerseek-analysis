@@ -11,6 +11,7 @@ Nullomers: possible k-mers that never appear in the database.
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -237,6 +238,9 @@ def main(argv=None):
     p.add_argument("--figures", type=Path, default=REPO / "figures")
     args = p.parse_args(argv)
     pf.use_style()
+    # Same bytes on every run: fixed SVG ids and no creation date in the PDF and SVG.
+    plt.rcParams["svg.hashsalt"] = "kmer_occupancy"
+    os.environ["SOURCE_DATE_EPOCH"] = "0"
     na = ["NA"]
     table = pd.read_csv(
         args.results / "kmer_occupancy.tsv",
