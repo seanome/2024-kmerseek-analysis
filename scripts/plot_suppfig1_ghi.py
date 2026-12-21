@@ -159,8 +159,9 @@ def read_decoys() -> list[dict]:
     for r in rows:
         for c in ("run", "step"):
             check(
-                0 < int(r[c]) <= DECOY_EXPECTED,
-                f"decoy {r['alphabet']} {c} outside 1-240",
+                # A count above 240 is a result (E-values too optimistic), so only check it fits the axis.
+                0 < int(r[c]) <= 1.15 * DECOY_EXPECTED,
+                f"decoy {r['alphabet']} {c} = {r[c]}: zero, or above the axis (276); widen it",
             )
     return rows
 
