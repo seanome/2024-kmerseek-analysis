@@ -18,9 +18,9 @@
 <text x="18" y="140" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">Lehninger H/P alphabet</text>
 <text x="18" y="160" font-family="Liberation Mono, Courier New, monospace" font-size="13" font-weight="400" fill="#465d6e" text-anchor="start">H AFGILMPVWY  P CDEHKNQRST</text>
 <line x1="310" y1="101" x2="310" y2="112" stroke="#152d40" stroke-width="2" stroke-dasharray="none"/>
-<text x="320" y="112" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">H/P match +1</text>
-<text x="440" y="113" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="middle">×</text>
-<text x="452" y="112" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">mismatch −2</text>
+<text x="320" y="112" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Class match +1</text>
+<text x="448" y="113" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="middle">×</text>
+<text x="460" y="112" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">mismatch −2</text>
 <line x1="574" y1="98" x2="574" y2="116" stroke="#152d40" stroke-width="2" stroke-dasharray="2 3"/>
 <text x="584" y="112" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">X-drop stop: more than 8 below best</text>
 <line x1="310" y1="132" x2="310" y2="142" stroke="#CC79A7" stroke-width="1.2" stroke-dasharray="none"/>
