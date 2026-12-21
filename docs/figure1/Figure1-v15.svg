@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="169.58mm" viewBox="0 0 1200 1112">
 <rect x="0" y="0" width="1200" height="1112" fill="white"/>
-<g id="panel-a">
-<text x="18" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">a</text>
+<g id="kmerseek-row" transform="translate(0 606)">
+<g id="panel-c">
+<text x="18" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">c</text>
 <text x="40" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Kmerseek extends an exact match in a biochemical alphabet</text>
 <text x="18" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">1</text>
 <text x="34" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Convert into biochemical alphabet</text>
@@ -424,10 +425,10 @@
 <text x="1050" y="380" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="middle">S = 24 − 2 × 2 = 20</text>
 </g>
 </g>
-<line x1="18" y1="505" x2="1182" y2="505" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
-<g transform="translate(0 506)">
-<g id="panel-b">
-<text x="18" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">b</text>
+</g>
+<g transform="translate(0 0)">
+<g id="panel-a">
+<text x="18" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">a</text>
 <text x="40" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Biochemical alphabets differ in the information one letter carries</text>
 <text x="18" y="60" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">Each box is one class, written as one letter</text>
 <text x="18" y="94" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">Protein20</text>
@@ -570,9 +571,9 @@
 </g>
 </g>
 </g>
-<g transform="translate(600 506)">
-<g id="panel-c">
-<text x="0" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">c</text>
+<g transform="translate(600 0)">
+<g id="panel-b">
+<text x="0" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">b</text>
 <text x="22" y="36" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">H/P classes agree beyond chance more than amino acids do</text>
 <text x="0" y="60" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Pfam-A 38.2 seed alignments (hand-curated family alignments):</text>
 <text x="0" y="80" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">148,482 pairs with at least 50 aligned positions, in 10-point identity bins</text>
@@ -708,5 +709,6 @@
 <line x1="167.58" y1="293.6" x2="167.58" y2="334.6" stroke="#152d40" stroke-width="1.2" stroke-dasharray="none"/>
 </g>
 </g>
-<line x1="588" y1="520" x2="588" y2="1102" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<line x1="588" y1="14" x2="588" y2="586" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<line x1="18" y1="605" x2="1182" y2="605" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
 </svg>

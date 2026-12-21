@@ -118,20 +118,20 @@ def main():
         for letter in "abc":
             assert xml.find(f".//*[@id='panel-{letter}']") is not None
         assert xml.find(".//*[@id='panel-d']") is None
-        # Panel b: four alphabets, each a partition of the 20 amino acids, and per alphabet one dot per
+        # Panel a: three alphabets, each a partition of the 20 amino acids, and per alphabet one dot per
         # database (UniRef50, Swiss-Prot, human, uniform) whose heights are a straight-line function of
         # the bits in bits_per_letter_wide.tsv (PR 257) or, for uniform, of the class sizes.
         groups = {}
         for r in rows(ROOT / "alphabets_v060.tsv"):
             groups.setdefault(r["alphabet"], []).append(r["residues"])
         bits = {r["kmerseek_moltype"]: r for r in rows(ROOT / "bits_per_letter_wide.tsv")}
-        shown = ["protein20", "dayhoff6", "hp_lehninger2"]  # Cys2 is not in panel b
+        shown = ["protein20", "dayhoff6", "hp_lehninger2"]  # Cys2 is not in panel a
         for a in shown:
             assert sorted("".join(groups[a])) == sorted("ACDEFGHIKLMNPQRSTVWY"), a
         uniform = {a: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in groups[a]) for a in shown}
         assert [round(uniform[a], 3) for a in shown] == [4.322, 2.466, 1.0]
         want_b = {a: [float(bits[a][c]) for c in ("UniRef50 (2026_04)", "Swiss-Prot (2026_03)", "Human (2026_03)")] + [uniform[a]] for a in shown}
-        dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in xml.find(".//*[@id='panel-b']").findall(".//{*}circle"))
+        dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in xml.find(".//*[@id='panel-a']").findall(".//{*}circle"))
         assert len(dots) == 12, len(dots)
         for k, a in enumerate(shown):
             four = dots[4 * k: 4 * k + 4]
@@ -156,7 +156,10 @@ def main():
         trace = rows(work / "extension.tsv")
         # Read the drawing back: step 2 rows, ticks and crosses, the score line, and the step 3 labels.
         items = placed(xml.getroot())
-        texts = [(float(e.get("x")) + dx, float(e.get("y")) + dy, e.text) for e, dx, dy in items
+        # Panel c (kmerseek's steps) is the bottom row: its positions below are in that row's coordinates.
+        row = re.match(r"translate\(0 ([\d.]+)\)$", xml.find(".//*[@id='kmerseek-row']").get("transform"))
+        yc = float(row[1])
+        texts = [(float(e.get("x")) + dx, float(e.get("y")) + dy - yc, e.text) for e, dx, dy in items
                  if e.tag.endswith("}text") and "rotate" not in e.get("transform", "")]
         column = lambda i: 398 + 12.5 * (i - 155)  # the step 2 grid: one residue every 12.5 units from the left stop
         for r in trace:
@@ -214,11 +217,11 @@ def main():
         alphabets = list(dict.fromkeys(r["alphabet"] for r in table))
         assert len(bins) == 10 and len(alphabets) == 24
         values = rows(work / "Figure1-v15-values.tsv")
-        assert len(values) == 24 * 10 + 3  # every line drawn in panel c, plus the three stars
+        assert len(values) == 24 * 10 + 3  # every line drawn in panel b, plus the three stars
         get = {(r["alphabet"], r["identity_bin"]): r for r in values}
         for column_name in ["kappa", "observed_agreement", "chance_agreement", "mean_identity", "n_pairs", "n_kappa_defined", "n_kappa_zero"]:
             assert all(get[a, b][column_name] == by_bin[a, b][column_name] for a in alphabets for b in bins), column_name
-        # Panel c read back from the SVG: every 10-point line is one alphabet's κ.
+        # Panel b read back from the SVG: every 10-point line is one alphabet's κ.
         ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
         colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6"}  # Cys2 is a grey line
         lines = [[tuple(map(float, q.split(","))) for q in e.get("points").split()] + [(e.get("stroke"), e.get("stroke-dasharray"))]
@@ -258,7 +261,7 @@ def main():
             assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
         assert get["cys2", "(0.2, 0.3]"]["n_kappa_defined"] == by_bin["cys2", "(0.2, 0.3]"]["n_kappa_defined"]
         assert get["hp_lehninger2", "CED-9 vs BCL2"]["kappa"].startswith("0.5141")
-        # H/P agrees more than amino acids in every identity bin (the panel c title).
+        # H/P agrees more than amino acids in every identity bin (the panel b title).
         assert all(float(by_bin["hp_lehninger2", b]["kappa"]) > float(by_bin["protein20", b]["kappa"]) for b in bins)
         # Every H/P alphabet's interval lies above Protein20's in every bin, pairs or whole families resampled.
         hps = [a for a in alphabets if a.startswith("hp_")]

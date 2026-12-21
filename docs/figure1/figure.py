@@ -106,8 +106,12 @@ def tiles(x, y, word, w=18):
         t(x + j * w + w / 2 - .5, y, c, min(TEXT, w * 1.28), ink, 1, 'middle', True)
 
 
-# ---------------------------------------------------------------- panel a
-title(18, 36, 'a', 'Kmerseek extends an exact match in a biochemical alphabet')
+# ---------------------------------------------------------------- panel c (kmerseek's steps, bottom row)
+# Drawn first in its own coordinates, then moved below panels a and b: Olga, 2026-12-21, swapped the rows
+# so the alphabets come first. The row's y offset is known only once a and b are drawn.
+KMERSEEK_AT = len(s)
+s.append(None)  # replaced by the translate group below
+title(18, 36, 'c', 'Kmerseek extends an exact match in a biochemical alphabet')
 hp = ['AFGILMPVWY', 'CDEHKNQRST']
 
 
@@ -277,11 +281,12 @@ for name, plen, start, x, y, bh in [('CED-9', 280, left, a, 162, 160), ('BCL2', 
 t(1050, 350, f'{M} of {N} H/P matches', 16, ink, 1, 'middle')
 t(1050, 380, f'S = {M} − {C} × {N - M} = {S}', 16, ink, 1, 'middle')
 end()  # translate
-end()  # panel a
-PB = 506
-l(18, PB - 1, 1182, PB - 1)
+end()  # panel c
+end()  # kmerseek row
+KMERSEEK_H = 506  # the row's height
+PB = 0  # panels a and b are the top row
 
-# ---------------------------------------------------------------- panel b
+# ---------------------------------------------------------------- panel a (example alphabets, top left)
 # Four example alphabets: each box is one class, so one letter. Dots: bits per letter, -sum p log2 p over
 # the class frequencies, in three databases (PR 257's seqkit counts) and with every amino acid at 5%.
 with open('alphabets_v060.tsv', encoding='utf-8') as handle:
@@ -303,7 +308,7 @@ dbs = [('UniRef50', 'UniRef50 (2026_04)'), ('Swiss-Prot', 'Swiss-Prot (2026_03)'
 bits_of = lambda a_, col: uniform[a_] if col is None else float(bits_db[a_][col])
 
 group(f'translate(0 {PB})')
-title(18, 36, 'b', 'Biochemical alphabets differ in the information one letter carries')
+title(18, 36, 'a', 'Biochemical alphabets differ in the information one letter carries')
 t(18, 60, 'Each box is one class, written as one letter', 16, muted)
 RB = [94, 124, 154]  # row baselines
 for (a_, name, desc, c), y in zip(ex, RB):
@@ -352,11 +357,11 @@ for k, (a_, name, desc, c) in enumerate(ex):
         t(0, 0, label.replace(' proteome', ''), 13, ink, 0, 'end')
         end()
     assert px + PW < 588, px
-end()  # panel b
+end()  # panel a
 end()  # translate
 CX = 600  # panel c sits right of panel b, below panel a
 
-# ---------------------------------------------------------------- panel c
+# ---------------------------------------------------------------- panel b (kappa against identity, top right)
 with open('sf1_pfam_class_agreement_by_identity.csv', encoding='utf-8') as handle:
     rows = list(csv.DictReader(handle))
 bins = [b for b in dict.fromkeys(r_['identity_bin'] for r_ in rows) if b != 'all']
@@ -400,7 +405,7 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
               p['observed_agreement'], p['chance_agreement'], 'star', sep='\t', file=out)
 
 group(f'translate({CX} {PB})')
-title(0, 36, 'c', 'H/P classes agree beyond chance more than amino acids do')
+title(0, 36, 'b', 'H/P classes agree beyond chance more than amino acids do')
 t(0, 60, 'Pfam-A 38.2 seed alignments (hand-curated family alignments):', 15, muted)
 t(0, 80, f'{sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 15, muted)
 
@@ -466,10 +471,13 @@ for x, c in on_top_last:
 for x, c in on_top_last:
     star(X(pid), Yk(float(pair[x]['kappa'])), c)
 pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 60)
-end()  # panel c
+end()  # panel b
 end()  # translate
-HEIGHT = PB + bbot + 46
-l(588, PB + 14, 588, HEIGHT - 10, line, 1)  # between panels b and c
+YC = bbot + 46  # top of the kmerseek row
+s[KMERSEEK_AT] = f'<g id="kmerseek-row" transform="translate(0 {YC})">'
+l(588, 14, 588, YC - 20, line, 1)  # between panels a and b
+l(18, YC - 1, 1182, YC - 1)  # above panel c
+HEIGHT = YC + KMERSEEK_H
 assert HEIGHT * 183 / 1200 <= 170, HEIGHT  # Nature Biotechnology: at most 170 mm tall
 head = f'<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="{n(HEIGHT * 183 / 1200)}mm" viewBox="0 0 1200 {HEIGHT}">'
 body = [head, f'<rect x="0" y="0" width="1200" height="{HEIGHT}" fill="white"/>'] + s + ['</svg>']
