@@ -124,8 +124,6 @@ def main():
             for digest, name in got[1:]:
                 assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
 
-        # Figure 1 is kmerseek's steps alone (2026-12-21); the example alphabets (a) and κ (b) are the
-        # supplementary figure SuppFig-alphabets.
         xml = ElementTree.parse(work / "Figure1-v15.svg")
         # Since 2026-12-21: Figure 1 is kmerseek's steps (a), κ against identity (b) and bits per k-mer (c);
         # the supplementary SuppFig-alphabets holds only the example alphabets (its id panel-a, printed j).
