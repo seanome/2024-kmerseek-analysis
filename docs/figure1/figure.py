@@ -15,8 +15,8 @@ if set(sys.argv[1:]) - {'--svg-only'}:
 # Lehninger HP alphabet in all three: its match score in a, its lines in b and c.
 ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
 hyd = '#E69F00'; pol = '#56B4E9'  # residue classes: hydrophobic, polar (panel a)
-hpc = '#CC79A7'; hpc_pale = '#F4DCE9'; teal = '#009E73'; cysc = '#0072B2'; other = '#a6a6a6'
-# alphabets: HP (Lehninger), the range of the 8 HP alphabets, dayhoff6, cys2, the other 14; protein20 is ink
+hpc = '#CC79A7'; hpc_pale = '#F4DCE9'; teal = '#009E73'; other = '#808080'
+# alphabets: HP (Lehninger), the range of the 8 HP alphabets, dayhoff6, the other 14 (cys2 is one); protein20 is ink
 bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere (panel c's open square, panel a's k on the HP line, is filled white)
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
 barc = '#9aa5ad'  # pairs per bin (b)
@@ -412,8 +412,8 @@ pid = float(pair['protein20']['seqid_ali']) * 100
 assert round(pid * 99 / 100) == 21
 
 with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
-    # One row per line point in panel b. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
-    # for cys2); observed and chance agreement are drawn, for the four main alphabets, in the supplementary figure.
+    # One row per alphabet and identity bin, then the three stars of panel b. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
+    # for cys2); observed and chance agreement are drawn, for the three main alphabets, in the supplementary figure.
     print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa', 'kappa_minus_protein20',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
     for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
@@ -448,10 +448,10 @@ key(276, 98, hpc, 'HP (hydrophobic or polar)')
 key(0, 118, teal, 'dayhoff6 (6 substitution groups)')
 key(276, 118, other, '14 other alphabets', False, w=1.6)
 r(0, 127, 28, 12, hpc_pale)
-t(36, 138, 'Range of the 8 HP alphabets (2 keep C apart)', 15)
+t(36, 138, 'Range of HP and 7 other HP alphabets (2 keep C apart)', 15)
 for k, (_, c) in enumerate(main):  # the same filled stars as in the plot, one per highlighted alphabet
     star(6 + 13 * k, 153, c, 7)
-t(50, 158, 'CED-9 vs BCL2, Bcl-2 domain (99 positions)', 15)
+t(50, 158, 'CED-9 vs BCL2, Bcl-2 domain (99 positions): this pair’s own Δκ', 15)
 t(0, 180, 'κ (Cohen’s kappa): agreement in class beyond chance.', 15, muted)
 t(0, 198, 'Δκ: an alphabet’s mean κ minus protein20’s in the same bin.', 15, muted)
 # One κ and Δκ worked out under the plot (Olga, 2026-12-22), with a bracket on HP's point; the same bin as in
@@ -471,6 +471,10 @@ X0, XS = 70, 4.6  # x of 0% identity, units per percentage point
 Yk = lambda v: bot - (v + 0.02) / 0.42 * (bot - top)  # Δκ from -0.02 to 0.4
 Yb = lambda c: bbot - c / 40000 * (bbot - btop)
 X = lambda p: X0 + p * XS
+assert all(-0.02 <= gain(x, bn) <= 0.4 for x in alph for bn in bins)
+hp_range = [[f(gain(x, bn) for x in hp_alph) for bn in bins] for f in (max, min)]
+upper, lower = ([(X(p), Yk(v)) for p, v in zip(ident, vs)] for vs in hp_range)
+s.append(f'<polygon points="{" ".join(f"{n(x)},{n(y)}" for x, y in upper + lower[::-1])}" fill="{hpc_pale}"/>')
 for v in [0, .1, .2, .3, .4]:
     l(X(0), Yk(v), X(100), Yk(v), line, 1)
     t(X(0) - 10, Yk(v) + 5, f'{v:.1f}', 15, muted, 0, 'end')
@@ -486,16 +490,10 @@ for p, c in zip(ident, counts):
 for p in range(0, 101, 20):
     t(X(p), bbot + 19, p, 15, muted, 0, 'middle')
 t(X(50), bbot + 38, 'Sequence identity of the pair (%)', 15, ink, 0, 'middle')
-assert all(-0.02 <= gain(x, bn) <= 0.4 for x in alph for bn in bins)
-hp_range = [[f(gain(x, bn) for x in hp_alph) for bn in bins] for f in (max, min)]
-upper, lower = ([(X(p), Yk(v)) for p, v in zip(ident, vs)] for vs in hp_range)
-s.append(f'<polygon points="{" ".join(f"{n(x)},{n(y)}" for x, y in upper + lower[::-1])}" fill="{hpc_pale}"/>')
-for v in [.1, .2]:  # the grid again, over the band
-    l(X(0), Yk(v), X(100), Yk(v), line, 1)
 for x in rest:
     poly([(X(p), Yk(gain(x, bn))) for p, bn in zip(ident, bins)], other, 1.6)
 g4 = X(ident[5]), Yk(gain('gbmr4', bins[5]))
-l(g4[0] + 2, g4[1] - 3, g4[0] + 24, g4[1] - 36, muted, 1.2)
+l(g4[0], g4[1], g4[0] + 24, g4[1] - 36, muted, 1.2)
 t(g4[0] + 28, g4[1] - 38, 'gbmr4', 15, muted)
 for x, c in on_top_last:
     pts = [(X(p), Yk(gain(x, bn))) for p, bn in zip(ident, bins)]
