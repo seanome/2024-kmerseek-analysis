@@ -1,4 +1,4 @@
-"""Draw Figure 1 as SVG: a, the CED-9/BCL2 extension; b, class agreement against pair identity;
+"""Draw Figure 1 as SVG: a, the CED-9/BCL2 extension; b, gain in class agreement over the 20 amino acids (Δκ) against pair identity;
 c, bits per k-mer against k-mer length.
 
 Run from this folder with Python 3.8 or later. `--svg-only` skips the Inkscape PDF/PNG export.
@@ -15,8 +15,8 @@ if set(sys.argv[1:]) - {'--svg-only'}:
 # Lehninger HP alphabet in all three: its match score in a, its lines in b and c.
 ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
 hyd = '#E69F00'; pol = '#56B4E9'  # residue classes: hydrophobic, polar (panel a)
-hpc = '#CC79A7'; hpc_pale = '#E8BCD6'; teal = '#009E73'; cysc = '#0072B2'; other = '#c4c4c4'
-# alphabets: HP (Lehninger), the other HP alphabets, dayhoff6, cys2, the other 13; protein20 is ink
+hpc = '#CC79A7'; hpc_pale = '#F4DCE9'; teal = '#009E73'; cysc = '#0072B2'; other = '#a6a6a6'
+# alphabets: HP (Lehninger), the range of the 8 HP alphabets, dayhoff6, cys2, the other 14; protein20 is ink
 bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere (panel c's open square, panel a's k on the HP line, is filled white)
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
 barc = '#9aa5ad'  # pairs per bin (b)
@@ -376,9 +376,9 @@ for k, (a_, name, desc, c) in enumerate(ex):
     assert px + PW < 588, px
 end()  # panel a
 end()  # translate
-CX = 600  # where the κ plot (panel b) is drawn; assembling Figure 1 moves it to the left edge
+CX = 600  # where the Δκ plot (panel b) is drawn; assembling Figure 1 moves it to the left edge
 
-# ---------------------------------------------------------------- panel b (kappa against identity, top right)
+# ---------------------------------------------------------------- panel b (gain in kappa over protein20, against identity)
 with open('sf1_pfam_class_agreement_by_identity.csv', encoding='utf-8') as handle:
     rows = list(csv.DictReader(handle))
 bins = [b for b in dict.fromkeys(r_['identity_bin'] for r_ in rows) if b != 'all']
@@ -388,13 +388,19 @@ assert len(alph) == 24
 hp_alph = [x for x in alph if x.startswith('hp_')]
 assert len(hp_alph) == 8 and 'hp_lehninger2' in hp_alph
 main = [('protein20', ink), ('hp_lehninger2', hpc), ('dayhoff6', teal)]  # cys2 is a grey line (Olga, 2026-12-21)
-# Drawing order: protein20 last, because cys2's line lies within 4 units of it and the title compares
-# HP with protein20. gbmr4 goes above the pale HP lines: it agrees more than Lehninger HP in
-# every bin, and the caption says so.
+# Drawing order: protein20 last, because four grey lines lie close to it and the title compares
+# HP with protein20. The pale band goes first, so gbmr4's line shows inside it.
 on_top_last = main[::-1]
 rest = [x for x in alph if x not in hp_alph and x not in dict(main)]
 assert len(rest) == 14
 val = {(r_['alphabet'], r_['identity_bin']): r_ for r_ in rows}
+
+
+def gain(x, bn):
+    """Δκ: an alphabet's mean κ minus protein20's in the same identity bin (Olga, 2026-12-22)."""
+    return float(val[x, bn]['kappa']) - float(val['protein20', bn]['kappa'])
+
+
 counts = [int(val['protein20', bn]['n_pairs']) for bn in bins]
 assert sum(counts) == 148482 == int(val['protein20', 'all']['n_pairs'])
 assert all(int(val[x, bn]['n_pairs']) == c for x in alph for bn, c in zip(bins, counts))
@@ -408,20 +414,22 @@ assert round(pid * 99 / 100) == 21
 with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
     # One row per line point in panel b. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
     # for cys2); observed and chance agreement are drawn, for the four main alphabets, in the supplementary figure.
-    print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
+    print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa', 'kappa_minus_protein20',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
     for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
-        drawn = 'kappa; observed and chance in Supplementary Fig. S1k' if x in dict(main) else 'kappa'
+        drawn = ('gain; observed and chance in Supplementary Fig. S1k' if x in dict(main)
+                 else 'gain, inside the pale band' if x in hp_alph else 'gain')
         for bn in bins:
             v = val[x, bn]
-            print(x, bn, v['mean_identity'], v['n_pairs'], v['n_kappa_defined'], v['n_kappa_zero'], v['kappa'],
+            print(x, bn, v['mean_identity'], v['n_pairs'], v['n_kappa_defined'], v['n_kappa_zero'], v['kappa'], f'{gain(x, bn):.6f}',
                   v['observed_agreement'], v['chance_agreement'], drawn, sep='\t', file=out)
     for x, _ in main:  # the stars: one pair, 99 aligned positions
         p = pair[x]
         print(x, 'CED-9 vs BCL2', p['seqid_ali'], 1, 1, int(float(p['kappa']) == 0), p['kappa'],
-              p['observed_agreement'], p['chance_agreement'], 'star', sep='\t', file=out)
+              f"{float(p['kappa']) - float(pair['protein20']['kappa']):.6f}",
+              p['observed_agreement'], p['chance_agreement'], 'not drawn: 0 by definition' if x == 'protein20' else 'star', sep='\t', file=out)
 
-KAPPA_AT = len(s)  # Olga, 2026-12-21: κ against identity is Figure 1b again, under panel a
+KAPPA_AT = len(s)  # Figure 1b, under panel a. Olga, 2026-12-22: the gain over protein20 (Δκ), not κ itself
 group(f'translate({CX} {PB})')
 title(0, 36, 'b', 'HP classes agree beyond chance more than amino acids do')
 t(0, 60, 'Pfam-A 38.2 seed alignments (hand-curated family alignments):', 15, muted)
@@ -435,34 +443,28 @@ def key(x, y, c, label, marker=True, dash='', w=2.4):
     t(x + 36, y, label, 15)
 
 
-key(0, 106, ink, 'protein20 (amino acids)')
+key(0, 106, ink, 'protein20 (amino acids), at 0')
 key(276, 106, hpc, 'HP (hydrophobic or polar)')
 key(0, 130, teal, 'dayhoff6 (6 substitution groups)')
 key(276, 130, other, '14 other alphabets', False, w=1.6)
-key(0, 154, hpc_pale, '7 other HP alphabets (2 keep C apart)', False, w=1.6)
-for k, (_, c) in enumerate(main):  # the same filled stars as in the plot, one per highlighted alphabet
-    star(6 + 13 * k, 173, c, 7)
-t(50, 178, 'CED-9 vs BCL2, Bcl-2 domain (99 positions)', 15)
-t(0, 202, 'κ (Cohen’s kappa): 0 = agreement expected by chance;', 15, muted)
-t(0, 220, '1 = every aligned position in the same class', 15, muted)
+r(0, 143, 28, 12, hpc_pale)
+t(36, 154, 'Range of the 8 HP alphabets (2 keep C apart)', 15)
+starred = [(x, c) for x, c in main if x != 'protein20']  # protein20's gain over itself is 0
+for k, (_, c) in enumerate(starred):  # the same filled stars as in the plot
+    star(7 + 14 * k, 173, c, 7)
+t(36, 178, 'CED-9 vs BCL2, Bcl-2 domain (99 positions)', 15)
+t(0, 202, 'κ (Cohen’s kappa): agreement in class beyond chance.', 15, muted)
+t(0, 220, 'Δκ: an alphabet’s mean κ minus protein20’s in the same bin.', 15, muted)
 
 top, bot, btop, bbot = 244, 470, 500, 560
 X0, XS = 70, 4.6  # x of 0% identity, units per percentage point
-
-
-def pointer(x, y, up):
-    # Label above the HP star, `up` units higher, with a plain line down to it.
-    t(x, y - up, 'CED-9 vs BCL2', 15, ink, 0, 'middle')
-    l(x, y - up + 6, x, y - 13, ink, 1.2)
-
-
-Yk = lambda v: bot - (v + 0.06) / 1.06 * (bot - top)
+Yk = lambda v: bot - (v + 0.02) / 0.42 * (bot - top)  # Δκ from -0.02 to 0.4
 Yb = lambda c: bbot - c / 40000 * (bbot - btop)
 X = lambda p: X0 + p * XS
-for v in [0, .2, .4, .6, .8, 1]:
+for v in [0, .1, .2, .3, .4]:
     l(X(0), Yk(v), X(100), Yk(v), line, 1)
     t(X(0) - 10, Yk(v) + 5, f'{v:.1f}', 15, muted, 0, 'end')
-group(f'translate({X0 - 56},{(top + bot) / 2}) rotate(-90)'); t(0, 0, 'κ, mean over pairs', 15, ink, 0, 'middle'); end()
+group(f'translate({X0 - 56},{(top + bot) / 2}) rotate(-90)'); t(0, 0, 'Δκ, gain over protein20', 15, ink, 0, 'middle'); end()
 l(X(0), Yb(0), X(100), Yb(0), line, 1)
 for c in [0, 20000, 40000]:
     l(X(0) - 5, Yb(c), X(0), Yb(c), muted, 1)
@@ -474,21 +476,25 @@ for p, c in zip(ident, counts):
 for p in range(0, 101, 20):
     t(X(p), bbot + 19, p, 15, muted, 0, 'middle')
 t(X(50), bbot + 38, 'Sequence identity of the pair (%)', 15, ink, 0, 'middle')
+assert all(-0.02 <= gain(x, bn) <= 0.4 for x in alph for bn in bins)
+hp_range = [[f(gain(x, bn) for x in hp_alph) for bn in bins] for f in (max, min)]
+upper, lower = ([(X(p), Yk(v)) for p, v in zip(ident, vs)] for vs in hp_range)
+s.append(f'<polygon points="{" ".join(f"{n(x)},{n(y)}" for x, y in upper + lower[::-1])}" fill="{hpc_pale}"/>')
+for v in [.1, .2]:  # the grid again, over the band
+    l(X(0), Yk(v), X(100), Yk(v), line, 1)
 for x in rest:
-    if x != 'gbmr4':
-        poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
-for x in hp_alph:
-    if x != 'hp_lehninger2':
-        poly([(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)], hpc_pale, 1.6)
-poly([(X(p), Yk(float(val['gbmr4', bn]['kappa']))) for p, bn in zip(ident, bins)], other, 1.6)
+    poly([(X(p), Yk(gain(x, bn))) for p, bn in zip(ident, bins)], other, 1.6)
+g4 = X(ident[5]), Yk(gain('gbmr4', bins[5]))
+l(g4[0] + 2, g4[1] - 3, g4[0] + 24, g4[1] - 36, muted, 1.2)
+t(g4[0] + 28, g4[1] - 38, 'gbmr4', 15, muted)
 for x, c in on_top_last:
-    pts = [(X(p), Yk(float(val[x, bn]['kappa']))) for p, bn in zip(ident, bins)]
+    pts = [(X(p), Yk(gain(x, bn))) for p, bn in zip(ident, bins)]
     poly(pts, c, 2.4)
     for px_, py_ in pts:
         dot(px_, py_, c, 4)
-for x, c in on_top_last:
-    star(X(pid), Yk(float(pair[x]['kappa'])), c)
-pointer(X(pid), Yk(float(pair['hp_lehninger2']['kappa'])), 60)
+for x, c in starred[::-1]:
+    star(X(pid), Yk(float(pair[x]['kappa']) - float(pair['protein20']['kappa'])), c)
+t(X(pid) + 14, Yk(float(pair['hp_lehninger2']['kappa']) - float(pair['protein20']['kappa'])) + 5, 'CED-9 vs BCL2', 15)
 end()  # panel b
 end()  # translate
 KAPPA_END = len(s)
@@ -549,7 +555,7 @@ s.append('<g id="figure-name">')
 t(1182, 36, 'Figure 1', TEXT, ink, 1, 'end')
 end()
 NAME_END = len(s)
-# Figure 1: kmerseek's steps (a), then κ against identity (b) below, its left edge at panel a's (x 18),
+# Figure 1: kmerseek's steps (a), then Δκ against identity (b) below, its left edge at panel a's (x 18),
 # with bits per k-mer (c) beside it, and the figure's name last, so nothing is drawn over it.
 kmerseek_part = (s[KMERSEEK_AT:KMERSEEK_END] + [f'<g id="kappa-row" transform="translate({18 - CX} {KMERSEEK_H})">']
                  + s[KAPPA_AT:KAPPA_END] + ['</g>'] + s[C_AT:NAME_END])

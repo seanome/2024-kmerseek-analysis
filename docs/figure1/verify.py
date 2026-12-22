@@ -185,7 +185,7 @@ def main():
                 assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
 
         xml = ElementTree.parse(work / "Figure1-v15.svg")
-        # Since 2026-12-21: Figure 1 is kmerseek's steps (a), κ against identity (b) and bits per k-mer (c);
+        # Since 2026-12-21: Figure 1 is kmerseek's steps (a), Δκ against identity (b) and bits per k-mer (c);
         # the supplementary SuppFig-alphabets holds only the example alphabets (its id panel-a, printed j).
         assert all(xml.find(f".//*[@id='panel-{p}']") is not None for p in "abc")
         # The figure's name is the last thing on the page, in a group of its own that nothing moves, hides or
@@ -302,24 +302,48 @@ def main():
         alphabets = list(dict.fromkeys(r["alphabet"] for r in table))
         assert len(bins) == 10 and len(alphabets) == 24
         values = rows(work / "Figure1-v15-values.tsv")
-        assert len(values) == 24 * 10 + 3  # every line drawn in the κ panel, plus the three stars
+        assert len(values) == 24 * 10 + 3  # every alphabet in panel b, plus CED-9 vs BCL2 for three of them
         get = {(r["alphabet"], r["identity_bin"]): r for r in values}
         for column_name in ["kappa", "observed_agreement", "chance_agreement", "mean_identity", "n_pairs", "n_kappa_defined", "n_kappa_zero"]:
             assert all(get[a, b][column_name] == by_bin[a, b][column_name] for a in alphabets for b in bins), column_name
-        # The κ panel (Figure 1b) read back: every 10-point line is one alphabet's κ.
+        # Figure 1b read back: every 10-point line is one alphabet's Δκ, its mean κ minus protein20's in the same bin.
         ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
         colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6"}  # cys2 is a grey line
         lines = [[tuple(map(float, q.split(","))) for q in e.get("points").split()] + [(e.get("stroke"), e.get("stroke-dasharray"))]
                  for e, dx, dy in placed(xml.getroot()) if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
-        kappa_lines = {a: [(70 + p * 4.6, 470 - (float(by_bin[a, b]["kappa"]) + 0.06) / 1.06 * 226) for p, b in zip(ident, bins)] for a in alphabets}
+        gain = {(a, b): float(by_bin[a, b]["kappa"]) - float(by_bin["protein20", b]["kappa"]) for a in alphabets for b in bins}
+        assert all(get[a, b]["kappa_minus_protein20"] == f"{gain[a, b]:.6f}" for a in alphabets for b in bins)
+        y_b = lambda v: 470 - (v + 0.02) / 0.42 * 226
+        gain_lines = {a: [(70 + p * 4.6, y_b(gain[a, b])) for p, b in zip(ident, bins)] for a in alphabets}
         close_line = lambda got, want: all(abs(u - w) < 0.006 and abs(v - z) < 0.006 for (u, v), (w, z) in zip(got, want))
         left_lines, right_lines = [x for x in lines if x[0][0] < 650], [x for x in lines if x[0][0] >= 650]
-        assert len(left_lines) == 24 and len(right_lines) == 0  # observed and chance moved to the supplement
-        unmatched = set(alphabets)
+        assert len(left_lines) == 17 and len(right_lines) == 0  # observed and chance moved to the supplement
+        unmatched = {a for a in alphabets if a == "hp_lehninger2" or not a.startswith("hp_")}  # the other HP alphabets are the band
         for *pts, (stroke, dash) in left_lines:
-            hit = [a for a in unmatched if close_line(pts, kappa_lines[a])]
-            assert len(hit) == 1 and (stroke not in colour or colour[stroke] == hit[0]), (stroke, hit)
+            hit = [a for a in unmatched if close_line(pts, gain_lines[a])]
+            assert len(hit) == 1 and colour.get(stroke, "grey") == (hit[0] if hit[0] in colour.values() else "grey"), (stroke, hit)
             unmatched -= set(hit)
+        assert not unmatched, unmatched
+        panel_b = xml.find(".//*[@id='panel-b']")
+        polygons = [([tuple(map(float, q.split(","))) for q in e.get("points").split()], e.get("fill")) for e in panel_b.iter() if e.tag.endswith("}polygon")]
+        # The pale band runs along the highest of the eight HP alphabets and back along the lowest.
+        hp_gain = [[gain[a, b] for a in alphabets if a.startswith("hp_")] for b in bins]
+        edge = [(70 + p * 4.6, y_b(max(g))) for p, g in zip(ident, hp_gain)] + [(70 + p * 4.6, y_b(min(g))) for p, g in zip(ident, hp_gain)][::-1]
+        wide = [q for q in polygons if len(q[0]) == 20]
+        assert len(wide) == 1 and wide[0][1] == "#F4DCE9" and close_line(wide[0][0], edge), "Figure 1b's band is not the range of the HP alphabets"
+        # The stars: CED-9 vs BCL2, each alphabet's κ minus protein20's. A star's first point is 9 above its centre;
+        # the key's stars are smaller and sit above the plot.
+        one = {r["alphabet"]: r for r in rows(ROOT / "sf1_ced9_bcl2_pfam_pair.csv", ",")}
+        star_gain = {a: float(one[a]["kappa"]) - float(one["protein20"]["kappa"]) for a in ("dayhoff6", "hp_lehninger2")}
+        drawn_stars = [(colour[c], q[0]) for q, c in polygons if len(q) == 10 and q[0][1] > 244]
+        assert [a for a, _ in drawn_stars] == ["dayhoff6", "hp_lehninger2"], drawn_stars
+        for a, (x, y) in drawn_stars:
+            assert abs(x - (70 + float(one[a]["seqid_ali"]) * 460)) < 0.006 and abs(y + 9 - y_b(star_gain[a])) < 0.006, (a, x, y)
+        # The y axis numbers sit on their own values.
+        ticks = {e.text: float(e.get("y")) for e in panel_b.iter("{http://www.w3.org/2000/svg}text") if re.fullmatch(r"0\.\d", e.text or "")}
+        assert ticks.keys() == {"0.0", "0.1", "0.2", "0.3", "0.4"} and all(abs(y - 5 - y_b(float(v))) < 0.006 for v, y in ticks.items()), ticks
+        hp_line = {b: gain["hp_lehninger2", b] for b in bins}
+        assert max(hp_line, key=hp_line.get) == "(0.2, 0.3]"  # the legend says where the gain is largest
         # Supplementary figure: observed (solid) and chance (dashed) share for the three main alphabets, and
         # the κ bracket for HP at 20-30% identity, whose ends are the observed and chance shares of that bin.
         supp = ElementTree.parse(work / "SuppFig-same-class.svg")
@@ -471,6 +495,9 @@ def main():
                 ", ".join(sorted(LEHNINGER_H))[:-3] + " and Y are hydrophobic": 1,
                 ", ".join(sorted(LEHNINGER_P))[:-3] + " and T are polar": 1,
                 "whose κ is above Lehninger HP's in all ten bins": 1,
+                f"gain is largest, {hp_line['(0.2, 0.3]']:.3f}, at more than 20% and at most 30% identity": 1, f"falls to {hp_line[bins[-1]]:.3f} above 90%": 1,
+                f"mean κ is {float(by_bin['hp_lehninger2', '(0.2, 0.3]']['kappa']):.3f} against {float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for protein20": 1,
+                f"for Lehninger HP ({star_gain['hp_lehninger2']:.3f}) and dayhoff6 ({star_gain['dayhoff6']:.3f})": 1,
                 f"[The open square marks k = {k_a}, the k-mer length in panel a: a {k_a}-residue HP k-mer carries {bits_a:.2f} bits, short of the {target_u50:.2f} bits of the dashed line": 1,
                 f"[The drawing is worked out on this one pair, not taken from a database search, from {WORDS[len(seed) - k_a + 1]} overlapping {k_a}-residue stretches (k-mers, k = {k_a}) that match in the hydrophobic–polar (HP) alphabet": 1,
                 # Typed here, from kmerseek v0.6.0: README.md (300 human proteins, k = 19), scripts/evalue_columns_ced9.sbatch (cut-offs off), src/rust/main.rs (defaults).
