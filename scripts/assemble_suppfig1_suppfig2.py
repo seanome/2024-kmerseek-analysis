@@ -1,29 +1,32 @@
 #!/usr/bin/env python3
 """Put together Supplementary Fig. 1 (one page, panels a-f) and Supplementary Fig. 2.
 
-Layout, 7.2 inches wide (2026-12-22):
+Layout, both 7.2 inches wide (2026-12-22):
 
-    row 1   a classes   b chance-match bits per letter   c possible k-mers, k to test, k*
-    row 2   d the eight HP alphabets residue by residue | e same class against identity
-    row 3   f chance hits, observed / expected from the E-value
+    Fig. 1, row 1   a classes   b chance-match bits per letter   c possible k-mers, k to test, k*
+            row 2   d the eight HP alphabets residue by residue | e same class against identity
+    Fig. 2, row 1   a class agreement against identity, b pairs per bin | c chance agreement
+            row 2   d chance hits, observed / expected from the E-value
 
-Each panel is drawn by its own script; this one only places the SVGs side by side:
+Each panel is drawn by its own script; this one only places them:
 
-    python scripts/plot_suppfig1_24.py --sf1                   figures/suppfig1_abc.svg
-    python scripts/plot_suppfig1_bottom.py --sf1               figures/suppfig1_hp_residues_half.svg
-    python scripts/plot_suppfig1_ghi.py --sf1                  figures/suppfig1_evalue_full_width.svg
-    python scripts/sf1_pfam_class_agreement_figure.py --sf2    figures/suppfig2_class_agreement_by_identity.svg
+    python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_abc.svg
+    python scripts/plot_suppfig1_bottom.py --sf1    figures/suppfig1_hp_residues_half.svg
+    python scripts/plot_suppfig1_ghi.py --sf2       figures/suppfig2_evalue_full_width.svg
+    python scripts/sf1_pfam_class_agreement_figure_by_identity.py
+        the two CSVs that Fig. 2 a-c are drawn from, with that script's draw()
 
 Panel e is docs/figure1/SuppFig-same-class-illustrator.svg (written by docs/figure1/figure.py),
 placed as it is at 80% of its size. Only its panel letter changes, and "H/P" would become
 "HP" if the file had any.
 
 Writes docs/figure1/SuppFig1.{svg,pdf,png} and docs/figure1/SuppFig2.{svg,pdf,png}, the PNGs
-at 300 dpi. Needs inkscape for the PDF of Fig. 1 and for both PNGs. No input file is changed.
+at 300 dpi. Needs inkscape. No input file is changed.
 """
 
 from __future__ import annotations
 
+import io
 import os
 import re
 import subprocess
@@ -101,55 +104,74 @@ def supp_fig_1() -> None:
     abc = (FIG / "suppfig1_abc.svg").read_text(encoding="utf-8")
     d = (FIG / "suppfig1_hp_residues_half.svg").read_text(encoding="utf-8")
     e = panel_e()
-    f = (FIG / "suppfig1_evalue_full_width.svg").read_text(encoding="utf-8")
     gap = ROW_GAP_MM * PT
     w_abc, h_abc = size_pt(abc)
     w_d, h_d = size_pt(d)
     w_e, h_e = (v * E_SCALE for v in size_pt(e))
-    w_f, h_f = size_pt(f)
-    for name, w in [("a-c", w_abc), ("f", w_f), ("d", 2 * w_d)]:
+    for name, w in [("a-c", w_abc), ("d", 2 * w_d)]:
         if abs(w - PAGE_W) > 0.01:
             raise SystemExit(
                 f"STOP: panel {name} is {w:.2f} pt wide, the page is {PAGE_W} pt"
             )
     y2 = h_abc + gap
-    y3 = y2 + max(h_d, h_e) + gap
-    height = y3 + h_f
+    height = y2 + max(h_d, h_e)
+    x_e = PAGE_W / 2 + (PAGE_W / 2 - w_e) / 2  # centred in the right half
+    parts = [
+        nest(abc, 0, 0, w_abc, h_abc, "abc_"),
+        nest(d, 0, y2, w_d, h_d, "d_"),
+        nest(e, x_e, y2, w_e, h_e, "e_"),
+    ]
+    write_page(parts, height, F1 / "SuppFig1.svg")
+
+
+def write_page(parts: list[str], height: float, out: Path) -> None:
+    """One 7.2 inch wide page as .svg, .pdf and .png (300 dpi)."""
     if height > MAX_H:
         raise SystemExit(
-            f"STOP: Supplementary Fig. 1 is {height / 72:.2f} inches tall, the limit is 9.7"
+            f"STOP: {out.name} is {height / 72:.2f} inches tall, the limit is 9.7"
         )
-    x_e = PAGE_W / 2 + (PAGE_W / 2 - w_e) / 2  # centred in the right half
-    svg = (
+    head = (
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
-        f'width="{PAGE_W:.3f}pt" height="{height:.3f}pt" viewBox="0 0 {PAGE_W:.3f} {height:.3f}">\n'
-        '<rect width="100%" height="100%" fill="white"/>\n'
-        + nest(abc, 0, 0, w_abc, h_abc, "abc_") + "\n"
-        + nest(d, 0, y2, w_d, h_d, "d_") + "\n"
-        + nest(e, x_e, y2, w_e, h_e, "e_") + "\n"
-        + nest(f, 0, y3, w_f, h_f, "f_") + "\n</svg>\n"
-    )  # fmt: skip
-    out = F1 / "SuppFig1.svg"
-    out.write_text(svg, encoding="utf-8")
+        f'width="{PAGE_W:.3f}pt" height="{height:.3f}pt" viewBox="0 0 {PAGE_W:.3f} {height:.3f}">'
+    )
+    white = '<rect width="100%" height="100%" fill="white"/>'
+    out.write_text("\n".join([head, white, *parts, "</svg>\n"]), encoding="utf-8")
     inkscape(out, out.with_suffix(".pdf"), "--export-type=pdf")
     inkscape(out, out.with_suffix(".png"), "--export-type=png", "--export-dpi=300")
     shrink(out.with_suffix(".png"))
     print(f"wrote {out} .pdf .png ({PAGE_W / 72:.2f} x {height / 72:.2f} inches)")
 
 
+def by_identity_svg() -> str:
+    """Panels a-c of Fig. 2, drawn from the CSVs their script wrote (its own output is PDF
+    and PNG only)."""
+    import matplotlib as mpl
+    import polars as pl
+    import sf1_pfam_class_agreement_figure_by_identity as by_id
+
+    fig = by_id.draw(
+        pl.read_csv(f"{by_id.STEM}_kappa.csv"), pl.read_csv(f"{by_id.STEM}_chance.csv")
+    )
+    buffer = io.StringIO()
+    with mpl.rc_context(
+        {"savefig.bbox": "standard", "svg.fonttype": "none", "svg.hashsalt": "sf2"}
+    ):
+        fig.savefig(buffer, format="svg", metadata={"Date": None})
+    return buffer.getvalue()
+
+
 def supp_fig_2() -> None:
-    stem = FIG / "suppfig2_class_agreement_by_identity"
-    out = F1 / "SuppFig2.svg"
-    for ext in (".svg", ".pdf"):  # matplotlib's own files, text kept as text
-        out.with_suffix(ext).write_bytes(stem.with_suffix(ext).read_bytes())
-    w, h = size_pt(out.read_text(encoding="utf-8"))
-    if abs(w - PAGE_W) > 0.01:
+    abc = by_identity_svg()
+    d = (FIG / "suppfig2_evalue_full_width.svg").read_text(encoding="utf-8")
+    w_abc, h_abc = size_pt(abc)
+    w_d, h_d = size_pt(d)
+    if w_abc > PAGE_W or abs(w_d - PAGE_W) > 0.01:
         raise SystemExit(
-            f"STOP: Supplementary Fig. 2 is {w:.2f} pt wide, the page is {PAGE_W} pt"
+            f"STOP: panels are {w_abc:.2f} and {w_d:.2f} pt wide, the page is {PAGE_W} pt"
         )
-    inkscape(out, out.with_suffix(".png"), "--export-type=png", "--export-dpi=300")
-    shrink(out.with_suffix(".png"))
-    print(f"wrote {out} .pdf .png ({w / 72:.2f} x {h / 72:.2f} inches)")
+    y2 = h_abc + 2 * ROW_GAP_MM * PT
+    parts = [nest(abc, 0, 0, w_abc, h_abc, "abc_"), nest(d, 0, y2, w_d, h_d, "d_")]
+    write_page(parts, y2 + h_d, F1 / "SuppFig2.svg")
 
 
 if __name__ == "__main__":
