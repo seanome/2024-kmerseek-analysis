@@ -7,6 +7,7 @@ scripts/plot_suppfig1_24.py, so the rows line up with the five-panel figure.
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import matplotlib as mpl
@@ -107,7 +108,11 @@ def check_captions(main: pl.DataFrame, by_id: pl.DataFrame) -> None:
                 f"is {c_all['kappa_nonzero']:.2f}",
                 f"({c_claim['kappa_nonzero']:.2f} at 20–30%",
                 f"{c_claim['kappa']:.2f} for all {c_claim['n_kappa_defined']:,}",
-                f"at most {w_fam:.3f} wide, against {w_pair:.3f}",
+                # both are upper bounds, so round the widest interval up, not to nearest
+                (
+                    f"at most {math.ceil(w_fam * 1000) / 1000:.3f} wide, "
+                    f"against at most {math.ceil(w_pair * 1000) / 1000:.3f}"
+                ),
             ],
         ),
     }
