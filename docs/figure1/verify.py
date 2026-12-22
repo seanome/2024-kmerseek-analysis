@@ -128,10 +128,14 @@ def main():
         # Since 2026-12-21: Figure 1 is kmerseek's steps (a), κ against identity (b) and bits per k-mer (c);
         # the supplementary SuppFig-alphabets holds only the example alphabets (its id panel-a, printed j).
         assert all(xml.find(f".//*[@id='panel-{p}']") is not None for p in "abc")
-        # The figure's name is in the upper right corner, once, and only on Figure 1.
-        name = xml.find(".//*[@id='figure-name']")
-        assert name is not None and ["".join(x.itertext()) for x in name] == ["Figure 1"]
-        assert (name[0].get("x"), name[0].get("y"), name[0].get("text-anchor")) == ("1182", "36", "end")
+        # The figure's name: its place on the page, with the offsets of the groups around it, once on
+        # Figure 1 and on neither supplementary figure; and it is a group of its own, not part of a panel.
+        names = [(f, e.text, e.get("text-anchor"), float(e.get("x")) + dx, float(e.get("y")) + dy)
+                 for f in ("Figure1-v15.svg", "SuppFig-alphabets.svg", "SuppFig-same-class.svg")
+                 for e, dx, dy in placed(ElementTree.parse(work / f).getroot())
+                 if re.match(r"(Supplementary )?Fig", e.text or "")]
+        assert names == [("Figure1-v15.svg", "Figure 1", "end", 1182.0, 36.0)], names
+        assert [g.get("id") for g in xml.getroot()].count("figure-name") == 1
         alph = ElementTree.parse(work / "SuppFig-alphabets.svg")
         assert alph.find(".//*[@id='panel-a']") is not None and alph.find(".//*[@id='panel-b']") is None
         assert alph.find(".//*[@id='panel-c']") is None and alph.find(".//*[@id='kmerseek-row']") is None
