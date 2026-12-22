@@ -320,6 +320,7 @@ def main():
                    for r in rows(ROOT / "suppfig1_ghi_values.csv", ",") if r["panel"] == "i" and r["unit"].startswith("median")}
         med = {k: medians["i", k, "1"] for k in ("run", "step", "ka")}
         gbmr = {a: float(ghi["i_setting", "step", s]) for a, s in (("gbmr7", "gbmr7.k11.c_min_x1.1"), ("gbmr4", "gbmr4.k13.c_max"))}
+        gbmr_run = {a: float(ghi["i_setting", "run", s]) for a, s in (("gbmr7", "gbmr7.k11.c_min_x1.1"), ("gbmr4", "gbmr4.k13.c_max"))}
         closer = int(ghi["i_setting", "step", "closer to 1 than run"])
         step_flat = [v for (p, m, c), v in medians.items() if m == "step" and float(c) >= 0.01]
         above_one = {s for (p, m, s), v in ghi.items() if p == "i_setting" and m == "step" and s != "closer to 1 than run" and float(v) > 1}
@@ -369,7 +370,8 @@ def main():
                 f"A {first_k['hp_lehninger2']}-residue hydrophobic–polar k-mer": 2,
                 f"H/P carries {(first_u50['hp_lehninger2'] - 1) * u50['hp_lehninger2']:.2f} bits": 1,
                 f"a median of {med['run']:.2f}, {med['step']:.2f} and {med['ka']:.2f} background matches": 1,
-                f"closer to one in {closer} of the 22 settings": 1, f"to {gbmr['gbmr7']:.2f} and {gbmr['gbmr4']:.2f}": 1,
+                f"closer to one in {closer} of the 22 settings": 1, f"GBMR7 (k = 11) from {gbmr_run['gbmr7']:.2f} to {gbmr['gbmr7']:.2f}": 1,
+                f"GBMR4 (k = 13) from {gbmr_run['gbmr4']:.2f} to {gbmr['gbmr4']:.2f}": 1,
                 f"between {min(step_flat):.2f} and {max(step_flat):.2f} of the expected": 1,
                 f"{len(agreed)} of the 20": 2, f"{WORDS[n_mismatch]} H/P mismatches": 1, f"{n_match} positions share": 1,
                 f"ends {WORDS[kept_ends[1] - 179]} residues beyond": 1, f"at {pid:.1f}% identity": 1,
