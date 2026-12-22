@@ -306,7 +306,10 @@ L 0 2.5
      </g>
     </g>
     <g id="text_8">
-     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="277.795276" y="472.893992" transform="rotate(-0 277.795276 472.893992)">ksize (residues per k-mer)</text>
+     <!-- $\mathit{k}$-mer size (residues) -->
+     <g transform="translate(245.105276 472.908211)">
+      <text x="0" y="-0.90625" xml:space="preserve"><tspan style="font-style: italic; font-size: 7px; font-family: 'Arial'">k</tspan><tspan style="font-size: 7px; font-family: 'Arial'">-mer size (residues)</tspan></text>
+     </g>
     </g>
    </g>
    <g id="matplotlib.axis_2"/>
@@ -1994,35 +1997,38 @@ z
    </g>
   </g>
   <g id="text_182">
-   <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="90.708661" y="10.112831" transform="rotate(-0 90.708661 10.112831)">Possible k-mers that appear in each database</text>
+   <!-- Possible $\mathit{k}$-mers that appear in each database -->
+   <g transform="translate(90.708661 10.142362)">
+    <text x="0" y="-0.984375" xml:space="preserve"><tspan style="font-size: 7px; font-family: 'Arial'">Possible </tspan><tspan style="font-style: italic; font-size: 7px; font-family: 'Arial'">k</tspan><tspan style="font-size: 7px; font-family: 'Arial'">-mers that appear in each database</tspan></text>
+   </g>
   </g>
   <g id="legend_1">
    <g id="line2d_224">
-    <path d="M 93.108661 20.258364 
-L 98.508661 20.258364 
-L 103.908661 20.258364 
+    <path d="M 93.108661 20.270551 
+L 98.508661 20.270551 
+L 103.908661 20.270551 
 " style="fill: none; stroke: #444444; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="text_183">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.308661" y="22.358364" transform="rotate(-0 106.308661 22.358364)">Human</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.308661" y="22.370551" transform="rotate(-0 106.308661 22.370551)">Human</text>
    </g>
    <g id="line2d_225">
-    <path d="M 93.108661 27.545551 
-L 98.508661 27.545551 
-L 103.908661 27.545551 
+    <path d="M 93.108661 27.557739 
+L 98.508661 27.557739 
+L 103.908661 27.557739 
 " style="fill: none; stroke: #d55e00; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="text_184">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.308661" y="29.645551" transform="rotate(-0 106.308661 29.645551)">Swiss-Prot</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.308661" y="29.657739" transform="rotate(-0 106.308661 29.657739)">Swiss-Prot</text>
    </g>
    <g id="line2d_226">
-    <path d="M 93.108661 34.832739 
-L 98.508661 34.832739 
-L 103.908661 34.832739 
+    <path d="M 93.108661 34.844926 
+L 98.508661 34.844926 
+L 103.908661 34.844926 
 " style="fill: none; stroke: #4fa3d1; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="text_185">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.308661" y="36.932739" transform="rotate(-0 106.308661 36.932739)">UniRef50</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.308661" y="36.944926" transform="rotate(-0 106.308661 36.944926)">UniRef50</text>
    </g>
    <g id="line2d_227">
     <defs>
@@ -2039,11 +2045,14 @@ z
 " style="stroke: #7f7f7f; stroke-width: 0.6"/>
     </defs>
     <g>
-     <use xlink:href="#mba014b0571" x="152.378349" y="20.258364" style="fill: #ffffff; stroke: #7f7f7f; stroke-width: 0.6"/>
+     <use xlink:href="#mba014b0571" x="152.378349" y="20.270551" style="fill: #ffffff; stroke: #7f7f7f; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="text_186">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="160.178349" y="22.358364" transform="rotate(-0 160.178349 22.358364)">first ksize with a nullomer, a possible k-mer that never appears</text>
+    <!-- first $\mathit{k}$-mer size with a nullomer, a possible $\mathit{k}$-mer that never appears -->
+    <g transform="translate(160.178349 22.370551)">
+     <text x="0" y="-0.625" xml:space="preserve"><tspan style="font-size: 6px; font-family: 'Arial'">first </tspan><tspan style="font-style: italic; font-size: 6px; font-family: 'Arial'">k</tspan><tspan style="font-size: 6px; font-family: 'Arial'">-mer size with a nullomer, a possible </tspan><tspan style="font-style: italic; font-size: 6px; font-family: 'Arial'">k</tspan><tspan style="font-size: 6px; font-family: 'Arial'">-mer that never appears</tspan></text>
+    </g>
    </g>
    <g id="line2d_228">
     <defs>
@@ -2060,22 +2069,28 @@ z
 " style="stroke: #7f7f7f; stroke-width: 0.6"/>
     </defs>
     <g>
-     <use xlink:href="#m1de8e37a9d" x="152.378349" y="27.618676" style="fill: #7f7f7f; stroke: #7f7f7f; stroke-width: 0.6"/>
+     <use xlink:href="#m1de8e37a9d" x="152.378349" y="27.650551" style="fill: #7f7f7f; stroke: #7f7f7f; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="text_187">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="160.178349" y="29.718676" transform="rotate(-0 160.178349 29.718676)">first ksize where under half of the possible k-mers appear</text>
+    <!-- first $\mathit{k}$-mer size where under half of the possible $\mathit{k}$-mers appear -->
+    <g transform="translate(160.178349 29.750551)">
+     <text x="0" y="-0.625" xml:space="preserve"><tspan style="font-size: 6px; font-family: 'Arial'">first </tspan><tspan style="font-style: italic; font-size: 6px; font-family: 'Arial'">k</tspan><tspan style="font-size: 6px; font-family: 'Arial'">-mer size where under half of the possible </tspan><tspan style="font-style: italic; font-size: 6px; font-family: 'Arial'">k</tspan><tspan style="font-size: 6px; font-family: 'Arial'">-mers appear</tspan></text>
+    </g>
    </g>
    <g id="patch_28">
-    <path d="M 146.978349 37.078989 
-L 157.778349 37.078989 
-L 157.778349 32.878989 
-L 146.978349 32.878989 
+    <path d="M 146.978349 37.130551 
+L 157.778349 37.130551 
+L 157.778349 32.930551 
+L 146.978349 32.930551 
 z
 " style="fill: #e9e9e9"/>
    </g>
    <g id="text_188">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="160.178349" y="37.078989" transform="rotate(-0 160.178349 37.078989)">ksizes to test: human open circle to UniRef50 filled circle</text>
+    <!-- $\mathit{k}$-mer sizes to test: human open circle to UniRef50 filled circle -->
+    <g transform="translate(160.178349 37.130551)">
+     <text x="0" y="-0.625" xml:space="preserve"><tspan style="font-style: italic; font-size: 6px; font-family: 'Arial'">k</tspan><tspan style="font-size: 6px; font-family: 'Arial'">-mer sizes to test: human open circle to UniRef50 filled circle</tspan></text>
+    </g>
    </g>
   </g>
  </g>

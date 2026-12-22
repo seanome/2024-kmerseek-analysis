@@ -68,6 +68,8 @@ TEAL_LIGHT = "#ACD3CE"
 TEAL_DARK = "#62B8B0"
 GROUP_INK = "#595959"
 MONO = "Courier New"
+# Arial Italic. A plain $k$ is upright: nature.mplstyle sets mathtext.default to regular.
+K = r"$\mathit{k}$"
 DATABASES = [  # top to bottom within a row of c, smallest database first
     ("swissprot", "Swiss-Prot", "#D55E00"),
     ("uniref50", "UniRef50", "#4FA3D1"),
@@ -108,7 +110,7 @@ KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 # Two layouts. "abcde" is the five-column table as it was. "asbc" is the top row of the new
 # Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, shorter rows so the page holds two
 # rows of panels. Panel a is coloured by class share (share_colours.py), and panel d shows
-# only the range of ksizes to test, with k* beside it. "s" is the same-class share expected
+# only the range of k-mer sizes to test, with k* beside it. "s" is the same-class share expected
 # by chance, which only this layout has. The letters printed are a, b, c, d ("letter").
 LAYOUTS = {
     "abcde": {
@@ -125,11 +127,11 @@ LAYOUTS = {
         "row": 3.6, "gap": 2.6, "top": 31.6, "bar": 2.0, "db_dy": 1.8, "human_dy": 1.1,
         "key_x": {"a": 27.0, "s": 82.0, "b": 106.5, "c": 136.3},
         "key_top": {"a": 19.0, "s": 4.6, "b": 4.6, "c": 4.6}, "a_title": 13.4,
-        "title_lines": 1, "k_lim": (1, 37), "wrap": {"a": 99, "s": 23, "b": 26, "c": 50},
+        "title_lines": 1, "k_lim": (1, 37), "wrap": {"a": 99, "s": 23, "b": 26, "c": 58},
     },
 }  # fmt: skip
 CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
-KSTAR_COL_MM = 7.7  # asbc: the k* column, this far right of the ksize axis
+KSTAR_COL_MM = 7.7  # asbc: the k* column, this far right of the k-mer size axis
 
 
 def check(ok: bool, msg: str) -> None:
@@ -246,7 +248,7 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
 
 
 def draw_k_ranges(ax, ys, names, test) -> None:
-    """One bar per alphabet, from the smallest to the largest ksize to test."""
+    """One bar per alphabet, from the smallest to the largest k-mer size."""
     for y, name in zip(ys, names):
         lo, hi = test[name]["k_min"], test[name]["k_max"]
         ax.plot([lo, hi], [y, y], color=HUMAN, lw=2.4, solid_capstyle="butt", zorder=2)
@@ -489,7 +491,7 @@ def draw(
                 mew=0.3,
                 zorder=4,
             )
-    if sf1:  # k*, right of the ksize axis
+    if sf1:  # k*, right of the k-mer size axis
         for y, k in zip(ys, t["kstar"]):
             ax_c.text(
                 1 + KSTAR_COL_MM / COLS["c"][1],
@@ -501,13 +503,13 @@ def draw(
                 fontsize=6,
             )
     ax_c.set_xlim(*lay["k_lim"])
-    if sf1:  # even spacing: a bar's length is the range of ksizes
+    if sf1:  # even spacing: a bar's length is the range of k-mer sizes
         ax_c.set_xticks(range(5, 36, 5))
     else:
         ax_c.set_xscale("log")
         ax_c.set_xticks([4, 6, 10, 20, 30], ["4", "6", "10", "20", "30"])
     ax_c.xaxis.set_minor_locator(mpl.ticker.NullLocator())
-    ax_c.set_xlabel("ksize (residues per k-mer)" if sf1 else "k (residues per k-mer)")
+    ax_c.set_xlabel(f"{K}-mer size (residues)" if sf1 else "k (residues per k-mer)")
 
     # d: kappa.
     if "d" in panels:
@@ -578,7 +580,7 @@ def draw(
     if lay["title_lines"] == 1:  # wider columns: b and c titles on one line
         titles = {k: v if k == "a" else v.replace("\n", " ") for k, v in titles.items()}
     if sf1:
-        titles |= {"a": colours.title, "c": "ksizes to test"}
+        titles |= {"a": colours.title, "c": f"{K}-mer sizes to test"}
     kstar_text = "k*: expect one chance match in Swiss-Prot"
     dot = {"marker": "o", "ms": 2.6, "color": PURPLE}
     interval = {"color": PURPLE, "lw": 0.8}
@@ -644,9 +646,9 @@ def draw(
         keys["c"] = [
             (
                 {"color": HUMAN, "lw": 2.4, "solid_capstyle": "butt"},
-                "from the smallest to the largest ksize to test",
+                "from the smallest to the largest <k>-mer size to test",
             ),
-            (None, kstar_text),
+            (None, kstar_text.replace("k*", "<k>*")),
         ]
         del keys["a"]
         colours.draw_key(fig, KEY_X_MM["a"], KEY_TOP_MM["a"], W_MM, h_mm)
@@ -698,7 +700,7 @@ def draw(
             dx = 0 if mark is None else 4.5 if mark == "blues" else 3.4
             if "\n" not in text:  # the blues entry keeps its own line break
                 text = textwrap.fill(text, lay["wrap"][k] - round(dx))
-            text_mm(x + dx, y, text, fontsize=5.5)
+            text_mm(x + dx, y, text.replace("<k>", K), fontsize=5.5)
             y += KEY_LINE_MM * (text.count("\n") + 1) + KEY_GAP_MM
         check(y <= head_bottom, f"panel {k}'s key runs into the plot ({y:.1f} mm)")
     if not sf1:
@@ -717,7 +719,7 @@ def draw(
             else COLS["e"][0] - KSTAR_X_MM
         ),
         head_bottom,
-        "k*",
+        f"{K}*" if sf1 else "k*",
         ha="right",
         va="bottom",
         fontsize=6,
@@ -749,6 +751,35 @@ def draw_pairs_header(fig, text_mm, cols, w_mm, h_mm, n_pairs) -> None:
     )
 
 
+def join_letters(svg: str) -> str:
+    """Make labels with an italic k editable. Matplotlib writes such a label as one <tspan>
+    per letter, grouped by font; this puts the letters in reading order and joins those of
+    one style, so the label is a single line of text in Illustrator."""
+
+    def one_label(m: re.Match) -> str:
+        letters = re.findall(
+            r'<tspan x="([-\d.]+)" y="([-\d.]+)" style="([^"]*)">([^<]*)</tspan>',
+            m.group(1),
+        )
+        check(
+            len(letters) == m.group(1).count("<tspan"), "a label was not read in full"
+        )
+        letters.sort(key=lambda r: float(r[0]))
+        runs = []
+        for _, _, style, char in letters:
+            if runs and runs[-1][0] == style:
+                runs[-1][1] += char
+            else:
+                runs.append([style, char])
+        x, y = letters[0][:2]
+        spans = "".join(f'<tspan style="{st}">{text}</tspan>' for st, text in runs)
+        return f'<text x="{x}" y="{y}" xml:space="preserve">{spans}</text>'
+
+    return re.sub(
+        r"<text>\s*((?:<tspan [^>]*>[^<]*</tspan>\s*)+)</text>", one_label, svg
+    )
+
+
 def save(fig, stem: Path) -> None:
     """Write stem.pdf, .svg and .png at the drawn size, the PNG with 256 colours.
 
@@ -765,6 +796,8 @@ def save(fig, stem: Path) -> None:
     with mpl.rc_context({"savefig.bbox": "standard"}):
         for ext in ("pdf", "svg", "png"):
             fig.savefig(stem.parent / f"{stem.name}.{ext}")
+    svg = stem.parent / f"{stem.name}.svg"
+    svg.write_text(join_letters(svg.read_text(encoding="utf-8")), encoding="utf-8")
     png = stem.parent / f"{stem.name}.png"
     small = shrink_png.shrink_png_bytes(png.read_bytes())
     if small is not None:

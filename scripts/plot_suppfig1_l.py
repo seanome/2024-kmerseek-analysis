@@ -111,28 +111,28 @@ def draw(
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.set_xticks(range(5, 36, 5))
-    ax.set_xlabel("ksize (residues per k-mer)")
+    ax.set_xlabel(f"{s1.K}-mer size (residues)")
 
     def text_mm(x, yt, s, **kw):
         fig.text(x / w, 1 - yt / h, s, va="top", **kw)
 
     if letter:
         text_mm(1, 1.5, letter, fontsize=8, fontweight="bold")
-    text_mm(LEFT, 1.8, "Possible k-mers that appear in each database", fontsize=7)
+    text_mm(LEFT, 1.8, f"Possible {s1.K}-mers that appear in each database", fontsize=7)
     if k_column:
         fig.text(
             (LEFT + 1.075 * AXIS_W) / w,
             1 - TOP / h,
-            "ksizes\nto test",
+            f"{s1.K}-mer sizes\nto test",
             fontsize=6,
             ha="right",
             va="bottom",
         )
     mark = {"color": KEY_GREY, "marker": "o", "ms": 2.8, "ls": "none", "mew": 0.6}
     leg = [(Line2D([], [], color=ink, lw=1.2), name) for _, name, ink in databases] + [
-        (Line2D([], [], **mark, mfc="white"), "first ksize with a nullomer, a possible k-mer that never appears"),
-        (Line2D([], [], **mark), "first ksize where under half of the possible k-mers appear"),
-        (Patch(facecolor=BAND, lw=0), "ksizes to test: human open circle to UniRef50 filled circle"),
+        (Line2D([], [], **mark, mfc="white"), f"first {s1.K}-mer size with a nullomer, a possible {s1.K}-mer that never appears"),
+        (Line2D([], [], **mark), f"first {s1.K}-mer size where under half of the possible {s1.K}-mers appear"),
+        (Patch(facecolor=BAND, lw=0), f"{s1.K}-mer sizes to test: human open circle to UniRef50 filled circle"),
     ]  # fmt: skip
     fig.legend([a for a, _ in leg], [b for _, b in leg], loc="upper left", ncol=2, frameon=False,
                bbox_to_anchor=(LEFT / w, 1 - 5.5 / h), fontsize=6, borderaxespad=0,
