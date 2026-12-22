@@ -128,6 +128,10 @@ def main():
         # Since 2026-12-21: Figure 1 is kmerseek's steps (a), κ against identity (b) and bits per k-mer (c);
         # the supplementary SuppFig-alphabets holds only the example alphabets (its id panel-a, printed j).
         assert all(xml.find(f".//*[@id='panel-{p}']") is not None for p in "abc")
+        # The figure's name is in the upper right corner, once, and only on Figure 1.
+        name = xml.find(".//*[@id='figure-name']")
+        assert name is not None and ["".join(x.itertext()) for x in name] == ["Figure 1"]
+        assert (name[0].get("x"), name[0].get("y"), name[0].get("text-anchor")) == ("1182", "36", "end")
         alph = ElementTree.parse(work / "SuppFig-alphabets.svg")
         assert alph.find(".//*[@id='panel-a']") is not None and alph.find(".//*[@id='panel-b']") is None
         assert alph.find(".//*[@id='panel-c']") is None and alph.find(".//*[@id='kmerseek-row']") is None

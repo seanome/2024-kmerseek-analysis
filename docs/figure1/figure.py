@@ -113,6 +113,10 @@ def tiles(x, y, word, w=18):
 KMERSEEK_AT = len(s)
 s.append('<g id="kmerseek-row" transform="translate(0 0)">')
 title(18, 36, 'a', 'Kmerseek extends an exact match in a biochemical alphabet')
+# The figure's name in the upper right corner (Olga, 2026-12-22), on the line of panel a's title.
+s.append('<g id="figure-name">')
+t(1182, 36, 'Figure 1', LETTER, ink, 1, 'end')
+end()
 hp = ['AFGILMPVWY', 'CDEHKNQRST']
 
 
