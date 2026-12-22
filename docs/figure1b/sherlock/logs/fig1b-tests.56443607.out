@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/groups/ayeletv/olgabot/envs/fig1b-seqkit/bin/python
+rootdir: /scratch/groups/ayeletv/uniprot/fig1b-jobs/testrepo
+collecting ... collected 31 items / 27 deselected / 4 selected
+
+tests/test_figure1b_entropy.py::test_multiline_lowercase_crlf_and_stops_are_counted PASSED [ 25%]
+tests/test_figure1b_entropy.py::test_truncated_gzip_fails_and_leaves_no_counts PASSED [ 50%]
+tests/test_figure1b_entropy.py::test_missing_input_fails PASSED          [ 75%]
+tests/test_figure1b_entropy.py::test_wrong_headers_and_duplicates_are_reported PASSED [100%]
+
+======================= 4 passed, 27 deselected in 0.79s =======================
