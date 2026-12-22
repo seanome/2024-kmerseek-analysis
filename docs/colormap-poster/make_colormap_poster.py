@@ -1,4 +1,8 @@
-"""Draw the colormap wall poster as a two-page 8.5 x 11 inch PDF plus PNG previews."""
+"""Draw the colormap wall poster as a two-page 8.5 x 11 inch PDF plus PNG previews.
+
+Usage: python make_colormap_poster.py
+Needs seaborn and matplotlib 3.10 or later (berlin, managua and vanimo are new in 3.10).
+"""
 
 import json
 from pathlib import Path
@@ -15,20 +19,25 @@ from matplotlib.colors import LinearSegmentedColormap, ListedColormap, to_rgb
 from matplotlib.patches import Rectangle
 
 HERE = Path(__file__).parent
+TITLE_FONT, NAME_FONT, TEXT_FONT = "Cinzel Decorative", "Fira Mono", "Fira Sans"
+FONTS = {TITLE_FONT: "bold", NAME_FONT: "medium", TEXT_FONT: "normal"}  # -> weight
 for font in (HERE / "fonts").glob("*.ttf"):
     font_manager.fontManager.addfont(font)
-mpl.rcParams.update({"font.family": "Fira Sans", "pdf.fonttype": 42})
+# Stop if a font is missing, instead of drawing the poster in matplotlib's default font.
+for family, weight in FONTS.items():
+    wanted = font_manager.FontProperties(family=family, weight=weight)
+    font_manager.findfont(wanted, fallback_to_default=False)
+mpl.rcParams.update({"font.family": TEXT_FONT, "pdf.fonttype": 42})
 
 STATA = json.loads((HERE / "stata_palettes.json").read_text())
-# Official Seanome style guide. Names of colormaps are code, so they are in the code font.
+# Official Seanome style guide. The names beside the bars are in the code font.
 TITLE_COLOUR, NAME_COLOUR, MUTED = (
     "#1E3D6B",
     "#18495A",
     "#206E82",
 )  # Seanome Blue, Dark Marine, Deep Teal
 HAIRLINE = "#C9CECB"  # neutral, so that it does not tint the colours beside it
-TITLE_FONT, NAME_FONT = "Cinzel Decorative", "Fira Mono"
-# Hand-made ramp from the amino acid alphabet palette comparison.
+# Pale Aqua, Soft Teal, Ocean Teal, Deep Teal and Dark Marine from the same style guide.
 SEANOME_TEALS = ["#D4E6E4", "#89C2BA", "#45B1A8", "#206E82", "#18495A"]
 
 # matplotlib 3.11 added this one; its values are copied from there so that 3.10 can draw it.
@@ -40,6 +49,9 @@ def named(names):
 
 
 def stata(stem):
+    lengths = {n: len(c) for n, c in STATA[stem].items()}
+    if set(lengths.values()) != {15}:  # the poster says "15 steps"
+        raise ValueError(f"{stem}: every row needs 15 colours, not {lengths}")
     return [(n, ListedColormap(c)) for n, c in STATA[stem].items()]
 
 
@@ -87,8 +99,8 @@ SECTIONS = {
                 ),
             ),
             (
-                "seaborn, one color to light or dark",
-                seaborn_ramps("light:seagreen light:b dark:#69d_r dark:salmon_r"),
+                "seaborn, light to color, color to dark",
+                seaborn_ramps("light:seagreen light:blue dark:#69d_r dark:salmon_r"),
             ),
             ("Stata colorpalette, 15 steps", stata("hclseq")),
         ],
@@ -148,22 +160,33 @@ SECTIONS = {
     ),
 }
 
+HCL_NOTE = (
+    "HCL names work in Stata, not in Python. Their colors: "
+    "github.com/seanome/2024-kmerseek-analysis, docs/colormap-poster"
+)
 # Page -> (sections on it, footnote)
 PAGES = [
     (
         ["Sequential"],
         "Reverse a matplotlib map by adding _r, as in viridis_r. This also works for rocket, mako, flare and crest, which need import seaborn.\n"
-        "Names starting ch:, light: or dark: go in sns.color_palette(name, as_cmap=True); those ending _r are already reversed.",
+        "Names starting ch:, light: or dark: go in sns.color_palette(name, as_cmap=True); those ending _r are already reversed.\n"
+        "Perceptually uniform: equal steps in the data look like equal steps in color.\n"
+        f"Seanome teals is not in any library. Its colors: {' '.join(SEANOME_TEALS)}\n"
+        "HCL plasma really is green in Stata, unlike plasma in matplotlib.\n"
+        + HCL_NOTE,
     ),
     (
         ["Diverging", "Cyclic", "Categorical"],
         "Reverse a matplotlib map by adding _r, as in RdBu_r. This also works for vlag and icefire, which need import seaborn.\n"
-        "seaborn categorical: sns.color_palette(name), or (name, 8) for hls and husl; no _r. okabe_ito needs matplotlib 3.11.",
+        "seaborn categorical: sns.color_palette(name), or (name, 8) for hls and husl; no _r.\n"
+        "diverging_palette: add as_cmap=True, as in sns.diverging_palette(220, 20, as_cmap=True).\n"
+        "berlin, managua and vanimo need matplotlib 3.10 or later; okabe_ito needs 3.11.\n"
+        + HCL_NOTE,
     ),
 ]
 
 WIDTH, HEIGHT = 8.5, 11
-MARGIN, GUTTER, LABEL, FOOT, TITLE = 0.5, 0.2, 1.5, 0.42, 0.34  # inches
+MARGIN, GUTTER, LABEL, TITLE = 0.5, 0.2, 1.5, 0.34  # inches
 # Heights in units of one colour row.
 HEADING, GAP, SECTION_GAP = 0.85, 0.3, 0.6
 
@@ -180,11 +203,13 @@ def label(map_name):
 def draw_page(sections, footnote):
     bodies = {name: max(map(column_height, SECTIONS[name])) for name in sections}
     total = sum(bodies.values()) + SECTION_GAP * (len(sections) - 1)
-    row = (HEIGHT - 2 * MARGIN - FOOT - TITLE * len(sections)) / total
+    foot = 0.12 + 0.15 * len(footnote.splitlines())
+    row = (HEIGHT - 2 * MARGIN - foot - TITLE * len(sections)) / total
     col = (WIDTH - 2 * MARGIN - GUTTER) / 2
     bar_w = col - LABEL
 
-    fig = plt.figure(figsize=(WIDTH, HEIGHT), facecolor="white")
+    # Text is measured at this dpi; at the default 100, matplotlib 3.11 rounds widths up.
+    fig = plt.figure(figsize=(WIDTH, HEIGHT), facecolor="white", dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off")
 
@@ -203,7 +228,7 @@ def draw_page(sections, footnote):
             15,
             color=TITLE_COLOUR,
             family=TITLE_FONT,
-            fontweight="bold",
+            fontweight=FONTS[TITLE_FONT],
         )
         ax.plot([MARGIN, WIDTH - MARGIN], [y + 0.25] * 2, color=TITLE_COLOUR, lw=1)
         y += TITLE
@@ -224,7 +249,8 @@ def draw_page(sections, footnote):
                         ha="right",
                         va="center_baseline",
                         family=NAME_FONT,
-                        linespacing=1.0,
+                        fontweight=FONTS[NAME_FONT],
+                        linespacing=0.95,
                     )
                     top, h = yy + 0.07 * row, 0.86 * row
                     pixels = cmap(np.linspace(0, 1, 2400, endpoint=False))[None, :, :3]
@@ -243,23 +269,27 @@ def draw_page(sections, footnote):
         y += (bodies[section] + SECTION_GAP) * row
     text(MARGIN, HEIGHT - MARGIN, footnote, 9, color=MUTED, va="bottom")
     ax.set(xlim=(0, WIDTH), ylim=(HEIGHT, 0))
-    for words in ax.texts:  # nothing may run past the margins or under a colour bar
-        box = words.get_window_extent()
-        left, right = box.x0 / fig.dpi, box.x1 / fig.dpi
-        assert MARGIN - 0.03 < left and right < WIDTH - MARGIN + 0.01, words.get_text()
+    words = [(t.get_text(), t.get_window_extent()) for t in ax.texts]
+    bars = [("a colour bar", bar.get_window_extent()) for bar in ax.patches]
+    for i, (name, box) in enumerate(words):  # nothing may pass the margins or overlap
+        if box.x0 / fig.dpi < MARGIN - 0.03 or box.x1 / fig.dpi > WIDTH - MARGIN + 0.01:
+            raise ValueError(f"{name!r} runs past the page margin")
+        for other, taken in words[i + 1 :] + bars:
+            if box.overlaps(taken):
+                raise ValueError(f"{name!r} overlaps {other!r}")
     print(", ".join(sections), count, "maps, row height", round(row, 3), "in")
     return fig
 
 
 if __name__ == "__main__":
-    for map_name, colours in STATA[
-        "tabold"
-    ].items():  # the SVG and matplotlib must agree
-        ours = np.array([to_rgb(c) for c in colours])
-        assert np.allclose(ours, mpl.colormaps[map_name].colors, atol=1 / 255), map_name
-    with PdfPages(HERE / "colormap_poster.pdf") as pdf:
-        for number, page in enumerate(PAGES, start=1):
-            fig = draw_page(*page)
+    for map_name in "tab10 tab20 tab20b tab20c".split():  # SVG and library must agree
+        svg = np.array([to_rgb(c) for c in STATA["tabold"][map_name]])
+        library = np.array(mpl.colormaps[map_name].colors)
+        if svg.shape != library.shape or not np.allclose(svg, library, atol=1 / 255):
+            raise ValueError(f"{map_name}: the Stata SVG and matplotlib differ")
+    figures = [draw_page(*page) for page in PAGES]  # draw all before replacing any file
+    # No creation time in the PDF, so that it changes only when the poster does.
+    with PdfPages(HERE / "colormap_poster.pdf", metadata={"CreationDate": None}) as pdf:
+        for number, fig in enumerate(figures, start=1):
             pdf.savefig(fig, dpi=300)
             fig.savefig(HERE / f"colormap_poster_page{number}.png", dpi=200)
-            plt.close(fig)
