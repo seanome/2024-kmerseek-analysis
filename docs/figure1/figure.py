@@ -1,4 +1,5 @@
-"""Draw Figure 1 as SVG: a, the CED-9/BCL2 extension; b, class agreement against pair identity.
+"""Draw Figure 1 as SVG: a, the CED-9/BCL2 extension; b, class agreement against pair identity;
+c, bits per k-mer against k-mer length.
 
 Run from this folder with Python 3.8 or later. `--svg-only` skips the Inkscape PDF/PNG export.
 """
@@ -10,13 +11,13 @@ if not __debug__:
 if set(sys.argv[1:]) - {'--svg-only'}:
     sys.exit(f'Unknown option: {" ".join(sys.argv[1:])}. The only option is --svg-only.')
 
-# One colour, one meaning, across both panels (Okabe-Ito, per the seanome-style skill). Pink is the
-# Lehninger HP alphabet in both: its match score in a, its lines in b.
+# One colour, one meaning, across the panels (Okabe-Ito, per the seanome-style skill). Pink is the
+# Lehninger HP alphabet in all three: its match score in a, its lines in b and c.
 ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
 hyd = '#E69F00'; pol = '#56B4E9'  # residue classes: hydrophobic, polar (panel a)
 hpc = '#CC79A7'; hpc_pale = '#E8BCD6'; teal = '#009E73'; cysc = '#0072B2'; other = '#c4c4c4'
 # alphabets: HP (Lehninger), the other HP alphabets, dayhoff6, cys2, the other 13; protein20 is ink
-bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere
+bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere (panel c's open square, panel a's k on the HP line, is filled white)
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
 barc = '#9aa5ad'  # pairs per bin (b)
 bandc, band = '#465d6e', 0.15  # pale grey band joining the kept regions in step 3 and its key; no other area is this grey
@@ -90,6 +91,7 @@ def group(transform):
 def title(x, y, label, txt='', shown=None):
     # Panel titles stay in the artwork while the figure is drafted (Olga, 2026-12-21); they will come out,
     # and the panels move up, once she says so. The same titles are in caption.md.
+    # The figure's name holds the upper right corner (x 1119-1182, y 36): keep step 3's heading below it.
     s.append(f'<g id="panel-{label}">')
     # shown: the letter printed, when it differs from the id (the alphabets figure is panel j of Supplementary Fig. S1).
     t(x, y, shown or label, LETTER, ink, 1)
@@ -108,8 +110,8 @@ def tiles(x, y, word, w=18):
 
 
 # ---------------------------------------------------------------- Figure 1: kmerseek's steps
-# Figure 1 is this one panel (Olga, 2026-12-21); the example alphabets and κ are a supplementary figure,
-# drawn below from the same global list s and cut out of it before Figure 1 is written.
+# Panel a of Figure 1. The example alphabets are a supplementary figure, drawn below into the same global
+# list s and cut out of it before Figure 1 is written.
 KMERSEEK_AT = len(s)
 s.append('<g id="kmerseek-row" transform="translate(0 0)">')
 title(18, 36, 'a', 'Kmerseek extends an exact match in a biochemical alphabet')
@@ -374,7 +376,7 @@ for k, (a_, name, desc, c) in enumerate(ex):
     assert px + PW < 588, px
 end()  # panel a
 end()  # translate
-CX = 600  # panel c sits right of panel b, below panel a
+CX = 600  # where the κ plot (panel b) is drawn; assembling Figure 1 moves it to the left edge
 
 # ---------------------------------------------------------------- panel b (kappa against identity, top right)
 with open('sf1_pfam_class_agreement_by_identity.csv', encoding='utf-8') as handle:
@@ -404,7 +406,7 @@ pid = float(pair['protein20']['seqid_ali']) * 100
 assert round(pid * 99 / 100) == 21
 
 with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
-    # One row per line point in panel c. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
+    # One row per line point in panel b. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
     # for cys2); observed and chance agreement are drawn, for the four main alphabets, in the supplementary figure.
     print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
@@ -496,7 +498,7 @@ AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
 # ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
 # k × H with UniRef50 2026_04 Shannon bits per letter (bits_per_letter_wide.tsv, PR 257), residues treated as
 # independent; UniRef50 and no cys2 at Olga's request (2026-12-21). Dashed line: the bits of a 7-residue
-# amino-acid k-mer. Each point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
+# amino-acid k-mer. Each filled point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
 CDB = 'UniRef50 (2026_04)'
 H_c = {a_: float(bits_db[a_][CDB]) for a_ in ['protein20', 'dayhoff6', 'hp_lehninger2']}
 target_c = 7 * H_c['protein20']
@@ -505,6 +507,8 @@ assert first_k_c == {'protein20': 7, 'dayhoff6': 13, 'hp_lehninger2': 30}, first
 for db_ in ('Swiss-Prot (2026_03)', 'Human (2026_03)'):  # the legend and Results say these give the same three lengths
     first_k_db = {a_: math.ceil(round(7 * float(bits_db['protein20'][db_]) / float(bits_db[a_][db_]), 9)) for a_ in H_c}
     assert first_k_db == first_k_c, (db_, first_k_db)
+bits_a = ksize * H_c['hp_lehninger2']  # panel a's k-mer length, marked on the HP line
+print(f'panel c: HP at k = {ksize} carries {bits_a:.2f} bits; the dashed line is {target_c:.2f} bits')
 C_AT = len(s)
 group(f'translate(618 {KMERSEEK_H})')
 title(0, 36, 'c', 'A 30-letter HP k-mer carries as many bits as 7 amino acids')
@@ -516,6 +520,7 @@ for k, (a_, c_, lab) in enumerate(lines_c):
     l(xx, 101, xx + 28, 101, c_, 2.4); t(xx + 36, 106, lab, 15)
 l(0, 130, 28, 130, muted, 1.6, '7 5'); t(36, 135, f'{target_c:.2f} bits: a 7-residue amino-acid k-mer', 15)
 dot(14, 159, muted, 5); t(36, 164, 'First whole k that reaches it', 15)
+box(9, 183, 10, 10, 'white', hpc); t(36, 193, f'k = {ksize}, the k-mer length in panel a', 15)
 ctop, cbot, CX0, CXS, KMAX, BMAX = 244, 560, 70, 15, 32, 40
 Xc = lambda k: CX0 + k * CXS
 Yc = lambda b: cbot - b / BMAX * (cbot - ctop)
@@ -533,13 +538,21 @@ for a_, c_, lab in lines_c[::-1]:
 for a_, c_, lab in lines_c:
     k_ = first_k_c[a_]
     dot(Xc(k_), Yc(k_ * H_c[a_]), c_, 5)
-    t(Xc(k_) + (-8 if a_ == 'protein20' else 0), Yc(k_ * H_c[a_]) - 12, k_, 15, c_, 1, 'end' if a_ == 'protein20' else 'middle')
+    t(Xc(k_) - 8, Yc(k_ * H_c[a_]) - 12, f'k = {k_}', 15, c_, 1, 'end')
+box(Xc(ksize) - 5, Yc(bits_a) - 5, 10, 10, 'white', hpc)  # the white fill hides the HP line behind it
+t(Xc(ksize) + 10, Yc(bits_a) + 16, f'{bits_a:.2f} bits', 15, hpc, 1)
 end()  # panel c
 end()  # translate
-C_END = len(s)
-# Figure 1: kmerseek's steps (a), then κ against identity (b) below, its left edge at panel a's (x 18).
+# The figure's name in the upper right corner (Olga, 2026-12-22), on the line of panel a's title. It is a
+# group of its own on the page, not part of a panel, so moving a panel leaves it in the corner.
+s.append('<g id="figure-name">')
+t(1182, 36, 'Figure 1', TEXT, ink, 1, 'end')
+end()
+NAME_END = len(s)
+# Figure 1: kmerseek's steps (a), then κ against identity (b) below, its left edge at panel a's (x 18),
+# with bits per k-mer (c) beside it, and the figure's name last, so nothing is drawn over it.
 kmerseek_part = (s[KMERSEEK_AT:KMERSEEK_END] + [f'<g id="kappa-row" transform="translate({18 - CX} {KMERSEEK_H})">']
-                 + s[KAPPA_AT:KAPPA_END] + ['</g>'] + s[C_AT:C_END])
+                 + s[KAPPA_AT:KAPPA_END] + ['</g>'] + s[C_AT:NAME_END])
 alphabet_part = s[:KMERSEEK_AT] + s[KMERSEEK_END:KAPPA_AT]
 
 
@@ -561,10 +574,10 @@ def write(prefix, svg_text):
     if '--svg-only' in sys.argv:
         return
     # Export from the Illustrator copy: Inkscape embeds the first installed font in a list, so the main
-    # SVG would give a Liberation PDF wherever Liberation is installed. A fixed creation date keeps the
-    # date out of the PDF; Inkscape 1.4.4 still changes a few compressed bytes between exports, so the
-    # hash below is of this export, written together with it.
-    env = dict(os.environ, SOURCE_DATE_EPOCH='0')
+    # SVG would give a Liberation PDF wherever Liberation is installed. A fixed creation date (one
+    # second into 1970) makes two exports of the same SVG identical. Inkscape 1.4.4 ignores 0 and
+    # writes the current time instead.
+    env = dict(os.environ, SOURCE_DATE_EPOCH='1')
     for opt in [['--export-filename=' + prefix + '.pdf'], ['--export-filename=' + prefix + '-preview.png', '--export-width=2400']]:
         subprocess.run(['inkscape', prefix + '-illustrator.svg'] + opt, check=True, env=env)
     # The repository's pre-commit hook stores PNGs with 256 colours; do it here so the hash below
