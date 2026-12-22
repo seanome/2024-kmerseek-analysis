@@ -1,0 +1,173 @@
+{
+  "created": "2026-12-17T21:22:49.742237+00:00",
+  "run": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets",
+  "selection": "floor((minimum k + maximum k)/2), before reading results",
+  "inputs": [
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.hp_kyte_doolittle2.k28.hits.csv",
+      "bytes": 13984972,
+      "mtime_ns": 1797521151000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.hp_kyte_doolittle2.k28.hits.csv",
+      "bytes": 6016900,
+      "mtime_ns": 1797537453000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.hp_kyte_doolittle2.k28.hits.csv",
+      "bytes": 8099777,
+      "mtime_ns": 1797520966000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.hp_lehninger2.k22.hits.csv",
+      "bytes": 195352358,
+      "mtime_ns": 1797532612000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.hp_lehninger2.k22.hits.csv",
+      "bytes": 55190390,
+      "mtime_ns": 1797536897000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.hp_lehninger2.k22.hits.csv",
+      "bytes": 315330331,
+      "mtime_ns": 1797521573000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.hp_lehninger_c_nonpolar2.k23.hits.csv",
+      "bytes": 130066084,
+      "mtime_ns": 1797526781000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.hp_lehninger_c_nonpolar2.k23.hits.csv",
+      "bytes": 46635147,
+      "mtime_ns": 1797534527000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.hp_lehninger_c_nonpolar2.k23.hits.csv",
+      "bytes": 616744611,
+      "mtime_ns": 1797531060000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.hp_lehninger_hpc3.k22.hits.csv",
+      "bytes": 777607,
+      "mtime_ns": 1797541625000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.hp_lehninger_hpc3.k22.hits.csv",
+      "bytes": 707384,
+      "mtime_ns": 1797532651000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.hp_lehninger_hpc3.k22.hits.csv",
+      "bytes": 2094960,
+      "mtime_ns": 1797533091000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.hp_pbotc_1st_ed2.k23.hits.csv",
+      "bytes": 114122597,
+      "mtime_ns": 1797521176000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.hp_pbotc_1st_ed2.k23.hits.csv",
+      "bytes": 33366135,
+      "mtime_ns": 1797527466000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.hp_pbotc_1st_ed2.k23.hits.csv",
+      "bytes": 136927612,
+      "mtime_ns": 1797540695000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.hp_pbotc_1st_ed_hpc3.k23.hits.csv",
+      "bytes": 576211,
+      "mtime_ns": 1797535541000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.hp_pbotc_1st_ed_hpc3.k23.hits.csv",
+      "bytes": 604687,
+      "mtime_ns": 1797523891000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.hp_pbotc_1st_ed_hpc3.k23.hits.csv",
+      "bytes": 1419645,
+      "mtime_ns": 1797532991000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.hp_thomas_dill2.k26.hits.csv",
+      "bytes": 20100818,
+      "mtime_ns": 1797537677000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.hp_thomas_dill2.k26.hits.csv",
+      "bytes": 5509664,
+      "mtime_ns": 1797539681000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.hp_thomas_dill2.k26.hits.csv",
+      "bytes": 19937224,
+      "mtime_ns": 1797522051000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.hp_thomas_dill_no_c2.k27.hits.csv",
+      "bytes": 1144392814,
+      "mtime_ns": 1797529057000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.hp_thomas_dill_no_c2.k27.hits.csv",
+      "bytes": 12933284,
+      "mtime_ns": 1797537747000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.hp_thomas_dill_no_c2.k27.hits.csv",
+      "bytes": 899277775,
+      "mtime_ns": 1797523312000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.aro_hyd_arg_chg_pol5.k12.hits.csv",
+      "bytes": 1817032564,
+      "mtime_ns": 1797527804000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.aro_hyd_arg_chg_pol5.k12.hits.csv",
+      "bytes": 89141800,
+      "mtime_ns": 1797527021000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.aro_hyd_arg_chg_pol5.k12.hits.csv",
+      "bytes": 8993115465,
+      "mtime_ns": 1797533808000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Arthropoda.aro_hyd_chg_pol4.k13.hits.csv",
+      "bytes": 733513210,
+      "mtime_ns": 1797535643000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Cnidaria.aro_hyd_chg_pol4.k13.hits.csv",
+      "bytes": 46511420,
+      "mtime_ns": 1797525501000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/kmerseek/phylum.Mollusca.aro_hyd_chg_pol4.k13.hits.csv",
+      "bytes": 4899975963,
+      "mtime_ns": 1797531639000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/phmmer/phylum.Arthropoda.phmmer.tbl",
+      "bytes": 2972475,
+      "mtime_ns": 1797521201000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/phmmer/phylum.Cnidaria.phmmer.tbl",
+      "bytes": 3261347,
+      "mtime_ns": 1797520453000000000
+    },
+    {
+      "file": "/scratch/users/olgabot/cys-rc1-20261217/ten-alphabets/results/phmmer/phylum.Mollusca.phmmer.tbl",
+      "bytes": 9217202,
+      "mtime_ns": 1797523376000000000
+    }
+  ],
+  "queries_sha256": "43813b7c95be53ace77c5e5656ec24d03291783025cb05f76d9c584223c8771a"
+}

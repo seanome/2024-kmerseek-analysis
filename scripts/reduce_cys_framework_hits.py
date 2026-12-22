@@ -49,8 +49,8 @@ HITS_NAME = re.compile(
 # ranked on it: kmerseek clamps the Poisson probability at the smallest positive f64, so the
 # score stops at -log10(2.2250738585072014e-308) = 307.6526555685888 and 12 to 88 per cent of
 # a top-10 list carries that one value (scripts/cys_poisson_score_saturation.py). Decided
-# 2026-12-14: kmerseek 0.6.0 is cut from the five open PRs, which make region_evalue the run
-# E-value and leave the clamp alone, so the E-value is what claims rest on.
+# 2026-12-14: rank on region_evalue. The current v0.6.0 release scope removes
+# Poisson columns; old files retain them.
 RANK_KEY = ["best_region_evalue", "n_shared_kmers"]
 RANK_DESCENDING = [False, True]
 
@@ -58,9 +58,18 @@ RANK_DESCENDING = [False, True]
 def reduce_hits(path: Path) -> pl.DataFrame:
     """One row per query and target accession, from one kmerseek hit file."""
     meta = HITS_NAME.match(path.name).groupdict()
+    hits = pl.scan_csv(path, infer_schema_length=10_000)
+    columns = hits.collect_schema().names()
+    # v0.6.0 removes these diagnostics. Preserve the reduced-table schema with nulls.
+    hits = hits.with_columns(
+        *[
+            pl.lit(None, dtype=pl.Float64).alias(column)
+            for column in ("query_poisson_pvalue", "region_poisson_score")
+            if column not in columns
+        ]
+    )
     return (
-        pl.scan_csv(path, infer_schema_length=10_000)
-        .select(
+        hits.select(
             pl.col("query_name").alias("query_id"),
             # Swiss-Prot header `sp|ACC|NAME ...`: the accession is the second field.
             pl.col("target_name").str.split("|").list.get(1).alias("target_accession"),

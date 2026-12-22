@@ -369,3 +369,17 @@ running:
 	  exit 1; \
 	fi
 	@python3 $(RUNNING_DIR)/../../scripts/nf-running --jobs "$(RUNNING_DIR)"
+
+# Prepare separate v0.6.0 outputs and recompute resources from historical traces.
+# This target never submits a job. See RESTART-v0.6.0.md before supplying an image.
+V060_RELEASE ?= 0.6.0
+V060_MODE ?= cys2
+V060_HISTORY ?= $(CURDIR)
+V060_OUT ?= $(CURDIR)/prepared-v060-$(V060_MODE)
+V060_IMAGE ?=
+.PHONY: prepare-v060
+prepare-v060:
+	python3 $(MAKEFILE_DIR)/../../scripts/prepare_cys_v060.py \
+	  --history "$(V060_HISTORY)" --mode "$(V060_MODE)" --out "$(V060_OUT)" \
+	  --release "$(V060_RELEASE)" \
+	  --data "$(DATA)" $(if $(V060_IMAGE),--image "$(V060_IMAGE)")
