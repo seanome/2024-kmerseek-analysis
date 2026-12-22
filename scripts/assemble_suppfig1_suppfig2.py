@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Put together Supplementary Fig. 1 (one page, panels a-f: a-d above e and f) and Supplementary Fig. 2.
+"""Put together Supplementary Fig. 1 (one page, panels a-e: a-c above d and e) and Supplementary Fig. 2.
 
 Layout, both 7.2 inches wide (2026-12-22):
 
-    Fig. 1, row 1   a classes   b same class by chance   c chance-match bits per letter
-                    d possible k-mers, k to test, k*
-            row 2   e the eight HP alphabets residue by residue | f same class against identity
+    Fig. 1, row 1   a classes   b same class by chance   c k-mer sizes to test, k*
+            row 2   d the eight HP alphabets residue by residue | e same class against identity
     Fig. 2, left    a class agreement, b pairs, c gain over the 20 amino acids, all three
                     on one sequence identity axis
             right   d class agreement against chance agreement, pairs at >20-30% identity
@@ -13,13 +12,13 @@ Layout, both 7.2 inches wide (2026-12-22):
 
 Each panel is drawn by its own script; this one only places them:
 
-    python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_abcd.svg
+    python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_abc.svg
     python scripts/plot_suppfig1_bottom.py --sf1    figures/suppfig1_hp_residues_half.svg
     python scripts/plot_suppfig1_ghi.py --sf2       figures/suppfig2_evalue_full_width.svg
     python scripts/sf1_pfam_class_agreement_figure_by_identity.py
         its CSVs: Fig. 1 b (chance) and Fig. 2 a-d (kappa, gap, scatter, with its draw())
 
-Panel f of Fig. 1 is docs/figure1/SuppFig-same-class-illustrator.svg (written by docs/figure1/figure.py),
+Panel e of Fig. 1 is docs/figure1/SuppFig-same-class-illustrator.svg (written by docs/figure1/figure.py),
 placed as it is at 80% of its size. Only its panel letter changes, and "H/P" would become
 "HP" if the file had any.
 
@@ -44,8 +43,8 @@ PT = 72 / 25.4  # points per mm
 PAGE_W = 7.2 * 72  # points
 MAX_H = 9.7 * 72
 ROW_GAP_MM = 2.5
-F_SCALE = 0.8  # panel f: 15-unit text is 6.5 pt at full size, 5.2 pt at 80%
-F_LETTER_UNITS = 18.5  # its panel letter, 8 pt at full size
+E_SCALE = 0.8  # panel e: 15-unit text is 6.5 pt at full size, 5.2 pt at 80%
+E_LETTER_UNITS = 18.5  # its panel letter, 8 pt at full size
 
 
 def size_pt(svg: str) -> tuple[float, float]:
@@ -73,16 +72,16 @@ def nest(svg: str, x: float, y: float, w: float, h: float, prefix: str) -> str:
     )
 
 
-def panel_f() -> str:
+def panel_e() -> str:
     svg = (F1 / "SuppFig-same-class-illustrator.svg").read_text(encoding="utf-8")
     letter = re.compile(
         r'(<text x="4" y="30" [^>]*?)font-size="18\.5"([^>]*font-weight="700"[^>]*>)k(</text>)'
     )
     if len(letter.findall(svg)) != 1:
-        raise SystemExit("STOP: panel f's letter was not found exactly once")
-    # the letter stays 8 pt after the panel is placed at F_SCALE
-    svg = letter.sub(rf'\1font-size="{F_LETTER_UNITS / F_SCALE:.3f}"\2f\3', svg)
-    print("panel f: 'H/P' replaced", svg.count("H/P"), "times")
+        raise SystemExit("STOP: panel e's letter was not found exactly once")
+    # the letter stays 8 pt after the panel is placed at E_SCALE
+    svg = letter.sub(rf'\1font-size="{E_LETTER_UNITS / E_SCALE:.3f}"\2e\3', svg)
+    print("panel e: 'H/P' replaced", svg.count("H/P"), "times")
     return svg.replace("H/P", "HP")
 
 
@@ -104,25 +103,25 @@ def shrink(png: Path) -> None:
 
 
 def supp_fig_1() -> None:
-    top = (FIG / "suppfig1_abcd.svg").read_text(encoding="utf-8")
-    e = (FIG / "suppfig1_hp_residues_half.svg").read_text(encoding="utf-8")
-    f = panel_f()
+    top = (FIG / "suppfig1_abc.svg").read_text(encoding="utf-8")
+    d = (FIG / "suppfig1_hp_residues_half.svg").read_text(encoding="utf-8")
+    e = panel_e()
     w_top, h_top = size_pt(top)
-    w_e, h_e = size_pt(e)
-    w_f, h_f = (v * F_SCALE for v in size_pt(f))
-    for name, w in [("a-d", w_top), ("e", 2 * w_e)]:
+    w_d, h_d = size_pt(d)
+    w_e, h_e = (v * E_SCALE for v in size_pt(e))
+    for name, w in [("a-c", w_top), ("d", 2 * w_d)]:
         if abs(w - PAGE_W) > 0.01:
             raise SystemExit(
                 f"STOP: panel {name} is {w:.2f} pt wide, the page is {PAGE_W} pt"
             )
     y2 = h_top + ROW_GAP_MM * PT
-    x_f = PAGE_W / 2 + (PAGE_W / 2 - w_f) / 2  # centred in the right half
+    x_e = PAGE_W / 2 + (PAGE_W / 2 - w_e) / 2  # centred in the right half
     parts = [
-        nest(top, 0, 0, w_top, h_top, "abcd_"),
-        nest(e, 0, y2, w_e, h_e, "e_"),
-        nest(f, x_f, y2, w_f, h_f, "f_"),
+        nest(top, 0, 0, w_top, h_top, "abc_"),
+        nest(d, 0, y2, w_d, h_d, "d_"),
+        nest(e, x_e, y2, w_e, h_e, "e_"),
     ]
-    write_page(parts, y2 + max(h_e, h_f), F1 / "SuppFig1.svg")
+    write_page(parts, y2 + max(h_d, h_e), F1 / "SuppFig1.svg")
 
 
 def write_page(parts: list[str], height: float, out: Path) -> None:

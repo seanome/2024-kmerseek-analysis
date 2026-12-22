@@ -107,31 +107,31 @@ KEY_GAP_MM = 0.45
 # a's key is short, so its title and key sit low, next to the bars they explain.
 A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
-# Two layouts. "abcde" is the five-column table as it was. "asbc" is the top row of the new
+# Two layouts. "abcde" is the five-column table as it was. "asc" is the top row of the new
 # Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, shorter rows so the page holds two
-# rows of panels. Panel a is coloured by class share (share_colours.py), and panel d shows
+# rows of panels. Panel a is coloured by class share (share_colours.py), and panel c shows
 # only the range of k-mer sizes to test, with k* beside it. "s" is the same-class share expected
-# by chance, which only this layout has. The letters printed are a, b, c, d ("letter").
+# by chance, which only this layout has. The letters printed are a, b, c ("letter").
 LAYOUTS = {
     "abcde": {
         # top: 7 mm more than TOP_MM, for the UniRef50 entry added to b's key
         "w": W_MM, "cols": COLS, "row": ROW_MM, "gap": GROUP_GAP_MM, "top": TOP_MM + 7.0,
-        "bar": BAR_MM, "db_dy": DB_DY_MM, "human_dy": HUMAN_DY_MM, "key_x": KEY_X_MM,
-        "key_top": KEY_TOP_MM, "a_title": A_TITLE_MM, "title_lines": 2, "k_lim": (3.3, 42),
+        "bar": BAR_MM, "key_x": KEY_X_MM,
+        "key_top": KEY_TOP_MM, "a_title": A_TITLE_MM, "k_lim": (3.3, 42),
         "wrap": {"a": 99, "b": 17, "c": 34, "d": 13, "e": 21},
     },
-    "asbc": {
+    "asc": {
         "w": 7.2 * 25.4,
-        "cols": {"a": (27.0, 51.0), "s": (82.0, 18.0), "b": (106.5, 21.0), "c": (136.3, 38.0)},
-        "letter": {"s": "b", "b": "c", "c": "d"},
-        "row": 3.6, "gap": 2.6, "top": 31.6, "bar": 2.0, "db_dy": 1.8, "human_dy": 1.1,
-        "key_x": {"a": 27.0, "s": 82.0, "b": 106.5, "c": 136.3},
-        "key_top": {"a": 19.0, "s": 4.6, "b": 4.6, "c": 4.6}, "a_title": 13.4,
-        "title_lines": 1, "k_lim": (1, 37), "wrap": {"a": 99, "s": 23, "b": 26, "c": 58},
+        "cols": {"a": (27.0, 67.0), "s": (99.0, 25.0), "c": (130.0, 44.3)},
+        "letter": {"s": "b"},
+        "row": 3.6, "gap": 2.6, "top": 19.4, "bar": 2.0,
+        "key_x": {"a": 27.0, "s": 99.0, "c": 130.0},
+        "key_top": {"a": 6.8, "s": 4.6, "c": 4.6}, "a_title": 1.2,
+        "k_lim": (1, 37), "wrap": {"a": 99, "s": 30, "c": 58},
     },
 }  # fmt: skip
 CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
-KSTAR_COL_MM = 7.7  # asbc: the k* column, this far right of the k-mer size axis
+KSTAR_COL_MM = 7.7  # asc: the k* column, this far right of the k-mer size axis
 
 
 def check(ok: bool, msg: str) -> None:
@@ -274,13 +274,10 @@ def draw(
     W_MM, COLS, ROW_MM, GROUP_GAP_MM, TOP_MM = (
         lay[k] for k in ("w", "cols", "row", "gap", "top")
     )  # noqa: N806
-    BAR_MM, DB_DY_MM, HUMAN_DY_MM = (
-        lay[k] for k in ("bar", "db_dy", "human_dy")
+    BAR_MM, KEY_X_MM, KEY_TOP_MM, A_TITLE_MM = (
+        lay[k] for k in ("bar", "key_x", "key_top", "a_title")
     )  # noqa: N806
-    KEY_X_MM, KEY_TOP_MM, A_TITLE_MM = (
-        lay[k] for k in ("key_x", "key_top", "a_title")
-    )  # noqa: N806
-    sf1 = panels == "asbc"  # panels a-d of the new Supplementary Fig. 1
+    sf1 = panels == "asc"  # panels a-c of the new Supplementary Fig. 1
     colours = None
     if sf1:
         colours = ShareColours([float(q) for r in t["class_shares"] for q in r.split()])
@@ -365,65 +362,73 @@ def draw(
         ax_s.set_xticks([0, 25, 50, 75, 100])
         ax_s.set_xlabel("Aligned positions (%)")
 
-    # b: bits per letter.
-    ax_b = axes["b"]
-    # The human-proteome value sits HUMAN_DY_MM under the row line: in the 2-letter rows the
-    # three values lie within 0.3 bits and would otherwise cover one another.
-    y_h = [y + HUMAN_DY_MM for y in ys]
-    # UniRef50 sits the same distance above the row line: it lies within 0.05 bits of the
-    # Swiss-Prot value in every row and would cover it. Read from a saved table, not computed.
-    uni = {
-        r["alphabet"]: r for r in pl.read_csv(UNIREF50_BITS, separator="\t").to_dicts()
-    }
-    check(set(uni) == set(names), "UniRef50 bits: alphabets differ from the table's")
-    check(
-        # the saved bits are rounded to 5-6 decimals, and so are the shares B was made from
-        all(
-            abs(uni[n]["B_swissprot"] - b) < 1e-5
-            for n, b in zip(names, t["bits_swissprot"])
-        ),
-        "UniRef50 bits table was made with other Swiss-Prot bits",
-    )
-    ax_b.scatter(
-        [uni[n]["B_uniref50"] for n in names],
-        [y - HUMAN_DY_MM for y in ys],
-        s=6,
-        color=DATABASES[1][2],
-        lw=0,
-        zorder=3,
-    )
-    ax_b.hlines(ys, t["bits_swissprot"], t["bits_log2_n"], color=JOIN, lw=1.0, zorder=1)
-    ax_b.hlines(
-        y_h,
-        t["bits_human_seed_counts"],
-        t["bits_swissprot"],
-        color=JOIN,
-        lw=0.6,
-        zorder=1,
-    )
-    ax_b.scatter(
-        t["bits_log2_n"],
-        ys,
-        s=16,
-        facecolor="white",
-        edgecolor=REF_GREY,
-        lw=0.8,
-        zorder=2,
-    )
-    ax_b.scatter(t["bits_swissprot"], ys, s=6, color=DATABASES[0][2], lw=0, zorder=3)
-    ax_b.scatter(
-        t["bits_human_seed_counts"],
-        y_h,
-        s=9,
-        marker="D",
-        facecolor=HUMAN,
-        edgecolor="white",
-        lw=0.3,
-        zorder=4,
-    )
-    ax_b.set_xlim(0, 4.5)
-    ax_b.set_xticks([0, 1, 2, 3, 4])
-    ax_b.set_xlabel("Chance-match bits")
+    # b: chance-match bits per letter (not in Supplementary Fig. 1 since 2026-12-22).
+    if "b" in panels:
+        ax_b = axes["b"]
+        # The human-proteome value sits HUMAN_DY_MM under the row line: in the 2-letter rows the
+        # three values lie within 0.3 bits and would otherwise cover one another.
+        y_h = [y + HUMAN_DY_MM for y in ys]
+        # UniRef50 sits the same distance above the row line: it lies within 0.05 bits of the
+        # Swiss-Prot value in every row and would cover it. Read from a saved table, not computed.
+        uni = {
+            r["alphabet"]: r
+            for r in pl.read_csv(UNIREF50_BITS, separator="\t").to_dicts()
+        }
+        check(
+            set(uni) == set(names), "UniRef50 bits: alphabets differ from the table's"
+        )
+        check(
+            # the saved bits are rounded to 5-6 decimals, and so are the shares B was made from
+            all(
+                abs(uni[n]["B_swissprot"] - b) < 1e-5
+                for n, b in zip(names, t["bits_swissprot"])
+            ),
+            "UniRef50 bits table was made with other Swiss-Prot bits",
+        )
+        ax_b.scatter(
+            [uni[n]["B_uniref50"] for n in names],
+            [y - HUMAN_DY_MM for y in ys],
+            s=6,
+            color=DATABASES[1][2],
+            lw=0,
+            zorder=3,
+        )
+        ax_b.hlines(
+            ys, t["bits_swissprot"], t["bits_log2_n"], color=JOIN, lw=1.0, zorder=1
+        )
+        ax_b.hlines(
+            y_h,
+            t["bits_human_seed_counts"],
+            t["bits_swissprot"],
+            color=JOIN,
+            lw=0.6,
+            zorder=1,
+        )
+        ax_b.scatter(
+            t["bits_log2_n"],
+            ys,
+            s=16,
+            facecolor="white",
+            edgecolor=REF_GREY,
+            lw=0.8,
+            zorder=2,
+        )
+        ax_b.scatter(
+            t["bits_swissprot"], ys, s=6, color=DATABASES[0][2], lw=0, zorder=3
+        )
+        ax_b.scatter(
+            t["bits_human_seed_counts"],
+            y_h,
+            s=9,
+            marker="D",
+            facecolor=HUMAN,
+            edgecolor="white",
+            lw=0.3,
+            zorder=4,
+        )
+        ax_b.set_xlim(0, 4.5)
+        ax_b.set_xticks([0, 1, 2, 3, 4])
+        ax_b.set_xlabel("Chance-match bits")
 
     # c: k-mer occupancy, one line per database, from the first k with a nullomer (open) to
     # the first k where under half of the possible k-mers appear (filled).
@@ -577,8 +582,6 @@ def draw(
         "d": "Class agreement\nabove chance",
         "e": "Pairs with a\nrun ≥ k*",
     }
-    if lay["title_lines"] == 1:  # wider columns: b and c titles on one line
-        titles = {k: v if k == "a" else v.replace("\n", " ") for k, v in titles.items()}
     if sf1:
         titles |= {"a": colours.title, "c": f"{K}-mer sizes to test"}
     kstar_text = "k*: expect one chance match in Swiss-Prot"
@@ -725,9 +728,10 @@ def draw(
         fontsize=6,
     )
 
-    for y, r in zip(ys, t.iter_rows(named=True)):
-        if r["bits_human_seed_counts"] is None:
-            axes["b"].text(0.18, y + HUMAN_DY_MM, "—", va="center", fontsize=5)
+    if "b" in panels:
+        for y, r in zip(ys, t.iter_rows(named=True)):
+            if r["bits_human_seed_counts"] is None:
+                axes["b"].text(0.18, y + HUMAN_DY_MM, "—", va="center", fontsize=5)
     assert_no_text_collisions(fig)
     save(fig, stem)
     print(f"wrote {stem}.pdf/.png/.svg ({W_MM} x {h_mm:.0f} mm)")
@@ -1012,10 +1016,10 @@ def updated_table():
 
 if __name__ == "__main__":
     if "--sf1" in sys.argv:
-        # Panels a-d of the new Supplementary Fig. 1, from the saved table: nothing is
+        # Panels a-c of the new Supplementary Fig. 1, from the saved table: nothing is
         # recomputed and the table is not rewritten.
         saved = order_rows(pl.read_csv(REPO / "tables/suppfig1_24_values.csv"))
-        draw(saved, {}, "pfam", FIG / "suppfig1_abcd", panels="asbc")
+        draw(saved, {}, "pfam", FIG / "suppfig1_abc", panels="asc")
     else:
         t, meta = updated_table()
         draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets")
