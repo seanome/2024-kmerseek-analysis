@@ -17,13 +17,14 @@ SEANOME_TEALS = ["#D4E6E4", "#89C2BA", "#45B1A8", "#206E82", "#18495A"]
 # a share of 3.8%. In protein20 only C, H, M, W and Y are rarer.
 OCEAN_TEAL_BITS = 4.7
 # Deep Teal sits here, so that H and M (2.3% and 2.4%) are dark enough for white letters
-# at 4.5:1 and Y (2.9%) is light enough for black ones.
+# and Y (2.9%) is light enough for black ones: a contrast ratio of 4.5:1
+# or more, which the web accessibility guidelines (WCAG 2) ask of small text.
 DEEP_TEAL_BITS = 5.6
 BAR_W, BAR_H = 44.0, 2.0  # colour bar, mm
 
 
 def luminance(colour) -> float:
-    """Relative luminance, WCAG 2."""
+    """Brightness from 0 (black) to 1 (white), by the formula of WCAG 2."""
     r, g, b = (
         v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
         for v in to_rgb(colour)
@@ -32,7 +33,7 @@ def luminance(colour) -> float:
 
 
 def lightness(colour) -> float:
-    """CIE L*, 0 black to 100 white (every teal is above the formula's dark end)."""
+    """How light a colour looks, 0 black to 100 white: CIE L* (every teal is above the formula's dark end)."""
     return 116 * luminance(colour) ** (1 / 3) - 16
 
 
@@ -43,8 +44,6 @@ def contrast(a, b) -> float:
 
 class ShareColours:
     """Fill and letter colour for a class, and the colour bar that explains them."""
-
-    title = "Classes; width = share of\nSwiss-Prot 2026_03 residues"
 
     def __init__(self, shares: list[float]):
         if not 0 < min(shares) < 2**-DEEP_TEAL_BITS:

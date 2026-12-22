@@ -33,6 +33,7 @@ this figure does not draw: Supplementary Fig. 1 c (plot_suppfig1_24.py --sf1) re
 from __future__ import annotations
 
 import argparse
+import contextlib
 import sys
 from pathlib import Path
 
@@ -273,16 +274,32 @@ STYLES = {
     "cys2": dict(color=COLOUR["control"], lw=1.0, ls="--", marker="s", ms=3, mfc="white", mew=0.7),
     "protein20": dict(color=COLOUR["20 letters"], lw=1.5),
 }  # fmt: skip
+LABEL_PT = 6.5  # axis labels
 CAPS = dict(capsize=2, elinewidth=0.7, capthick=0.7)
+
+
+@contextlib.contextmanager
+def five_point_subscripts():
+    """Draw and save inside this block: the subscripts in panel b's label then print at
+    5 pt, the smallest size Nature takes. Matplotlib draws them at 0.7 of the label, 4.55
+    pt, and has no public setting for it. Saving lays the text out again, so the value goes
+    back only at the end of the block."""
+    if not hasattr(mathtext, "SHRINK_FACTOR"):
+        raise SystemExit("STOP: this matplotlib sets its subscript size another way")
+    before = mathtext.SHRINK_FACTOR
+    mathtext.SHRINK_FACTOR = 5 / LABEL_PT
+    try:
+        yield
+    finally:
+        mathtext.SHRINK_FACTOR = before
 
 
 def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
     pf.use_style()
-    mpl.rcParams.update({"font.size": 6, "axes.labelsize": 6.5, "xtick.labelsize": 6,
+    mpl.rcParams.update({"font.size": 6, "axes.labelsize": LABEL_PT, "xtick.labelsize": 6,
                          "ytick.labelsize": 6, "legend.fontsize": 6})  # fmt: skip
-    # The subscripts in panel b's label print at 5 pt, the smallest size Nature takes.
-    # Matplotlib would draw them at 0.7 of the label, 4.55 pt, and has no setting for it.
-    mathtext.SHRINK_FACTOR = 5 / mpl.rcParams["axes.labelsize"]
+    if mathtext.SHRINK_FACTOR * LABEL_PT < 5 - 1e-9:
+        raise SystemExit("STOP: draw and save inside five_point_subscripts()")
     fig = plt.figure(figsize=(7.09, 3.9), layout="constrained")
     # a and b are stacked on one identity axis; its numbers and title are under b.
     grid = fig.add_gridspec(2, 1, height_ratios=[22, 78])
@@ -399,13 +416,15 @@ def main() -> None:
     )
     cys2 = kappa.filter(pl.col("alphabet") == "cys2")["n_pairs_with_defined_kappa"]
     print("cys2 pairs with a defined kappa, per bin:", cys2.to_list())
-    fig = draw(kappa, gap, choose_texts(kappa, gap))
     tables = {"kappa": kappa, "gap": gap, "chance": chance}
-    for name, table in tables.items():
-        table.write_csv(f"{STEM}_{name}.csv")
-    with mpl.rc_context({"savefig.bbox": "standard"}):  # the style's 'tight' would crop
-        fig.savefig(f"{STEM}.pdf")
-        fig.savefig(f"{STEM}.png", dpi=300)
+    with five_point_subscripts():
+        fig = draw(kappa, gap, choose_texts(kappa, gap))
+        for name, table in tables.items():
+            table.write_csv(f"{STEM}_{name}.csv")
+        # the style's 'tight' would crop
+        with mpl.rc_context({"savefig.bbox": "standard"}):
+            fig.savefig(f"{STEM}.pdf")
+            fig.savefig(f"{STEM}.png", dpi=300)
     png = Path(f"{STEM}.png")
     small = shrink_png.shrink_png_bytes(png.read_bytes())
     if small is not None:

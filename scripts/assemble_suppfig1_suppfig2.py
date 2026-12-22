@@ -11,11 +11,13 @@ Layout, both 7.2 inches wide (2026-12-22, the order Olga set):
 
 Each panel is drawn by its own script; this one only places them:
 
+    python scripts/sf1_pfam_class_agreement_figure_by_identity.py
+        its CSVs: Fig. 1 c (chance) and Fig. 2 a-b (kappa, gap, with its draw())
     python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_acd.svg
     python scripts/plot_suppfig1_bottom.py --sf1    figures/suppfig1_hp_residues_half.svg
     python scripts/plot_suppfig1_ghi.py --sf1       figures/suppfig1_evalue_full_width.svg
-    python scripts/sf1_pfam_class_agreement_figure_by_identity.py
-        its CSVs: Fig. 1 c (chance) and Fig. 2 a-b (kappa, gap, with its draw())
+
+The by-identity script comes first, because panel c reads its chance CSV.
 
 Writes docs/figure1/SuppFig1.{svg,pdf,png} and docs/figure1/SuppFig2.{svg,pdf,png}, the PNGs
 at 300 dpi. Needs inkscape. No input file is changed.
@@ -66,7 +68,8 @@ def nest(svg: str, x: float, y: float, w: float, h: float, prefix: str) -> str:
 
 
 def inkscape(svg: Path, out: Path, *options: str) -> None:
-    env = dict(os.environ, SOURCE_DATE_EPOCH="0")
+    # A fixed date, so that two exports are the same file. Inkscape ignores "0".
+    env = dict(os.environ, SOURCE_DATE_EPOCH="1")
     subprocess.run(
         ["inkscape", str(svg), *options, f"--export-filename={out}"],
         check=True,
@@ -135,13 +138,18 @@ def by_identity_svg() -> str:
         pl.read_csv(f"{by_id.STEM}_{name}.csv", infer_schema_length=None)
         for name in ("kappa", "gap")
     )
-    fig = by_id.draw(kappa, gap, by_id.choose_texts(kappa, gap))
     buffer = io.StringIO()
-    with mpl.rc_context(
-        {"savefig.bbox": "standard", "svg.fonttype": "none", "svg.hashsalt": "sf2"}
-    ):
-        fig.savefig(buffer, format="svg", metadata={"Date": None})
-    return s1.join_letters(buffer.getvalue())
+    with by_id.five_point_subscripts():
+        fig = by_id.draw(kappa, gap, by_id.choose_texts(kappa, gap))
+        with mpl.rc_context(
+            {"savefig.bbox": "standard", "svg.fonttype": "none", "svg.hashsalt": "sf2"}
+        ):
+            fig.savefig(buffer, format="svg", metadata={"Date": None})
+    svg = s1.join_letters(buffer.getvalue())
+    smallest = min(float(px) for px in re.findall(r"font[^;\"]*?([\d.]+)px", svg))
+    if smallest < 4.999:
+        raise SystemExit(f"STOP: Supplementary Fig. 2 has text at {smallest:g} pt")
+    return svg
 
 
 def supp_fig_2() -> None:

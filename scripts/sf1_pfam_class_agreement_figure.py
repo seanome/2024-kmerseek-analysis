@@ -263,7 +263,8 @@ def bin_title(label: str) -> str:
     return f"identity >{lo_s}% to {hi_s}%" if lo != "-inf" else f"identity ≤{hi_s}%"
 
 
-# Supplementary Fig. 2 (2026-12-22): 7.2 inches wide, no panel letter.
+# One panel per alphabet, 7.2 inches wide, no panel letter (2026-12-22). It is not in
+# Supplementary Fig. 2, which sf1_pfam_class_agreement_figure_by_identity.py draws.
 SF2 = {"GRID_W_MM": 7.2 * 25.4, "GRID_LABEL_MM": 26.88}
 # smaller than the table's gap: with the "control" group the page would pass 170 mm
 GRID_GROUP_GAP_MM = 3.3
@@ -445,7 +446,7 @@ def draw_by_identity(
 
 
 if __name__ == "__main__":
-    # Supplementary Fig. 2 from the saved tables: nothing is recomputed.
+    # The 7.2 inch figure from the saved tables: nothing is recomputed.
     import sys
 
     s1.check(

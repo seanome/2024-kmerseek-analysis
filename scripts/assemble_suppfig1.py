@@ -9,8 +9,13 @@ Pages, each drawn by its own script (this script draws nothing):
   5. panel k (docs/figure1/figure.py, SuppFig-same-class)
   6. panel l (plot_suppfig1_l.py)
 Page 1 is joined as SVG and exported with Inkscape; the pages are joined with pdfunite
-(poppler). The legend is the a-i, m and l legend files and the j-k text of
-docs/figure1/caption.md, copied, so each text keeps one source.
+(poppler). The legend is the a-i, m and l legend files, the panel j text of
+docs/figure1/caption.md and docs/figure1/SuppFig-same-class_caption.md (panel k), copied, so
+each text keeps one source.
+
+This is the older figure. Its panels a-f and m are kept as committed: their scripts were
+changed later and now draw them with other colours, another row order and more marks than
+their legends describe. Redrawing them needs new legends too.
 """
 from __future__ import annotations
 
@@ -62,7 +67,8 @@ def page1(tmp: Path) -> Path:
     out = FIG / "SuppFig1-page1.svg"
     out.write_text(svg, encoding="utf-8")
     pdf = tmp / "page1.pdf"
-    env = dict(os.environ, SOURCE_DATE_EPOCH="0")
+    # A fixed date, so that two exports are the same file. Inkscape ignores "0".
+    env = dict(os.environ, SOURCE_DATE_EPOCH="1")
     subprocess.run(["inkscape", str(out), "--export-type=pdf", f"--export-filename={pdf}"], check=True, env=env)
     subprocess.run(["inkscape", str(out), "--export-type=png", "--export-dpi=300",
                     f"--export-filename={tmp / 'page1.png'}"], check=True, env=env)  # fmt: skip
@@ -73,11 +79,12 @@ def legend() -> str:
     a_i = (FIG / "suppfig1_24_alphabets_caption.md").read_text(encoding="utf-8").strip()
     bottom = (FIG / "suppfig1_24_alphabets_m_caption.md").read_text(encoding="utf-8").strip()
     f1 = (F1 / "caption.md").read_text(encoding="utf-8")
-    start = f1.index("**Supplementary Fig. S1j–k.")
-    j_k = f1[start:f1.index("\n---", start)].strip()
+    start = f1.index("**Supplementary Fig. S1j.")
+    panel_j = f1[start:f1.index("\n---", start)].strip()
+    panel_k = (F1 / "SuppFig-same-class_caption.md").read_text(encoding="utf-8").strip()
     panel_l = (FIG / "suppfig1_24_alphabets_l_caption.md").read_text(encoding="utf-8").strip()
     return ("<!-- Written by scripts/assemble_suppfig1.py; edit the source files it names. -->\n\n"
-            f"# Supplementary Fig. S1\n\n{a_i}\n\n{bottom}\n\n{j_k}\n\n{panel_l}\n")  # fmt: skip
+            f"# Supplementary Fig. S1\n\n{a_i}\n\n{bottom}\n\n{panel_j}\n\n{panel_k}\n\n{panel_l}\n")  # fmt: skip
 
 
 def main() -> None:

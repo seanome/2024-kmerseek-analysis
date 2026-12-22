@@ -368,7 +368,7 @@ def main():
             return "H" if "L" in group else "P" if "K" in group else None
         agreed = [aa for aa in "ACDEFGHIKLMNPQRSTVWY" if len({side(a, aa) for a in hps}) == 1 and side(hps[0], aa)]
         assert "".join(agreed) == "ADEFHIKLMNQRSTV", agreed  # AFILMV hydrophobic, DEHKNQRST polar
-        # Supplementary Fig. S1g-i values, which the Results text cites.
+        # Panels g-i of the older figures/SuppFig1.pdf, which the Results text cites.
         ghi = {(r["panel"], r["alphabet_or_method"], r["source_or_cutoff"]): r["value"] for r in rows(ROOT / "suppfig1_ghi_values.csv", ",")}
         bits = {a: float(ghi["g", a, "Swiss-Prot 2026_03"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
         target = 7 * bits["protein20"]
@@ -429,7 +429,7 @@ def main():
         for c, got_k in first_db.items():
             assert {a: got_k[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")} == {"protein20": 7, "dayhoff6": 13, "hp_lehninger2": 30}, (c, got_k)
             assert all(got_k[a] == first_u50[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")), (c, got_k)
-        assert first_db["Swiss-Prot (2026_03)"] == first_k, first_db  # the same lengths as Supplementary Fig. S1h
+        assert first_db["Swiss-Prot (2026_03)"] == first_k, first_db  # the same lengths as panel h of the older figures/SuppFig1.pdf
         p_cys = 0.0  # the cysteine share whose Shannon entropy is cys2's bits per letter
         lo, hi = 1e-6, 0.5
         for _ in range(60):

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Count the 20 standard amino acids in Swiss-Prot with seqkit, for Supplementary Fig. 1.
+"""Count the 20 standard amino acids in Swiss-Prot with seqkit, for Supplementary Fig. 1a.
 
-tables/swissprot_2026_03_residue_counts.csv sets panel a's class widths, panel b's bits
-per letter and every k* in Supplementary Fig. 1, and the bits in
+tables/swissprot_2026_03_residue_counts.csv sets panel a's class widths and colours in
+Supplementary Fig. 1; panel b's bits per letter and every k* in the older
+figures/SuppFig1.pdf; and the bits in
 tables/sf1_alphabet_entropy_seed_length.csv. This script remakes it from the UniProt
 release FASTA with seqkit (one row per sequence, one column per residue), then sums the
 columns. Letters other than the 20 (X, U, B, Z, O) are left out, as in the figure.

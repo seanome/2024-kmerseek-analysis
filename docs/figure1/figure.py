@@ -93,7 +93,7 @@ def title(x, y, label, txt='', shown=None):
     # and the panels move up, once she says so. The same titles are in caption.md.
     # The figure's name holds the upper right corner (x 1119-1182, y 36): keep step 3's heading below it.
     s.append(f'<g id="panel-{label}">')
-    # shown: the letter printed, when it differs from the id (the alphabets figure is panel j of Supplementary Fig. S1).
+    # shown: the letter printed, when it differs from the id (the alphabets figure is panel j of the older figures/SuppFig1.pdf).
     t(x, y, shown or label, LETTER, ink, 1)
     if txt:
         t(x + 22, y, txt, TEXT, ink, 1)
@@ -498,7 +498,7 @@ AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
 # ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
 # k × H with UniRef50 2026_04 Shannon bits per letter (bits_per_letter_wide.tsv, PR 257), residues treated as
 # independent; UniRef50 and no cys2 at Olga's request (2026-12-21). Dashed line: the bits of a 7-residue
-# amino-acid k-mer. Each filled point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
+# amino-acid k-mer. Each filled point is the first whole k that reaches it (the same rule as panel h of the older figures/SuppFig1.pdf).
 CDB = 'UniRef50 (2026_04)'
 H_c = {a_: float(bits_db[a_][CDB]) for a_ in ['protein20', 'dayhoff6', 'hp_lehninger2']}
 target_c = 7 * H_c['protein20']

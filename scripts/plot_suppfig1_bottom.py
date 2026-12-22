@@ -54,7 +54,9 @@ def col_x(j: int) -> float:
 
 def main() -> int:
     letter = "m"
-    if "--sf1" in sys.argv:
+    if sys.argv[1:] not in ([], ["--sf1"]):
+        raise SystemExit(f"STOP: unknown arguments {sys.argv[1:]}; use --sf1 or none")
+    if sys.argv[1:]:
         letter = HALF["LETTER"]
         globals().update({k: v for k, v in HALF.items() if k != "LETTER"})
     rows = sf1.read_values()

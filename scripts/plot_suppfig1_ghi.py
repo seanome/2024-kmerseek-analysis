@@ -14,7 +14,7 @@ of docs/figure1/panel_b.py and figure.py at 2024-kmerseek-analysis commit c14d78
   kmerseek 0.6.0, median over 22 settings (PR 259's searches). It replaced both halves of
   the old panel (0.5.0 SCOPe40 and 25 shuffled decoy queries) at Olga's request, 2026-12-21.
 
-Panels b-c of the same figure use collision information, -log2(sum p^2), which gives
+Panel b of the older figures/SuppFig1.pdf uses collision information, -log2(sum p^2), which gives
 fewer bits than Shannon entropy when one class dominates (cys2: 0.040 against 0.106).
 
 Inputs, all in tables/:
@@ -463,6 +463,8 @@ def draw_evalue_only() -> None:
         "highest plotted observed / expected:",
         {n: round(v, 4) for n, v in highest.items()},
     )
+    # Panel d of the page has round points, open for the first nullomer, so none here.
+    scores = [(*s[:3], "D" if s[0] == "run" else s[3]) for s in SCORES]
     pf.use_style()
     w_mm, h_mm = 7.2 * 25.4, 36.0
     fig = plt.figure(figsize=(w_mm / 25.4, h_mm / 25.4))
@@ -488,34 +490,29 @@ def draw_evalue_only() -> None:
             fontsize=5.5, color=s1.GROUP_INK)  # fmt: skip
     leg = [
         (Line2D([], [], color=ink, marker=mk, ms=3, lw=1.0), name)
-        for _, name, ink, mk in SCORES
+        for _, name, ink, mk in scores
     ] + [
         (Line2D([], [], color="black", lw=0.6, ls=":"), "observed = expected"),
         (
-            Line2D(
-                [],
-                [],
-                color="none",
-                marker="o",
-                ms=3,
-                mfc="white",
-                mec="black",
-                mew=0.7,
-            ),
+            Line2D([], [], color="none", marker="^", ms=3, mfc="white", mec="black",
+                   mew=0.7),
             "open: under 20 hits expected",
         ),
-        (
-            Line2D([], [], color="none", marker="|", ms=5, mec="black", mew=0.5),
+        (  # drawn over each other: a point with its interval through it
+            (
+                Line2D([], [], color="none", marker="|", ms=8, mec="black", mew=0.5),
+                Line2D([], [], color="none", marker="^", ms=3, mfc="black", mec="black"),
+            ),
             "95% interval",
         ),
-    ]
+    ]  # fmt: skip
     fig.legend(
         [h for h, _ in leg], [t for _, t in leg], loc="upper left", ncol=2,
         bbox_to_anchor=(6 / w_mm, 1 - (y + 4.0) / h_mm), frameon=False, fontsize=5.5,
         handlelength=1.8, columnspacing=1.5, borderaxespad=0,
     )  # fmt: skip
     ax = fig.add_axes([92 / w_mm, 8.0 / h_mm, 86 / w_mm, 25.5 / h_mm])
-    for z, (key, _, ink, mk) in enumerate(SCORES):
+    for z, (key, _, ink, mk) in enumerate(scores):
         d = calib[key]
         x = [math.log10(v["cutoff"]) for v in d]
         ax.vlines(x, [v["lo95"] for v in d], [v["hi95"] for v in d], color=ink, lw=0.5)

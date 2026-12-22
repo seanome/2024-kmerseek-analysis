@@ -14,7 +14,7 @@ For each aligned pair and each alphabet:
 The per-pair numbers come from hp_conservation_utils.pair_stats, the same function and
 arguments (n_shuffle=1, its default random seed) that scripts/plot_suppfig1_24.py uses,
 and means with 95% intervals from hp_conservation_utils.bootstrap_mean_ci (500
-resamples of pairs, seed 0), the method of the existing Supplementary Fig. 1d. Up to 6
+resamples of pairs, seed 0), the method of panel d of the older figures/SuppFig1.pdf. Up to 6
 pairs come from one Pfam family, so kappa also gets an interval from resampling whole
 families (cluster_bootstrap_mean_ci, kappa_family_lo/hi), which is wider.
 
@@ -75,7 +75,7 @@ TABLE = REPO / "tables/sf1_pfam_class_agreement.csv"
 TABLE_BY_IDENTITY = REPO / "tables/sf1_pfam_class_agreement_by_identity.csv"
 TABLE_ENTROPY = REPO / "tables/sf1_alphabet_entropy_seed_length.csv"
 FIG_STEM = REPO / "figures/sf1_pfam_class_agreement"
-# Supplementary Fig. 1f: the per-identity panels, a second page after a-e
+# Panel f of the older figures/SuppFig1.pdf: the per-identity panels, a second page after a-e
 SFIG1_F_STEM = REPO / "figures/suppfig1_24_alphabets_f"
 STANDARD = "ACDEFGHIKLMNPQRSTVWY"
 MIN_COLS = 50  # aligned standard-residue positions, as in plot_suppfig1_24.py

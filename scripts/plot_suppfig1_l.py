@@ -13,7 +13,6 @@ adds to the earlier figure. The new Supplementary Fig. 1 has the same lines as i
 
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -53,7 +52,6 @@ def draw(stem: Path = STEM) -> None:
 
     pf.use_style()
     mpl.rcParams["svg.hashsalt"] = "suppfig1_l"
-    os.environ["SOURCE_DATE_EPOCH"] = "0"  # same bytes from the same inputs
     w, h = pf.TWO_COLUMN_MM, TOP + y + BOTTOM
     s1.check(h <= 170, f"page is {h:.0f} mm tall, over 170")
     fig = plt.figure(figsize=(w * pf.MM, h * pf.MM))
@@ -65,6 +63,7 @@ def draw(stem: Path = STEM) -> None:
         ax.text(
             -0.01, yy, text, fontsize=5.5, style="italic", color=s1.GROUP_INK, **left
         )
+    s1.check(set(test) == set(names), "panel l: the k-sizes table has other alphabets")
     for name, yy in zip(names, ys):
         ax.text(-0.01, yy, name, fontsize=6, **left)
         k_test = f"{test[name]['k_min']}–{test[name]['k_max']}"
