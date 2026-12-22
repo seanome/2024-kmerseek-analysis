@@ -80,6 +80,39 @@ def ceil3(x):
     return f"{math.ceil(x * 1000 - 1e-9) / 1000:.3f}"
 
 
+def citations(text):
+    """First citation of each lettered panel: {(figure, letter): (position in text, 40 characters around it)}.
+
+    A range such as Fig. 1a–c counts as its first letter. A figure without a letter and a
+    "[no current panel; ...]" placeholder are skipped. The S of the older "Supplementary Fig. S1a" is dropped.
+    """
+    text = re.sub(r"\[no current panel;[^\]]*\]", lambda m: " " * len(m[0]), text)
+    first = {}
+    for m in re.finditer(r"(Supplementary )?Fig\. S?(\d+)([a-z])(?![a-z])", text):
+        start = max(0, (m.start() + m.end()) // 2 - 20)
+        first.setdefault((f"{m[1] or ''}Fig. {m[2]}", m[3]), (m.start(), text[start:start + 40].replace("\n", " ")))
+    return first
+
+
+def print_citation_order(text):
+    """Print where the Results first cite each panel, and an ORDER: line for each one cited too early.
+
+    Olga's rule: panels are first cited in order. A person decides how to repair the order, so this never fails.
+    """
+    first = citations(text)
+    print("First citation of each panel in results.md, by position in the Results text:")
+    for (fig, letter), (position, around) in sorted(first.items(), key=lambda x: x[1][0]):
+        print(f"  {fig + letter:<24}{position:>6}  {around}")
+    for fig, letter in sorted(first):
+        before = list(map(chr, range(ord("a"), ord(letter))))
+        never = [e for e in before if (fig, e) not in first]
+        later = [e for e in before if (fig, e) in first and first[fig, e][0] > first[fig, letter][0]]
+        if never or later:
+            why = [f"{fig}{', '.join(panels)} {verb[len(panels) > 1]}"
+                   for panels, verb in ((never, ("is never cited", "are never cited")), (later, ("comes later", "come later"))) if panels]
+            print(f"ORDER: {fig}{letter} is cited before {fig}{min(never + later)} ({'; '.join(why)})")
+
+
 def main():
     proteins = (ROOT / "proteins.txt").read_text(encoding="utf-8").splitlines()
     with tempfile.TemporaryDirectory() as directory:
@@ -420,6 +453,8 @@ def main():
             for phrase, expected_times in phrases.items():
                 found = times(phrase, text)
                 assert found == expected_times, f"{name} says {phrase!r} {found} times, expected {expected_times}"
+    # The text under "## Results", up to the next "##" heading.
+    print_citation_order(re.split(r"(?m)^## ", (ROOT / "results.md").read_text(encoding="utf-8").split("## Results\n", 1)[1])[0])
     print("Verified Figure 1 v15: SVGs and tables rebuild identically; exports, HP classes and quoted numbers checked.")
 
 
