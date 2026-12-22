@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="77.11mm" viewBox="0 0 584 506">
+<rect x="0" y="0" width="584" height="506" fill="white"/>
+<g id="panel-k">
+<text x="4" y="30" font-family="Arial" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">k</text>
+</g>
+<text x="26" y="30" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Pfam-A 38.2 seed alignments: 148,482 pairs, 10-point identity bins</text>
+<line x1="18" y1="52" x2="46" y2="52" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="32" cy="52" r="4" fill="#152d40"/>
+<text x="52" y="57" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">protein20</text>
+<line x1="168" y1="52" x2="196" y2="52" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="182" cy="52" r="4" fill="#CC79A7"/>
+<text x="202" y="57" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">HP</text>
+<line x1="318" y1="52" x2="346" y2="52" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="332" cy="52" r="4" fill="#009E73"/>
+<text x="352" y="57" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">dayhoff6</text>
+<line x1="18" y1="76" x2="46" y2="76" stroke="#465d6e" stroke-width="2.4" stroke-dasharray="none"/>
+<text x="52" y="81" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Observed</text>
+<line x1="150" y1="76" x2="178" y2="76" stroke="#465d6e" stroke-width="2.2" stroke-dasharray="7 5"/>
+<text x="184" y="81" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Expected by chance</text>
+<polygon points="340,69 338.27,73.62 333.34,73.84 337.2,76.91 335.89,81.66 340,78.94 344.11,81.66 342.8,76.91 346.66,73.84 341.73,73.62" fill="#465d6e" stroke="white" stroke-width="1"/>
+<text x="352" y="81" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">CED-9 vs BCL2</text>
+<line x1="70" y1="380" x2="560" y2="380" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="60" y="385" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
+<line x1="70" y1="326" x2="560" y2="326" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="60" y="331" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">20</text>
+<line x1="70" y1="272" x2="560" y2="272" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="60" y="277" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">40</text>
+<line x1="70" y1="218" x2="560" y2="218" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="60" y="223" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">60</text>
+<line x1="70" y1="164" x2="560" y2="164" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="60" y="169" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">80</text>
+<line x1="70" y1="110" x2="560" y2="110" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
+<text x="60" y="115" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">100</text>
+<g transform="translate(18,245.0) rotate(-90)">
+<text x="0" y="0" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="middle">Same class (% of aligned positions)</text>
+</g>
+<text x="70" y="400" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
+<text x="168" y="400" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">20</text>
+<text x="266" y="400" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">40</text>
+<text x="364" y="400" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">60</text>
+<text x="462" y="400" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">80</text>
+<text x="560" y="400" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="middle">100</text>
+<text x="315" y="420" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="middle">Sequence identity of the pair (%)</text>
+<polyline points="111.59,318.53 151.76,317.55 193.63,317.05 240.82,316.39 289.68,315.88 338.73,315.58 387.25,314.99 435.36,314.4 482.32,313.37 538.12,315.68" fill="none" stroke="#009E73" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polyline points="111.59,242.91 151.76,242.09 193.63,241.98 240.82,241.86 289.68,241.67 338.73,241.73 387.25,241.55 435.36,241.54 482.32,241.76 538.12,241.69" fill="none" stroke="#CC79A7" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polyline points="111.59,363.22 151.76,362.48 193.63,361.99 240.82,361.5 289.68,361.04 338.73,360.66 387.25,360.2 435.36,359.73 482.32,359.38 538.12,359.42" fill="none" stroke="#152d40" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polyline points="111.59,294.39 151.76,271.54 193.63,248.61 240.82,224.7 289.68,201.65 338.73,181.02 387.25,162.48 435.36,145.77 482.32,131.8 538.12,116.39" fill="none" stroke="#009E73" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="111.59" cy="294.39" r="4" fill="#009E73"/>
+<circle cx="151.76" cy="271.54" r="4" fill="#009E73"/>
+<circle cx="193.63" cy="248.61" r="4" fill="#009E73"/>
+<circle cx="240.82" cy="224.7" r="4" fill="#009E73"/>
+<circle cx="289.68" cy="201.65" r="4" fill="#009E73"/>
+<circle cx="338.73" cy="181.02" r="4" fill="#009E73"/>
+<circle cx="387.25" cy="162.48" r="4" fill="#009E73"/>
+<circle cx="435.36" cy="145.77" r="4" fill="#009E73"/>
+<circle cx="482.32" cy="131.8" r="4" fill="#009E73"/>
+<circle cx="538.12" cy="116.39" r="4" fill="#009E73"/>
+<polyline points="111.59,217.56 151.76,202.77 193.63,189.86 240.82,177.27 289.68,164.87 338.73,153.82 387.25,143.55 435.36,133.93 482.32,125.39 538.12,114.44" fill="none" stroke="#CC79A7" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="111.59" cy="217.56" r="4" fill="#CC79A7"/>
+<circle cx="151.76" cy="202.77" r="4" fill="#CC79A7"/>
+<circle cx="193.63" cy="189.86" r="4" fill="#CC79A7"/>
+<circle cx="240.82" cy="177.27" r="4" fill="#CC79A7"/>
+<circle cx="289.68" cy="164.87" r="4" fill="#CC79A7"/>
+<circle cx="338.73" cy="153.82" r="4" fill="#CC79A7"/>
+<circle cx="387.25" cy="143.55" r="4" fill="#CC79A7"/>
+<circle cx="435.36" cy="133.93" r="4" fill="#CC79A7"/>
+<circle cx="482.32" cy="125.39" r="4" fill="#CC79A7"/>
+<circle cx="538.12" cy="114.44" r="4" fill="#CC79A7"/>
+<polyline points="111.59,357.09 151.76,334.95 193.63,311.87 240.82,285.87 289.68,258.95 338.73,231.91 387.25,205.18 435.36,178.67 482.32,152.75 538.12,122.02" fill="none" stroke="#152d40" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="111.59" cy="357.09" r="4" fill="#152d40"/>
+<circle cx="151.76" cy="334.95" r="4" fill="#152d40"/>
+<circle cx="193.63" cy="311.87" r="4" fill="#152d40"/>
+<circle cx="240.82" cy="285.87" r="4" fill="#152d40"/>
+<circle cx="289.68" cy="258.95" r="4" fill="#152d40"/>
+<circle cx="338.73" cy="231.91" r="4" fill="#152d40"/>
+<circle cx="387.25" cy="205.18" r="4" fill="#152d40"/>
+<circle cx="435.36" cy="178.67" r="4" fill="#152d40"/>
+<circle cx="482.32" cy="152.75" r="4" fill="#152d40"/>
+<circle cx="538.12" cy="122.02" r="4" fill="#152d40"/>
+<polygon points="173.94,240.09 171.72,246.03 165.38,246.31 170.34,250.26 168.65,256.37 173.94,252.87 179.23,256.37 177.53,250.26 182.5,246.31 176.16,246.03" fill="#009E73" stroke="white" stroke-width="1"/>
+<polygon points="173.94,166.45 171.72,172.4 165.38,172.67 170.34,176.62 168.65,182.74 173.94,179.23 179.23,182.74 177.53,176.62 182.5,172.67 176.16,172.4" fill="#CC79A7" stroke="white" stroke-width="1"/>
+<polygon points="173.94,313.73 171.72,319.67 165.38,319.95 170.34,323.9 168.65,330.01 173.94,326.51 179.23,330.01 177.53,323.9 182.5,319.95 176.16,319.67" fill="#152d40" stroke="white" stroke-width="1"/>
+<g id="kappa-bracket">
+<line x1="205.63" y1="189.86" x2="205.63" y2="241.98" stroke="#152d40" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="199.63" y1="189.86" x2="211.63" y2="189.86" stroke="#152d40" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="199.63" y1="241.98" x2="211.63" y2="241.98" stroke="#152d40" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="195.63" y="220.92" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">19.3</text>
+</g>
+<text x="18" y="454" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Bracket: HP at &gt;20% to 30% identity. Observed 70.4%, chance 51.1%,</text>
+<text x="18" y="474" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">gap 19.3 points. κ = gap / (100 − chance) = 19.3 / 48.9 = 0.39</text>
+<text x="18" y="494" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">(mean κ over the 37,085 pairs: 0.394).</text>
+</svg>

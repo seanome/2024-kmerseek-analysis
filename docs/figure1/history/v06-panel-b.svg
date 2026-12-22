@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="68.625mm" viewBox="0 0 1200 450">
+<rect x="0" y="0" width="1200" height="450" fill="white"/>
+<g id="panel-b">
+<text x="18" y="36" font-family="Liberation Sans" font-size="32" font-weight="700" fill="#152d40" text-anchor="start">b</text>
+<text x="56" y="36" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#152d40" text-anchor="start">Amino acid alphabets and information content</text>
+<text x="20" y="72" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#152d40" text-anchor="start">Protein20</text>
+<text x="166" y="72" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#152d40" text-anchor="start">Residue identity</text>
+<rect x="395" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="407.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">A</text>
+<rect x="423" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="435.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">C</text>
+<rect x="451" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="463.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">D</text>
+<rect x="479" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="491.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">E</text>
+<rect x="507" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="519.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">F</text>
+<rect x="535" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="547.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">G</text>
+<rect x="563" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="575.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">H</text>
+<rect x="591" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="603.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">I</text>
+<rect x="619" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="631.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">K</text>
+<rect x="647" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="659.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">L</text>
+<rect x="675" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="687.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">M</text>
+<rect x="703" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="715.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">N</text>
+<rect x="731" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="743.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">P</text>
+<rect x="759" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="771.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">Q</text>
+<rect x="787" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="799.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">R</text>
+<rect x="815" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="827.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">S</text>
+<rect x="843" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="855.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">T</text>
+<rect x="871" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="883.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">V</text>
+<rect x="899" y="53" width="25" height="25" fill="#e5edf1"/>
+<text x="911.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">W</text>
+<rect x="927" y="53" width="25" height="25" fill="#d0dee6"/>
+<text x="939.5" y="72" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">Y</text>
+<text x="20" y="104" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#007961" text-anchor="start">Dayhoff6</text>
+<text x="166" y="104" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#152d40" text-anchor="start">Substitution groups</text>
+<rect x="395" y="85" width="25" height="25" fill="#e5edf1"/>
+<text x="407.5" y="104" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">C</text>
+<rect x="423" y="85" width="81" height="25" fill="#d0dee6"/>
+<text x="463.5" y="104" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">AGPST</text>
+<rect x="507" y="85" width="67" height="25" fill="#e5edf1"/>
+<text x="540.5" y="104" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">DENQ</text>
+<rect x="577" y="85" width="53" height="25" fill="#d0dee6"/>
+<text x="603.5" y="104" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">HKR</text>
+<rect x="633" y="85" width="67" height="25" fill="#e5edf1"/>
+<text x="666.5" y="104" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">ILMV</text>
+<rect x="703" y="85" width="53" height="25" fill="#d0dee6"/>
+<text x="729.5" y="104" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">FWY</text>
+<text x="20" y="136" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#7044a5" text-anchor="start">H/P</text>
+<text x="166" y="136" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#152d40" text-anchor="start">Hydrophobic vs. polar</text>
+<rect x="395" y="117" width="151" height="25" fill="#f6b846"/>
+<text x="470.5" y="136" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">AFGILMPVWY</text>
+<rect x="549" y="117" width="151" height="25" fill="#1672a0"/>
+<text x="624.5" y="136" font-family="Liberation Mono" font-size="18" font-weight="700" fill="white" text-anchor="middle">CDEHKNQRST</text>
+<text x="20" y="168" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#b34b30" text-anchor="start">Cys2</text>
+<text x="166" y="168" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#152d40" text-anchor="start">Cysteine vs. other</text>
+<rect x="395" y="149" width="25" height="25" fill="#e5edf1"/>
+<text x="407.5" y="168" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">C</text>
+<rect x="423" y="149" width="277" height="25" fill="#d0dee6"/>
+<text x="561.5" y="168" font-family="Liberation Mono" font-size="18" font-weight="700" fill="#152d40" text-anchor="middle">ADEFGHIKLMNPQRSTVWY</text>
+<line x1="18" y1="188" x2="1182" y2="188" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="18" y="216" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#152d40" text-anchor="start">Bits per letter</text>
+<text x="18" y="251" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#152d40" text-anchor="start">UniRef100</text>
+<text x="18" y="283" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#152d40" text-anchor="start">UniRef90</text>
+<text x="18" y="315" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#152d40" text-anchor="start">UniRef50</text>
+<text x="18" y="347" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#152d40" text-anchor="start">Swiss-Prot</text>
+<text x="18" y="379" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#152d40" text-anchor="start">Human</text>
+<text x="251" y="216" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#152d40" text-anchor="middle">Protein20</text>
+<line x1="166" y1="230" x2="166" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="166" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
+<line x1="246" y1="230" x2="246" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="246" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">2</text>
+<line x1="326" y1="230" x2="326" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="326" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">4</text>
+<text x="174" y="251" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<text x="174" y="283" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<text x="174" y="315" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<rect x="166" y="333" width="166.72320659583025" height="17" fill="#152d40"/>
+<text x="339.7232065958302" y="347" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#152d40" text-anchor="start">4.168</text>
+<rect x="166" y="365" width="167.09895803412752" height="17" fill="#152d40"/>
+<text x="340.0989580341275" y="379" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#152d40" text-anchor="start">4.177</text>
+<text x="508" y="216" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#007961" text-anchor="middle">Dayhoff6</text>
+<line x1="423" y1="230" x2="423" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="423" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
+<line x1="503" y1="230" x2="503" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="503" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">2</text>
+<line x1="583" y1="230" x2="583" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="583" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">4</text>
+<text x="431" y="251" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<text x="431" y="283" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<text x="431" y="315" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<rect x="423" y="333" width="90.3068742271712" height="17" fill="#007961"/>
+<text x="520.3068742271712" y="347" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#007961" text-anchor="start">2.258</text>
+<rect x="423" y="365" width="91.16333117827692" height="17" fill="#007961"/>
+<text x="521.163331178277" y="379" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#007961" text-anchor="start">2.279</text>
+<text x="765" y="216" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#7044a5" text-anchor="middle">H/P</text>
+<line x1="680" y1="230" x2="680" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="680" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
+<line x1="760" y1="230" x2="760" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="760" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">2</text>
+<line x1="840" y1="230" x2="840" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="840" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">4</text>
+<text x="688" y="251" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<text x="688" y="283" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<text x="688" y="315" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<rect x="680" y="333" width="39.90959081910815" height="17" fill="#7044a5"/>
+<text x="726.9095908191082" y="347" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#7044a5" text-anchor="start">0.998</text>
+<rect x="680" y="365" width="39.99841994597041" height="17" fill="#7044a5"/>
+<text x="726.9984199459705" y="379" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#7044a5" text-anchor="start">1.000</text>
+<text x="1022" y="216" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#b34b30" text-anchor="middle">Cys2</text>
+<line x1="937" y1="230" x2="937" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="937" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">0</text>
+<line x1="1017" y1="230" x2="1017" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="1017" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">2</text>
+<line x1="1097" y1="230" x2="1097" y2="390" stroke="#d1dce2" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="1097" y="409" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="middle">4</text>
+<text x="945" y="251" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<text x="945" y="283" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<text x="945" y="315" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">pending</text>
+<rect x="937" y="333" width="4.2254247777944345" height="17" fill="#b34b30"/>
+<text x="948.2254247777944" y="347" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#b34b30" text-anchor="start">0.106</text>
+<rect x="937" y="365" width="6.210245514973431" height="17" fill="#b34b30"/>
+<text x="950.2102455149734" y="379" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#b34b30" text-anchor="start">0.155</text>
+<text x="18" y="439" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#465d6e" text-anchor="start">Layout preview only. Swiss-Prot 2026_03 and historical human frequencies (Košmrlj et al., 2008, Table S1).</text>
+</g>
+</svg>
