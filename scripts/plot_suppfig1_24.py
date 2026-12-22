@@ -772,7 +772,7 @@ def draw(
             else COLS["e"][0] - KSTAR_X_MM
         ),
         head_bottom,
-        "number\nto test" if sf1 else "k*",
+        f"# {K}-sizes" if sf1 else "k*",
         ha="right",
         va="bottom",
         fontsize=6,
