@@ -75,6 +75,9 @@ DATABASES = [  # top to bottom within a row of c, smallest database first
     ("uniref50", "UniRef50", "#4FA3D1"),
 ]
 DB_DY_MM = 1.8  # between the database lines of one row in c
+DB3_DY_MM = 1.6  # the same with three databases (draw_databases)
+BAND = "#E9E9E9"  # the k-mer sizes to test (draw_databases)
+KEY_GREY = "#7F7F7F"  # key marks that stand for every database
 
 # Layout, mm at printed size (183 mm, two columns).
 W_MM = pf.TWO_COLUMN_MM
@@ -108,9 +111,9 @@ KEY_GAP_MM = 0.45
 A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 # Two layouts. "abcde" is the five-column table as it was. "asc" is the top row of the new
-# Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, shorter rows so the page holds two
-# rows of panels. Panel a is coloured by class share (share_colours.py), and panel c shows
-# only the range of k-mer sizes to test, with k* beside it. "s" is the same-class share expected
+# Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, above a second row of
+# panels. Panel a is coloured by class share (share_colours.py), and panel c has human,
+# Swiss-Prot and UniRef50 (draw_databases), with k* beside it. "s" is the same-class share expected
 # by chance, which only this layout has. The letters printed are a, b, c ("letter").
 LAYOUTS = {
     "abcde": {
@@ -124,10 +127,10 @@ LAYOUTS = {
         "w": 7.2 * 25.4,
         "cols": {"a": (27.0, 67.0), "s": (99.0, 25.0), "c": (130.0, 44.3)},
         "letter": {"s": "b"},
-        "row": 3.6, "gap": 2.6, "top": 19.4, "bar": 2.0,
+        "row": 5.2, "gap": 2.6, "top": 25.2, "bar": 2.6,
         "key_x": {"a": 27.0, "s": 99.0, "c": 130.0},
         "key_top": {"a": 6.8, "s": 4.6, "c": 4.6}, "a_title": 1.2,
-        "k_lim": (1, 37), "wrap": {"a": 99, "s": 30, "c": 58},
+        "k_lim": (1, 37), "wrap": {"a": 99, "s": 30, "c": 60},
     },
 }  # fmt: skip
 CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
@@ -247,21 +250,41 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
         check(abs(x - 100) < 1e-3, f"class shares do not sum to 100% in row {y}")
 
 
-def draw_k_ranges(ax, ys, names, test) -> None:
-    """One bar per alphabet, from the smallest to the largest k-mer size."""
-    for y, name in zip(ys, names):
-        lo, hi = test[name]["k_min"], test[name]["k_max"]
-        ax.plot([lo, hi], [y, y], color=HUMAN, lw=2.4, solid_capstyle="butt", zorder=2)
-        for k, dx, ha in ((lo, -1.6, "right"), (hi, 1.6, "left")):
-            ax.annotate(
-                str(k),
-                (k, y),
-                xytext=(dx, 0),
-                textcoords="offset points",
-                ha=ha,
-                va="center_baseline",
-                fontsize=5.5,
-            )
+def draw_databases(ax, ys, names, databases) -> None:
+    """Three lines per alphabet, one for each database, over a grey box.
+
+    A line runs from the first k with a nullomer (open circle) to the first k where under
+    half of the possible k-mers appear (filled). The box is the k-mer sizes to test: from
+    the human open circle to the UniRef50 filled circle.
+    """
+    occ = pl.read_csv(OCCUPANCY, separator="\t")
+    test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
+    first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
+    check(
+        occ.height == len(first) == 72 and len(names) == 24 and set(test) == set(names),
+        "expected 24 alphabets in three databases",
+    )
+    for name, y in zip(names, ys):
+        lo = first[name, "human"]["k_first_nullomer"]
+        hi = first[name, "uniref50"]["k_half_occupancy"]
+        check(
+            (test[name]["k_min"], test[name]["k_max"], test[name]["n_ksizes"])
+            == (lo, hi, hi - lo + 1),
+            f"{name}: k-sizes to test differ from the counts",
+        )
+        ax.add_patch(
+            Rectangle((lo, y - 2.4), hi - lo, 4.8, facecolor=BAND, lw=0, zorder=0.5)
+        )
+        for i, (db, _, ink) in enumerate(databases):
+            r, yd = first[name, db], y + (i - 1) * DB3_DY_MM
+            k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
+            check(k1 < kh, f"{name}, {db}: first nullomer is not before half occupancy")
+            ax.plot([k1, kh], [yd, yd], color=ink, lw=0.8, zorder=1)
+            ax.plot(k1, yd, "o", ms=2.8, mfc="white", mec=ink, mew=0.6, zorder=2)
+            ax.plot(kh, yd, "o", ms=2.8, mfc=ink, mec=ink, mew=0.6, zorder=3)
+            for k, dx, ha in ((k1, -2.6, "right"), (kh, 2.6, "left")):
+                ax.annotate(str(k), (k, yd), xytext=(dx, 0), textcoords="offset points",
+                            ha=ha, va="center_baseline", fontsize=5)  # fmt: skip
 
 
 def draw(
@@ -440,7 +463,7 @@ def draw(
     if sf1:
         for y in ys:
             ax_c.axhline(y, color=GUIDE, lw=0.3, zorder=0)
-        draw_k_ranges(ax_c, ys, names, test)
+        draw_databases(ax_c, ys, names, [("human", "human", HUMAN), *DATABASES])
     else:
         for a, b in zip(ys, ys[1:]):
             if b - a < ROW_MM + 0.01:  # not across the gap between size groups
@@ -508,7 +531,7 @@ def draw(
                 fontsize=6,
             )
     ax_c.set_xlim(*lay["k_lim"])
-    if sf1:  # even spacing: a bar's length is the range of k-mer sizes
+    if sf1:
         ax_c.set_xticks(range(5, 36, 5))
     else:
         ax_c.set_xscale("log")
@@ -583,7 +606,10 @@ def draw(
         "e": "Pairs with a\nrun ≥ k*",
     }
     if sf1:
-        titles |= {"a": colours.title, "c": f"{K}-mer sizes to test"}
+        titles |= {
+            "a": colours.title,
+            "c": f"Possible {K}-mers that appear in each database",
+        }
     kstar_text = "k*: expect one chance match in Swiss-Prot"
     dot = {"marker": "o", "ms": 2.6, "color": PURPLE}
     interval = {"color": PURPLE, "lw": 0.8}
@@ -647,9 +673,18 @@ def draw(
     }
     if sf1:
         keys["c"] = [
+            ("databases", ""),
             (
-                {"color": HUMAN, "lw": 2.4, "solid_capstyle": "butt"},
-                "from the smallest to the largest <k>-mer size to test",
+                {"marker": "o", "ms": 2.8, "mfc": "white", "mec": KEY_GREY, "mew": 0.6},
+                "first <k>-mer size with a nullomer, a possible <k>-mer that never appears",
+            ),
+            (
+                {"marker": "o", "ms": 2.8, "color": KEY_GREY},
+                "first <k>-mer size where under half of the possible <k>-mers appear",
+            ),
+            (
+                {"color": BAND, "lw": 5, "solid_capstyle": "butt"},
+                "<k>-mer sizes to test: human open circle to UniRef50 filled circle",
             ),
             (None, kstar_text.replace("k*", "<k>*")),
         ]
@@ -678,7 +713,21 @@ def draw(
             mid = (
                 y + KEY_LINE_MM / 2
             )  # the mark lines up with the first line of its text
-            if mark == "blues":
+            if mark == "databases":  # three lines side by side
+                for x_db, (label, ink) in zip(
+                    (x, x + 12.0, x + 28.0),
+                    [("human", HUMAN), *[(name, ink) for _, name, ink in DATABASES]],
+                ):
+                    fig.add_artist(
+                        Line2D(
+                            [x_db / W_MM, (x_db + 2.6) / W_MM],
+                            [1 - mid / h_mm] * 2,
+                            color=ink,
+                            lw=1.2,
+                        )
+                    )
+                    text_mm(x_db + 3.4, y, label, fontsize=5.5)
+            elif mark == "blues":
                 for i, colour in enumerate((TEAL_LIGHT, TEAL_DARK)):
                     fig.add_artist(
                         Rectangle(
