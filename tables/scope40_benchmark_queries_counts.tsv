@@ -1,0 +1,20 @@
+group	domains	percent_of_all
+all domains	15177	100.0
+passes the family test	12723	83.8
+passes the superfamily test	13275	87.5
+passes the fold test	7409	48.8
+fails the family test	2454	16.2
+fails the superfamily test	1902	12.5
+fails the fold test	7768	51.2
+in order: passes family	12723	83.8
+in order: passes family and superfamily	11636	76.7
+in order: passes all three (eligible)	5737	37.8
+fails none	5737	37.8
+fails only: fold	5899	38.9
+fails only: family, fold	844	5.6
+fails only: family	795	5.2
+fails only: superfamily, fold	564	3.7
+fails only: superfamily	523	3.4
+fails only: family, superfamily, fold	461	3.0
+fails only: family, superfamily	354	2.3
+eligible and in foldseek.rocx	5713	37.6
