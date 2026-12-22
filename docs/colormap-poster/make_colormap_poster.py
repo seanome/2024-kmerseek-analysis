@@ -1,4 +1,4 @@
-"""Draw the colormap wall poster as vector PDF plus a PNG preview, in Letter and 11 x 17 inches."""
+"""Draw the colormap wall poster as a two-page 8.5 x 11 inch PDF plus PNG previews."""
 
 import json
 from pathlib import Path
@@ -9,6 +9,7 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import seaborn  # noqa: F401  (registers mako, rocket, crest, icefire, vlag)
+from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.colors import LinearSegmentedColormap, ListedColormap, to_rgb
 from matplotlib.patches import Rectangle
 
@@ -93,55 +94,59 @@ SECTIONS = {
     ),
 }
 
+# Page -> (sections on it, footnote)
+PAGES = [
+    (
+        ["Sequential"],
+        "Add _r to a matplotlib or seaborn name to reverse it, as in viridis_r. mako, rocket and crest need import seaborn.",
+    ),
+    (
+        ["Diverging", "Categorical"],
+        "Add _r to a matplotlib or seaborn name to reverse it, as in RdBu_r. icefire and vlag need import seaborn.",
+    ),
+]
+
+WIDTH, HEIGHT = 8.5, 11
+MARGIN, GUTTER, LABEL, FOOT = 0.5, 0.25, 1.22, 0.3  # inches
 # Heights in units of one colour row.
-HEADING, GAP, SECTION, SECTION_GAP = 0.95, 0.35, 1.75, 0.9
+HEADING, GAP, SECTION, SECTION_GAP = 0.85, 0.3, 1.6, 0.6
 
 
 def column_height(column):
     return sum(HEADING + len(maps) for _, maps in column) + GAP * (len(column) - 1)
 
 
-def draw(name, width, height):
-    s = width / 8.5  # text and line sizes grow with the page
-    margin, gutter, label = 0.5 * s, 0.3 * s, 0.98 * s
-    head, foot = 0.52 * s, 0.24 * s
-    col = (width - 2 * margin - gutter) / 2
-    total = sum(SECTION + max(map(column_height, cols)) for cols in SECTIONS.values())
-    total += SECTION_GAP * (len(SECTIONS) - 1)
-    row = (height - 2 * margin - head - foot) / total
+def draw_page(sections, footnote):
+    bodies = {name: max(map(column_height, SECTIONS[name])) for name in sections}
+    total = sum(SECTION + h for h in bodies.values()) + SECTION_GAP * (
+        len(sections) - 1
+    )
+    row = (HEIGHT - 2 * MARGIN - FOOT) / total
+    col = (WIDTH - 2 * MARGIN - GUTTER) / 2
+    bar_w = col - LABEL
 
-    fig = plt.figure(figsize=(width, height), facecolor="white")
+    fig = plt.figure(figsize=(WIDTH, HEIGHT), facecolor="white")
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set(xlim=(0, width), ylim=(height, 0))
     ax.axis("off")
 
     def text(x, y, t, size, **kw):
-        ax.text(x, y, t, fontsize=size * s, **{"color": INK, "va": "center", **kw})
+        ax.text(x, y, t, fontsize=size, **{"color": INK, "va": "baseline", **kw})
 
-    text(margin, margin + 0.17 * s, "Colormaps", 27, fontweight="bold")
     count = 0
-    y = margin + head
-    for section, cols in SECTIONS.items():
-        ax.plot([margin, width - margin], [y, y], color=INK, lw=0.9 * s)
-        text(margin, y + 0.85 * row, section, 14, fontweight="bold")
+    y = MARGIN
+    for section in sections:
+        text(MARGIN, y + 0.32, section, 25, fontweight="bold")
+        ax.plot([MARGIN, WIDTH - MARGIN], [y + 0.45] * 2, color=INK, lw=1)
         y += SECTION * row
-        for i, column in enumerate(cols):
-            left = margin + i * (col + gutter)
-            bar, bar_w, yy = left + label, col - label, y
+        for i, column in enumerate(SECTIONS[section]):
+            bar, yy = MARGIN + i * (col + GUTTER) + LABEL, y
             for heading, maps in column:
-                text(bar, yy + 0.42 * row, heading, 7.2, color=MUTED)
                 yy += HEADING * row
+                text(bar, yy - 0.07, heading, 9, color=MUTED)
                 for map_name, cmap in maps:
                     count += 1
-                    text(
-                        bar - 0.08 * s,
-                        yy + 0.5 * row + 0.043 * s,
-                        map_name,
-                        8.6,
-                        ha="right",
-                        va="baseline",
-                    )
-                    top, h = yy + 0.09 * row, 0.82 * row
+                    text(bar - 0.09, yy + 0.5 * row + 0.06, map_name, 12, ha="right")
+                    top, h = yy + 0.07 * row, 0.86 * row
                     pixels = cmap(np.linspace(0, 1, 2400, endpoint=False))[None, :, :3]
                     image = ax.imshow(
                         np.repeat(pixels, 8, axis=0),
@@ -150,26 +155,16 @@ def draw(name, width, height):
                         interpolation="none",
                     )
                     frame = ax.add_patch(
-                        Rectangle(
-                            (bar, top), bar_w, h, fc="none", ec=HAIRLINE, lw=0.4 * s
-                        )
+                        Rectangle((bar, top), bar_w, h, fc="none", ec=HAIRLINE, lw=0.4)
                     )
                     image.set_clip_path(frame)
                     yy += row
                 yy += GAP * row
-        y += (max(map(column_height, cols)) + SECTION_GAP) * row
-    ax.set(xlim=(0, width), ylim=(height, 0))
-    text(
-        margin,
-        height - margin,
-        "matplotlib and seaborn: add _r to a name to reverse it, as in viridis_r. mako, rocket, crest, icefire and vlag need import seaborn.",
-        7.2,
-        color=MUTED,
-    )
-    fig.savefig(HERE / f"{name}.pdf", dpi=300)
-    fig.savefig(HERE / f"{name}.png", dpi=200)
-    plt.close(fig)
-    print(name, count, "maps, row height", round(row, 3), "in")
+        y += (bodies[section] + SECTION_GAP) * row
+    text(MARGIN, HEIGHT - MARGIN, footnote, 9, color=MUTED)
+    ax.set(xlim=(0, WIDTH), ylim=(HEIGHT, 0))
+    print(", ".join(sections), count, "maps, row height", round(row, 3), "in")
+    return fig
 
 
 if __name__ == "__main__":
@@ -179,5 +174,9 @@ if __name__ == "__main__":
     ].items():  # the SVG and matplotlib must agree
         ours = np.array([to_rgb(c) for c in colours])
         assert np.allclose(ours, mpl.colormaps[map_name].colors, atol=1 / 255), map_name
-    draw("colormap_poster_letter", 8.5, 11)
-    draw("colormap_poster_11x17", 11, 17)
+    with PdfPages(HERE / "colormap_poster.pdf") as pdf:
+        for number, page in enumerate(PAGES, start=1):
+            fig = draw_page(*page)
+            pdf.savefig(fig, dpi=300)
+            fig.savefig(HERE / f"colormap_poster_page{number}.png", dpi=200)
+            plt.close(fig)
