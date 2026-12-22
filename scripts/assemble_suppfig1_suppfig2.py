@@ -1,25 +1,21 @@
 #!/usr/bin/env python3
-"""Put together Supplementary Fig. 1 (one page, panels a-e: a-c above d and e) and Supplementary Fig. 2.
+"""Put together Supplementary Fig. 1 (one page, panels a-e) and Supplementary Fig. 2 (a, b).
 
-Layout, both 7.2 inches wide (2026-12-22):
+Layout, both 7.2 inches wide (2026-12-22, the order Olga set):
 
-    Fig. 1, row 1   a classes   b same class by chance   c k-mers in three databases, sizes to test
-            row 2   d the eight HP alphabets residue by residue | e same class against identity
+    Fig. 1, row 1   a classes   c same class by chance   d k-mers in three databases, sizes to test
+            row 2   b the eight HP alphabets residue by residue (left half)
+            row 3   e chance hits, observed / expected from the E-value
     Fig. 2          a pairs per bin, above b gain over the 20 amino acids, on one sequence
                     identity axis
-            below   c chance hits, observed / expected from the E-value
 
 Each panel is drawn by its own script; this one only places them:
 
-    python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_abc.svg
+    python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_acd.svg
     python scripts/plot_suppfig1_bottom.py --sf1    figures/suppfig1_hp_residues_half.svg
-    python scripts/plot_suppfig1_ghi.py --sf2       figures/suppfig2_evalue_full_width.svg
+    python scripts/plot_suppfig1_ghi.py --sf1       figures/suppfig1_evalue_full_width.svg
     python scripts/sf1_pfam_class_agreement_figure_by_identity.py
-        its CSVs: Fig. 1 b (chance) and Fig. 2 a-b (kappa, gap, with its draw())
-
-Panel e of Fig. 1 is docs/figure1/SuppFig-same-class-illustrator.svg (written by docs/figure1/figure.py),
-placed as it is at 80% of its size. Only its panel letter changes, and "H/P" would become
-"HP" if the file had any.
+        its CSVs: Fig. 1 c (chance) and Fig. 2 a-b (kappa, gap, with its draw())
 
 Writes docs/figure1/SuppFig1.{svg,pdf,png} and docs/figure1/SuppFig2.{svg,pdf,png}, the PNGs
 at 300 dpi. Needs inkscape. No input file is changed.
@@ -42,8 +38,6 @@ PT = 72 / 25.4  # points per mm
 PAGE_W = 7.2 * 72  # points
 MAX_H = 9.7 * 72
 ROW_GAP_MM = 2.5
-E_SCALE = 0.8  # panel e: 15-unit text is 6.5 pt at full size, 5.2 pt at 80%
-E_LETTER_UNITS = 18.5  # its panel letter, 8 pt at full size
 
 
 def size_pt(svg: str) -> tuple[float, float]:
@@ -71,19 +65,6 @@ def nest(svg: str, x: float, y: float, w: float, h: float, prefix: str) -> str:
     )
 
 
-def panel_e() -> str:
-    svg = (F1 / "SuppFig-same-class-illustrator.svg").read_text(encoding="utf-8")
-    letter = re.compile(
-        r'(<text x="4" y="30" [^>]*?)font-size="18\.5"([^>]*font-weight="700"[^>]*>)k(</text>)'
-    )
-    if len(letter.findall(svg)) != 1:
-        raise SystemExit("STOP: panel e's letter was not found exactly once")
-    # the letter stays 8 pt after the panel is placed at E_SCALE
-    svg = letter.sub(rf'\1font-size="{E_LETTER_UNITS / E_SCALE:.3f}"\2e\3', svg)
-    print("panel e: 'H/P' replaced", svg.count("H/P"), "times")
-    return svg.replace("H/P", "HP")
-
-
 def inkscape(svg: Path, out: Path, *options: str) -> None:
     env = dict(os.environ, SOURCE_DATE_EPOCH="0")
     subprocess.run(
@@ -102,25 +83,26 @@ def shrink(png: Path) -> None:
 
 
 def supp_fig_1() -> None:
-    top = (FIG / "suppfig1_abc.svg").read_text(encoding="utf-8")
-    d = (FIG / "suppfig1_hp_residues_half.svg").read_text(encoding="utf-8")
-    e = panel_e()
+    top, b, e = (
+        (FIG / f"suppfig1_{name}.svg").read_text(encoding="utf-8")
+        for name in ("acd", "hp_residues_half", "evalue_full_width")
+    )
     w_top, h_top = size_pt(top)
-    w_d, h_d = size_pt(d)
-    w_e, h_e = (v * E_SCALE for v in size_pt(e))
-    for name, w in [("a-c", w_top), ("d", 2 * w_d)]:
+    w_b, h_b = size_pt(b)
+    w_e, h_e = size_pt(e)
+    for name, w in [("a, c, d", w_top), ("b", 2 * w_b), ("e", w_e)]:
         if abs(w - PAGE_W) > 0.01:
             raise SystemExit(
                 f"STOP: panel {name} is {w:.2f} pt wide, the page is {PAGE_W} pt"
             )
-    y2 = h_top + ROW_GAP_MM * PT
-    x_e = PAGE_W / 2 + (PAGE_W / 2 - w_e) / 2  # centred in the right half
+    y_b = h_top + ROW_GAP_MM * PT
+    y_e = y_b + h_b + ROW_GAP_MM * PT
     parts = [
-        nest(top, 0, 0, w_top, h_top, "abc_"),
-        nest(d, 0, y2, w_d, h_d, "d_"),
-        nest(e, x_e, y2, w_e, h_e, "e_"),
+        nest(top, 0, 0, w_top, h_top, "acd_"),
+        nest(b, 0, y_b, w_b, h_b, "b_"),
+        nest(e, 0, y_e, w_e, h_e, "e_"),
     ]
-    write_page(parts, y2 + max(h_d, h_e), F1 / "SuppFig1.svg")
+    write_page(parts, y_e + h_e, F1 / "SuppFig1.svg")
 
 
 def write_page(parts: list[str], height: float, out: Path) -> None:
@@ -164,19 +146,12 @@ def by_identity_svg() -> str:
 
 def supp_fig_2() -> None:
     ab = by_identity_svg()
-    c = (FIG / "suppfig2_evalue_full_width.svg").read_text(encoding="utf-8")
     w_ab, h_ab = size_pt(ab)
-    w_c, h_c = size_pt(c)
-    if w_ab > PAGE_W or abs(w_c - PAGE_W) > 0.01:
+    if w_ab > PAGE_W:
         raise SystemExit(
-            f"STOP: panels are {w_ab:.2f} and {w_c:.2f} pt wide, the page is {PAGE_W} pt"
+            f"STOP: panels are {w_ab:.2f} pt wide, the page is {PAGE_W} pt"
         )
-    y2 = h_ab + 2 * ROW_GAP_MM * PT
-    parts = [
-        nest(ab, 0, 0, w_ab, h_ab, "ab_"),
-        nest(c, 0, y2, w_c, h_c, "c_"),
-    ]
-    write_page(parts, y2 + h_c, F1 / "SuppFig2.svg")
+    write_page([nest(ab, 0, 0, w_ab, h_ab, "ab_")], h_ab, F1 / "SuppFig2.svg")
 
 
 if __name__ == "__main__":

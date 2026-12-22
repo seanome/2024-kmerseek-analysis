@@ -114,7 +114,7 @@ KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 # Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, above a second row of
 # panels. Panel a is coloured by class share (share_colours.py), and panel c has human,
 # Swiss-Prot and UniRef50 (draw_databases), with the number of k-mer sizes beside it. "s" is the same-class share expected
-# by chance, which only this layout has. The letters printed are a, b, c ("letter").
+# by chance, which only this layout has. The letters printed are a, c, d ("letter").
 LAYOUTS = {
     "abcde": {
         # top: 7 mm more than TOP_MM, for the UniRef50 entry added to b's key
@@ -125,12 +125,12 @@ LAYOUTS = {
     },
     "asc": {
         "w": 7.2 * 25.4,
-        "cols": {"a": (27.0, 67.0), "s": (99.0, 25.0), "c": (130.0, 44.3)},
-        "letter": {"s": "b"},
-        "row": 5.2, "gap": 2.6, "top": 24.6, "bar": 2.6,
-        "key_x": {"a": 27.0, "s": 99.0, "c": 130.0},
+        "cols": {"a": (27.0, 65.4), "s": (95.7, 25.0), "c": (125.4, 48.9)},
+        "letter": {"s": "c", "c": "d"},
+        "row": 5.0, "gap": 2.6, "top": 18.4, "bar": 2.6,
+        "key_x": {"a": 27.0, "s": 95.7, "c": 125.4},
         "key_top": {"a": 6.8, "s": 4.6, "c": 4.6}, "a_title": 1.2,
-        "k_lim": (1, 37), "wrap": {"a": 99, "s": 30, "c": 60},
+        "k_lim": (1, 37), "wrap": {"a": 99, "s": 29, "c": 80},
     },
 }  # fmt: skip
 CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
@@ -302,7 +302,7 @@ def draw(
     BAR_MM, KEY_X_MM, KEY_TOP_MM, A_TITLE_MM = (
         lay[k] for k in ("bar", "key_x", "key_top", "a_title")
     )  # noqa: N806
-    sf1 = panels == "asc"  # panels a-c of the new Supplementary Fig. 1
+    sf1 = panels == "asc"  # panels a, c and d of the new Supplementary Fig. 1
     colours = None
     if sf1:
         colours = ShareColours([float(q) for r in t["class_shares"] for q in r.split()])
@@ -678,15 +678,15 @@ def draw(
             ("databases", ""),
             (
                 {"marker": "o", "ms": 2.8, "mfc": "white", "mec": KEY_GREY, "mew": 0.6},
-                "first <k>-mer size with a nullomer, a possible <k>-mer that never appears",
+                "first <k>-mer size with 1+ nullomers",
             ),
             (
                 {"marker": "o", "ms": 2.8, "color": KEY_GREY},
-                "first <k>-mer size where under half of the possible <k>-mers appear",
+                "first <k>-mer size with < 50% observed <k>-mers of theoretical limit",
             ),
             (
                 {"color": BAND, "lw": 5, "solid_capstyle": "butt"},
-                "<k>-mer sizes to test: human open to UniRef50 filled",
+                "<k>-mer sizes to test",
             ),
         ]
         del keys["a"]
@@ -1075,7 +1075,7 @@ if __name__ == "__main__":
         # Panels a-c of the new Supplementary Fig. 1, from the saved table: nothing is
         # recomputed and the table is not rewritten.
         saved = order_rows(pl.read_csv(REPO / "tables/suppfig1_24_values.csv"))
-        draw(saved, {}, "pfam", FIG / "suppfig1_abc", panels="asc")
+        draw(saved, {}, "pfam", FIG / "suppfig1_acd", panels="asc")
     else:
         t, meta = updated_table()
         draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets")

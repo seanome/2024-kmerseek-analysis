@@ -41,7 +41,7 @@ LEGEND_Y, GROUP_Y, RES_Y, FIRST_ROW_Y, ROW = 5.0, 12.0, 15.6, 19.2, 3.1
 
 
 # Panel d of the new Supplementary Fig. 1 (2026-12-22): the same grid in half a 7.2 inch page.
-HALF = {"STEM": REPO / "figures/suppfig1_hp_residues_half", "W": 7.2 * 25.4 / 2, "LETTER": "d",
+HALF = {"STEM": REPO / "figures/suppfig1_hp_residues_half", "W": 7.2 * 25.4 / 2, "LETTER": "b",
         "NAME_RIGHT": 29.5, "X0": 31.0, "PITCH": 2.4, "SQ": 2.1}  # fmt: skip
 
 

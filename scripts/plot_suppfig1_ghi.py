@@ -450,7 +450,7 @@ def main() -> None:
 
 
 def draw_evalue_only() -> None:
-    """Panel c of Supplementary Fig. 2 (2026-12-22): the E-value panel alone, across
+    """Panel e of Supplementary Fig. 1 (2026-12-22): the E-value panel alone, across
     a 7.2 inch page. Title, key and note on the left; the plot to their right."""
     calib, _ = read_calibration()
     highest = {name: max(v["median_R"] for v in calib[key]) for key, name, *_ in SCORES}
@@ -467,7 +467,7 @@ def draw_evalue_only() -> None:
     def text_mm(x, y, s, **kw):
         fig.text(x / w_mm, 1 - y / h_mm, s, va="top", **kw)
 
-    text_mm(1.0, 0.8, "c", fontsize=8, fontweight="bold")
+    text_mm(1.0, 0.8, "e", fontsize=8, fontweight="bold")
     if over:  # a line reaches 1: keep the old title
         print("title kept, a plotted value is 1.0 or above:", over)
         text_mm(6, 1.1, old_title, fontsize=7)
@@ -524,14 +524,14 @@ def draw_evalue_only() -> None:
     ax.set_ylabel("Observed / expected")
     ax.set_ylim(0, 1.15)
     s1.assert_no_text_collisions(fig)
-    s1.save(fig, REPO / "figures/suppfig2_evalue_full_width")
+    s1.save(fig, REPO / "figures/suppfig1_evalue_full_width")
     print(
-        f"wrote figures/suppfig2_evalue_full_width.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm)"
+        f"wrote figures/suppfig1_evalue_full_width.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm)"
     )
 
 
 if __name__ == "__main__":
-    if "--sf2" in sys.argv:
+    if "--sf1" in sys.argv:
         draw_evalue_only()
     else:
         main()
