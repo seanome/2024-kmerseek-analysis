@@ -3,7 +3,7 @@
 
 Layout, both 7.2 inches wide (2026-12-22):
 
-    Fig. 1, row 1   a classes   b same class by chance   c k-mers in three databases, k*
+    Fig. 1, row 1   a classes   b same class by chance   c k-mers in three databases, sizes to test
             row 2   d the eight HP alphabets residue by residue | e same class against identity
     Fig. 2          a pairs per bin, above b gain over the 20 amino acids, on one sequence
                     identity axis

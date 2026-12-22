@@ -113,7 +113,7 @@ KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 # Two layouts. "abcde" is the five-column table as it was. "asc" is the top row of the new
 # Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, above a second row of
 # panels. Panel a is coloured by class share (share_colours.py), and panel c has human,
-# Swiss-Prot and UniRef50 (draw_databases), with k* beside it. "s" is the same-class share expected
+# Swiss-Prot and UniRef50 (draw_databases), with the number of k-mer sizes beside it. "s" is the same-class share expected
 # by chance, which only this layout has. The letters printed are a, b, c ("letter").
 LAYOUTS = {
     "abcde": {
@@ -127,14 +127,16 @@ LAYOUTS = {
         "w": 7.2 * 25.4,
         "cols": {"a": (27.0, 67.0), "s": (99.0, 25.0), "c": (130.0, 44.3)},
         "letter": {"s": "b"},
-        "row": 5.2, "gap": 2.6, "top": 25.2, "bar": 2.6,
+        "row": 5.2, "gap": 2.6, "top": 24.6, "bar": 2.6,
         "key_x": {"a": 27.0, "s": 99.0, "c": 130.0},
         "key_top": {"a": 6.8, "s": 4.6, "c": 4.6}, "a_title": 1.2,
         "k_lim": (1, 37), "wrap": {"a": 99, "s": 30, "c": 60},
     },
 }  # fmt: skip
 CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
-KSTAR_COL_MM = 7.7  # asc: the k* column, this far right of the k-mer size axis
+N_SIZES_COL_MM = (
+    7.7  # asc: the number of k-mer sizes to test, this far right of the k-mer size axis
+)
 
 
 def check(ok: bool, msg: str) -> None:
@@ -519,12 +521,12 @@ def draw(
                 mew=0.3,
                 zorder=4,
             )
-    if sf1:  # k*, right of the k-mer size axis
-        for y, k in zip(ys, t["kstar"]):
+    if sf1:  # how many k-mer sizes to test, right of the axis
+        for y, name in zip(ys, names):
             ax_c.text(
-                1 + KSTAR_COL_MM / COLS["c"][1],
+                1 + N_SIZES_COL_MM / COLS["c"][1],
                 y,
-                str(k),
+                str(test[name]["n_ksizes"]),
                 transform=ax_c.get_yaxis_transform(),
                 ha="right",
                 va="center",
@@ -684,9 +686,8 @@ def draw(
             ),
             (
                 {"color": BAND, "lw": 5, "solid_capstyle": "butt"},
-                "<k>-mer sizes to test: human open circle to UniRef50 filled circle",
+                "<k>-mer sizes to test: human open to UniRef50 filled",
             ),
-            (None, kstar_text.replace("k*", "<k>*")),
         ]
         del keys["a"]
         colours.draw_key(fig, KEY_X_MM["a"], KEY_TOP_MM["a"], W_MM, h_mm)
@@ -766,12 +767,12 @@ def draw(
         )
     text_mm(
         (
-            COLS["c"][0] + COLS["c"][1] + KSTAR_COL_MM
+            COLS["c"][0] + COLS["c"][1] + N_SIZES_COL_MM
             if sf1
             else COLS["e"][0] - KSTAR_X_MM
         ),
         head_bottom,
-        f"{K}*" if sf1 else "k*",
+        "number\nto test" if sf1 else "k*",
         ha="right",
         va="bottom",
         fontsize=6,
