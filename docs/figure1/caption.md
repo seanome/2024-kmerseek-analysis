@@ -20,6 +20,8 @@ where $p_i$ denotes the frequency of letter $i$ after alphabet reduction. The un
 
 Square brackets mark provisional manuscript text. The current artwork uses the following descriptions for the unfinished panels.
 
+**a**, The legend describes panel a as drawn in [Figure1a-v15.svg](Figure1a-v15.svg). The full v14 figure still shows the older panel a, with a yellow seed and no arrowheads.
+
 **b**, The human column uses published frequencies from Košmrlj et al. (2008), Table S1. Blank columns indicate pending UniRef and BFD calculations.
 
 **d**, Observed counts divided by nominal expectations (dashed line at 1). Left, median across 22 Kmerseek v0.5.0 SCOPe40 search settings with both score types available. At each cutoff E, different-fold hits with a finite score ≤ E were divided by 5,713 × E separately for each statistic. The two statistics can score different subsets of hits within a setting. Different folds serve as a proxy for unrelated pairs. Right, in a separate v0.6 exact-search experiment, 25 BCL-2 test proteins were queried against 500 dipeptide-shuffled decoys. Excluding each query’s own 20 shuffles leaves a nominal expectation of 25 × (480/500) × 10 = 240 pairs per alphabet at E ≤ 10. Dark grey bars show raw run counts and white bars show step-adjusted run counts, relative to 240 under region-length-scaled composition. The experiments use different controls and do not measure a version effect.
