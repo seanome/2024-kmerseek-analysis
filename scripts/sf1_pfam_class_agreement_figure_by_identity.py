@@ -104,6 +104,8 @@ COLOUR = {
 }
 HP, OTHERS = GROUPS["2–3 letters"], GROUPS["4–18 letters"]
 TD = "hp_thomas_dill2"
+FIG1_HP = "hp_lehninger2"  # the HP alphabet of Figure 1, in its pink (hpc in docs/figure1/figure.py)
+FIG1_PINK = "#CC79A7"
 WITH_INTERVAL = ["protein20", "hp_thomas_dill2", "cys2"]
 
 
@@ -290,6 +292,7 @@ def check_values(kappa: pl.DataFrame, chance: pl.DataFrame) -> None:
 
 STYLES = {
     TD: dict(color=COLOUR["2–3 letters"], lw=1.5, marker="o", ms=3),
+    FIG1_HP: dict(color=FIG1_PINK, lw=1.5, marker="o", ms=3),
     "cys2": dict(color=COLOUR["control"], lw=1.0, ls="--", marker="s", ms=3, mfc="white", mew=0.7),
     "protein20": dict(color=COLOUR["20 letters"], lw=1.5, marker="o", ms=3),
 }  # fmt: skip
@@ -311,7 +314,7 @@ def draw(
     pf.use_style()
     mpl.rcParams.update({"font.size": 6, "axes.labelsize": 6.5, "xtick.labelsize": 6,
                          "ytick.labelsize": 6, "legend.fontsize": 6})  # fmt: skip
-    fig = plt.figure(figsize=(7.09, 5.7), layout="constrained")
+    fig = plt.figure(figsize=(7.09, 5.8), layout="constrained")
     # a, b and c are stacked on one identity axis; its numbers and title are under c.
     grid = fig.add_gridspec(3, 2, width_ratios=[62, 38], height_ratios=[45, 13, 42])
     a = fig.add_subplot(grid[0, 0])
@@ -365,7 +368,8 @@ def draw(
     for name, (x, y) in points.items():
         open_square = dict(marker="s", mfc="white", mew=0.7) if name == "cys2" else {}
         d.plot(x, y, **{"marker": "o", "ms": 4, "mew": 0, "ls": "",
-                        "color": COLOUR[GROUP_OF[name]], "zorder": 4 if name == "protein20" else 3} | open_square)  # fmt: skip
+                        "color": FIG1_PINK if name == FIG1_HP else COLOUR[GROUP_OF[name]],
+                        "zorder": 4 if name in ("protein20", FIG1_HP) else 3} | open_square)  # fmt: skip
     for name, (offset, ha) in D_LABELS.items():
         ink = COLOUR[GROUP_OF[name]]
         d.annotate(name, xy=points[name], xytext=offset, textcoords="offset points",
@@ -383,10 +387,11 @@ def draw(
     d.set_title(TITLE_D, loc="left")
 
     # ---- legend and panel letters
-    entries = [  # filled column by column: rows read 1 2 3, then 4 5 6
+    entries = [  # filled column by column: 3, 2 and 2 entries
         (Line2D([], [], **STYLES["protein20"]), "20 amino acids (protein20)"),
         (Line2D([], [], color=grey, lw=0.6), "14 other reduced alphabets (4–18 letters)"),
         (Line2D([], [], **STYLES[TD]), texts["legend"]),
+        (Line2D([], [], **STYLES[FIG1_HP]), "HP alphabet of Fig. 1, hp_lehninger2 (no interval drawn)"),
         (Line2D([], [], **STYLES["cys2"]), "control: cysteine vs rest (cys2)"),
         (Patch(color=COLOUR["2–3 letters"], alpha=0.25, lw=0), "range of the 8 HP alphabets (2–3 letters)"),
         ((Line2D([], []),), "error bar: 95% interval from resampling pairs"),
