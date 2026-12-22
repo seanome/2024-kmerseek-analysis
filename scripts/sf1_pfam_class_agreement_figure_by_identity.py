@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Class agreement against sequence identity in one figure, in place of 11 small plots.
 
-a: mean Cohen's kappa in ten bins of sequence identity.
-b: number of pairs in each bin.
-c: each alphabet's mean kappa minus that of the 20 amino acids, in the same bins.
-d: mean kappa against the class agreement expected by chance, pairs at >20-30% identity.
+a: number of pairs in each of ten bins of sequence identity.
+b: each alphabet's mean Cohen's kappa minus that of the 20 amino acids, in the same bins.
+
+Mean kappa itself is not drawn (it showed the same thing as b) but is saved in _kappa.csv.
 
 Replaces the layout of draw_by_identity in sf1_pfam_class_agreement_figure.py, which stays
 as it is. Pairs are Pfam-A 38.2 seed-alignment pairs with at least 50 aligned positions.
@@ -16,8 +16,8 @@ Input: the per-pair table, one row per pair and alphabet, from
         --out /Users/olga/data/pfam/sf1_pfam_pair_class_agreement.parquet
 
 The script stops before drawing if the counts, kappa or chance values are not the expected
-ones, or if chance agreement changes with identity by more than 3 percentage points. Two
-titles and one legend entry are chosen by rules on the numbers (choose_texts).
+ones, or if chance agreement changes with identity by more than 3 percentage points. One
+title and one legend entry are chosen by rules on the numbers (choose_texts).
 
 kappa is averaged over the pairs where it is defined (chance below 100%), the rule of
 sf1_pfam_class_agreement.py. Only cys2 has pairs where it is not. Chance agreement is
@@ -26,8 +26,8 @@ averaged over every pair, those included.
     python scripts/sf1_pfam_class_agreement_figure_by_identity.py [--per-pair FILE]
 
 Writes figures/suppfig1_24_alphabets_f_by_identity.{pdf,png} and the numbers drawn:
-_kappa.csv (a, b), _gap.csv (c), _scatter.csv (d). It also writes _chance.csv, which this
-figure does not draw: Supplementary Fig. 1 b (plot_suppfig1_24.py --sf1) reads it.
+_kappa.csv (a, and the kappa behind b) and _gap.csv (b). It also writes _chance.csv, which
+this figure does not draw: Supplementary Fig. 1 b (plot_suppfig1_24.py --sf1) reads it.
 """
 
 from __future__ import annotations
@@ -57,11 +57,10 @@ PER_PAIR = Path("/Users/olga/data/pfam/sf1_pfam_pair_class_agreement.parquet")
 STEM = REPO / "figures/suppfig1_24_alphabets_f_by_identity"
 
 # Text on the figure. Where there are two versions, choose_texts() picks one by the numbers.
-TITLE_A = "HP alphabets agree beyond chance\nmore than the 20 amino acids"
-TITLE_A_ELSE = "Class agreement beyond chance,\nby identity"
-TITLE_C = "The gain holds to 50% identity,\nthen closes"
-TITLE_C_ELSE = "Gain over the 20 amino acids"
-TITLE_D = "Chance agreement and κ\nat >20–30% identity"
+TITLE_GAIN = (
+    "HP alphabets' gain over the 20 amino acids holds to 50% identity, then closes"
+)
+TITLE_GAIN_ELSE = "Gain over the 20 amino acids"
 LEGEND_HP_LINE = "hp_thomas_dill2, highest of the 8 HP"
 LEGEND_HP_LINE_ELSE = "HP alphabet hp_thomas_dill2"
 
@@ -79,7 +78,6 @@ LARGE_BINS = BINS[1:8]  # at least 1,000 pairs each
 MAX_RANGE = 3.0  # percentage points
 
 MIDPOINTS = [5 + 10 * i for i in range(10)]
-D_BIN = 2  # panel d: the >20-30% bin
 N_BOOT = 1000
 
 GROUPS = {
@@ -190,23 +188,6 @@ def kappa_and_gap(t: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     )
 
 
-def scatter_table(t: pl.DataFrame) -> pl.DataFrame:
-    """Panel d: per alphabet, over the pairs of the >20-30% bin only."""
-    order = pl.DataFrame(
-        {"alphabet": ALPHABETS, "group": [GROUP_OF[a] for a in ALPHABETS]}
-    )
-    values = (
-        t.filter(pl.col("bin") == D_BIN)
-        .group_by("alphabet")
-        .agg(
-            pl.col("kappa").count().alias("n_pairs_with_defined_kappa"),
-            pl.col("chance").mean().alias("mean_chance_percent"),
-            pl.col("kappa").mean().alias("mean_kappa"),
-        )
-    )
-    return order.join(values, on="alphabet", how="left", maintain_order="left")
-
-
 def by_alphabet(table: pl.DataFrame, column: str) -> dict[str, np.ndarray]:
     return {
         a: table.filter(pl.col("alphabet") == a)[column].to_numpy() for a in ALPHABETS
@@ -214,21 +195,16 @@ def by_alphabet(table: pl.DataFrame, column: str) -> dict[str, np.ndarray]:
 
 
 def choose_texts(kappa: pl.DataFrame, gap: pl.DataFrame) -> dict:
-    """The titles, legend entry and panel a labels that the numbers decide."""
+    """The title, legend entry and grey-line labels that the numbers decide."""
     k, g = by_alphabet(kappa, "mean_kappa"), by_alphabet(gap, "gap")[TD]
     hp = np.array([k[a] for a in HP])
     low, high = hp.min(axis=0), hp.max(axis=0)
     check([] if (g > 0).all() else [str(g)], "the hp_thomas_dill2 gap is not above 0")
 
-    margin = low - k["protein20"]
-    title_a = TITLE_A if (margin >= 0.01).all() else TITLE_A_ELSE
-    print("band low minus protein20:", margin.round(4), "->", repr(title_a))
-    print("  bins below 0.01:", [b for b, m in zip(BINS, margin) if m < 0.01])
-
     spread = g[:5].max() - g[:5].min()
-    title_c = TITLE_C if spread <= 0.05 and g[-1] < 0.05 else TITLE_C_ELSE
+    title_gain = TITLE_GAIN if spread <= 0.05 and g[-1] < 0.05 else TITLE_GAIN_ELSE
     print("hp_thomas_dill2 gaps:", g.round(4))
-    print(f"  spread of the first 5: {spread:.4f}; last: {g[-1]:.4f} -> {title_c!r}")
+    print(f"  spread of the first 5: {spread:.4f}; last: {g[-1]:.4f} -> {title_gain!r}")
 
     n_top = int((k[TD] == high).sum())
     legend = LEGEND_HP_LINE if n_top == 10 else LEGEND_HP_LINE_ELSE
@@ -242,7 +218,7 @@ def choose_texts(kappa: pl.DataFrame, gap: pl.DataFrame) -> dict:
         [f"{a}: {n}" for a, n in reach.items()] if len(labelled) > 2 else [],
         "3 or more of the 14 others reach the HP band",
     )
-    return dict(title_a=title_a, title_c=title_c, legend=legend, labelled=labelled)
+    return dict(title_gain=title_gain, legend=legend, labelled=labelled)
 
 
 def chance_tables(t: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -294,107 +270,64 @@ STYLES = {
     TD: dict(color=COLOUR["2–3 letters"], lw=1.5, marker="o", ms=3),
     FIG1_HP: dict(color=FIG1_PINK, lw=1.5, marker="o", ms=3),
     "cys2": dict(color=COLOUR["control"], lw=1.0, ls="--", marker="s", ms=3, mfc="white", mew=0.7),
-    "protein20": dict(color=COLOUR["20 letters"], lw=1.5, marker="o", ms=3),
+    "protein20": dict(color=COLOUR["20 letters"], lw=1.5),
 }  # fmt: skip
 CAPS = dict(capsize=2, elinewidth=0.7, capthick=0.7)
-# Panel d labels: offset from the point (pt), horizontal alignment.
-D_LABELS = {
-    "protein20": ((1, -18), "left"),
-    "dayhoff6": ((-6, 19), "center"),
-    "gbmr7": ((3, -17), "left"),
-    "gbmr4": ((-10, 10), "right"),
-    TD: ((0, 14), "center"),
-    "cys2": ((-5, 13), "right"),
-}
 
 
-def draw(
-    kappa: pl.DataFrame, gap: pl.DataFrame, scatter: pl.DataFrame, texts: dict
-) -> plt.Figure:
+def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
     pf.use_style()
     mpl.rcParams.update({"font.size": 6, "axes.labelsize": 6.5, "xtick.labelsize": 6,
                          "ytick.labelsize": 6, "legend.fontsize": 6})  # fmt: skip
-    fig = plt.figure(figsize=(7.09, 5.8), layout="constrained")
-    # a, b and c are stacked on one identity axis; its numbers and title are under c.
-    grid = fig.add_gridspec(3, 2, width_ratios=[62, 38], height_ratios=[45, 13, 42])
-    a = fig.add_subplot(grid[0, 0])
-    b = fig.add_subplot(grid[1, 0], sharex=a)
-    c = fig.add_subplot(grid[2, 0], sharex=a)
-    d = fig.add_subplot(grid[:, 1])
-    draw_lines(a, kappa, "mean_kappa")
-    draw_lines(c, gap, "gap")
+    fig = plt.figure(figsize=(7.09, 3.9), layout="constrained")
+    # a and b are stacked on one identity axis; its numbers and title are under b.
+    grid = fig.add_gridspec(2, 1, height_ratios=[22, 78])
+    a = fig.add_subplot(grid[0])
+    b = fig.add_subplot(grid[1], sharex=a)
 
-    # ---- a: kappa against identity
-    a.set_ylim(0, 1)
-    a.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0", "0.25", "0.5", "0.75", "1"])
-    a.set_ylabel("Class agreement beyond chance\n(mean Cohen's κ)")
-    a.set_title(texts["title_a"], loc="left")
-    grey = COLOUR["4–18 letters"]
-    for name, y_text in zip(texts["labelled"], (0.10, 0.04)):
-        at = (MIDPOINTS[D_BIN], by_alphabet(kappa, "mean_kappa")[name][D_BIN])
-        a.plot(*at, "o", ms=3, color=grey, zorder=6)
-        a.annotate(name, xy=at, xytext=(40, y_text), ha="left", va="center", color=grey,
-                   arrowprops=dict(arrowstyle="-", color=grey, lw=0.5))  # fmt: skip
-
-    # ---- b: pairs per bin
+    # ---- a: pairs per bin
     n = by_alphabet(kappa, "n_pairs")["protein20"]
-    b.bar(MIDPOINTS, n, width=9, facecolor="white", edgecolor="black", lw=0.6)
-    b.set_yscale("log")
-    b.set_ylim(100, 100_000)
-    b.set_yticks([100, 1000, 10_000, 100_000], ["100", "1,000", "10,000", "100,000"])
-    b.yaxis.set_minor_locator(mpl.ticker.NullLocator())
-    b.set_ylabel("Pairs (n)")
+    a.bar(MIDPOINTS, n, width=9, facecolor="white", edgecolor="black", lw=0.6)
+    a.set_yscale("log")
+    a.set_ylim(100, 100_000)
+    a.set_yticks([100, 1000, 10_000, 100_000], ["100", "1,000", "10,000", "100,000"])
+    a.yaxis.set_minor_locator(mpl.ticker.NullLocator())
+    a.set_ylabel("Pairs (n)")
+    a.tick_params(axis="x", labelbottom=False)
     for x, v in zip(MIDPOINTS, n):
-        b.annotate(f"{v:,}", (x, v), xytext=(0, 1), textcoords="offset points",
+        a.annotate(f"{v:,}", (x, v), xytext=(0, 1), textcoords="offset points",
                    ha="center", va="bottom")  # fmt: skip
 
-    # ---- c: gain over the 20 amino acids
+    # ---- b: gain over the 20 amino acids
+    draw_gap(b, gap)
     values = gap.select(pl.concat_list("gap", "ci_low", "ci_high").explode())
     outside = values.filter((pl.col("gap") < -0.05) | (pl.col("gap") > 0.30))
-    check([str(outside)] if outside.height else [], "a gap is outside panel c's axis")
-    c.set_ylim(-0.05, 0.30)
-    c.set_yticks([0, 0.1, 0.2, 0.3], ["0", "0.1", "0.2", "0.3"])
-    c.set_ylabel("κ minus κ of the 20 amino acids")
-    c.set_title(texts["title_c"], loc="left")
-    c.set_xlim(0, 100)
-    c.set_xticks(range(0, 101, 20))
-    c.set_xlabel("Sequence identity (%), 10-point bins")
-    for ax in (a, b):
-        ax.tick_params(axis="x", labelbottom=False)
-
-    # ---- d: chance agreement against kappa
-    points = {r["alphabet"]: (r["mean_chance_percent"], r["mean_kappa"])
-              for r in scatter.iter_rows(named=True)}  # fmt: skip
-    for name, (x, y) in points.items():
-        open_square = dict(marker="s", mfc="white", mew=0.7) if name == "cys2" else {}
-        d.plot(x, y, **{"marker": "o", "ms": 4, "mew": 0, "ls": "",
-                        "color": FIG1_PINK if name == FIG1_HP else COLOUR[GROUP_OF[name]],
-                        "zorder": 4 if name in ("protein20", FIG1_HP) else 3} | open_square)  # fmt: skip
-    for name, (offset, ha) in D_LABELS.items():
-        ink = COLOUR[GROUP_OF[name]]
-        d.annotate(name, xy=points[name], xytext=offset, textcoords="offset points",
-                   ha=ha, color=ink, arrowprops=dict(arrowstyle="-", lw=0.5, color=ink))  # fmt: skip
-    hp = np.array([points[name] for name in HP])
-    d.annotate("8 HP alphabets", (hp[:, 0].mean(), hp[:, 1].min()), xytext=(0, -14),
-               textcoords="offset points", ha="center", va="top",
-               color=COLOUR["2–3 letters"])  # fmt: skip
-    d.set_xlim(0, 100)
-    d.set_xticks([0, 25, 50, 75, 100])
-    d.set_ylim(0, 0.6)
-    d.set_yticks([0, 0.2, 0.4, 0.6], ["0", "0.2", "0.4", "0.6"])
-    d.set_xlabel("Same class expected by chance (%)")
-    d.set_ylabel("Mean Cohen's κ at >20–30% identity")
-    d.set_title(TITLE_D, loc="left")
+    check([str(outside)] if outside.height else [], "a gap is outside panel b's axis")
+    b.set_ylim(-0.05, 0.30)
+    b.set_yticks([0, 0.1, 0.2, 0.3], ["0", "0.1", "0.2", "0.3"])
+    b.set_ylabel(
+        "Gain in class agreement beyond chance\n(mean Cohen's κ minus that of the 20 amino acids)"
+    )
+    b.set_title(texts["title_gain"], loc="left")
+    b.set_xlim(0, 100)
+    b.set_xticks(range(0, 101, 20))
+    b.set_xlabel("Sequence identity (%), 10-point bins")
+    grey = COLOUR["4–18 letters"]
+    for name, x_text in zip(texts["labelled"], (43, 57)):
+        at = (MIDPOINTS[3], by_alphabet(gap, "gap")[name][3])
+        b.plot(*at, "o", ms=3, color=grey, zorder=6)
+        b.annotate(name, xy=at, xytext=(x_text, 0.275), ha="left", va="center", color=grey,
+                   arrowprops=dict(arrowstyle="-", color=grey, lw=0.5))  # fmt: skip
 
     # ---- legend and panel letters
     entries = [  # filled column by column: 3, 2 and 2 entries
         (Line2D([], [], **STYLES["protein20"]), "20 amino acids (protein20)"),
         (Line2D([], [], color=grey, lw=0.6), "14 other reduced alphabets (4–18 letters)"),
         (Line2D([], [], **STYLES[TD]), texts["legend"]),
-        (Line2D([], [], **STYLES[FIG1_HP]), "HP alphabet of Fig. 1, hp_lehninger2 (no interval drawn)"),
+        (Line2D([], [], **STYLES[FIG1_HP]), "HP alphabet of Fig. 1, hp_lehninger2"),
         (Line2D([], [], **STYLES["cys2"]), "control: cysteine vs rest (cys2)"),
         (Patch(color=COLOUR["2–3 letters"], alpha=0.25, lw=0), "range of the 8 HP alphabets (2–3 letters)"),
-        ((Line2D([], []),), "error bar: 95% interval from resampling pairs"),
+        ((Line2D([], []),), "error bar: 95% interval, hp_thomas_dill2 only"),
     ]  # fmt: skip
     fig.legend(
         handles=[h for h, _ in entries],
@@ -406,7 +339,7 @@ def draw(
         handlelength=2.2,
         columnspacing=1.2,
     )
-    for ax, letter in zip((a, b, c, d), "abcd"):
+    for ax, letter in zip((a, b), "ab"):
         ax.annotate(letter, xy=(0, 1), xycoords="axes fraction", xytext=(-26, 4),
                     textcoords="offset points", va="bottom", fontweight="bold",
                     fontsize=8)  # fmt: skip
@@ -414,10 +347,10 @@ def draw(
     return fig
 
 
-def draw_lines(ax, table: pl.DataFrame, column: str) -> None:
-    """The marks panels a and c share, back to front. In c, protein20 is the line at 0 and
-    only hp_thomas_dill2 has error bars."""
-    v = by_alphabet(table, column)
+def draw_gap(ax, table: pl.DataFrame) -> None:
+    """The lines of panel b, back to front. protein20 is the line at 0; only
+    hp_thomas_dill2 has error bars."""
+    v = by_alphabet(table, "gap")
     lo, hi = by_alphabet(table, "ci_low"), by_alphabet(table, "ci_high")
     for name in OTHERS:
         ax.plot(MIDPOINTS, v[name], color=COLOUR["4–18 letters"], lw=0.6, zorder=1)
@@ -425,10 +358,8 @@ def draw_lines(ax, table: pl.DataFrame, column: str) -> None:
     ax.fill_between(MIDPOINTS, hp.min(axis=0), hp.max(axis=0), color=COLOUR["2–3 letters"],
                     alpha=0.25, lw=0, zorder=2)  # fmt: skip
     for z, (name, style) in enumerate(STYLES.items(), start=3):
-        if column == "gap" and name == "protein20":
-            style = {**style, "marker": ""}
         y, err = v[name], None
-        if not np.isnan(lo[name].astype(float)).any():
+        if name == TD:
             err = np.array([y - lo[name], hi[name] - y], dtype=float)
             check([] if (err >= 0).all() else [name], "an interval leaves out its mean")
         ax.errorbar(MIDPOINTS, y, yerr=err, zorder=z, **CAPS, **style)
@@ -451,7 +382,6 @@ def main() -> None:
     p.add_argument("--per-pair", type=Path, default=PER_PAIR)
     t = load(p.parse_args().per_pair)
     kappa, gap = kappa_and_gap(t)
-    scatter = scatter_table(t)
     wide, chance = chance_tables(t)
     check_values(kappa, chance)
     with pl.Config(tbl_rows=30, tbl_cols=20, tbl_width_chars=250, float_precision=2):
@@ -464,8 +394,8 @@ def main() -> None:
     )
     cys2 = kappa.filter(pl.col("alphabet") == "cys2")["n_pairs_with_defined_kappa"]
     print("cys2 pairs with a defined kappa, per bin:", cys2.to_list())
-    fig = draw(kappa, gap, scatter, choose_texts(kappa, gap))
-    tables = {"kappa": kappa, "gap": gap, "scatter": scatter, "chance": chance}
+    fig = draw(kappa, gap, choose_texts(kappa, gap))
+    tables = {"kappa": kappa, "gap": gap, "chance": chance}
     for name, table in tables.items():
         table.write_csv(f"{STEM}_{name}.csv")
     with mpl.rc_context({"savefig.bbox": "standard"}):  # the style's 'tight' would crop
