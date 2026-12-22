@@ -40,5 +40,5 @@ the same class.
 Pfam-A 38.2 seed alignments, more than 20% and at most 30% identity, n = 37,085 pairs
 (`pfam_n_pairs`). Each alphabet is compared at its own k*.
 The Wilson 95% interval treats each of the 37,085 pairs as an independent sample.
-Pairs from one Pfam family share sequences, so the interval is narrower than one that
-resamples whole families would be.
+Pairs from one Pfam family share sequences, so the interval is expected to be narrower
+than one that resamples whole families would be. No per-family interval was computed.
