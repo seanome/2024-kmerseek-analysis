@@ -145,6 +145,7 @@ def by_identity_svg() -> str:
     """Panels a-b of Fig. 2, drawn from the CSVs their script wrote (its own output is PDF
     and PNG only)."""
     import matplotlib as mpl
+    import plot_suppfig1_24 as s1
     import polars as pl
     import sf1_pfam_class_agreement_figure_by_identity as by_id
 
@@ -158,7 +159,7 @@ def by_identity_svg() -> str:
         {"savefig.bbox": "standard", "svg.fonttype": "none", "svg.hashsalt": "sf2"}
     ):
         fig.savefig(buffer, format="svg", metadata={"Date": None})
-    return buffer.getvalue()
+    return s1.join_letters(buffer.getvalue())
 
 
 def supp_fig_2() -> None:

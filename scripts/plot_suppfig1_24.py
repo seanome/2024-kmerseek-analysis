@@ -758,7 +758,8 @@ def draw_pairs_header(fig, text_mm, cols, w_mm, h_mm, n_pairs) -> None:
 def join_letters(svg: str) -> str:
     """Make labels with an italic k editable. Matplotlib writes such a label as one <tspan>
     per letter, grouped by font; this puts the letters in reading order and joins those of
-    one style, so the label is a single line of text in Illustrator."""
+    one style, so the label is a single line of text in Illustrator. Letters at another
+    height, such as subscripts, start a new run at their own position."""
 
     def one_label(m: re.Match) -> str:
         letters = re.findall(
@@ -770,13 +771,18 @@ def join_letters(svg: str) -> str:
         )
         letters.sort(key=lambda r: float(r[0]))
         runs = []
-        for _, _, style, char in letters:
-            if runs and runs[-1][0] == style:
+        height = letters[0][1]
+        for x, y, style, char in letters:
+            at = "" if y == height else f'x="{x}" y="{y}" '
+            if runs and not at and runs[-1][0] == style:
                 runs[-1][1] += char
             else:
-                runs.append([style, char])
+                runs.append([style, char, at])
+            height = y
         x, y = letters[0][:2]
-        spans = "".join(f'<tspan style="{st}">{text}</tspan>' for st, text in runs)
+        spans = "".join(
+            f'<tspan {at}style="{st}">{text}</tspan>' for st, text, at in runs
+        )
         return f'<text x="{x}" y="{y}" xml:space="preserve">{spans}</text>'
 
     return re.sub(
