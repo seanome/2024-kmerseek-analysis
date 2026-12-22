@@ -449,11 +449,11 @@ key(0, 118, teal, 'dayhoff6 (6 substitution groups)')
 key(276, 118, other, '14 other alphabets', False, w=1.6)
 r(0, 127, 28, 12, hpc_pale)
 t(36, 138, 'Range of HP and 7 other HP alphabets (2 keep C apart)', 15)
+t(0, 160, 'κ (Cohen’s kappa): 0 = agreement expected by chance, 1 = all in the same class.', 15, muted)
+t(0, 178, 'Δκ: an alphabet’s mean κ minus protein20’s in the same bin.', 15, muted)
 for k, (_, c) in enumerate(main):  # the same filled stars as in the plot, one per highlighted alphabet
-    star(6 + 13 * k, 153, c, 7)
-t(50, 158, 'CED-9 vs BCL2, Bcl-2 domain (99 positions): this pair’s own Δκ', 15)
-t(0, 180, 'κ (Cohen’s kappa): agreement in class beyond chance.', 15, muted)
-t(0, 198, 'Δκ: an alphabet’s mean κ minus protein20’s in the same bin.', 15, muted)
+    star(6 + 13 * k, 195, c, 7)
+t(50, 200, 'CED-9 vs BCL2, Bcl-2 domain (99 positions): this pair’s own Δκ', 15)
 # One κ and Δκ worked out under the plot (Olga, 2026-12-22), with a bracket on HP's point; the same bin as in
 # Supplementary Fig. S1k, whose bracket is the gap between observed and chance agreement.
 EXB = '(0.2, 0.3]'
@@ -464,7 +464,7 @@ assert abs(gap / (100 - 100 * chance) - kap) < 0.002, (gap, chance, kap)  # the 
 kap20 = float(val['protein20', EXB]['kappa'])
 EXAMPLE = [f'Bracket: HP at >20% to 30% identity. Observed {100 * obs:.1f}%, chance {100 * chance:.1f}%,',
            f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.2f}',
-           f'(mean κ over the {int(ex_v["n_pairs"]):,} pairs: {kap:.3f}). Δκ = {kap:.3f} − {kap20:.3f} = {kap - kap20:.2f}']
+           f'(mean κ over the {int(ex_v["n_pairs"]):,} pairs: {kap:.3f}). Δκ = {kap:.3f} − {kap20:.3f} (protein20) = {kap - kap20:.2f}']
 
 top, bot, btop, bbot = 218, 424, 446, 502
 X0, XS = 70, 4.6  # x of 0% identity, units per percentage point
@@ -515,7 +515,7 @@ t(X(pid) + 14, Yk(float(pair['hp_lehninger2']['kappa']) - float(pair['protein20'
 end()  # panel b
 end()  # translate
 KAPPA_END = len(s)
-KAPPA_H = bbot + 104  # height of the Δκ panel
+KAPPA_H = bbot + 106  # height of the Δκ panel
 AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
 
 # ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
@@ -541,7 +541,7 @@ lines_c = [('protein20', ink, 'protein20'), ('dayhoff6', teal, 'dayhoff6'), ('hp
 for k, (a_, c_, lab) in enumerate(lines_c):
     xx = [0, 160, 320][k]
     l(xx, 101, xx + 28, 101, c_, 2.4); t(xx + 36, 106, lab, 15)
-l(0, 130, 28, 130, muted, 1.6, '7 5'); t(36, 135, f'{target_c:.2f} bits: a 7-residue amino-acid k-mer', 15)
+l(0, 130, 28, 130, muted, 1.6, '7 5'); t(36, 135, f'{target_c:.2f} bits: a 7-letter protein20 word (k-mer)', 15)
 dot(14, 159, muted, 5); t(36, 164, 'First whole k that reaches it', 15)
 box(9, 183, 10, 10, 'white', hpc); t(36, 193, f'k = {ksize}, the k-mer length in panel a', 15)
 ctop, cbot, CX0, CXS, KMAX, BMAX = 244, 560, 70, 15, 32, 40
