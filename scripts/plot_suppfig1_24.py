@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np
 import polars as pl
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.patches import Rectangle
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "notebooks"))
@@ -82,10 +82,22 @@ COUNT_X_MM = 8.0  # the "k to test" column, this far right of panel c
 KSTAR_X_MM = 1.2  # the k* column, this far left of panel e
 ROW_MM = 4.6
 GROUP_GAP_MM = 4.2
-TOP_MM = 33.5  # legend and column headers
+TOP_MM = 33.5  # panel titles and keys
 BOTTOM_MM = 9.0  # x axes
 BAR_MM = 3.0
 HUMAN_DY_MM = 1.2
+KEY_X_MM = {
+    "a": 27.0,
+    "b": 82.0,
+    "c": 108.0,
+    "d": 147.0,
+    "e": 163.6,
+}  # left edge of each key
+KEY_LINE_MM = 2.12  # 5.5 pt text
+KEY_GAP_MM = 0.45
+# a's key is short, so its title and key sit low, next to the bars they explain.
+A_TITLE_MM = 21.0
+KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 
 
 def check(ok: bool, msg: str) -> None:
@@ -377,134 +389,135 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     # Column headers, panel letters.
     n_pairs = t[f"{ds}_n_pairs"][0]
     n_cys2 = t.filter(pl.col("alphabet") == "cys2")["pfam_n_kappa"][0]
-    src = (
-        "Pfam-A 38.2 seed alignments"
-        if ds == "pfam"
-        else "SCOPe 2.08 40%, same superfamily"
-    )
-    headers = {
+    # Each panel's title and key sit above that panel only (Olga, 2026-12-22): the
+    # title, then the key, so no mark is explained in another panel.
+    titles = {
         "a": "Classes; width = share of\nSwiss-Prot 2026_03 residues",
         "b": "Chance-match\nbits per letter",
         "c": "Possible k-mers that\nappear in each database",
         "d": "Class agreement\nabove chance",
         "e": "Pairs with a\nrun ≥ k*",
     }
-    y_head = (BOTTOM_MM + block_mm + 1.2) / h_mm
-    y_letter = (BOTTOM_MM + block_mm + 6.6) / h_mm
-    for k in axes:
-        x0 = COLS[k][0]
-        fig.text(
-            x0 / W_MM,
-            y_head,
-            headers[k],
-            ha="left",
-            va="bottom",
-            fontsize=6,
-            linespacing=1.1,
+    dot = {"marker": "o", "ms": 2.6, "color": PURPLE}
+    interval = {"color": PURPLE, "lw": 0.8}
+    keys = {  # panel: (mark or None, text), in reading order
+        "a": [
+            (
+                "blues",
+                "one box = one class of residues;\nthe two blues only separate neighbours",
+            )
+        ],
+        "b": [
+            (dot, "in Swiss-Prot"),
+            (
+                {"marker": "D", "ms": 3.2, "mfc": PURPLE, "mec": "white", "mew": 0.3},
+                "in human, below\nits row (— is\nunavailable)",
+            ),
+            (
+                {"marker": "o", "ms": 4, "mfc": "white", "mec": REF_GREY, "mew": 0.8},
+                "log2(n letters):\nall letters\nequally common",
+            ),
+            ({"color": JOIN, "lw": 1.0}, "joins the values\nof one alphabet"),
+        ],
+        "c": [
+            *[({"color": c, "lw": 1.2}, label) for _, label, c in DATABASES],
+            (
+                {"marker": "o", "ms": 3, "mfc": "white", "mec": "black", "mew": 0.6},
+                "first k with a nullomer, a\npossible k-mer that never\nappears",
+            ),
+            (
+                {"marker": "o", "ms": 3, "color": "black"},
+                "first k where under half of\nthe possible k-mers appear",
+            ),
+            (
+                None,
+                "k to test: first k with a nullomer\nin human (not drawn), to the\nUniRef50 filled circle",
+            ),
+        ],
+        "d": [
+            (dot, "mean over\npairs"),
+            (interval, "95% interval,\nbootstrap"),
+            (None, f"cys2: κ from\n{n_cys2:,} pairs"),
+        ],
+        "e": [
+            (dot, "share of pairs"),
+            (interval, "95% interval,\nWilson"),
+            (None, "run: same class in a\nrow, with no gap"),
+            (None, "k*: expect one chance\nmatch in Swiss-Prot"),
+        ],
+    }
+    check(ds == "pfam", "the data line names Pfam")
+
+    def text_mm(x, y, text, **kw):  # y from the top of the page
+        kw = {"ha": "left", "va": "top", "linespacing": 1.05, **kw}
+        return fig.text(x / W_MM, 1 - y / h_mm, text, **kw)
+
+    head_bottom = TOP_MM - 1.2  # one line of column heads ends here
+    for k, (x0, _) in COLS.items():
+        text_mm(1.0 if k == "a" else x0 - 2.5, 0.8, k, fontsize=8, fontweight="bold")
+        text_mm(x0, A_TITLE_MM if k == "a" else 1.2, titles[k], fontsize=6)
+    # Data source of d and e, under their titles, with a rule spanning both columns.
+    x_d, x_end = COLS["d"][0], COLS["e"][0] + COLS["e"][1]
+    fig.add_artist(
+        Line2D(
+            [x_d / W_MM, x_end / W_MM], [1 - 6.1 / h_mm] * 2, color=GROUP_INK, lw=0.4
         )
-        fig.text(
-            (1.0 if k == "a" else x0 - 2.5) / W_MM,
-            y_letter,
-            k,
-            fontsize=8,
-            fontweight="bold",
-            ha="left",
-            va="bottom",
-        )
-    fig.text(
-        (COLS["c"][0] + COLS["c"][1] + COUNT_X_MM) / W_MM,
-        y_head,
+    )
+    text_mm(
+        x_d,
+        6.5,
+        f"Pfam-A 38.2 seed alignments, identity\n>20% to 30%, ≥{MIN_COLS} aligned positions:"
+        f"\nn = {n_pairs:,} pairs",
+        fontsize=5.5,
+        color=GROUP_INK,
+    )
+    for k, entries in keys.items():
+        x, y = KEY_X_MM[k], KEY_TOP_MM[k]
+        for mark, text in entries:
+            mid = (
+                y + KEY_LINE_MM / 2
+            )  # the mark lines up with the first line of its text
+            if mark == "blues":
+                for i, colour in enumerate((BLUE_LIGHT, BLUE_DARK)):
+                    fig.add_artist(
+                        Rectangle(
+                            ((x + 1.9 * i) / W_MM, 1 - (mid + 0.9) / h_mm),
+                            1.8 / W_MM,
+                            1.8 / h_mm,
+                            transform=fig.transFigure,
+                            facecolor=colour,
+                            lw=0,
+                        )
+                    )
+            elif mark is not None:
+                xs = [x + 1.3] if "marker" in mark else [x, x + 2.6]
+                fig.add_artist(
+                    Line2D(
+                        [v / W_MM for v in xs],
+                        [1 - mid / h_mm] * len(xs),
+                        **({"ls": ""} if "marker" in mark else {}),
+                        **mark,
+                    )
+                )
+            dx = 0 if mark is None else 4.5 if mark == "blues" else 3.4
+            text_mm(x + dx, y, text, fontsize=5.5)
+            y += KEY_LINE_MM * (text.count("\n") + 1) + KEY_GAP_MM
+        check(y <= head_bottom, f"panel {k}'s key runs into the plot ({y:.1f} mm)")
+    text_mm(
+        COLS["c"][0] + COLS["c"][1] + COUNT_X_MM,
+        head_bottom,
         "k to\ntest",
         ha="right",
         va="bottom",
         fontsize=6,
-        linespacing=1.1,
     )
-    fig.text(
-        (COLS["e"][0] - KSTAR_X_MM) / W_MM,
-        y_head,
+    text_mm(
+        COLS["e"][0] - KSTAR_X_MM,
+        head_bottom,
         "k*",
         ha="right",
         va="bottom",
         fontsize=6,
-    )
-    # Data source for d and e, above their panel letters, with a rule spanning both columns.
-    y_src = (BOTTOM_MM + block_mm + 11.0) / h_mm
-    x_d, x_e_end = COLS["d"][0] / W_MM, (COLS["e"][0] + COLS["e"][1]) / W_MM
-    fig.add_artist(
-        Line2D([x_d, x_e_end], [y_src - 0.5 / h_mm] * 2, color=GROUP_INK, lw=0.4)
-    )
-    fig.text(
-        x_d,
-        y_src,
-        f"{src},\nidentity >20% to 30%,\n≥{MIN_COLS} aligned positions:\nn = {n_pairs:,} pairs"
-        f"\nκ for cys2: n = {n_cys2:,} pairs",
-        fontsize=6,
-        ha="left",
-        va="bottom",
-        color=GROUP_INK,
-        linespacing=1.1,
-    )
-
-    # Legend, above everything (read before the marks).
-    def mark(**kw):
-        return Line2D([], [], ls="", **kw)
-
-    handles = [
-        (
-            Patch(facecolor=BLUE_LIGHT, edgecolor="white"),
-            "class of residues (a); the two blues only separate neighbours",
-        ),
-        (
-            mark(marker="o", ms=4, mfc="white", mec=REF_GREY, mew=0.8),
-            "log2(n letters): bits if all letters were equally common (b)",
-        ),
-        (
-            Line2D([], [], color=JOIN, lw=1.0),
-            "grey line: joins the values of one alphabet (b)",
-        ),
-        (
-            mark(marker="o", ms=2.6, color=PURPLE),
-            "measured: Swiss-Prot composition (b), aligned pairs (d, e)",
-        ),
-        (
-            mark(marker="D", ms=3.2, mfc=PURPLE, mec="white", mew=0.3),
-            "measured in the human proteome (b, below its row; — unavailable)",
-        ),
-        (
-            Line2D([], [], color=PURPLE, lw=0.8),
-            "95% interval: bootstrap (d), Wilson (e)",
-        ),
-        (mark(), "run (e): aligned columns in a row, no gap, same class in both"),
-        *[
-            (Line2D([], [], color=c, lw=1.2), f"{label} (c)")
-            for _, label, c in DATABASES
-        ],
-        (
-            mark(marker="o", ms=3, mfc="white", mec="black", mew=0.6),
-            "first k with a nullomer, a possible k-mer that never appears (c)",
-        ),
-        (
-            mark(marker="o", ms=3, color="black"),
-            "first k where under half of the possible k-mers appear (c)",
-        ),
-        (
-            mark(),
-            "k to test: first k with a nullomer in human (not drawn),\nto the UniRef50 filled circle (c)",
-        ),
-        (mark(), "k*: the k with one chance match expected in Swiss-Prot (e)"),
-    ]
-    fig.legend(
-        [h for h, _ in handles],
-        [l for _, l in handles],
-        loc="upper left",
-        ncol=2,
-        bbox_to_anchor=(COLS["a"][0] / W_MM - 0.12, 1 - 0.6 / h_mm),
-        frameon=False,
-        fontsize=6,
-        handlelength=1.4,
-        columnspacing=1.5,
-        borderaxespad=0,
     )
 
     for y, r in zip(ys, t.iter_rows(named=True)):
