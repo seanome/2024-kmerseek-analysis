@@ -576,7 +576,7 @@
 <g transform="translate(618 506)">
 <g id="panel-c">
 <text x="0" y="36" font-family="Arial" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">c</text>
-<text x="22" y="36" font-family="Arial" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">A 30-letter HP k-mer carries as many bits as 7 amino acids</text>
+<text x="22" y="36" font-family="Arial" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">A 7-letter protein20 word is equivalent to a 30-letter HP word</text>
 <text x="0" y="60" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Bits per k-mer = k × bits per letter (UniRef50 2026_04 frequencies,</text>
 <text x="0" y="80" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">letters treated as independent)</text>
 <line x1="0" y1="101" x2="28" y2="101" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>

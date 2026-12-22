@@ -536,7 +536,7 @@ bits_a = ksize * H_c['hp_lehninger2']  # panel a's k-mer length, marked on the H
 print(f'panel c: HP at k = {ksize} carries {bits_a:.2f} bits; the dashed line is {target_c:.2f} bits')
 C_AT = len(s)
 group(f'translate(618 {KMERSEEK_H})')
-title(0, 36, 'c', 'A 30-letter HP k-mer carries as many bits as 7 amino acids')
+title(0, 36, 'c', 'A 7-letter protein20 word is equivalent to a 30-letter HP word')
 t(0, 60, 'Bits per k-mer = k × bits per letter (UniRef50 2026_04 frequencies,', 15, muted)
 t(0, 80, 'letters treated as independent)', 15, muted)
 lines_c = [('protein20', ink, 'protein20'), ('dayhoff6', teal, 'dayhoff6'), ('hp_lehninger2', hpc, 'HP')]

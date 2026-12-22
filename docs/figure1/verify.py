@@ -433,7 +433,7 @@ def main():
         square_at = lambda x, y: ("rect", num(x), num(y), "10", "10", "white", pink, "2")
         x_c, y_c = lambda k: 70 + 15 * k, lambda b: 560 - b / 40 * 316
         want_c = [words_at(0, 36, "c", weight="700", size="18.5"),
-                  words_at(22, 36, f"A {first_u50['hp_lehninger2']}-letter HP k-mer carries as many bits as 7 amino acids", weight="700", size="16"),
+                  words_at(22, 36, f"A {first_u50['protein20']}-letter protein20 word is equivalent to a {first_u50['hp_lehninger2']}-letter HP word", weight="700", size="16"),
                   words_at(0, 60, "Bits per k-mer = k × bits per letter (UniRef50 2026_04 frequencies,", grey), words_at(0, 80, "letters treated as independent)", grey)]
         for x, a, name in zip((0, 160, 320), ink_of, ("protein20", "dayhoff6", "HP")):
             want_c += [line_at(x, 101, x + 28, 101, ink_of[a]), words_at(x + 36, 106, name)]
