@@ -80,6 +80,15 @@ def ceil3(x):
     return f"{math.ceil(x * 1000 - 1e-9) / 1000:.3f}"
 
 
+def cysteine_share(h):
+    """The cysteine share, below one half, whose two-class Shannon entropy is h bits per letter."""
+    lo, hi = 1e-6, 0.5
+    for _ in range(60):
+        p = (lo + hi) / 2
+        lo, hi = (p, hi) if -(p * math.log2(p) + (1 - p) * math.log2(1 - p)) < h else (lo, p)
+    return p
+
+
 def main():
     proteins = (ROOT / "proteins.txt").read_text(encoding="utf-8").splitlines()
     with tempfile.TemporaryDirectory() as directory:
@@ -146,6 +155,9 @@ def main():
         assert [round(uniform[a], 3) for a in shown] == [4.322, 2.466, 1.0]
         want_b = {a: [float(bits[a][c]) for c in ("UniRef50 (2026_04)", "Swiss-Prot (2026_03)", "Human (2026_03)")] + [uniform[a]] for a in shown}
         panel_a = alph.find(".//*[@id='panel-a']")
+        # How far bits per letter differ across the three databases, for the legend and Results (Cys2 included).
+        spread = {a: max(v) - min(v) for a in bits for v in [[float(bits[a][c]) for c in ("UniRef50 (2026_04)", "Swiss-Prot (2026_03)", "Human (2026_03)")]]}
+        cys_human, cys_swissprot = (cysteine_share(float(bits["cys2"][c])) for c in ("Human (2026_03)", "Swiss-Prot (2026_03)"))
         dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in panel_a.findall(".//{*}circle"))
         assert len(dots) == 12, len(dots)
         tick_labels = [(float(e.get("x")), float(e.get("y")), e.text) for e in panel_a.findall(".//{*}text")
@@ -301,6 +313,7 @@ def main():
         lehn, p20 = pair["hp_lehninger2"], pair["protein20"]
         n_cols = int(lehn["n_cols"])
         cys20 = by_bin["cys2", "(0.2, 0.3]"]
+        cys_obs = [float(by_bin["cys2", b]["observed_agreement"]) * 100 for b in bins]
         hp20 = [float(by_bin[a, "(0.2, 0.3]"]["kappa"]) for a in hps]
 
         s24 = {r["alphabet"]: r for r in rows(ROOT / "suppfig1_24_values.csv", ",")}
@@ -351,6 +364,12 @@ def main():
                 ", ".join(sorted(LEHNINGER_H))[:-3] + " and Y are hydrophobic": 1,
                 ", ".join(sorted(LEHNINGER_P))[:-3] + " and T are polar": 1,
                 "whose κ is above Lehninger H/P's in all ten bins": 1,
+                f"Protein20 varies by {spread['protein20']:.3f} bits per letter, Dayhoff6 by {spread['dayhoff6']:.3f} and H/P by {spread['hp_lehninger2']:.3f}": 1,
+                f"the uniform reference is {uniform['protein20']:.3f} bits for Protein20": 1,
+                f"{obs_ * 100:.1f}% observed against {chance_ * 100:.1f}% by chance, a gap of {(obs_ - chance_) * 100:.1f} points": 1,
+                f"100 − {chance_ * 100:.1f} = {100 - chance_ * 100:.1f}, gives {(obs_ - chance_) / (1 - chance_):.3f}": 1,
+                f"the {int(hp_bin['n_pairs']):,} pairs in that bin is {float(hp_bin['kappa']):.3f}": 1,
+                f"although {min(cys_obs):.1f}–{max(cys_obs):.1f}% of aligned positions share their Cys2 class": 1,
             },
             "results.md": {
                 f"{min(hp20):.3f} to {max(hp20):.3f}": 1, f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
@@ -376,6 +395,9 @@ def main():
                 f"at {first_k['hp_lehninger2'] - 1} and {first_k['cys2'] - 1} residues": 1, "nearly tenfold": 2,
                 f"H/P {collision['hp_lehninger2']:.3f} and Cys2 {collision['cys2']:.3f} bits per letter": 1,
                 f"Cys2 length of {int(s24['cys2']['kstar'])} residues": 1,
+                f"differ by at most {spread['protein20']:.3f} for Protein20 and {spread['hp_lehninger2']:.3f} for H/P": 1,
+                f"but by {spread['cys2']:.3f} for Cys2": 1,
+                f"cysteine makes up {cys_human * 100:.1f}% of human residues against {cys_swissprot * 100:.1f}% of Swiss-Prot's": 1,
             },
             "README.md": {
                 "163–181": 1, "X-drop stops at 155 and 194": 1, "CED-9 163–188 and BCL2 139–164": 1, "S = 20": 1,
