@@ -7,9 +7,11 @@ k with a nullomer is the smallest k to test, and shades the k-sizes to test (Olg
 
 Inputs (tables/): suppfig1_kmer_occupancy.tsv, exact counts from tools/kmer_occupancy
 (PR 271), and ksizes_to_test_24_alphabets.tsv.
-Writes figures/suppfig1_24_alphabets_l.{pdf,svg,png}; scripts/assemble_suppfig1.py adds it.
+Writes figures/sf1_test_three_databases.{pdf,svg,png}, a panel of its own (Olga, 2026-12-22).
+With --panel-l: figures/suppfig1_24_alphabets_l.*, which scripts/assemble_suppfig1.py adds.
 
-    python scripts/plot_suppfig1_l.py
+    python scripts/plot_suppfig1_l.py                standalone file, for Olga to place
+    python scripts/plot_suppfig1_l.py --panel-l      panel l of the earlier figure
 """
 
 from __future__ import annotations
@@ -109,7 +111,7 @@ def draw(
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.set_xticks(range(5, 36, 5))
-    ax.set_xlabel("k (residues per k-mer)")
+    ax.set_xlabel("ksize (residues per k-mer)")
 
     def text_mm(x, yt, s, **kw):
         fig.text(x / w, 1 - yt / h, s, va="top", **kw)
@@ -121,16 +123,16 @@ def draw(
         fig.text(
             (LEFT + 1.075 * AXIS_W) / w,
             1 - TOP / h,
-            "k to\ntest",
+            "ksizes\nto test",
             fontsize=6,
             ha="right",
             va="bottom",
         )
     mark = {"color": KEY_GREY, "marker": "o", "ms": 2.8, "ls": "none", "mew": 0.6}
     leg = [(Line2D([], [], color=ink, lw=1.2), name) for _, name, ink in databases] + [
-        (Line2D([], [], **mark, mfc="white"), "first k with a nullomer, a possible k-mer that never appears"),
-        (Line2D([], [], **mark), "first k where under half of the possible k-mers appear"),
-        (Patch(facecolor=BAND, lw=0), "k to test: human open circle to UniRef50 filled circle"),
+        (Line2D([], [], **mark, mfc="white"), "first ksize with a nullomer, a possible k-mer that never appears"),
+        (Line2D([], [], **mark), "first ksize where under half of the possible k-mers appear"),
+        (Patch(facecolor=BAND, lw=0), "ksizes to test: human open circle to UniRef50 filled circle"),
     ]  # fmt: skip
     fig.legend([a for a, _ in leg], [b for _, b in leg], loc="upper left", ncol=2, frameon=False,
                bbox_to_anchor=(LEFT / w, 1 - 5.5 / h), fontsize=6, borderaxespad=0,
@@ -141,4 +143,7 @@ def draw(
 
 
 if __name__ == "__main__":
-    draw()
+    if "--panel-l" in sys.argv:
+        draw()
+    else:
+        draw(REPO / "figures/sf1_test_three_databases", "", s1.HUMAN, k_column=False)

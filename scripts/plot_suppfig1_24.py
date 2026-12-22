@@ -34,6 +34,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "notebooks"))
 import hp_conservation_utils as hc  # noqa: E402
 import pubfig as pf  # noqa: E402
+from share_colours import ShareColours  # noqa: E402
 
 # Panel c: exact k-mer counts from tools/kmer_occupancy (PR 271).
 OCCUPANCY = REPO / "tables/suppfig1_kmer_occupancy.tsv"
@@ -106,8 +107,9 @@ A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 # Two layouts. "abcde" is the five-column table as it was. "asbc" is the top row of the new
 # Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, shorter rows so the page holds two
-# rows of panels, and k* moved next to "k to test". "s" is the same-class share expected by
-# chance, which only this layout has. The letters printed are a, b, c, d ("letter").
+# rows of panels. Panel a is coloured by class share (share_colours.py), and panel d shows
+# only the range of ksizes to test, with k* beside it. "s" is the same-class share expected
+# by chance, which only this layout has. The letters printed are a, b, c, d ("letter").
 LAYOUTS = {
     "abcde": {
         # top: 7 mm more than TOP_MM, for the UniRef50 entry added to b's key
@@ -118,16 +120,16 @@ LAYOUTS = {
     },
     "asbc": {
         "w": 7.2 * 25.4,
-        "cols": {"a": (27.0, 51.0), "s": (82.0, 18.0), "b": (106.5, 21.0), "c": (136.3, 29.7)},
+        "cols": {"a": (27.0, 51.0), "s": (82.0, 18.0), "b": (106.5, 21.0), "c": (136.3, 38.0)},
         "letter": {"s": "b", "b": "c", "c": "d"},
         "row": 3.6, "gap": 2.6, "top": 31.6, "bar": 2.0, "db_dy": 1.8, "human_dy": 1.1,
         "key_x": {"a": 27.0, "s": 82.0, "b": 106.5, "c": 136.3},
-        "key_top": {"a": 23.2, "s": 4.6, "b": 4.6, "c": 4.6}, "a_title": 17.6,
-        "title_lines": 1, "k_lim": (3.5, 40), "wrap": {"a": 99, "s": 23, "b": 26, "c": 46},
+        "key_top": {"a": 19.0, "s": 4.6, "b": 4.6, "c": 4.6}, "a_title": 13.4,
+        "title_lines": 1, "k_lim": (1, 37), "wrap": {"a": 99, "s": 23, "b": 26, "c": 50},
     },
 }  # fmt: skip
 CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
-KSTAR_COL_MM = 8.0  # asbc: the k* column, this far right of the "k to test" column
+KSTAR_COL_MM = 7.7  # asbc: the k* column, this far right of the ksize axis
 
 
 def check(ok: bool, msg: str) -> None:
@@ -178,12 +180,11 @@ def row_positions(
     return ys, labels, y
 
 
-def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, share_map=None) -> None:
+def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
     """One box per class, in rows at ys on an x axis of 0 to 100 that is axis_mm wide.
 
-    A box is as wide as its class's share of residues. Without share_map the boxes
-    alternate between the two teals. A share_map (scripts/sf1_teal_heatmap.py) colours
-    each box by its share, and can ask for boxes of equal width.
+    A box is as wide as its class's share of residues. With colours (ShareColours) its
+    colour shows the share too; without, the boxes alternate between two teals.
     """
     mm_per_pct = axis_mm / 100
     char_mm = 5.5 / 72 * 25.4 * 0.6  # Courier New advance is 0.6 em
@@ -196,10 +197,8 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, share_map=None) -> None:
         for i, (c, q) in enumerate(zip(classes, values)):
             w = 100 * q
             fill, ink = (TEAL_LIGHT if i % 2 == 0 else TEAL_DARK), "black"
-            if share_map is not None:
-                fill, ink = share_map.fill_and_ink(q)
-                if share_map.equal_width:
-                    w = 100 / len(classes)
+            if colours is not None:
+                fill, ink = colours.fill_and_ink(q)
             ax.add_patch(
                 Rectangle(
                     (x, y - bar_mm / 2),
@@ -243,11 +242,11 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, share_map=None) -> None:
                 )
                 prev_right = cx + half
             x += w
-        check(abs(x - 100) < 1e-3, f"class boxes do not fill the row at {y}")
+        check(abs(x - 100) < 1e-3, f"class shares do not sum to 100% in row {y}")
 
 
 def draw_k_ranges(ax, ys, names, test) -> None:
-    """One bar per alphabet, from the smallest to the largest k to test."""
+    """One bar per alphabet, from the smallest to the largest ksize to test."""
     for y, name in zip(ys, names):
         lo, hi = test[name]["k_min"], test[name]["k_max"]
         ax.plot([lo, hi], [y, y], color=HUMAN, lw=2.4, solid_capstyle="butt", zorder=2)
@@ -264,16 +263,8 @@ def draw_k_ranges(ax, ys, names, test) -> None:
 
 
 def draw(
-    t: pl.DataFrame,
-    meta: dict,
-    ds: str,
-    stem: Path,
-    panels: str = "abcde",
-    share_map=None,
-    k_range_only: bool = False,
+    t: pl.DataFrame, meta: dict, ds: str, stem: Path, panels: str = "abcde"
 ) -> None:
-    """share_map colours panel a by class share. k_range_only (layout "asbc" only) shows
-    the range of k to test in panel d, with no databases."""
     # The header text, the cys2 count and the 5 added rows are Pfam-only.
     check(ds == "pfam", f"draw() is only wired for Pfam, not {ds!r}")
     # The layout's sizes, under the names the drawing code below already uses.
@@ -287,13 +278,10 @@ def draw(
     KEY_X_MM, KEY_TOP_MM, A_TITLE_MM = (
         lay[k] for k in ("key_x", "key_top", "a_title")
     )  # noqa: N806
-    if share_map is not None:  # room for the colour bar above the boxes
-        A_TITLE_MM, KEY_TOP_MM = 13.4, {**KEY_TOP_MM, "a": 19.0}  # noqa: N806
-    kstar_dx = COUNT_X_MM + KSTAR_COL_MM  # from the k axis to the k* column
-    if k_range_only:
-        check(panels == "asbc", "k_range_only is for the asbc layout")
-        # the "k to test" column goes, so the k axis takes its room; k* stays in place
-        COLS, kstar_dx = {**COLS, "c": (136.3, 38.0)}, kstar_dx - 8.3  # noqa: N806
+    sf1 = panels == "asbc"  # panels a-d of the new Supplementary Fig. 1
+    colours = None
+    if sf1:
+        colours = ShareColours([float(q) for r in t["class_shares"] for q in r.split()])
     pf.use_style()
     ys, group_labels, block_mm = row_positions(t, ROW_MM, GROUP_GAP_MM)
     h_mm = TOP_MM + block_mm + BOTTOM_MM
@@ -348,7 +336,7 @@ def draw(
     ax_a.set_xticks([0, 25, 50, 75, 100])
     ax_a.set_xlabel("Share of Swiss-Prot residues (%)")
     fig.canvas.draw()
-    draw_class_boxes(ax_a, t, ys, COLS["a"][1], BAR_MM, share_map)
+    draw_class_boxes(ax_a, t, ys, COLS["a"][1], BAR_MM, colours)
 
     # s: same-class share expected by chance, mean over all Pfam pairs. Read from the table
     # of sf1_pfam_class_agreement_figure_by_identity.py, not computed here.
@@ -442,7 +430,7 @@ def draw(
     test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
     check(set(occ["alphabet"]) == set(test) == set(names), "panel c alphabets differ")
     first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
-    if k_range_only:
+    if sf1:
         for y in ys:
             ax_c.axhline(y, color=GUIDE, lw=0.3, zorder=0)
         draw_k_ranges(ax_c, ys, names, test)
@@ -501,10 +489,10 @@ def draw(
                 mew=0.3,
                 zorder=4,
             )
-    if "e" not in panels:  # k*, next to "k to test"
+    if sf1:  # k*, right of the ksize axis
         for y, k in zip(ys, t["kstar"]):
             ax_c.text(
-                1 + kstar_dx / COLS["c"][1],
+                1 + KSTAR_COL_MM / COLS["c"][1],
                 y,
                 str(k),
                 transform=ax_c.get_yaxis_transform(),
@@ -512,15 +500,14 @@ def draw(
                 va="center",
                 fontsize=6,
             )
-    if k_range_only:  # even spacing: a bar's length is how many k it spans
-        ax_c.set_xlim(1, 37)
+    ax_c.set_xlim(*lay["k_lim"])
+    if sf1:  # even spacing: a bar's length is the range of ksizes
         ax_c.set_xticks(range(5, 36, 5))
     else:
         ax_c.set_xscale("log")
-        ax_c.set_xlim(*lay["k_lim"])
         ax_c.set_xticks([4, 6, 10, 20, 30], ["4", "6", "10", "20", "30"])
     ax_c.xaxis.set_minor_locator(mpl.ticker.NullLocator())
-    ax_c.set_xlabel("k (residues per k-mer)")
+    ax_c.set_xlabel("ksize (residues per k-mer)" if sf1 else "k (residues per k-mer)")
 
     # d: kappa.
     if "d" in panels:
@@ -590,10 +577,8 @@ def draw(
     }
     if lay["title_lines"] == 1:  # wider columns: b and c titles on one line
         titles = {k: v if k == "a" else v.replace("\n", " ") for k, v in titles.items()}
-    if k_range_only:
-        titles["c"] = "k to test"
-    if share_map is not None:
-        titles["a"] = share_map.title
+    if sf1:
+        titles |= {"a": colours.title, "c": "ksizes to test"}
     kstar_text = "k*: expect one chance match in Swiss-Prot"
     dot = {"marker": "o", "ms": 2.6, "color": PURPLE}
     interval = {"color": PURPLE, "lw": 0.8}
@@ -639,14 +624,9 @@ def draw(
             ),
             (
                 {"marker": "D", "ms": 3.2, "mfc": HUMAN, "mec": "white", "mew": 0.3},
-                (
-                    "smallest k to test: first k with a nullomer in human"
-                    if "e" in panels
-                    else "smallest k to test: first nullomer in human"
-                ),
+                "smallest k to test: first k with a nullomer in human",
             ),
             (None, "largest k to test: the UniRef50 filled circle"),
-            *([] if "e" in panels else [(None, kstar_text)]),
         ],
         "d": [
             (dot, "mean over pairs"),
@@ -660,17 +640,16 @@ def draw(
             (None, kstar_text),
         ],
     }
-    if k_range_only:
+    if sf1:
         keys["c"] = [
             (
                 {"color": HUMAN, "lw": 2.4, "solid_capstyle": "butt"},
-                "from the smallest to the largest k to test",
+                "from the smallest to the largest ksize to test",
             ),
             (None, kstar_text),
         ]
-    if share_map is not None:
         del keys["a"]
-        share_map.draw_key(fig, KEY_X_MM["a"], KEY_TOP_MM["a"], W_MM, h_mm)
+        colours.draw_key(fig, KEY_X_MM["a"], KEY_TOP_MM["a"], W_MM, h_mm)
     keys = {k: v for k, v in keys.items() if k in panels}
     check(ds == "pfam", "the data line names Pfam")
 
@@ -722,20 +701,20 @@ def draw(
             text_mm(x + dx, y, text, fontsize=5.5)
             y += KEY_LINE_MM * (text.count("\n") + 1) + KEY_GAP_MM
         check(y <= head_bottom, f"panel {k}'s key runs into the plot ({y:.1f} mm)")
-    if not k_range_only:
+    if not sf1:
         text_mm(
             COLS["c"][0] + COLS["c"][1] + COUNT_X_MM,
             head_bottom,
-            "k to\ntest" if "e" in panels else "k to test",
+            "k to\ntest",
             ha="right",
             va="bottom",
             fontsize=6,
         )
     text_mm(
         (
-            COLS["e"][0] - KSTAR_X_MM
-            if "e" in panels
-            else COLS["c"][0] + COLS["c"][1] + kstar_dx
+            COLS["c"][0] + COLS["c"][1] + KSTAR_COL_MM
+            if sf1
+            else COLS["e"][0] - KSTAR_X_MM
         ),
         head_bottom,
         "k*",

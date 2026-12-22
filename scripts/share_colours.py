@@ -1,0 +1,108 @@
+"""Colours of Supplementary Fig. 1a: a class of amino acids by its share of residues.
+
+The value is -log2(share), in bits: a class with half of all residues is 1 bit, a quarter
+is 2 bits. Dark is rare. Olga picked this from four versions on 2026-12-22 (PR 280, commit
+93ab5589 has all four). Used by scripts/plot_suppfig1_24.py.
+"""
+
+from __future__ import annotations
+
+import math
+
+from matplotlib.colors import LinearSegmentedColormap, to_hex, to_rgb
+
+# Pale Aqua, Soft Teal, Ocean Teal, Deep Teal, Dark Marine (seanome-style)
+SEANOME_TEALS = ["#D4E6E4", "#89C2BA", "#45B1A8", "#206E82", "#18495A"]
+# Ocean Teal, the darkest teal on which black letters read easily, sits at this many bits:
+# a share of 3.8%. In protein20 only C, H, M, W and Y are rarer.
+OCEAN_TEAL_BITS = 4.7
+BAR_W, BAR_H = 44.0, 2.0  # colour bar, mm
+
+
+def luminance(colour) -> float:
+    """Relative luminance, WCAG 2."""
+    r, g, b = (
+        v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+        for v in to_rgb(colour)
+    )
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def lightness(colour) -> float:
+    """CIE L*, 0 black to 100 white (every teal is above the formula's dark end)."""
+    return 116 * luminance(colour) ** (1 / 3) - 16
+
+
+def contrast(a, b) -> float:
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+class ShareColours:
+    """Fill and letter colour for a class, and the colour bar that explains them."""
+
+    title = "Classes; width = share of\nSwiss-Prot 2026_03 residues"
+
+    def __init__(self, shares: list[float]):
+        self.max_bits = -math.log2(min(shares))  # the rarest class
+        light = [lightness(c) for c in SEANOME_TEALS]
+        middle = OCEAN_TEAL_BITS / self.max_bits
+        # Lightness falls evenly from Pale Aqua to Ocean Teal, then faster, but evenly,
+        # to Dark Marine.
+        stops = [
+            (
+                middle * (light[0] - v) / (light[0] - light[2])
+                if v >= light[2]
+                else middle + (1 - middle) * (light[2] - v) / (light[2] - light[4])
+            )
+            for v in light
+        ]
+        self.cmap = LinearSegmentedColormap.from_list(
+            "seanome_teal", list(zip(stops, SEANOME_TEALS)), N=512
+        )
+
+    def shade(self, bits: float) -> str:
+        return to_hex(self.cmap(bits / self.max_bits))
+
+    def fill_and_ink(self, share: float) -> tuple[str, str]:
+        fill = self.shade(-math.log2(share))
+        ink = max(("black", "white"), key=lambda c: contrast(fill, c))
+        if contrast(fill, ink) < 4.5:
+            raise SystemExit(f"STOP: letters on {fill} have contrast below 4.5:1")
+        return fill, ink
+
+    def draw_key(self, fig, x: float, y: float, w_mm: float, h_mm: float) -> None:
+        """Colour bar with its label, top left at x, y (mm)."""
+
+        def text(xx, yy, s, **kw):
+            fig.text(xx / w_mm, 1 - yy / h_mm, s, va="top", fontsize=5.5, **kw)
+
+        text(x, y, "colour = −log2(share), in bits; dark = rare")
+        top = y + 5.0
+        ax = fig.add_axes(
+            [x / w_mm, 1 - (top + BAR_H) / h_mm, BAR_W / w_mm, BAR_H / h_mm]
+        )
+        n = 256
+        for i in range(n):  # vector strips: stay editable in Illustrator
+            a, b = self.max_bits * i / n, self.max_bits * (i + 1) / n
+            colour = self.shade((a + b) / 2)
+            # each strip runs to the end of the bar, under the next, so no seams show
+            ax.axvspan(a, self.max_bits, facecolor=colour, lw=0)
+        ax.set_xlim(0, self.max_bits)
+        ax.set_yticks([])
+        for side in ax.spines.values():
+            side.set_visible(False)
+        ticks = range(int(self.max_bits) + 1)
+        ax.set_xticks(list(ticks))
+        ax.tick_params(axis="x", length=1.5, pad=1, labelsize=5.5)
+        for bits in ticks:  # the same ticks as shares, above the bar
+            pct = 100 / 2**bits
+            num = f"{pct:g}" if pct > 5 else f"{pct:.1f}"
+            text(
+                x + BAR_W * bits / self.max_bits,
+                top - 2.3,
+                num + ("%" if bits == 0 else ""),
+                ha="center",
+            )
+        text(x + BAR_W + 1.0, top - 2.3, "share")
+        text(x + BAR_W + 1.0, top + BAR_H + 0.6, "bits")
