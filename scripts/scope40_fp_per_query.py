@@ -372,6 +372,9 @@ def main():
         curves = pl.read_csv(CURVES, separator="\t", schema_overrides={"worst_score_in_list": pl.Float64})
         checks = pl.read_csv(CHECK, separator="\t")
         summary = pl.read_csv(MERGE, separator="\t") if a.version == "v050" else None
+    if a.version == "v060":  # the 0.6.0 make targets differ in whether they write the tools' curves
+        missing = [n for n in TOOLS if n not in set(curves["name"].unique())]
+        assert not missing, f"no curve for these tools in the 0.6.0 curves: {missing}"
     at = read_at(curves)
     pf.use_style()
     print("figure 1: kmerseek searches and tools drawn:", draw_tools(curves, a.version))

@@ -134,6 +134,11 @@ fp-per-query-sbatch:
 	   --output=$(OUTDIR)/fp_per_query/logs/%A_%a.log $(MAKEFILE_DIR)/curves/curves.sbatch
 
 # The same curves for the 31 kmerseek 0.6.0 pair tables. Files go to $(OUTDIR)/fp_per_query_v060.
+# This target does not make the seven tools' curves. The collector
+# (scripts/scope40_fp_per_query.py --version v060) needs them in the same folder, 38 names in
+# all. Their hit lists did not change, so copy the files that fp-per-query-sbatch wrote:
+#   cd $(OUTDIR) && for t in foldseek foldseek_tm 3di_sensitive 3di_exact tea_sensitive tea_exact mmseqs2; do \
+#     cp -n fp_per_query/$$t.fp_per_query.tsv fp_per_query_v060/; done
 FP_V060_TASKS := $(MAKEFILE_DIR)/curves/tasks_fp_per_query_v060.tsv
 fp-per-query-v060-sbatch:
 	@test -n "$$SCRATCH" || { echo "run this on Sherlock"; exit 1; }
