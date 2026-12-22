@@ -6,7 +6,7 @@ The pair tables came from PR 238's run, image `olgabot/kmerseek:0.6.0-rc1-py`. T
 
 ## 1. Superfamily sensitivity at 0.1, 1 and 10 false positives per query (default rule)
 
-Default rule: a hit is false when the query and the target are in different folds. Sensitivity is the mean, over the 5,713 queries, of the share of each query's superfamily members outside its own family that are found before the cut. The kmerseek rows are sorted by the value at 1. No curve ends before 10 false positives per query, so no value here is a lower bound (a lower bound would be marked ≥). Source: `tables/scope40_fp_per_query_v060_both_rules.tsv`.
+Default rule: a hit is false when the query and the target are in different folds. Sensitivity is the mean, over the 5,713 queries, of the share of each query's superfamily members outside its own family that are found before the cut. The kmerseek rows are sorted by the value at 1. The top two settings differ by 0.0005 at 1 (sdm12.k5.c_max 0.0781, hsdm17.k4.c_max 0.0776). No interval was computed for any value, so this table cannot say which of the two is higher. No curve ends before 10 false positives per query, so no value here is a lower bound (a lower bound would be marked ≥). Source: `tables/scope40_fp_per_query_v060_both_rules.tsv`.
 
 | Name | 0.1 | 1 | 10 |
 |---|---|---|---|
