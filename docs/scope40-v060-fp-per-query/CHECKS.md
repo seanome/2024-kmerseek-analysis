@@ -88,7 +88,7 @@ The collector got `--version {v050,v060}`, default `v050`. With v060: the table 
 - c. The v060 curves table has 38 names: 31 `kmerseek.` names plus the 7 tools. PASS.
 - d. No sensitivity column goes down within any name. PASS.
 
-**1.8** `tables/scope40_fp_per_query_v060_read_limits.tsv` is written. Every setting's curve reaches at least 30.5 false positives per query (protein20.k5.c_max is the shortest), so `list_ended` is false at 0.1, 1 and 10 for all 31. No reading in Part 1 is a lower bound. `massspec18.k4.exact` has `cut_by_another_score = true`. Note from 0.8: the largest `region_evalue` in its pair table is 246,305, so its list was not cut at an E-value of 10 either.
+**1.8** `tables/scope40_fp_per_query_v060_read_limits.tsv` is written. Every setting's curve reaches at least 30.5 false positives per query (protein20.k5.c_max is the shortest), so `list_ended` is false at 0.1, 1 and 10 for all 31. No reading in Part 1 is a lower bound. `massspec18.k4.exact` has `ranked_by_jaccard = true` (set from the setting's name). Note from 0.8: the largest `region_evalue` in its pair table is 246,305, so its list was not cut at an E-value of 10 either.
 
 **1.9** `tables/scope40_evalue_calibration_v060.tsv`: 30 settings × 4 cut-offs, plus one `no E-value` row for the exact setting.
 

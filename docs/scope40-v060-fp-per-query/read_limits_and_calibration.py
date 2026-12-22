@@ -16,8 +16,9 @@ Writes  tables/scope40_fp_per_query_<suffix>_read_limits.tsv
 Read limits, one row per kmerseek setting: the largest region_evalue in its pair table, the
 largest false positives per query its curve reaches, and list_ended at 0.1, 1 and 10 (from the
 at table). A sensitivity read where list_ended is true is a lower bound. The exact setting
-gets cut_by_another_score = true: it is ranked by jaccard, so its list may be cut by a score
-it is not ranked by, and its whole curve may be affected, not only its end.
+gets ranked_by_jaccard = true. The column is set from the setting's name, not measured. Such
+a list could be cut by a score it is not ranked by, which would affect its whole curve, not
+only its end. Step 0.8 found no such cut (see max_region_evalue_in_pair_table).
 
 Calibration, rules fixed before the numbers were seen: for each non-exact setting and each
 reported E-value of 0.01, 0.1, 1 and 10 (grid values matched within a relative difference of
@@ -62,7 +63,7 @@ for s in settings:
         hit = at.filter((pl.col("name") == name) & ((pl.col("fp_per_query") - x).abs() < 1e-9))
         assert hit.height == 1, (name, x)
         row[f"list_ended_at_{x:g}"] = hit["list_ended"][0]
-    row["cut_by_another_score"] = exact
+    row["ranked_by_jaccard"] = exact
     limits.append(row)
 
     if exact:

@@ -1,4 +1,4 @@
-name	max_region_evalue_in_pair_table	max_fp_per_query_reached	list_ended_at_0.1	list_ended_at_1	list_ended_at_10	cut_by_another_score
+name	max_region_evalue_in_pair_table	max_fp_per_query_reached	list_ended_at_0.1	list_ended_at_1	list_ended_at_10	ranked_by_jaccard
 kmerseek.aro_hyd_arg_chg_pol5.k8.c_min_x1.1	7348816.120973	2919.653597	false	false	false	false
 kmerseek.aro_hyd_chg_pol4.k8.c_min_x1.1	7607540.753899	4311.094871	false	false	false	false
 kmerseek.dayhoff6.k6.c_max	4159646.686105	8244.338176	false	false	false	false

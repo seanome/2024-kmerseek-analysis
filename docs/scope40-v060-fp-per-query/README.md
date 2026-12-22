@@ -49,7 +49,7 @@ Default rule: a hit is false when the query and the target are in different fold
 | kmerseek hp_lehninger2.k15.c2 | 0.0108 | 0.0159 | 0.0222 |
 | kmerseek hp_lehninger_hpc3.k15.c2 | 0.0090 | 0.0147 | 0.0232 |
 
-The exact setting (`massspec18.k4.exact`) is ranked by the Jaccard index of the k-mer sets, not by an E-value. The prompt expected its list to be cut by E-value while being ranked by another score, so the read-limits table marks it `cut_by_another_score = true`. Step 0.8 found that no pair table was cut near an E-value of 10: the largest `region_evalue` per table is 40,428 to 21,756,515 (246,305 for the exact setting).
+The exact setting (`massspec18.k4.exact`) is ranked by the Jaccard index of the k-mer sets, not by an E-value. The read-limits table marks it `ranked_by_jaccard = true`. The column is set from the setting's name; it is not a measurement. The plan for this work expected such a list to be cut by E-value while being ranked by another score. That did not happen: step 0.8 found that no pair table was cut near an E-value of 10: the largest `region_evalue` per table is 40,428 to 21,756,515 (246,305 for the exact setting).
 
 Figures: `figures/scope40_fp_per_query_tools_and_kmerseek_v060.{svg,png}` (family, superfamily and fold) and `figures/scope40_fp_per_query_tools_and_kmerseek_v060_sf_rule.{svg,png}`.
 
@@ -105,8 +105,7 @@ A separate agent, which had not seen this work, recomputed 15 numbered claims fr
 
 ## 6. What was not done, and why
 
-- No pull request yet: the prompt says to ask Olga first.
 - `$SCRATCH/2024-kmerseek-analysis` on Sherlock is missing git objects, so it was not used or repaired. The work was done in a fresh clone at `$SCRATCH/worktrees/scope40-fp-per-query-v060`.
 - The SVGs and PNGs were made on Sherlock with Arial copied from Olga's Mac into `~/.fonts`, because Sherlock has no Arial or Liberation Sans.
-- No merged figure and no by-score-column figure for 0.6.0, as the prompt says.
+- No merged figure and no by-score-column figure for 0.6.0: those curves were not made for 0.6.0.
 - Sensitivity under Edgar's own averaging was not computed: his page does not say how he averages.
