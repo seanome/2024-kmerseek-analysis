@@ -153,6 +153,19 @@ def main():
     fs201 = set(fs201_tab["domain_id"])
     assert len(fs201) == 11_211, len(fs201)
     in_201 = len(rocx & fs201)
+    # Of those shared names, the ones whose SCOPe code differs between 2.01 and 2.08.
+    codes = (fs201_tab.rename({"scop_id": "scop_201"})
+             .join(d.select("domain_id", "scop_id", "sf"), on="domain_id")
+             .filter(pl.col("domain_id").is_in(list(rocx))))
+    assert codes.height == in_201, codes.height
+    moved = codes.filter(pl.col("scop_201") != pl.col("scop_id")).sort("domain_id")
+    same_sf = moved.filter(pl.col("scop_201").str.split(".").list.slice(0, 3).list.join(".") == pl.col("sf"))
+    other_sf = moved.filter(~pl.col("domain_id").is_in(same_sf["domain_id"].to_list()))
+    assert (moved.height, same_sf.height, other_sf.height) == (12, 10, 2), (moved, same_sf, other_sf)
+    assert dict(other_sf.select("domain_id", "scop_201").iter_rows()) == {
+        "d1ayoa_": "b.2.4.1", "d1rz4a2": "a.118.1.18"}, other_sf
+    assert dict(other_sf.select("domain_id", "scop_id").iter_rows()) == {
+        "d1ayoa_": "b.1.29.1", "d1rz4a2": "a.118.8.9"}, other_sf
 
     # worked example counts
     ex = d.filter(pl.col("domain_id") == QUERY).row(0, named=True)
@@ -178,6 +191,9 @@ def main():
     for r in by_class.iter_rows(named=True):
         rows.append((f"class {r['scop_class']} ({CLASS_NAMES[r['scop_class']]}): queries", r["q"], r["n"]))
     rows.append(("foldseek.rocx queries also in the Foldseek paper's SCOPe 2.01 40% set", in_201, len(rocx)))
+    rows.append(("of those, SCOPe code differs between 2.01 and 2.08", moved.height, in_201))
+    rows.append(("code differs, same superfamily in both releases", same_sf.height, moved.height))
+    rows.append(("code differs, superfamily or fold changed", other_sf.height, moved.height))
     TABLE.parent.mkdir(parents=True, exist_ok=True)
     pl.DataFrame(rows, schema=["what", "count", "out_of"], orient="row").write_csv(TABLE, separator="\t")
 
@@ -431,6 +447,10 @@ def main():
     print("missing lost partner", sorted(lost_partner))
     print("missing other", other)
     print("in SCOPe 2.01 set", in_201)
+    print(f"of those, code differs in 2.01: {moved.height}; same superfamily {same_sf.height}; "
+          f"superfamily or fold changed {other_sf.height}")
+    for r in moved.iter_rows(named=True):
+        print(f"  {r['domain_id']}: {r['scop_201']} in 2.01, {r['scop_id']} in 2.08")
     print(f"two-chain domains {len(all_two_chain)}; removed {len(removed)}; rule without them "
           f"{len(q_without)} = foldseek, mmseqs, 3Di_exact, 3Di_sensitive .rocx names")
     print(f"tea_all.rocx and eba.rocx: all {nq_all} queries")

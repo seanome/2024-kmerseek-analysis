@@ -22,3 +22,6 @@ class e (Multi-domain proteins (alpha and beta)): queries	0	304
 class f (Membrane and cell surface proteins and peptides): queries	69	332
 class g (Small proteins): queries	158	722
 foldseek.rocx queries also in the Foldseek paper's SCOPe 2.01 40% set	2426	5713
+of those, SCOPe code differs between 2.01 and 2.08	12	2426
+code differs, same superfamily in both releases	10	12
+code differs, superfamily or fold changed	2	12
