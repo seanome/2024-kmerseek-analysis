@@ -9,9 +9,11 @@ which made an old notebook 24 curve go above 2^k. The last tests run the Python 
 Needs the release binary: cargo build --release --manifest-path tools/kmer_occupancy/Cargo.toml
 """
 
-import gzip
+import hashlib
+import itertools
 import os
 import random
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -35,7 +37,7 @@ STANDARD = set("ACDEFGHIKLMNPQRSTVWY")
 ALPHABETS = {name: classes for name, _n, classes in read_alphabets(DEFAULT_ALPHABETS)}
 
 # On GitHub (CI is set) a missing binary must fail the tests, not skip them.
-pytestmark = pytest.mark.skipif(
+needs_binary = pytest.mark.skipif(
     not DEFAULT_BIN.exists() and not os.environ.get("CI"),
     reason="kmer_occupancy binary not built",
 )
@@ -124,25 +126,15 @@ def rust_counts(tmp_path, fasta, name, max_bits=1 << 30):
 
 
 def read_first_records(path, n):
-    seqs, cur = [], None
-    with gzip.open(path, "rt") as f:
-        for line in f:
-            if line.startswith(">"):
-                if cur is not None:
-                    seqs.append("".join(cur))
-                    if len(seqs) == n:
-                        return seqs
-                cur = []
-            else:
-                cur.append(line.strip())
-    if cur is not None:
-        seqs.append("".join(cur))
-    return seqs[:n]
+    screed = pytest.importorskip("screed")
+    with screed.open(str(path)) as records:
+        return [r.sequence for r in itertools.islice(records, n)]
 
 
 @pytest.mark.skipif(
     not SWISSPROT.exists(), reason="Swiss-Prot 2026_03 FASTA not on this machine"
 )
+@needs_binary
 def test_c2_first_2000_swissprot_records(tmp_path):
     seqs = read_first_records(SWISSPROT, 2000)
     assert len(seqs) == 2000
@@ -159,6 +151,7 @@ def test_c2_first_2000_swissprot_records(tmp_path):
             assert rust[k][:2] == brute(seqs, ALPHABETS[name], k), (name, k)
 
 
+@needs_binary
 def test_random_proteins_2_and_20_letters(tmp_path):
     seqs = random_proteins(11)
     fasta = tmp_path / "random.fasta"
@@ -171,6 +164,7 @@ def test_random_proteins_2_and_20_letters(tmp_path):
             assert rust[k][1] <= rust[k][2]
 
 
+@needs_binary
 def test_x_rich_protein_never_exceeds_a_to_k(tmp_path):
     """Notebook 24 counted X as a third letter of hp, so its count went above 2^k."""
     rng = random.Random(3)
@@ -188,6 +182,7 @@ def test_x_rich_protein_never_exceeds_a_to_k(tmp_path):
         assert (nw, obs) == brute(seqs, ALPHABETS["hp_lehninger2"], k)
 
 
+@needs_binary
 def test_expected_cli_m3():
     out = subprocess.run(
         [
@@ -208,9 +203,9 @@ def test_expected_cli_m3():
     assert abs(float(out[3]) - 0.5) < 1e-12
 
 
+@needs_binary
 def test_expected_matches_sum_over_every_kmer():
     """The model sums over count vectors; a sum over all a^k k-mers must agree."""
-    import itertools
     import math
 
     for shares, k, n in [
@@ -244,6 +239,7 @@ def test_expected_matches_sum_over_every_kmer():
         assert math.isclose(float(out[3]), null, rel_tol=1e-9), (k, out, null)
 
 
+@needs_binary
 def test_failed_count_leaves_the_earlier_output(tmp_path):
     fasta = tmp_path / "a.fasta"
     write_fasta(fasta, random_proteins(1, 20))
@@ -275,6 +271,7 @@ def merge(tmp_path, *more):
     return kmer_occupancy_merge.main([str(a) for a in args])
 
 
+@needs_binary
 def test_driver_stops_when_the_request_differs(tmp_path):
     fasta = tmp_path / "human.fasta"
     write_fasta(fasta, random_proteins(5, 50))
@@ -303,6 +300,65 @@ def test_driver_stops_when_the_request_differs(tmp_path):
         run_db(tmp_path, "human", "R1", "--alphabets", "cys2")
 
 
+@needs_binary
+def test_new_alphabet_is_added_to_a_folder(tmp_path):
+    write_fasta(tmp_path / "human.fasta", random_proteins(5, 50))
+    folder = tmp_path / "raw/human"
+    run_db(tmp_path, "human", "R1", "--alphabets", "cys2")
+    before = (folder / "count_cys2.tsv").stat().st_mtime_ns
+    more = tmp_path / "25.tsv"
+    row = "new2\t2\tAC DEFGHIKLMNPQRSTVWY\n"
+    more.write_text(DEFAULT_ALPHABETS.read_text() + row)
+    args = ["--alphabets-file", more, "--alphabets", "cys2", "new2"]
+    for _ in range(2):  # the second run must not add the row again
+        assert run_db(tmp_path, "human", "R1", *args) == 0
+    assert (folder / "alphabets.tsv").read_text().count(row) == 1
+    assert (folder / "count_new2.tsv").exists()
+    assert (folder / "count_cys2.tsv").stat().st_mtime_ns == before
+
+    lines = (folder / "alphabets.tsv").read_text().replace(row, "")
+    (folder / "alphabets.tsv").write_text(lines)
+    with pytest.raises(SystemExit, match="unrecorded groups for new2"):
+        run_db(tmp_path, "human", "R1", *args)
+    (folder / "alphabets.tsv").unlink()
+    with pytest.raises(SystemExit, match="copy that file to"):
+        run_db(tmp_path, "human", "R1", *args)
+
+
+@needs_binary
+def test_unusable_counts_are_made_again(tmp_path, capsys):
+    write_fasta(tmp_path / "human.fasta", random_proteins(5, 50))
+    folder = tmp_path / "raw/human"
+    run_db(tmp_path, "human", "R1", "--alphabets", "cys2")
+    count, log = folder / "count_cys2.tsv", folder / "log_cys2.tsv"
+    good = count.read_text()
+    lines = good.splitlines(keepends=True)
+
+    def again(reason):
+        capsys.readouterr()
+        run_db(tmp_path, "human", "R1", "--alphabets", "cys2")
+        assert reason in capsys.readouterr().out
+        assert count.read_text() == good
+
+    # empty, header only, last rows lost, cut inside a line, cut inside the last word
+    for text in ["", lines[0], "".join(lines[:4]), good[:-40], good[:-5]]:
+        count.write_text(text)
+        again("cut short; counting again")
+    count.write_text("".join(lines[:2] + lines[3:]))
+    again("lacks some k; counting again")
+    log.unlink()
+    again("without its log")
+    head, row = log.read_text().splitlines()
+    assert head.endswith("\tcounting_version")
+    log.write_text(f"{head}\n{row.rsplit(chr(9), 1)[0]}\t0\n")
+    again("made with counting version 0")
+    # logs from before the column existed are version 1, the present one
+    old = "\n".join(x.rsplit("\t", 1)[0] for x in log.read_text().splitlines())
+    log.write_text(old + "\n")
+    again("exists, skipping")
+
+
+@needs_binary
 def test_failed_windows_leaves_no_label(tmp_path):
     (tmp_path / "human.fasta").write_text("")  # `windows` refuses an empty file
     with pytest.raises(subprocess.CalledProcessError):
@@ -312,6 +368,7 @@ def test_failed_windows_leaves_no_label(tmp_path):
     assert read_tsv(tmp_path / "raw/human/input.tsv")[0]["release"] == "R1"
 
 
+@needs_binary
 def test_larger_max_bits_counts_further(tmp_path):
     write_fasta(tmp_path / "human.fasta", random_proteins(5, 50))
     count = tmp_path / "raw/human/count_cys2.tsv"
@@ -332,6 +389,7 @@ def test_driver_refuses_bad_names(tmp_path):
     assert not (tmp_path / "raw").exists()
 
 
+@needs_binary
 def test_merge_writes_nothing_when_something_is_wrong(tmp_path):
     count_all(tmp_path, ["human", "uniref50"])
     assert merge(tmp_path) == 0
@@ -340,7 +398,7 @@ def test_merge_writes_nothing_when_something_is_wrong(tmp_path):
     assert len(summary) == 2 * len(ALPHABETS)
     status = {c["check"]: c["status"] for c in read_tsv(out / "checks.tsv")}
     assert status == {
-        **dict.fromkeys(["C3", "C4", "C5", "C8"], "pass"),
+        **dict.fromkeys(["C3", "C4", "C5", "C8", "C9"], "pass"),
         **dict.fromkeys(["C6", "C7"], "not run"),
     }
     seqs = random_proteins(20, 100)
@@ -350,7 +408,8 @@ def test_merge_writes_nothing_when_something_is_wrong(tmp_path):
         for r in rows
         if r["database"] == "human" and r["alphabet"] == "dayhoff6"
     }
-    assert got == {k: brute(seqs, ALPHABETS["dayhoff6"], k) for k in got}
+    ks = range(1, last_k(seqs, ALPHABETS["dayhoff6"]) + 1)
+    assert got == {k: brute(seqs, ALPHABETS["dayhoff6"], k) for k in ks}
     before = {f.name: f.read_text() for f in out.iterdir()}
 
     def unchanged():
@@ -370,15 +429,67 @@ def test_merge_writes_nothing_when_something_is_wrong(tmp_path):
     assert unchanged()
     windows.write_text(text)
 
-    (tmp_path / "raw/uniref50/count_cys2.tsv").unlink()
+    count = tmp_path / "raw/uniref50/count_cys2.tsv"
+    text = count.read_text()
+    for cut in ["", "".join(text.splitlines(keepends=True)[:4]), text[:-5]]:
+        count.write_text(cut)
+        assert merge(tmp_path) == 1  # C8
+        assert unchanged()
+    # A finished folder further down the list is used instead of this one.
+    shutil.copytree(tmp_path / "raw/uniref50", tmp_path / "raw2/uniref50")
+    (tmp_path / "raw2/uniref50/count_cys2.tsv").write_text(text)
+    assert merge(tmp_path, "--raw", tmp_path / "raw", tmp_path / "raw2") == 0
+    assert unchanged()
+    count.unlink()
     assert merge(tmp_path) == 1  # C8
+    assert unchanged()
+    count.write_text(text)
+
+    # C9: other residue groups with the same number of letters, or no record of them.
+    groups = tmp_path / "raw/uniref50/alphabets.tsv"
+    text = groups.read_text()
+    assert "C ADEF" in text
+    groups.write_text(text.replace("C ADEF", "CA DEF"))
+    assert merge(tmp_path) == 1
+    groups.unlink()
+    assert merge(tmp_path) == 1
+    assert unchanged()
+    groups.write_text(text)
+
+    fewer = tmp_path / "fewer.tsv"
+    fewer.write_text("".join(DEFAULT_ALPHABETS.read_text().splitlines(True)[:5]))
+    with pytest.raises(SystemExit, match="cys2"):
+        merge(tmp_path, "--alphabets-file", fewer)
+    small = tmp_path / "small"
+    small.mkdir()
+    write_fasta(small / "human.fasta", seqs)
+    run_db(small, "human", "R1", "--max-bits", 1000)
+    raws = ["--raw", small / "raw", tmp_path / "raw"]
+    with pytest.raises(SystemExit, match="memory limit stopped"):
+        merge(tmp_path, *raws)
     assert unchanged()
 
     windows.rename(tmp_path / "windows.tsv")
     with pytest.raises(SystemExit, match="which --raw does not"):
         merge(tmp_path)
     assert unchanged()
+    assert (out / "residue_counts_uniref50.tsv").exists()
     assert merge(tmp_path, "--drop-missing") == 0
+    assert not (out / "residue_counts_uniref50.tsv").exists()
+
+
+@needs_binary
+def test_c7_compares_the_residue_counts(tmp_path, monkeypatch):
+    count_all(tmp_path, ["swissprot"])
+    seqs = "".join(random_proteins(20, 100)).upper()
+    reference = tmp_path / "reference.csv"
+    monkeypatch.setattr(kmer_occupancy_merge, "C7_RELEASE", "R1")
+    monkeypatch.setattr(kmer_occupancy_merge, "C7_SOURCE", str(reference))
+    for off_by, code in [(1, 1), (0, 0)]:
+        rows = [f"{c},{seqs.count(c) + off_by * (c == 'W')}" for c in sorted(STANDARD)]
+        reference.write_text("residue,count\n" + "\n".join(rows) + "\n")
+        assert merge(tmp_path) == code
+        assert (tmp_path / "out/checks.tsv").exists() == (code == 0)
 
 
 @pytest.mark.parametrize(
@@ -392,8 +503,10 @@ def test_merge_writes_nothing_when_something_is_wrong(tmp_path):
         (["human", "swissprot", "uniref50", "uniref90", "uniref100"], [1000]),
     ],
 )
-def test_figures_and_report_with_some_databases(tmp_path, databases, more):
+@needs_binary
+def test_figures_and_report_with_some_databases(tmp_path, databases, more, monkeypatch):
     pytest.importorskip("pandas")
+    matplotlib = pytest.importorskip("matplotlib")
     pytest.importorskip("seaborn")
     import kmer_occupancy_figures
     import kmer_occupancy_report
@@ -401,15 +514,38 @@ def test_figures_and_report_with_some_databases(tmp_path, databases, more):
     count_all(tmp_path, databases, *(["--max-bits", more[0]] if more else []))
     assert merge(tmp_path) == 0
     figures = tmp_path / "figures"
-    figures.mkdir()
     where = ["--results", str(tmp_path / "out"), "--figures", str(figures)]
-    kmer_occupancy_figures.main(where)
-    kmer_occupancy_report.main(where + ["--raw", str(tmp_path / "raw")])
+    where_raw = where + ["--raw", str(tmp_path / "raw")]
+    kmer_occupancy_report.main(where_raw)
+    assert "| Figures | missing:" in (tmp_path / "out/REPORT.md").read_text()
+    # The script sets both of these; monkeypatch and rc_context put them back.
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "0")
+    with matplotlib.rc_context():
+        kmer_occupancy_figures.main(where)
+    kmer_occupancy_report.main(where_raw)
 
     report = (tmp_path / "out/REPORT.md").read_text()
     for db in databases:
         assert f"- {db}: {len(ALPHABETS)} count runs" in report
     assert "2026_03)" not in report  # releases come from the tables, here R1
+    assert "| Figures | drawn" in report
+    has_compare = bool({"human", "swissprot", "uniref50"} & set(databases))
+    assert ("kmer_occupancy_compare_databases.png" in report) == has_compare
+    assert "is the same" not in report and "residue counts of" not in report
+    curves = (figures / "kmer_occupancy_curves.caption.md").read_text()
+    assert ("memory limit" in curves) == bool(more)
+    texts = [report] + [f.read_text() for f in figures.glob("*.caption.md")]
+    for text in texts:
+        assert "hydrophobic (AFGILMPVWY)" in text
+        assert "nan" not in text and "k = NA" not in text and "k = not" not in text
+    n_na = sum(
+        r[c] == "NA"
+        for r in read_tsv(tmp_path / "out/kmer_occupancy_summary.tsv")
+        for c in r
+        if c.startswith("k_")
+    )
+    assert bool(n_na) == bool(more)
+    assert f"databases counted: {n_na}." in report
     drawn = {f.stem for f in figures.glob("*.png")}
     captions = {f.name[: -len(".caption.md")] for f in figures.glob("*.caption.md")}
     assert drawn == captions
@@ -417,12 +553,67 @@ def test_figures_and_report_with_some_databases(tmp_path, databases, more):
         assert len(f.read_text()) > 200, f
 
 
+@needs_binary
+def test_report_stops_when_the_tables_are_not_from_the_raw_folder(tmp_path):
+    pytest.importorskip("pandas")
+    import kmer_occupancy_report
+
+    fasta = tmp_path / "human.fasta"
+    write_fasta(fasta, random_proteins(20, 100))
+    run_db(tmp_path, "human", "2026.10")  # a label that looks like a number
+    assert merge(tmp_path) == 0
+    args = ["--results", tmp_path / "out", "--raw", tmp_path / "raw"]
+    args = [str(a) for a in args + ["--figures", tmp_path / "figures"]]
+    kmer_occupancy_report.main(args)
+    before = (tmp_path / "out/REPORT.md").read_text()
+    assert "2026.10" in before
+
+    shutil.rmtree(tmp_path / "raw")
+    write_fasta(fasta, random_proteins(21, 100))
+    run_db(tmp_path, "human", "2026.10")
+    with pytest.raises(SystemExit, match="merge.py again"):
+        kmer_occupancy_report.main(args)
+    assert merge(tmp_path) == 0  # now only the missing log is wrong
+    (tmp_path / "raw/human/log_cys2.tsv").unlink()
+    with pytest.raises(SystemExit, match="cys2 is without its log"):
+        kmer_occupancy_report.main(args)
+    assert (tmp_path / "out/REPORT.md").read_text() == before
+
+
+def test_report_compares_with_the_present_residue_counts():
+    """The sums typed into the report are those of the committed files."""
+    pytest.importorskip("pandas")
+    import kmer_occupancy_report
+
+    for db, digest in kmer_occupancy_report.COMPARED.items():
+        path = REPO / f"results/kmer_occupancy/residue_counts_{db}.tsv"
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, db
+
+
+@needs_binary
+def test_expected_refuses_k_above_64():
+    cmd = [DEFAULT_BIN, "expected", "--shares", "0.5 0.5", "--n-windows", "9", "--k"]
+    assert subprocess.run(cmd + ["64"], capture_output=True).returncode == 0
+    for bad in ["0", "65", "1021"]:
+        assert subprocess.run(cmd + [bad], capture_output=True).returncode != 0
+
+
+def test_sherlock_help_is_ascii():
+    """The login node's Python 3.6 may print to a terminal without UTF-8."""
+    assert kmer_occupancy_sherlock.__doc__.isascii()
+
+
 def test_sherlock_dry_run(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(REPO)
     monkeypatch.delenv("SCRATCH", raising=False)
     outdir = tmp_path / "occ"
     kmer_occupancy_sherlock.main(["submit", "--dry-run", "--outdir", str(outdir)])
-    jobs = [x for x in capsys.readouterr().out.splitlines() if x.startswith("+ sbatch")]
+    lines = capsys.readouterr().out.splitlines()
+    jobs = [x for x in lines if x.startswith("+ sbatch")]
+    for job in ["build", "fetch", "windows", "merge"]:
+        assert any(x.startswith(f"{job}\t") for x in lines), job
+    binary = f"--bin {outdir}/bin/kmer_occupancy.<occ-build>"
+    assert sum(binary in x for x in jobs) == 3 + 3 * len(ALPHABETS) + 1
     # build, 3 fetch, 3 windows, 3 x 24 counts, merge
     assert len(jobs) == 1 + 3 + 3 + 3 * len(ALPHABETS) + 1
     assert all("--kill-on-invalid-dep=yes" in x and "singleton" in x for x in jobs)

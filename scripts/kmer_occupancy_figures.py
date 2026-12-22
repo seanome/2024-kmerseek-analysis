@@ -20,6 +20,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import to_rgb
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, NullLocator
 
@@ -36,10 +37,11 @@ LABEL = {
     "uniref90": "UniRef90",
     "uniref100": "UniRef100",
 }
-# Swiss-Prot is vermillion, as in Figure 1b (PR 257). UniRef: three shades of one blue,
-# lightest for UniRef50. Human: reddish purple. Colour-blind safe against each other.
+# UniRef: three shades of one blue, lightest for UniRef50. Human is brown and not pink,
+# because pink is the Lehninger HP alphabet in Figure 1. In simulated colour-blind vision the
+# brown stays apart from the other four.
 COLOUR = {
-    "human": "#CC79A7",
+    "human": "#6B4226",
     "swissprot": "#D55E00",
     "uniref50": "#4FA3D1",
     "uniref90": "#1F6DAE",
@@ -49,6 +51,11 @@ COMPARE = ["human", "swissprot", "uniref50"]  # the databases drawn together in 
 GUIDE = "#e3e3e3"
 HALF = "#b0b0b0"  # the 50% line of the curves figure
 FORMATS = ("pdf", "svg", "png")
+
+
+def pale(colour, white=0.6):
+    """The colour mixed with white: the random-letters model of the same database."""
+    return tuple(c + (1 - c) * white for c in to_rgb(colour))
 
 
 def row_order(summary):
@@ -290,7 +297,7 @@ def figure_curves(table, summary, out):
             ax.plot(
                 e["k"],
                 100 * e["expected_occupancy_random"],
-                color=COLOUR[db],
+                color=pale(COLOUR[db]),
                 lw=0.8,
                 ls=(0, (2.5, 1.5)),
                 zorder=2,
@@ -316,10 +323,10 @@ def figure_curves(table, summary, out):
         Line2D(
             [],
             [],
-            color="black",
+            color=pale("black"),
             lw=0.8,
             ls=(0, (2.5, 1.5)),
-            label="dashed: random-letters model, not measured",
+            label="dashed, paler: random-letters model, not measured",
         ),
         Line2D([], [], color=HALF, lw=0.5, label="grey: half of the possible k-mers"),
         Line2D([], [], ls="none", label=" "),  # so the databases start a new column

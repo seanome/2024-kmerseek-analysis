@@ -1,12 +1,12 @@
 # k-mer occupancy and nullomers for kmerseek's 24 alphabets
 
-Occupancy: the share of possible k-mers that appear in the database. Nullomers: possible k-mers that never appear in the database. The literature uses "nullomers" for DNA and "nullpeptides" for proteins; here the word is used for k-mers in any alphabet. An alphabet with `a` letters has `a^k` possible k-mers. A window is k residues in a row inside one protein, all among the 20 standard amino acids; windows never cross two proteins, and any window holding B, J, O, U, X, Z, `*` or another non-standard character is skipped, so it adds nothing to n_windows or to the observed k-mers.
+Occupancy: the share of possible k-mers that appear in the database. Nullomers: possible k-mers that never appear in the database. The literature uses "nullomers" for DNA and "nullpeptides" for proteins; here the word is used for k-mers in any alphabet. An alphabet sorts the 20 standard amino acids into groups and writes every residue as the letter of its group. hp_lehninger2, for example, has two letters: hydrophobic (AFGILMPVWY) and polar (CDEHKNQRST). The groups of every alphabet are in `tools/kmer_occupancy/alphabets_24.tsv`. An alphabet with `a` letters has `a^k` possible k-mers. A window is k residues in a row inside one protein, all among the 20 standard amino acids; windows never cross two proteins, and any window holding B, J, O, U, X, Z, `*` or another non-standard character is skipped, so it adds nothing to n_windows or to the observed k-mers.
 
 `n_windows` is the number of windows in the database at one k. `n_observed` is the number of different k-mers seen in them. `k_max` is the largest k counted: the first k where the database has fewer windows than half of the possible k-mers, so that occupancy must be below half there, or an earlier k if the memory limit was reached.
 
-`k_first_nullomer` is the smallest k with at least one nullomer. `k_half_occupancy` is the smallest k where fewer than half of the possible k-mers appear. Values ending in `_random` come from a random-letters model, not from counting: letters drawn independently with the alphabet's letter shares in the same database, in as many independent windows as the database has. `k_first_nullomer_random` is the smallest k where the model expects at least one nullomer; `k_half_occupancy_random` is the smallest k where the model's expected occupancy is below 0.5. These are model definitions, not the measured ones.
+`k_first_nullomer` is the smallest k with at least one nullomer. `k_half_occupancy` is the smallest k where fewer than half of the possible k-mers appear. Values ending in `_random` come from a random-letters model, not from counting: letters drawn independently with the alphabet's letter shares (the fraction of the residues that each letter covers) in the same database, in as many independent windows as the database has. `k_first_nullomer_random` is the smallest k where the model expects at least one nullomer; `k_half_occupancy_random` is the smallest k where the model's expected occupancy is below 0.5. These are model definitions, not the measured ones.
 
-Figures: [human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupancy_compare_databases.png), [first nullomer and half occupancy](../../figures/kmer_occupancy_first_nullomer_and_half.png), [occupancy curves](../../figures/kmer_occupancy_curves.png).
+Figures: [Human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupancy_compare_databases.png), [first nullomer and half occupancy](../../figures/kmer_occupancy_first_nullomer_and_half.png), [occupancy curves](../../figures/kmer_occupancy_curves.png).
 
 ## 1. Checklist
 
@@ -15,8 +15,8 @@ Figures: [human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupan
 | Counter crate `tools/kmer_occupancy` (windows, count, expected); cargo test and clippy clean | done; run by hand, status not read from a file |
 | Brute-force checks: C1, C2 and random proteins with 2, 20 letters (cargo + pytest) | done; run by hand, status not read from a file |
 | Stage A: Swiss-Prot and human, all 24 alphabets, on the laptop | done |
-| Merge tables, checks C3 to C8 | done |
-| Figures and captions | done |
+| Merge tables, checks C3 to C9 | done |
+| Figures | drawn; this script does not check that they are newer than the tables |
 | Stage B: UniRef50, UniRef90, UniRef100 on Sherlock | done |
 
 ## 2. Summary table
@@ -148,11 +148,11 @@ Measured values first, model values (`_random`) after. NA: not reached within th
 
 ## 3. What the table shows, with hp_lehninger2 as the example
 
-- **Human (UniProt UP000005640, 2026_03).** Every possible k-mer appears up to k = 18. At k = 24 fewer than half appear. The random-letters model gives 19 and 24.
-- **Swiss-Prot (2026_03).** Every possible k-mer appears up to k = 22. At k = 28 fewer than half appear. The random-letters model gives 22 and 29.
-- **UniRef50 (2026_04).** Every possible k-mer appears up to k = 28. At k = 34 fewer than half appear. The random-letters model gives 28 and 34.
-- **UniRef90 (2026_04).** Every possible k-mer appears up to k = 29. At k = 36 fewer than half appear. The random-letters model gives 29 and 36.
-- **UniRef100 (2026_04).** Every possible k-mer appears up to k = 29. At k = 36 fewer than half appear. The random-letters model gives 30 and 37.
+- **Human (UniProt UP000005640, 2026_03).** Measured: every possible k-mer appears up to k = 18; at k = 24 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 19; at k = 24 fewer than half appear.
+- **Swiss-Prot (2026_03).** Measured: every possible k-mer appears up to k = 22; at k = 28 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 22; at k = 29 fewer than half appear.
+- **UniRef50 (2026_04).** Measured: every possible k-mer appears up to k = 28; at k = 34 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 28; at k = 34 fewer than half appear.
+- **UniRef90 (2026_04).** Measured: every possible k-mer appears up to k = 29; at k = 36 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 29; at k = 36 fewer than half appear.
+- **UniRef100 (2026_04).** Measured: every possible k-mer appears up to k = 29; at k = 36 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 30; at k = 37 fewer than half appear.
 
 ## 4. Measured minus model occupancy at the measured k_half_occupancy
 
@@ -309,18 +309,19 @@ n_observed(UniRef50) <= n_observed(UniRef90) <= n_observed(UniRef100) at every k
 | C5 | Each count run found the same n_windows as `windows.tsv`, at every k (all databases) | pass | 0 of 2235 rows differ from windows.tsv |
 | C6 | protein20 at k = 1 observes all 20 amino acids (Swiss-Prot (2026_03)) | pass | n_observed = 20 |
 | C7 | The 20 residue counts equal a table made separately with seqkit (Swiss-Prot (2026_03)) | pass | 20 counts vs results/kmer_occupancy/reference/swissprot_2026_03_residue_counts.csv; differences: none |
-| C8 | Every merged database has a count for every alphabet (all databases) | pass | 120 of 120 counts found |
+| C8 | Every merged database has a finished count, with its log, for every alphabet (all databases) | pass | 120 of 120 counts found |
+| C9 | Every count was made with the residue groups used here, under the counter's present counting rules (all databases) | pass | 0 differ |
 | M1-M5 | Random-letters model tests in cargo; also a Python sum over every one of the a^k k-mers matches | pass when run by hand | cargo tests `m1`-`m4_m5`; pytest `test_expected_matches_sum_over_every_kmer` |
 
 Also tested: random proteins with lower case and non-standard residues, 2- and 20-letter alphabets, every counted k, against a plain set count (cargo and pytest); an X-rich protein where n_observed must stay at or below 2^k; a mutated counter (no reset at a non-standard residue) fails the tests.
 
-C3 to C8 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the tests in the paragraph above were run by hand; this report does not re-run them or read their result from a file. C2 needs the Swiss-Prot file (`~/data/uniprot/uniprot_sprot.2026_03.fasta.gz`) and is skipped on a machine without it.
+C3 to C9 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the tests in the paragraph above were run by hand; this report does not re-run them or read their result from a file. C2 needs the Swiss-Prot file (`~/data/uniprot/uniprot_sprot.2026_03.fasta.gz`) and is skipped on a machine without it.
 
 ## 7. The old "negative space" figure
 
 The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" is made in `notebooks/24-kmer-frequency-spectra-across-alphabets-ksizes.ipynb` (on main). Its `unique_kmers` is read from the header of the `kmerseek index --kmer-stats-out` histogram files, which use sourmash's `hp` encoding. That encoding turns any residue outside its table into the letter X (`aa_to_hp` returns `b'X'` for an unknown residue, sourmash 0.20.0 `src/encodings.rs`). So the count is over three symbols, h, p and X, and can pass 2^k; at k = 15 the notebook prints 72,543 against 32,768, which is 39,775 too many. A count made on 2026-12-19 while planning this work found 42,491 distinct k = 15 k-mers holding X in the notebook's Swiss-Prot copy. That is enough to account for the excess, but the numbers do not match exactly: 32,768 + 42,491 = 75,259, which is 2,716 more than the notebook's 72,543. The difference was not traced, and the count was not re-run here. The notebook was not edited. The counter here skips every window with a non-standard residue, and a test (`test_x_rich_protein_never_exceeds_a_to_k`) checks n_observed stays at or below 2^k.
 
-## 8. Caveats, and which way each pushes
+## 8. Caveats
 
 - Related and duplicated proteins lower n_observed below what the same number of unrelated windows would give. This pushes the measured line below the model's.
 - Overlapping windows are not independent, and letters in proteins are not drawn independently. The model treats both as independent. How much of the gap between measured and model comes from this was not measured.
@@ -333,7 +334,6 @@ The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" i
 
 - NA values in the summary for the databases counted: 0.
 - Rows where the model was not computed: 0. The model adds up one term for each way k residues can be shared out among the letters, and is skipped above 1e9 terms (marked `too_many_count_vectors` in the table).
-- The multi-pass fallback for large k was not needed and not written: every planned UniRef job fits one node (hsdm17 on UniRef100 goes to the bigmem partition).
 
 ## Run details
 
@@ -344,5 +344,6 @@ The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" i
 - uniref90: 24 count runs, 38227 s in total on 16 threads; median 2.1e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 94.36 GiB.
 - uniref100: 24 count runs, 85958 s in total on 16 threads; median 1.83e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 249.36 GiB.
 - Inputs: `input.tsv` in each database's raw folder has the release, path and size, and the sha256 for human and swissprot. No sha256 was computed for uniref50, uniref90 and uniref100.
-- Compared by hand on 2026-12-22 with the files of PR 257 (commit 87989bf8): the sha256 of human and swissprot is the same, and the 20 residue counts of human, swissprot, uniref50, uniref90 and uniref100 are the same. For UniRef, the download job stops unless the md5 of the .gz is the one PR 257 recorded; its own record of that stayed on Sherlock's scratch disk.
-- The 24 alphabets are `tools/kmer_occupancy/alphabets_24.tsv`, copied from PR 248's `tables/suppfig1_24_values.csv`.
+- Compared by hand on 2026-12-22 with the files of PR 257 (commit 87989bf8): the sha256 of human and swissprot is the same, and the 20 residue counts of human, swissprot, uniref50, uniref90 and uniref100 are the same.
+- UniRef: the download job stops unless the md5 of the .gz is the one PR 257 recorded. The record of that was not copied here for uniref50, uniref90 and uniref100.
+- The groups of the 24 alphabets are in `tools/kmer_occupancy/alphabets_24.tsv`, copied from PR 248's `tables/suppfig1_24_values.csv`.

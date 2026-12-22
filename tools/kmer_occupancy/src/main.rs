@@ -2,7 +2,7 @@ use anyhow::{ensure, Context, Result};
 use clap::{Parser, Subcommand};
 use kmer_occupancy::{
     expected_random, n_count_vectors, plan_k, read_n_windows, window_stats_file,
-    write_window_stats, Alphabet, Bitmaps, MAX_COUNT_VECTORS,
+    write_window_stats, Alphabet, Bitmaps, COUNTING_VERSION, K_WINDOWS_MAX, MAX_COUNT_VECTORS,
 };
 use std::io::Write;
 use std::path::Path;
@@ -62,6 +62,8 @@ enum Cmd {
         #[arg(long)]
         n_windows: u64,
     },
+    /// Print the version of the counting rules.
+    CountingVersion,
 }
 
 fn set_threads(t: usize) -> Result<()> {
@@ -194,10 +196,10 @@ fn main() -> Result<()> {
             if let Some(log) = log {
                 let mut g =
                     std::fs::File::create(&log).with_context(|| format!("creating {log}"))?;
-                writeln!(g, "alphabet\tn_letters\tk_max\tbitmap_gib\tresidues\tseconds\tthreads\tresidues_per_second_per_thread")?;
+                writeln!(g, "alphabet\tn_letters\tk_max\tbitmap_gib\tresidues\tseconds\tthreads\tresidues_per_second_per_thread\tcounting_version")?;
                 writeln!(
                     g,
-                    "{alphabet_name}\t{a}\t{}\t{gib:.6}\t{residues}\t{secs:.3}\t{threads_used}\t{:.1}",
+                    "{alphabet_name}\t{a}\t{}\t{gib:.6}\t{residues}\t{secs:.3}\t{threads_used}\t{:.1}\t{COUNTING_VERSION}",
                     plan.k_max,
                     residues as f64 / secs / threads_used as f64
                 )?;
@@ -214,6 +216,10 @@ fn main() -> Result<()> {
                 .collect::<Result<_, _>>()
                 .context("parsing --shares")?;
             ensure!(f.len() >= 2, "need at least 2 shares");
+            ensure!(
+                (1..=K_WINDOWS_MAX).contains(&k),
+                "--k must be 1 to {K_WINDOWS_MAX}"
+            );
             let s: f64 = f.iter().sum();
             ensure!((s - 1.0).abs() < 1e-9, "shares sum to {s}, not 1");
             ensure!(
@@ -231,6 +237,7 @@ fn main() -> Result<()> {
                 }
             }
         }
+        Cmd::CountingVersion => println!("{COUNTING_VERSION}"),
     }
     Ok(())
 }

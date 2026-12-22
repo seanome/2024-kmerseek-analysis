@@ -1,11 +1,12 @@
 # Tests the k-mer occupancy counter in tools/kmer_occupancy/ and the Python checks that
 # need its release binary, so this job builds it first. On GitHub a missing binary fails the
-# tests; on a laptop they are skipped.
+# tests; on a laptop the tests that use it are skipped.
 
 name: kmer-occupancy
 
 on:
   push:
+    branches: [main]  # a pull request already runs the job below
     paths:
       - 'tools/kmer_occupancy/**'
       - 'scripts/kmer_occupancy_*.py'
@@ -43,7 +44,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: pip install pytest pandas matplotlib seaborn
+      # The versions the committed figures and report were made with.
+      - run: pip install pytest==9.1.1 pandas==3.0.1 matplotlib==3.10.8 seaborn==0.13.2 pillow==11.3.0
       # The Swiss-Prot file is not on the runner, so check C2
       # (test_c2_first_2000_swissprot_records) is skipped here.
       - run: pytest -v tests/test_kmer_occupancy.py

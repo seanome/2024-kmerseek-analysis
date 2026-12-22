@@ -14,7 +14,9 @@ per alphabet. Outputs go to <outdir>/<database>/:
 Files that exist are reused, so a stopped run can be continued. Before reusing anything the
 script compares the request with input.tsv (release, bytes, and sha256 when both are known)
 and alphabets.tsv (residue groups), and stops when they differ. To count another FASTA or
-release, give another --outdir or delete the database's folder.
+release, give another --outdir or delete the database's folder. An alphabet that is not in
+alphabets.tsv yet is added to it and counted. A count file that was cut short, or that was
+made under other counting rules (COUNTING_VERSION in lib.rs), is counted again.
 
 The same script runs on the laptop (Swiss-Prot, human) and inside the Sherlock jobs
 (UniRef50/90/100, one alphabet per job via --alphabets).
@@ -36,6 +38,7 @@ REPO = Path(__file__).resolve().parents[1]
 DEFAULT_BIN = REPO / "tools/kmer_occupancy/target/release/kmer_occupancy"
 DEFAULT_ALPHABETS = REPO / "tools/kmer_occupancy/alphabets_24.tsv"
 DEFAULT_OUT = REPO / "results/kmer_occupancy/raw"
+STOP_REASONS = ["windows_below_half_of_possible", "memory_limit"]  # as in lib.rs
 DATABASES = ["human", "swissprot", "uniref50", "uniref90", "uniref100"]
 
 
@@ -72,12 +75,49 @@ def run(cmd):
     subprocess.run([str(c) for c in cmd], check=True)
 
 
-def check_record(out, release, n_bytes, digest, alphabets):
-    """Stop unless the files in `out` were made from this FASTA, release and alphabets."""
+def count_problem(folder, name):
+    """Why the count of alphabet `name` in `folder` cannot be used, or None if it can."""
+    path = folder / f"count_{name}.tsv"
+    if not path.exists():
+        return "missing"
+    rows = read_tsv(path)
+    # A file cut inside its last word still has a stop_reason, so compare with the two known.
+    if not rows or rows[-1].get("stop_reason") not in STOP_REASONS:
+        return "cut short"
+    if [r["k"] for r in rows] != [str(i + 1) for i in range(len(rows))]:
+        return "lacks some k"
+    log = folder / f"log_{name}.tsv"
+    if not log.exists() or not read_tsv(log):
+        return f"without its log, {log.name}"
+    return None
+
+
+def logged_version(folder, name):
+    """Counting version of a count. Logs made before that column existed are version 1."""
+    log = read_tsv(folder / f"log_{name}.tsv")[0]
+    return log.get("counting_version", "1")
+
+
+def counting_version(binary):
+    cmd = [str(binary), "counting-version"]
+    out = subprocess.run(
+        cmd, stdout=subprocess.PIPE, universal_newlines=True, check=True
+    )
+    return out.stdout.strip()
+
+
+def check_record(out, release, n_bytes, digest, alphabets, alphabets_file):
+    """Stop unless the files in `out` were made from this FASTA, release and alphabets.
+    Return the alphabets that `out` has no record of."""
     advice = f"Give another --outdir, or delete {out} to count again."
-    for name in ["input.tsv", "alphabets.tsv"]:
-        if not (out / name).exists():
-            sys.exit(f"{out} has windows.tsv but no {name}. {advice}")
+    if not (out / "input.tsv").exists():
+        sys.exit(f"{out} has windows.tsv but no input.tsv. {advice}")
+    if not (out / "alphabets.tsv").exists():
+        sys.exit(
+            f"{out} has windows.tsv but no alphabets.tsv, the record of the residue groups. "
+            f"If you know its counts were made with the groups in {alphabets_file}, copy that "
+            f"file to {out / 'alphabets.tsv'} and run this again. Otherwise: {advice}"
+        )
     old = read_tsv(out / "input.tsv")[0]
     wrong = []
     if old["release"] != release:
@@ -89,22 +129,37 @@ def check_record(out, release, n_bytes, digest, alphabets):
     groups = {
         name: classes for name, _n, classes in read_alphabets(out / "alphabets.tsv")
     }
-    for name, _n, classes in alphabets:
-        if groups.get(name) != classes:
-            wrong.append(f"{name} = {groups.get(name)}, not {classes}")
+    new = []
+    for name, n, classes in alphabets:
+        if name not in groups:
+            if (out / f"count_{name}.tsv").exists():
+                wrong.append(f"unrecorded groups for {name}")
+            new.append((name, n, classes))
+        elif groups[name] != classes:
+            wrong.append(f"{name} = {groups[name]}, not {classes}")
     if wrong:
         sys.exit(f"{out} was made with " + "; ".join(wrong) + f". {advice}")
+    return new
 
 
-def reusable(target, n_letters, max_bits):
-    """True if the count file is complete, or max_bits would not let it go further."""
-    rows = read_tsv(target)
-    if not rows or not rows[-1]["stop_reason"]:
-        return False
-    if rows[-1]["stop_reason"] != "memory_limit":
-        return True
-    next_k = int(rows[-1]["k"]) + 1
-    return sum(n_letters**j for j in range(1, next_k + 1)) > max_bits
+def alphabet_lines(alphabets):
+    return "".join(f"{name}\t{n}\t{classes}\n" for name, n, classes in alphabets)
+
+
+def why_count(out, name, n_letters, max_bits, version):
+    """Why alphabet `name` has to be counted, or None if its count file can be reused."""
+    problem = count_problem(out, name)
+    if problem:
+        return problem
+    old = logged_version(out, name)
+    if old != version:
+        return f"made with counting version {old}, now {version}"
+    last = read_tsv(out / f"count_{name}.tsv")[-1]
+    if last["stop_reason"] == "memory_limit":
+        next_k = int(last["k"]) + 1
+        if sum(n_letters**j for j in range(1, next_k + 1)) <= max_bits:
+            return "stopped at a smaller memory limit"
+    return None
 
 
 def main(argv=None):
@@ -155,7 +210,13 @@ def main(argv=None):
 
     windows = out / "windows.tsv"
     if windows.exists():
-        check_record(out, args.release, n_bytes, digest, alphabets)
+        new = check_record(
+            out, args.release, n_bytes, digest, alphabets, args.alphabets_file
+        )
+        if new:
+            print("new alphabets:", ", ".join(a[0] for a in new), flush=True)
+            with open(out / "alphabets.tsv", "a") as f:
+                f.write(alphabet_lines(new))
     else:
         left = sorted(f.name for f in out.glob("count_*.tsv"))
         if left:
@@ -185,8 +246,7 @@ def main(argv=None):
             f"{args.database}\t{args.release}\t{shown}\t{digest}\t{n_bytes}\n"
         )
         (out / "alphabets.tsv").write_text(
-            "alphabet\tn_letters\tclasses\n"
-            + "".join(f"{name}\t{n}\t{classes}\n" for name, n, classes in all_alphabets)
+            "alphabet\tn_letters\tclasses\n" + alphabet_lines(all_alphabets)
         )
         download = fasta.parent / "download_record.tsv"
         if download.exists():
@@ -196,11 +256,15 @@ def main(argv=None):
     if args.windows_only:
         return 0
 
+    version = counting_version(args.bin)
     for name, n_letters, classes in alphabets:
         target = out / f"count_{name}.tsv"
-        if target.exists() and reusable(target, n_letters, args.max_bits):
+        why = why_count(out, name, n_letters, args.max_bits, version)
+        if why is None:
             print(f"{target} exists, skipping", flush=True)
             continue
+        if target.exists():
+            print(f"{target}: {why}; counting again", flush=True)
         tmp = target.with_suffix(".tsv.partial")
         t0 = time.time()
         run(

@@ -5,13 +5,14 @@ kmer_occupancy.tsv, kmer_occupancy_summary.tsv, checks.tsv, alphabets_24.tsv, an
 and log_*.tsv in the raw folders. These parts are typed into this script instead:
 
 * the comparison with PR 257's checksums and counts, made by hand on 2026-12-22 and printed
-  only for the releases it was made on (COMPARED);
+  only for databases whose counts and FASTA are still the ones compared (COMPARED);
 * the numbers about notebook 24 in section 7;
 * the statuses of the cargo and pytest checks (C1, C2, M1-M5, clippy, the mutated counter).
   They were run by hand, and the report says so. This script does not re-run them.
 """
 
 import argparse
+import hashlib
 import sys
 from pathlib import Path
 
@@ -20,7 +21,12 @@ import pandas as pd
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from kmer_occupancy_merge import CHECKS, find_folder, read_tsv  # noqa: E402
-from kmer_occupancy_run import DATABASES, DEFAULT_ALPHABETS  # noqa: E402
+from kmer_occupancy_run import (  # noqa: E402
+    DATABASES,
+    DEFAULT_ALPHABETS,
+    count_problem,
+    read_alphabets,
+)
 
 LAPTOP = ["human", "swissprot"]
 UNIREF = ["uniref50", "uniref90", "uniref100"]
@@ -31,26 +37,66 @@ NAME = {
     "uniref90": "UniRef90 ({})",
     "uniref100": "UniRef100 ({})",
 }
-# Releases whose sha256 or md5 and 20 residue counts were compared with PR 257's files
-# (docs/figure1b/counts/ at commit 87989bf8) by hand on 2026-12-22. All were equal.
-COMPARED = {
-    "human": "2026_03",
-    "swissprot": "2026_03",
-    "uniref50": "2026_04",
-    "uniref90": "2026_04",
-    "uniref100": "2026_04",
+# What was compared by hand on 2026-12-22 with PR 257's files (docs/figure1b/counts/ at commit
+# 87989bf8), and was equal: the sha256 of the human and Swiss-Prot FASTA files, and the 20
+# residue counts of all five databases (kept here as the sha256 of residue_counts_<db>.tsv).
+COMPARED_FASTA = {
+    "human": "64299d01e8f41fb6ef03cdf7ec051d3d4e5f041003b6b0fa75b09d439af79dce",
+    "swissprot": "a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536",
 }
+COMPARED = {
+    "human": "b8e501457d811416ecb81abf3e455958679eacfa7d785f9ff783add3d8e52a67",
+    "swissprot": "a0fefbadcdf654da37bc7933ab07cea107f164e3e206c5332fcb69f02280a6c4",
+    "uniref50": "759ddbfdba34c2ea25c50d15cd793f5c5e3a62eca9cee5616065e777a8981ec1",
+    "uniref90": "b7f1d1b8099c6902d7c18a9850e9d8b1fff50bca9c7762f26369d68fee2dce0d",
+    "uniref100": "dfa8f4cfd381b5a07e28ddd51090566c34880e7084054f03f77519189d2de51e",
+}
+# Alphabets that the text uses as examples.
+EXAMPLES = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]
 WINDOW = (
     "A window is k residues in a row inside one protein; windows holding anything other than "
     "the 20 standard amino acids are skipped. "
 )
-NOT_REACHED = "not reached within the k range counted"
 BY_HAND = "done; run by hand, status not read from a file"
 PASS_BY_HAND = "pass when run by hand"
 
 
 def k(x):
     return "NA" if pd.isna(x) else str(int(x))
+
+
+def reached(x):
+    """A k value for a sentence."""
+    return "not reached" if pd.isna(x) else str(int(x))
+
+
+def all_appear(first_nullomer, k_max, some="every possible k-mer appears"):
+    if pd.isna(first_nullomer):
+        return f"{some} at every k counted (up to k = {k_max})"
+    return f"{some} up to k = {int(first_nullomer) - 1}"
+
+
+def half_gone(half, k_max):
+    if pd.isna(half):
+        return f"at least half still appear at k = {k_max}, the largest k counted"
+    return f"at k = {int(half)} fewer than half appear"
+
+
+def compare_with_raw(folder, db, table):
+    """Stop unless the tables hold the counts that are in the raw folder."""
+    cols = ["k", "n_windows", "n_observed"]
+    for name, t in table[table["database"] == db].groupby("alphabet"):
+        problem = count_problem(folder, name)
+        if problem:
+            sys.exit(f"{folder}: the count of {name} is {problem}")
+        raw = [
+            [int(r[c]) for c in cols] for r in read_tsv(folder / f"count_{name}.tsv")
+        ]
+        if raw != t[cols].values.tolist():
+            sys.exit(
+                f"the tables do not hold the {name} counts in {folder}. Run "
+                "scripts/kmer_occupancy_merge.py again; the report was not written."
+            )
 
 
 def and_list(items):
@@ -158,10 +204,19 @@ def main(argv=None):
         help="the --raw folders the merge was given (default: <results>/raw)",
     )
     p.add_argument("--figures", type=Path, default=REPO / "figures")
+    p.add_argument(
+        "--alphabets-file",
+        type=Path,
+        default=DEFAULT_ALPHABETS,
+        help="the file the merge was given",
+    )
     args = p.parse_args(argv)
     raw = args.raw or [args.results / "raw"]
     na = dict(na_values=["NA"], keep_default_na=False, sep="\t")
-    table = pd.read_csv(args.results / "kmer_occupancy.tsv", **na)
+    # As text, because pandas would read the label 2026.10 as the number 2026.1.
+    table = pd.read_csv(
+        args.results / "kmer_occupancy.tsv", dtype={"database_release": str}, **na
+    )
     summ = pd.read_csv(args.results / "kmer_occupancy_summary.tsv", **na)
     checks = pd.read_csv(args.results / "checks.tsv", sep="\t", keep_default_na=False)
     summ = summ.sort_values(
@@ -171,11 +226,32 @@ def main(argv=None):
     no_laptop = [d for d in LAPTOP if d not in dbs]
     no_uniref = [d for d in UNIREF if d not in dbs]
     n_alphabets = summ["alphabet"].nunique()
+    lacking = set(EXAMPLES) - set(summ["alphabet"])
+    if lacking:
+        sys.exit(
+            f"the report's text needs these alphabets: {and_list(sorted(lacking))}"
+        )
+    groups = {
+        name: classes for name, _n, classes in read_alphabets(args.alphabets_file)
+    }
+    unknown = set(summ["alphabet"]) - set(groups)
+    if unknown:
+        sys.exit(f"{args.alphabets_file} has no {and_list(sorted(unknown))}")
+    alphabets_path = args.alphabets_file.resolve()
+    if alphabets_path.is_relative_to(REPO):
+        alphabets_path = alphabets_path.relative_to(REPO)
+    hydrophobic, polar = groups["hp_lehninger2"].split()
+    what_is_an_alphabet = (
+        "An alphabet sorts the 20 standard amino acids into groups and writes every residue as "
+        "the letter of its group. hp_lehninger2, for example, has two letters: hydrophobic "
+        f"({hydrophobic}) and polar ({polar}). The groups of every alphabet are in "
+        f"`{alphabets_path}`. "
+    )
     release = dict(zip(table["database"], table["database_release"]))
     label = {d: NAME[d].format(release[d]) for d in dbs}
-    logs, inputs = {}, {}
+    logs, inputs, downloads = {}, {}, set()
     for db in dbs:
-        folder = find_folder(raw, db)
+        folder = find_folder(raw, db, list(summ["alphabet"].unique()))
         if folder is None:
             sys.exit(f"{db} is in the tables but not under --raw {raw}")
         inputs[db] = read_tsv(folder / "input.tsv")[0]
@@ -184,9 +260,22 @@ def main(argv=None):
                 f"{folder} holds release {inputs[db]['release']}, but the tables have "
                 f"{release[db]}: give the --raw folders the merge was given"
             )
+        compare_with_raw(folder, db, table)
+        if (folder / "download_record.tsv").exists():
+            downloads.add(db)
+        names_here = summ[summ["database"] == db]["alphabet"]
         logs[db] = pd.concat(
-            [pd.read_csv(f, sep="\t") for f in sorted(folder.glob("log_*.tsv"))]
+            [pd.read_csv(folder / f"log_{a}.tsv", sep="\t") for a in names_here]
         )
+    cmp_dbs = [d for d in ["human", "swissprot", "uniref50"] if d in dbs]
+    figures = {
+        "kmer_occupancy_compare_databases": f"{and_list(label[d].split(' (')[0] for d in cmp_dbs)} in one plot",
+        "kmer_occupancy_first_nullomer_and_half": "first nullomer and half occupancy",
+        "kmer_occupancy_curves": "occupancy curves",
+    }
+    if not cmp_dbs:  # that figure is not drawn without one of them
+        del figures["kmer_occupancy_compare_databases"]
+    no_figure = [f for f in figures if not (args.figures / f"{f}.png").exists()]
 
     out = []
     w = out.append
@@ -195,7 +284,9 @@ def main(argv=None):
         "Occupancy: the share of possible k-mers that appear in the database. "
         "Nullomers: possible k-mers that never appear in the database. "
         'The literature uses "nullomers" for DNA and "nullpeptides" for proteins; here the word '
-        "is used for k-mers in any alphabet. An alphabet with `a` letters has `a^k` possible k-mers. "
+        "is used for k-mers in any alphabet. "
+        + what_is_an_alphabet
+        + "An alphabet with `a` letters has `a^k` possible k-mers. "
         "A window is k residues in a row inside one protein, all among the 20 standard amino acids; "
         "windows never cross two proteins, and any window holding B, J, O, U, X, Z, `*` or another "
         "non-standard character is skipped, so it adds nothing to n_windows or to the observed k-mers.\n"
@@ -210,22 +301,21 @@ def main(argv=None):
         "`k_first_nullomer` is the smallest k with at least one nullomer. `k_half_occupancy` is the "
         "smallest k where fewer than half of the possible k-mers appear. Values ending in `_random` "
         "come from a random-letters model, not from counting: letters drawn independently with the "
-        "alphabet's letter shares in the same database, in as many independent windows as the "
+        "alphabet's letter shares (the fraction of the residues that each letter covers) in the same "
+        "database, in as many independent windows as the "
         "database has. `k_first_nullomer_random` is the smallest k where the model expects at least "
         "one nullomer; `k_half_occupancy_random` is the smallest k where the model's expected "
         "occupancy is below 0.5. These are model definitions, not the measured ones.\n"
     )
     w(
-        "Figures: [human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupancy_compare_databases.png), "
-        "[first nullomer and half occupancy](../../figures/kmer_occupancy_first_nullomer_and_half.png), "
-        "[occupancy curves](../../figures/kmer_occupancy_curves.png).\n"
+        "Figures: "
+        + ", ".join(f"[{text}](../../figures/{f}.png)" for f, text in figures.items())
+        + ".\n"
     )
 
     w("## 1. Checklist\n")
     not_pass = checks[checks["status"] != "pass"]
-    if (checks["status"] == "FAIL").any():
-        merge_status = "FAILED"
-    elif len(not_pass):
+    if len(not_pass):  # the merge writes no tables when a check fails
         merge_status = "done, but without a pass: " + ", ".join(
             f"{c['check']} ({c['status']})" for _, c in not_pass.iterrows()
         )
@@ -246,10 +336,17 @@ def main(argv=None):
             f"no results for {and_list(no_laptop)}" if no_laptop else "done",
         ),
         (
-            "Merge tables, checks C3 to C8",
+            "Merge tables, checks C3 to C9",
             merge_status,
         ),
-        ("Figures and captions", "done"),
+        (
+            "Figures",
+            (
+                f"missing: {and_list(no_figure)}"
+                if no_figure
+                else "drawn; this script does not check that they are newer than the tables"
+            ),
+        ),
         (
             "Stage B: UniRef50, UniRef90, UniRef100 on Sherlock",
             f"no results for {and_list(no_uniref)}" if no_uniref else "done",
@@ -282,18 +379,11 @@ def main(argv=None):
         r = summ[(summ["database"] == db) & (summ["alphabet"] == "hp_lehninger2")].iloc[
             0
         ]
-
-        def minus1(x):
-            return NOT_REACHED if pd.isna(x) else str(int(x) - 1)
-
-        def plain(x):
-            return NOT_REACHED if pd.isna(x) else str(int(x))
-
         w(
-            f"- **{label[db]}.** Every possible k-mer appears up to k = {minus1(r['k_first_nullomer'])}. "
-            f"At k = {plain(r['k_half_occupancy'])} fewer than half appear. "
-            f"The random-letters model gives {minus1(r['k_first_nullomer_random'])} and "
-            f"{plain(r['k_half_occupancy_random'])}."
+            f"- **{label[db]}.** Measured: {all_appear(r['k_first_nullomer'], r['k_max'])}; "
+            f"{half_gone(r['k_half_occupancy'], r['k_max'])}. In the random-letters model: "
+            f"{all_appear(r['k_first_nullomer_random'], r['k_max'], 'less than one nullomer is expected')}; "
+            f"{half_gone(r['k_half_occupancy_random'], r['k_max'])}."
         )
     w("")
 
@@ -360,7 +450,7 @@ def main(argv=None):
         "residue) fails the tests.\n"
     )
     w(
-        "C3 to C8 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the "
+        "C3 to C9 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the "
         "tests in the paragraph above were run by hand; this report does not re-run them or read "
         "their result from a file. C2 needs the Swiss-Prot file "
         "(`~/data/uniprot/uniprot_sprot.2026_03.fasta.gz`) and is skipped on a machine without it.\n"
@@ -383,7 +473,7 @@ def main(argv=None):
         "and a test (`test_x_rich_protein_never_exceeds_a_to_k`) checks n_observed stays at or below 2^k.\n"
     )
 
-    w("## 8. Caveats, and which way each pushes\n")
+    w("## 8. Caveats\n")
     w(
         "- Related and duplicated proteins lower n_observed below what the same number of unrelated "
         "windows would give. This pushes the measured line below the model's."
@@ -410,11 +500,9 @@ def main(argv=None):
             if a not in top_gap or v > top_gap[a][0]:
                 top_gap[a] = (v, db)
     # Which alphabets have C as a letter on its own, read from the alphabet table.
-    alpha = pd.read_csv(DEFAULT_ALPHABETS, sep="\t", comment="#")
-    c_alone = {
-        r["alphabet"] for _, r in alpha.iterrows() if "C" in r["classes"].split()
-    }
-    n_letters = dict(zip(alpha["alphabet"], alpha["n_letters"]))
+    groups = {a: groups[a] for a in groups if a in set(summ["alphabet"])}
+    c_alone = {a for a, classes in groups.items() if "C" in classes.split()}
+    n_letters = {a: len(classes.split()) for a, classes in groups.items()}
     listed = sorted(set.union(*over.values()))
     every = sorted(set.intersection(*over.values()))
     c_every = [a for a in every if a in c_alone]
@@ -424,7 +512,7 @@ def main(argv=None):
     other_some = [a for a in listed if a not in c_alone and a not in every]
     sizes = sorted({int(n_letters[a]) for a in c_every})
     cys = (
-        f"C is a letter on its own in {len(c_alone)} of the {len(alpha)} alphabets. "
+        f"C is a letter on its own in {len(c_alone)} of the {n_alphabets} alphabets. "
         f"{len(c_every)} of them pass 0.05 in every database"
     )
     if c_every:
@@ -473,28 +561,14 @@ def main(argv=None):
             f"- {and_list(no_uniref)}: no results under the folders merged. The Sherlock jobs are "
             "submitted with `scripts/kmer_occupancy_sherlock.py`."
         )
-    nas = summ[
-        summ[
-            [
-                "k_first_nullomer",
-                "k_half_occupancy",
-                "k_first_nullomer_random",
-                "k_half_occupancy_random",
-            ]
-        ]
-        .isna()
-        .any(axis=1)
-    ]
-    w(f"- NA values in the summary for the databases counted: {len(nas)}.")
+    k_columns = [c for c in summ.columns if c.startswith(("k_first", "k_half"))]
+    nas = int(summ[k_columns].isna().sum().sum())
+    w(f"- NA values in the summary for the databases counted: {nas}.")
     model_na = table["expected_note"].fillna("").ne("").sum()
     w(
         f"- Rows where the model was not computed: {model_na}. The model adds up one term for each "
         "way k residues can be shared out among the letters, and is skipped above 1e9 terms "
-        "(marked `too_many_count_vectors` in the table)."
-    )
-    w(
-        "- The multi-pass fallback for large k was not needed and not written: every planned UniRef "
-        "job fits one node (hsdm17 on UniRef100 goes to the bigmem partition).\n"
+        "(marked `too_many_count_vectors` in the table).\n"
     )
 
     w("## Run details\n")
@@ -520,27 +594,35 @@ def main(argv=None):
     if unhashed:
         note += f". No sha256 was computed for {and_list(unhashed)}"
     w(note + ".")
-    same = [d for d in dbs if COMPARED[d] == release[d]]
+    same_fasta = [d for d in dbs if COMPARED_FASTA.get(d) == inputs[d]["sha256"]]
+    same = []
+    for d in dbs:
+        counted = (args.results / f"residue_counts_{d}.tsv").read_bytes()
+        if hashlib.sha256(counted).hexdigest() == COMPARED[d]:
+            same.append(d)
     if same:
         note = "- Compared by hand on 2026-12-22 with the files of PR 257 (commit 87989bf8): "
-        if [d for d in same if d in LAPTOP]:
-            note += f"the sha256 of {and_list(d for d in same if d in LAPTOP)} is the same, and "
-        note += f"the 20 residue counts of {and_list(same)} are the same."
-        if [d for d in same if d in UNIREF]:
-            note += (
-                " For UniRef, the download job stops unless the md5 of the .gz is the one PR 257 "
-                "recorded; its own record of that stayed on Sherlock's scratch disk."
-            )
+        if same_fasta:
+            note += f"the sha256 of {and_list(same_fasta)} is the same, and "
+        w(note + f"the 20 residue counts of {and_list(same)} are the same.")
+    uniref = [d for d in dbs if d in UNIREF]
+    if uniref:
+        note = "- UniRef: the download job stops unless the md5 of the .gz is the one PR 257 recorded."
+        with_record = [d for d in uniref if d in downloads]
+        without = [d for d in uniref if d not in downloads]
+        if with_record:
+            note += f" `download_record.tsv` in the raw folder has it for {and_list(with_record)}."
+        if without:
+            note += f" The record of that was not copied here for {and_list(without)}."
         w(note)
-    w(
-        f"- The {len(alpha)} alphabets are `tools/kmer_occupancy/alphabets_24.tsv`, copied from PR 248's "
-        "`tables/suppfig1_24_values.csv`."
-    )
+    note = f"- The groups of the {n_alphabets} alphabets are in `{alphabets_path}`"
+    if args.alphabets_file.resolve() == DEFAULT_ALPHABETS.resolve():
+        note += ", copied from PR 248's `tables/suppfig1_24_values.csv`"
+    w(note + ".")
 
     # Captions, read from the same tables.
     captions = {}
     hp = summ[summ["alphabet"] == "hp_lehninger2"].set_index("database")
-    p20 = summ[summ["alphabet"] == "protein20"].set_index("database")
     names = ", ".join(label[d] for d in dbs)
     cap1 = (
         f"**Supplementary Fig. (k-mer occupancy).** For each of kmerseek's {n_alphabets} alphabets (rows, most "
@@ -549,35 +631,38 @@ def main(argv=None):
         "and the filled circle is the first k where fewer than half of the possible k-mers appear "
         "(occupancy: the share of possible k-mers that appear in the database, below 0.5). The "
         "numbers beside the circles are those k values; the line joins them. The k axis is spaced by "
-        f"ratio: the step from 5 to 10 is as wide as the step from 10 to 20. {WINDOW}"
-        f"Databases: {names}."
+        "ratio: the step from 5 to 10 is as wide as the step from 10 to 20. "
+        f"{what_is_an_alphabet}{WINDOW}Databases: {names}."
     )
     if "swissprot" in dbs:
         sp = summ[summ["database"] == "swissprot"]
         below = [f"{a} ({v})" for a, v in smaller_than_a_bigger_alphabet(sp)]
-        cap1 += (
-            " The first k with a nullomer is mostly larger in alphabets with fewer letters: in "
-            f"Swiss-Prot it is {k(p20.loc['swissprot', 'k_first_nullomer'])} for protein20 and "
-            f"{k(hp.loc['swissprot', 'k_first_nullomer'])} for hp_lehninger2."
-        )
+        first = sp.set_index("alphabet")["k_first_nullomer"]
+        if first["protein20"] < first["hp_lehninger2"]:  # False when one is NA
+            cap1 += (
+                " The first k with a nullomer is mostly larger in alphabets with fewer letters: in "
+                f"Swiss-Prot it is {k(first['protein20'])} for protein20 and "
+                f"{k(first['hp_lehninger2'])} for hp_lehninger2."
+            )
         if below:
             cap1 += (
-                f" The exceptions in Swiss-Prot, where an alphabet with more letters has a larger k, "
-                f"are {and_list(below)}."
+                " In Swiss-Prot, an alphabet with more letters has a larger k than "
+                f"{and_list(below)}."
             )
         two = sp[sp["n_letters"] == 2].set_index("alphabet")["k_first_nullomer"]
         rest = two.drop("cys2")
-        cap1 += (
-            " This k depends on the letter shares as well as on the number of letters: cys2, with "
-            f"2 letters, first misses a k-mer at k = {k(two['cys2'])}, and the {len(rest)} other "
-            f"alphabets with 2 letters at k = {k(rest.min())} to {k(rest.max())}."
-        )
+        if not two.isna().any():
+            cap1 += (
+                " This k depends on the letter shares as well as on the number of letters: cys2, with "
+                f"2 letters, first misses a k-mer at k = {k(two['cys2'])}, and the {len(rest)} other "
+                f"alphabets with 2 letters at k = {k(rest.min())} to {k(rest.max())}."
+            )
         if "human" in dbs and never_falls(summ, ["human", "swissprot"]):
             cap1 += " Swiss-Prot reaches each k value at the same or a larger k than the human proteome."
     captions["kmer_occupancy_first_nullomer_and_half"] = cap1
-    cmp_dbs = [d for d in ["human", "swissprot", "uniref50"] if d in dbs]
     span = "; ".join(
-        f"{label[d]}, {k(hp.loc[d, 'k_first_nullomer'])} and {k(hp.loc[d, 'k_half_occupancy'])}"
+        f"{label[d]}, {reached(hp.loc[d, 'k_first_nullomer'])} and "
+        f"{reached(hp.loc[d, 'k_half_occupancy'])}"
         for d in cmp_dbs
     )
     cap3 = (
@@ -587,7 +672,7 @@ def main(argv=None):
         "never appear in the database). Filled circle: the first k where occupancy (the share of "
         "possible k-mers that appear in the database) is below half. The numbers are those k values. "
         "The k axis is spaced by ratio: the step from 5 to 10 is as wide as the step from 10 to 20. "
-        f"{WINDOW}For hp_lehninger2 the two k values are: {span}."
+        f"{what_is_an_alphabet}{WINDOW}For hp_lehninger2 the two k values are: {span}."
     )
     if len(cmp_dbs) > 1 and never_falls(summ, cmp_dbs):
         cap3 += " In every alphabet, both k values are the same or larger in each larger database."
@@ -596,18 +681,32 @@ def main(argv=None):
     cap2 = (
         "**Supplementary Fig. (occupancy curves).** One panel per alphabet (letters in parentheses). "
         "Each line is the occupancy (the share of possible k-mers that appear in the database, in "
-        "percent) against k, one colour per database. Solid lines are measured. Dashed lines are a "
-        "random-letters model, not measured: letters drawn independently with the alphabet's letter "
-        "shares in the same database, in as many independent windows as the database has. "
-        f"{WINDOW}The grey line marks half of the possible k-mers. "
+        "percent) against k, one colour per database. Solid lines are measured. Dashed lines, in a "
+        "paler shade of the same colour, are a random-letters model, not measured: letters drawn "
+        "independently with the alphabet's letter shares (the fraction of the residues that each "
+        "letter covers) in the same database, in as many independent windows as the database has. "
+        f"{what_is_an_alphabet}{WINDOW}The grey line marks half of the possible k-mers. "
         "Each database's lines stop at the first k where it has fewer windows than half of the "
-        "possible k-mers; larger k were not counted. Where the "
-        "solid line falls below the dashed one, the proteins hold fewer distinct k-mers than random "
-        f"letters would. Databases: {names}."
+        "possible k-mers; larger k were not counted. "
+    )
+    limited = summ[summ["stop_reason"] == "memory_limit"]
+    if len(limited):
+        cap2 += "These stop earlier, at the memory limit of the count: "
+        cap2 += "; ".join(
+            f"{label[d]}, {and_list(limited[limited['database'] == d]['alphabet'])}"
+            for d in dbs
+            if d in set(limited["database"])
+        )
+        cap2 += ". "
+    cap2 += (
+        "Where the solid line is above the dashed one, the proteins hold more distinct k-mers than "
+        "random letters would; where it is below, fewer. Where a database's two lines cross, the two "
+        f"counts are equal; the crossing marks no special k. Databases: {names}."
     )
     captions["kmer_occupancy_curves"] = cap2
 
     # Everything is written at the end, so a failure above leaves the old files together.
+    args.figures.mkdir(parents=True, exist_ok=True)
     (args.results / "REPORT.md").write_text("\n".join(out) + "\n")
     for name, text in captions.items():
         (args.figures / f"{name}.caption.md").write_text(text + "\n")

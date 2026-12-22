@@ -6,10 +6,11 @@ scripts/kmer_occupancy_run.py, and writes to <out>/ (--raw can name several fold
     kmer_occupancy.tsv           one row per (database, alphabet, k)
     kmer_occupancy_summary.tsv   one row per (database, alphabet)
     residue_counts_<db>.tsv      the 20 standard residue counts of each database
-    checks.tsv                   checks C3 to C8, described in CHECKS below
+    checks.tsv                   checks C3 to C9, described in CHECKS below
 
-Nothing is written when a check fails, when no database is found, or when <out> already has
-a database that is not under --raw (pass --drop-missing to allow that last one).
+Nothing is written when a check fails, when no database is found, or when the tables in <out>
+would lose a database, an alphabet, or k values because of a smaller memory limit (pass
+--drop-missing to allow that last one).
 
 Words: occupancy is the share of possible k-mers that appear in the database; nullomers
 are possible k-mers that never appear in the database. Every column ending in `_random`
@@ -27,6 +28,9 @@ from kmer_occupancy_run import (
     DEFAULT_ALPHABETS,
     DEFAULT_BIN,
     DATABASES,
+    count_problem,
+    counting_version,
+    logged_version,
     read_alphabets,
     read_tsv,
 )  # noqa: E402
@@ -41,7 +45,9 @@ CHECKS = {
     "C5": "Each count run found the same n_windows as `windows.tsv`, at every k",
     "C6": "protein20 at k = 1 observes all 20 amino acids",
     "C7": "The 20 residue counts equal a table made separately with seqkit",
-    "C8": "Every merged database has a count for every alphabet",
+    "C8": "Every merged database has a finished count, with its log, for every alphabet",
+    "C9": "Every count was made with the residue groups used here, under the counter's present "
+    "counting rules",
 }
 # Swiss-Prot 2026_03 residue counts made with seqkit for PR 248 (its commit 7b93daf22714,
 # tables/swissprot_2026_03_residue_counts.csv), copied here so C7 needs no other branch.
@@ -79,11 +85,35 @@ SUMMARY_COLUMNS = [
 ]
 
 
-def find_folder(raw_folders, db):
-    """The first <raw>/<db> folder with a windows.tsv, or None."""
-    return next(
-        (r / db for r in raw_folders if (r / db / "windows.tsv").exists()), None
-    )
+def find_folder(raw_folders, db, names):
+    """The first <raw>/<db> folder with a finished count for every alphabet in `names`. If
+    none has them all, the first one with a windows.tsv. None if there is no such folder.
+    """
+    found = [r / db for r in raw_folders if (r / db / "windows.tsv").exists()]
+    for folder in found:
+        if not any(count_problem(folder, name) for name in names):
+            if folder != found[0]:
+                print(f"{db}: {found[0]} is not finished, so {folder} is used")
+            return folder
+    return found[0] if found else None
+
+
+def other_rules(folder, alphabets, version):
+    """Alphabets in `folder` counted with other residue groups or counting rules."""
+    record = folder / "alphabets.tsv"
+    if not record.exists():
+        return [f"no alphabets.tsv in {folder}"]
+    groups = {name: classes for name, _n, classes in read_alphabets(record)}
+    bad = []
+    for name, _n, classes in alphabets:
+        if count_problem(folder, name):
+            continue  # C8 reports it
+        if groups.get(name) != classes:
+            bad.append(f"{name} in {folder} has groups {groups.get(name)}")
+        old = logged_version(folder, name)
+        if old != version:
+            bad.append(f"{name} in {folder} has counting version {old}, not {version}")
+    return bad
 
 
 def read_windows(path):
@@ -156,7 +186,7 @@ def main(argv=None):
         type=Path,
         nargs="+",
         default=[REPO / "results/kmer_occupancy/raw"],
-        help="folders holding <database>/ results; the first one with a database wins",
+        help="folders holding <database>/ results; the first one with every count wins",
     )
     p.add_argument("--out", type=Path, default=REPO / "results/kmer_occupancy")
     p.add_argument("--bin", type=Path, default=DEFAULT_BIN)
@@ -164,28 +194,37 @@ def main(argv=None):
     p.add_argument(
         "--drop-missing",
         action="store_true",
-        help="allow the new tables to lack databases that the tables in --out have",
+        help="allow the new tables to lack databases, alphabets or k values that the tables in "
+        "--out have",
     )
     args = p.parse_args(argv)
 
     alphabets = read_alphabets(args.alphabets_file)
     rows, summary, checks = [], [], []
     residue_by_db, release_by_db = {}, {}
-    no_count, other_windows = [], []
+    no_count, other_windows, other = [], [], []
+    names = [a[0] for a in alphabets]
+    version = counting_version(args.bin)
 
     for db in DATABASES:
-        d = find_folder(args.raw, db)
+        d = find_folder(args.raw, db, names)
         if d is None:
             print(f"{db}: no results yet, skipped", flush=True)
             continue
+        if not (d / "input.tsv").exists():
+            sys.exit(
+                f"{d} has no input.tsv, so its release is unknown; nothing written"
+            )
         release = read_tsv(d / "input.tsv")[0]["release"]
         residues, n_windows, _records = read_windows(d / "windows.tsv")
         residue_by_db[db] = residues
         release_by_db[db] = release
+        other += other_rules(d, alphabets, version)
         for name, a, classes in alphabets:
             path = d / f"count_{name}.tsv"
-            if not path.exists():
-                no_count.append(f"{name} in {d}")
+            problem = count_problem(d, name)
+            if problem:
+                no_count.append(f"{name} in {d} ({problem})")
                 continue
             shares = letter_shares(classes, residues)
             db_rows = []
@@ -260,6 +299,25 @@ def main(argv=None):
             sys.exit(
                 f"{old} has {', '.join(sorted(lost))}, which --raw does not. Nothing "
                 "written. Add their folder to --raw, or pass --drop-missing."
+            )
+        gone = {r["alphabet"] for r in read_tsv(old)} - set(names)
+        if gone:
+            sys.exit(
+                f"{old} has {', '.join(sorted(gone))}, which {args.alphabets_file} does not. "
+                "Nothing written. Pass --drop-missing to allow it."
+            )
+        k_max = {(r["database"], r["alphabet"]): int(r["k_max"]) for r in read_tsv(old)}
+        shorter = [
+            f"{s['alphabet']} in {s['database']}"
+            for s in summary
+            if s["stop_reason"] == "memory_limit"
+            and s["k_max"] < k_max.get((s["database"], s["alphabet"]), 0)
+        ]
+        if shorter:
+            sys.exit(
+                f"the memory limit stopped these counts at a smaller k than {old} has: "
+                f"{', '.join(shorter)}. Nothing written. Count them with a larger --max-bits, "
+                "or pass --drop-missing."
             )
 
     # C3: n_observed <= possible and <= n_windows on every row.
@@ -340,7 +398,7 @@ def main(argv=None):
             )
         )
 
-    # C8: every merged database has every alphabet.
+    # C8: every merged database has a finished count for every alphabet.
     n_all = len(alphabets) * len(release_by_db)
     checks.append(
         (
@@ -348,7 +406,17 @@ def main(argv=None):
             "all",
             "pass" if not no_count else "FAIL",
             f"{n_all - len(no_count)} of {n_all} counts found"
-            + (f"; missing: {', '.join(no_count)}" if no_count else ""),
+            + (f"; not usable: {', '.join(no_count)}" if no_count else ""),
+        )
+    )
+
+    # C9: same residue groups and counting rules.
+    checks.append(
+        (
+            "C9",
+            "all",
+            "pass" if not other else "FAIL",
+            f"{len(other)} differ" + (f": {'; '.join(other[:5])}" if other else ""),
         )
     )
 
@@ -371,6 +439,11 @@ def main(argv=None):
         (args.out / f"residue_counts_{db}.tsv").write_text(
             "residue\tcount\n" + "".join(f"{c}\t{residues[c]}\n" for c in STANDARD)
         )
+    if args.drop_missing:
+        for db in set(DATABASES) - set(residue_by_db):
+            stale = args.out / f"residue_counts_{db}.tsv"
+            if stale.exists():
+                stale.unlink()
     with open(args.out / "checks.tsv", "w") as f:
         f.write("check\tdatabase\tstatus\tdetail\n")
         for c in checks:

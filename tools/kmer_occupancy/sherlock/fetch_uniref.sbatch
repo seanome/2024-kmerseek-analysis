@@ -7,9 +7,9 @@
 # Writes $SCRATCH/uniprot/2026_04/uniref/<level>/{<level>.fasta.gz, <level>.fasta,
 # RELEASE.metalink, download_record.tsv}. Never reads or writes $GROUP_SCRATCH.
 # A .gz already here with the md5 PR 257 recorded for the same file on 2026-12-19 is used as
-# it is. Otherwise the job continues or starts the download. It stops if UniProt's current
-# release is no longer 2026_04, or if the finished file has another md5; that file is deleted,
-# so that the next submission starts clean.
+# it is. Otherwise the job continues or starts the download. Before downloading it stops if
+# UniProt's current release is no longer 2026_04, or if UniProt lists another md5 for the file.
+# If the finished file has another md5, it is deleted, so the next submission starts clean.
 # Partition, time and memory are set by scripts/kmer_occupancy_sherlock.py.
 set -euo pipefail
 
@@ -34,29 +34,45 @@ fi
 
 gz_md5() { md5sum "$LEVEL.fasta.gz" | cut -d' ' -f1; }
 gz_bytes() { stat -c %s "$LEVEL.fasta.gz" 2>/dev/null || echo 0; }
+# Keep trying for 4 of the job's 6 hours, which leaves 2 for md5sum and pigz.
+BUDGET=14400
+left() { echo $((BUDGET - SECONDS)); }
 # Give up on a transfer slower than 100 kB/s for a minute, so a stalled one is retried.
 FLOOR="--speed-limit 100000 --speed-time 60"
+# The value of one tag for $LEVEL.fasta.gz in the metalink, which lists several files.
+listed() {
+  awk -v name="<file name=\"$LEVEL.fasta.gz\">" -v tag="$1" '
+    index($0, name) {on = 1}
+    on && index($0, tag) {sub(/^[^>]*>/, ""); sub(/<.*/, ""); print; exit}
+    on && index($0, "</file>") {exit}' RELEASE.metalink
+}
 
 md5=none
 if [ -s "$LEVEL.fasta.gz" ]; then md5=$(gz_md5); fi
 if [ "$md5" = "$MD5" ]; then
   echo "$LEVEL.fasta.gz is already here with the right md5; not downloading"
 else
-  curl -fsSL $FLOOR --retry 5 -o RELEASE.metalink "$BASE/RELEASE.metalink"
+  until curl -fsSL --max-time 60 -o RELEASE.metalink "$BASE/RELEASE.metalink"; do
+    [ "$(left)" -gt 60 ] || { echo "no RELEASE.metalink within the time budget; submit again" >&2; exit 4; }
+    sleep 60
+  done
   version=$(grep -o '<version>[^<]*' RELEASE.metalink | head -1 | sed 's/<version>//' || true)
   [ "$version" = "$RELEASE" ] || { echo "UniProt now serves ${version:-a page with no version tag}, not $RELEASE: stop and ask" >&2; exit 3; }
-  size=$(curl -fsSIL $FLOOR --retry 5 "$BASE/$LEVEL.fasta.gz" | tr -d '\r' \
-    | awk 'tolower($1) == "content-length:" {n = $2} END {print n}')
-  [ -n "$size" ] || { echo "the server gave no size for $LEVEL.fasta.gz" >&2; exit 4; }
+  size=$(listed '<size>')
+  their_md5=$(listed '<hash type="md5">')
+  [ -n "$size" ] && [ -n "$their_md5" ] || { echo "RELEASE.metalink gives no size or md5 for $LEVEL.fasta.gz" >&2; exit 4; }
+  if [ "$their_md5" != "$MD5" ]; then
+    echo "UniProt lists md5 $their_md5 for $LEVEL.fasta.gz, this script has $MD5; nothing downloaded or deleted: stop and ask" >&2
+    exit 6
+  fi
 
   # Resumable download. No --retry here: after a stalled transfer curl's own retry cuts the
   # file back to where that call began, while this loop continues from the last byte.
   # Asking for bytes past the end is an error, so stop as soon as the size is right.
-  for attempt in $(seq 1 20); do
-    [ "$(gz_bytes)" -ge "$size" ] && break
-    if curl -fsSL $FLOOR -C - -o "$LEVEL.fasta.gz" "$BASE/$LEVEL.fasta.gz"; then break; fi
-    echo "attempt $attempt stopped at $(gz_bytes) of $size bytes" >&2
-    [ "$attempt" = 20 ] && { echo "gave up after 20 attempts; submit again to continue" >&2; exit 4; }
+  while [ "$(gz_bytes)" -lt "$size" ]; do
+    [ "$(left)" -gt 60 ] || { echo "stopped at $(gz_bytes) of $size bytes, out of time; submit again to continue" >&2; exit 4; }
+    if curl -fsSL $FLOOR --max-time "$(left)" -C - -o "$LEVEL.fasta.gz" "$BASE/$LEVEL.fasta.gz"; then break; fi
+    echo "stopped at $(gz_bytes) of $size bytes; trying again in a minute" >&2
     sleep 60
   done
   md5=$(gz_md5)
