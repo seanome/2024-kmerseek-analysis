@@ -427,6 +427,10 @@ def main():
     hp = summ[summ["alphabet"] == "hp_lehninger2"].set_index("database")
     p20 = summ[summ["alphabet"] == "protein20"].set_index("database")
     names = ", ".join(LABEL[d] for d in dbs)
+    # The exception to "grows as the alphabet shrinks": cys2 against the other 2-letter alphabets.
+    two = summ[(summ["database"] == "swissprot") & (summ["n_letters"] == 2)]
+    two = two.set_index("alphabet")["k_first_nullomer"]
+    rest = two.drop("cys2") if "cys2" in two.index else two
     cap1 = (
         "**Supplementary Fig. (k-mer occupancy).** For each of kmerseek's 24 alphabets (rows, most "
         "letters at the top; letters in parentheses) and each database (panels), the open circle is "
@@ -440,6 +444,9 @@ def main():
         "alphabet shrinks: "
         f"in Swiss-Prot, protein20 first misses a k-mer at k = {k(p20.loc['swissprot', 'k_first_nullomer'])} "
         f"and hp_lehninger2 at k = {k(hp.loc['swissprot', 'k_first_nullomer'])}. "
+        "This k depends on the letter shares as well as on the number of letters: cys2, with "
+        f"2 letters, first misses a k-mer at k = {k(two.get('cys2'))}, and the {len(rest)} other "
+        f"alphabets with 2 letters at k = {k(rest.min())} to {k(rest.max())}. "
         "Swiss-Prot reaches each k value at the same or a larger k than the human proteome."
         if "swissprot" in dbs
         else ""
