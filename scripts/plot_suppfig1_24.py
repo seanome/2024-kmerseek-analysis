@@ -62,8 +62,9 @@ PURPLE = "#7B3294"
 REF_GREY = "#8C8C8C"
 JOIN = "#CFCFCF"
 GUIDE = "#E6E6E6"
-BLUE_LIGHT = "#B9CCF0"
-BLUE_DARK = "#8FAAE0"
+# Seanome teals, as light as the two blues they replace (2026-12-22)
+TEAL_LIGHT = "#ACD3CE"
+TEAL_DARK = "#62B8B0"
 GROUP_INK = "#595959"
 MONO = "Courier New"
 DATABASES = [  # top to bottom within a row of c, smallest database first
@@ -260,7 +261,7 @@ def draw(
                     (x, y - BAR_MM / 2),
                     w,
                     BAR_MM,
-                    facecolor=BLUE_LIGHT if i % 2 == 0 else BLUE_DARK,
+                    facecolor=TEAL_LIGHT if i % 2 == 0 else TEAL_DARK,
                     edgecolor="white",
                     lw=0.4,
                 )
@@ -520,7 +521,7 @@ def draw(
         "a": [
             (
                 "blues",
-                "one box = one class of residues;\nthe two blues only separate neighbours",
+                "one box = one class of residues;\nthe two teals only separate neighbours",
             )
         ],
         "s": [
@@ -603,7 +604,7 @@ def draw(
                 y + KEY_LINE_MM / 2
             )  # the mark lines up with the first line of its text
             if mark == "blues":
-                for i, colour in enumerate((BLUE_LIGHT, BLUE_DARK)):
+                for i, colour in enumerate((TEAL_LIGHT, TEAL_DARK)):
                     fig.add_artist(
                         Rectangle(
                             ((x + 1.9 * i) / W_MM, 1 - (mid + 0.9) / h_mm),
