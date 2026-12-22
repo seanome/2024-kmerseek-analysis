@@ -270,6 +270,8 @@ def main():
         "independently. The model assumes both; how far that moves the model line was not measured."
     )
     pos = []
+    over = {}
+    top_gap = {}
     for db in dbs:
         t = table[table["database"] == db]
         dd = (
@@ -280,14 +282,55 @@ def main():
         pos.append(
             f"{db}: " + ", ".join(f"{a} (+{v:.2f})" for a, v in dd[dd > 0.05].items())
         )
+        over[db] = set(dd[dd > 0.05].index)
+        for a, v in dd.items():
+            if a not in top_gap or v > top_gap[a][0]:
+                top_gap[a] = (v, db)
+    # Which alphabets have C as a letter on its own, read from the alphabet table.
+    alpha = pd.read_csv(
+        REPO / "tools/kmer_occupancy/alphabets_24.tsv", sep="\t", comment="#"
+    )
+    c_alone = {
+        r["alphabet"] for _, r in alpha.iterrows() if "C" in r["classes"].split()
+    }
+    n_letters = dict(zip(alpha["alphabet"], alpha["n_letters"]))
+    listed = sorted(set.union(*over.values()))
+    every = sorted(set.intersection(*over.values()))
+    c_every = [a for a in every if a in c_alone]
+    c_some = [a for a in listed if a in c_alone and a not in every]
+    c_never = sorted(c_alone - set(listed))
+    other_every = [a for a in every if a not in c_alone]
+    other_some = [a for a in listed if a not in c_alone and a not in every]
+    sizes = sorted({int(n_letters[a]) for a in c_every})
+    cys = (
+        f"C is a letter on its own in {len(c_alone)} of the {len(alpha)} alphabets. "
+        f"{len(c_every)} of them pass 0.05 in every database ({', '.join(c_every)}; "
+        f"{' or '.join(str(x) for x in sizes)} letters each)"
+    )
+    if c_some:
+        cys += f", {len(c_some)} in some databases only ({', '.join(c_some)})"
+    cys += (
+        f", and {len(c_never)} in none. "
+        "If C clusters inside proteins, k-mers with several copies of it are seen more often than "
+        "independent letters would allow. That was not tested here, and it cannot explain every "
+        "alphabet listed: "
+    )
+    cys += "; ".join(
+        f"{a} has no letter that is C alone and passes 0.05 in every database "
+        f"(largest gap +{top_gap[a][0]:.2f}, in {top_gap[a][1]})"
+        for a in other_every
+    )
+    if other_some:
+        cys += (
+            "; " if other_every else ""
+        ) + f"{', '.join(other_some)} also have no letter that is C alone"
+    cys += "."
     w(
         "- The measured line is not always below the model. Alphabets where measured occupancy "
         "exceeds the model by more than 0.05 at some k (largest gap in brackets): "
         + "; ".join(pos)
-        + ". The gap is largest where C is a letter on its own (cys2 and the two hpc3 alphabets). "
-        "If C clusters inside proteins, k-mers with several copies of it are seen more often than "
-        "independent letters would allow. That was not tested here, and it cannot explain every "
-        "alphabet listed: polarity4 and hp_kyte_doolittle2 have no single-residue letter."
+        + ". "
+        + cys
     )
     w(
         "- A nullomer is not shown to be forbidden by biology. A k-mer can be absent because the "
