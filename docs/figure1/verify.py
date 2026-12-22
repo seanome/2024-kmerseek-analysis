@@ -132,8 +132,9 @@ def main():
         assert alph.find(".//*[@id='panel-a']") is not None and alph.find(".//*[@id='panel-b']") is not None
         assert alph.find(".//*[@id='panel-c']") is None and alph.find(".//*[@id='kmerseek-row']") is None
         # Panel a: three alphabets, each a partition of the 20 amino acids, and per alphabet one dot per
-        # database (UniRef50, Swiss-Prot, human, uniform) whose heights are a straight-line function of
-        # the bits in bits_per_letter_wide.tsv (PR 257) or, for uniform, of the class sizes.
+        # database (UniRef50, Swiss-Prot, human, uniform). Each plot has its own y axis, so each dot is read
+        # against that plot's tick labels: its value there must be the bits in bits_per_letter_wide.tsv
+        # (PR 257) or, for uniform, the bits worked out from the class sizes.
         groups = {}
         for r in rows(ROOT / "alphabets_v060.tsv"):
             groups.setdefault(r["alphabet"], []).append(r["residues"])
@@ -144,15 +145,28 @@ def main():
         uniform = {a: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in groups[a]) for a in shown}
         assert [round(uniform[a], 3) for a in shown] == [4.322, 2.466, 1.0]
         want_b = {a: [float(bits[a][c]) for c in ("UniRef50 (2026_04)", "Swiss-Prot (2026_03)", "Human (2026_03)")] + [uniform[a]] for a in shown}
-        dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in alph.find(".//*[@id='panel-a']").findall(".//{*}circle"))
+        panel_a = alph.find(".//*[@id='panel-a']")
+        dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in panel_a.findall(".//{*}circle"))
         assert len(dots) == 12, len(dots)
+        tick_labels = [(float(e.get("x")), float(e.get("y")), e.text) for e in panel_a.findall(".//{*}text")
+                       if e.get("text-anchor") == "end" and re.fullmatch(r"\d+(\.\d+)?", e.text or "")]
+        grid = [(float(e.get("x1")), float(e.get("y1"))) for e in panel_a.findall(".//{*}line")
+                if e.get("y1") == e.get("y2") and e.get("stroke-width") == "1"]
+        assert len(tick_labels) == len(grid) == 12, (len(tick_labels), len(grid))
         for k, a in enumerate(shown):
             four = dots[4 * k: 4 * k + 4]
             assert {f for _, _, f in four} == {["#152d40", "#009E73", "#CC79A7"][k]}, (a, four)
-            v, y = want_b[a], [cy for _, cy, _ in four]
-            i, j = v.index(min(v)), v.index(max(v))
-            slope = (y[j] - y[i]) / (v[j] - v[i])
-            assert slope < 0 and all(abs(y[i] + slope * (q - v[i]) - cy) < 0.02 for q, cy in zip(v, y)), (a, v, y)
+            left = 60 + 180 * k  # the plot's left edge; its tick labels end 5 units before it
+            # A tick label's baseline is 5 units below the height it marks, and a grid line is drawn at that height.
+            ticks = sorted((float(text), y - 5) for x, y, text in tick_labels if x == left - 5)
+            assert len(ticks) >= 3 and all(left <= cx <= left + 120 for cx, _, _ in four), (a, ticks, four)
+            assert sorted(y for _, y in ticks) == sorted(y for x, y in grid if x == left), (a, ticks)
+            (v0, y0), (v1, y1) = ticks[0], ticks[-1]
+            per_unit = (v1 - v0) / (y1 - y0)  # bits per drawing unit, from the lowest and highest tick label
+            read = lambda y: v0 + (y - y0) * per_unit  # the value a reader gets at height y from the tick labels
+            assert per_unit < 0 and all(abs(read(y) - v) < 1e-9 for v, y in ticks), (a, ticks)
+            # figure.py rounds a dot's height to 2 decimals, so allow 0.01 units.
+            assert all(abs(read(cy) - q) < 0.01 * -per_unit for q, (_, cy, _) in zip(want_b[a], four)), (a, want_b[a], four)
         motif = xml.find(".//*[@id='bh1-alignment']")
         blocks = motif.findall("{*}rect")
         assert len(blocks) == 2  # one BH1 box per protein row
