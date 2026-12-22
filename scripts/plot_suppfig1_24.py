@@ -103,26 +103,30 @@ KEY_GAP_MM = 0.45
 # a's key is short, so its title and key sit low, next to the bars they explain.
 A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
-# Two layouts. "abcde" is the five-column table as it was. "abc" is rows a-c of the new
-# Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, shorter rows so the page holds three
-# rows of panels, and k* moved next to "k to test".
+# Two layouts. "abcde" is the five-column table as it was. "asbc" is the top row of the new
+# Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, shorter rows so the page holds two
+# rows of panels, and k* moved next to "k to test". "s" is the same-class share expected by
+# chance, which only this layout has. The letters printed are a, b, c, d ("letter").
 LAYOUTS = {
     "abcde": {
         # top: 7 mm more than TOP_MM, for the UniRef50 entry added to b's key
         "w": W_MM, "cols": COLS, "row": ROW_MM, "gap": GROUP_GAP_MM, "top": TOP_MM + 7.0,
         "bar": BAR_MM, "db_dy": DB_DY_MM, "human_dy": HUMAN_DY_MM, "key_x": KEY_X_MM,
-        "key_top": KEY_TOP_MM, "a_title": A_TITLE_MM, "title_lines": 2,
+        "key_top": KEY_TOP_MM, "a_title": A_TITLE_MM, "title_lines": 2, "k_lim": (3.3, 42),
         "wrap": {"a": 99, "b": 17, "c": 34, "d": 13, "e": 21},
     },
-    "abc": {
-        "w": 7.2 * 25.4, "cols": {"a": (27.0, 58.0), "b": (91.0, 27.0), "c": (125.0, 33.0)},
+    "asbc": {
+        "w": 7.2 * 25.4,
+        "cols": {"a": (27.0, 51.0), "s": (82.0, 18.0), "b": (106.5, 21.0), "c": (136.3, 29.7)},
+        "letter": {"s": "b", "b": "c", "c": "d"},
         "row": 3.6, "gap": 2.6, "top": 31.6, "bar": 2.0, "db_dy": 1.8, "human_dy": 1.1,
-        "key_x": {"a": 27.0, "b": 91.0, "c": 125.0},
-        "key_top": {"a": 23.2, "b": 4.6, "c": 4.6}, "a_title": 17.6, "title_lines": 1,
-        "wrap": {"a": 99, "b": 26, "c": 56},
+        "key_x": {"a": 27.0, "s": 82.0, "b": 106.5, "c": 136.3},
+        "key_top": {"a": 23.2, "s": 4.6, "b": 4.6, "c": 4.6}, "a_title": 17.6,
+        "title_lines": 1, "k_lim": (3.5, 40), "wrap": {"a": 99, "s": 23, "b": 26, "c": 46},
     },
 }  # fmt: skip
-KSTAR_COL_MM = 8.0  # abc: the k* column, this far right of the "k to test" column
+CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
+KSTAR_COL_MM = 8.0  # asbc: the k* column, this far right of the "k to test" column
 
 
 def check(ok: bool, msg: str) -> None:
@@ -234,7 +238,7 @@ def draw(
         )
 
     # Row guides from each row across b, d, e (7c): every mark reads back to its label.
-    for k in set("bde") & set(panels):
+    for k in set("sbde") & set(panels):
         for y in ys:
             axes[k].axhline(y, color=GUIDE, lw=0.3, zorder=0)
 
@@ -288,6 +292,31 @@ def draw(
                 prev_right = cx + half
             x += w
         check(abs(x - 100) < 1e-3, f"class shares do not sum to 100% in row {y}")
+
+    # s: same-class share expected by chance, mean over all Pfam pairs. Read from the table
+    # of sf1_pfam_class_agreement_figure_by_identity.py, not computed here.
+    if "s" in panels:
+        ax_s = axes["s"]
+        chance = dict(
+            pl.read_csv(CHANCE)
+            .select("alphabet", "mean_chance_percent_all_pairs")
+            .iter_rows()
+        )
+        check(set(chance) == set(names), "chance table: alphabets differ")
+        for y, name in zip(ys, names):
+            v = chance[name]
+            ax_s.plot([v, v], [y - 1.1, y + 1.1], color="black", lw=1.2)
+            ax_s.annotate(
+                f"{v:.0f}",
+                (v, y),
+                xytext=(2.4, 0),
+                textcoords="offset points",
+                va="center_baseline",
+                fontsize=5.5,
+            )
+        ax_s.set_xlim(0, 100)
+        ax_s.set_xticks([0, 25, 50, 75, 100])
+        ax_s.set_xlabel("Aligned positions (%)")
 
     # b: bits per letter.
     ax_b = axes["b"]
@@ -411,7 +440,7 @@ def draw(
                 fontsize=6,
             )
     ax_c.set_xscale("log")
-    ax_c.set_xlim(3.3, 42)
+    ax_c.set_xlim(*lay["k_lim"])
     ax_c.set_xticks([4, 6, 10, 20, 30], ["4", "6", "10", "20", "30"])
     ax_c.xaxis.set_minor_locator(mpl.ticker.NullLocator())
     ax_c.set_xlabel("k (residues per k-mer)")
@@ -476,6 +505,7 @@ def draw(
     # title, then the key, so no mark is explained in another panel.
     titles = {
         "a": "Classes; width = share of\nSwiss-Prot 2026_03 residues",
+        "s": "Same class by chance",
         "b": "Chance-match\nbits per letter",
         "c": "Possible k-mers that\nappear in each database",
         "d": "Class agreement\nabove chance",
@@ -492,6 +522,13 @@ def draw(
                 "blues",
                 "one box = one class of residues;\nthe two blues only separate neighbours",
             )
+        ],
+        "s": [
+            (
+                {"marker": "|", "ms": 6, "color": "black", "mew": 1.2},
+                "share expected from each pair's class make-up; mean over 148,482 Pfam-A "
+                "38.2 seed pairs of any identity",
+            ),
         ],
         "b": [
             ({"marker": "o", "ms": 2.6, "color": DATABASES[0][2]}, "in Swiss-Prot"),
@@ -521,7 +558,11 @@ def draw(
             ),
             (
                 {"marker": "D", "ms": 3.2, "mfc": HUMAN, "mec": "white", "mew": 0.3},
-                "smallest k tested: first k with a nullomer in human",
+                (
+                    "smallest k tested: first k with a nullomer in human"
+                    if "e" in panels
+                    else "smallest k tested: first nullomer in human"
+                ),
             ),
             (None, "largest k tested: the UniRef50 filled circle"),
             *([] if "e" in panels else [(None, kstar_text)]),
@@ -547,7 +588,10 @@ def draw(
 
     head_bottom = TOP_MM - 1.2  # one line of column heads ends here
     for k, (x0, _) in COLS.items():
-        text_mm(1.0 if k == "a" else x0 - 2.5, 0.8, k, fontsize=8, fontweight="bold")
+        letter = lay.get("letter", {}).get(k, k)
+        text_mm(
+            1.0 if k == "a" else x0 - 2.5, 0.8, letter, fontsize=8, fontweight="bold"
+        )
         text_mm(x0, A_TITLE_MM if k == "a" else 1.2, titles[k], fontsize=6)
     # Data source of d and e, under their titles, with a rule spanning both columns.
     if "d" in panels:
@@ -863,10 +907,10 @@ def updated_table():
 
 if __name__ == "__main__":
     if "--sf1" in sys.argv:
-        # Panels a-c of the new Supplementary Fig. 1, from the saved table: nothing is
+        # Panels a-d of the new Supplementary Fig. 1, from the saved table: nothing is
         # recomputed and the table is not rewritten.
         saved = order_rows(pl.read_csv(REPO / "tables/suppfig1_24_values.csv"))
-        draw(saved, {}, "pfam", FIG / "suppfig1_abc", panels="abc")
+        draw(saved, {}, "pfam", FIG / "suppfig1_abcd", panels="asbc")
     else:
         t, meta = updated_table()
         draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets")

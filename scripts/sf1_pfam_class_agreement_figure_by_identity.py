@@ -84,7 +84,7 @@ COLOUR = {
     "4–18 letters": "#999999",
     "control": "#555555",
 }
-LEGEND_BOTTOM = 0.91  # of the page height
+LEGEND_INCHES = 0.09 * 4.33  # strip at the top of the page
 HEADER_GREY = "#737373"  # group headers: none of the four data colours
 WITH_INTERVAL = ["protein20", "hp_thomas_dill2", "cys2"]
 
@@ -180,18 +180,23 @@ def check_values(kappa: pl.DataFrame, chance: pl.DataFrame) -> None:
     check(bad, "the data do not match the 11-panel figure")
 
 
-def draw(kappa: pl.DataFrame, chance: pl.DataFrame) -> plt.Figure:
+def draw(kappa: pl.DataFrame, chance: pl.DataFrame | None) -> plt.Figure:
+    """Panels a-c, or only a and b, across the page, when chance is None."""
     pf.use_style()
     mpl.rcParams.update({"font.size": 6, "axes.labelsize": 6.5, "xtick.labelsize": 6,
                          "ytick.labelsize": 6, "legend.fontsize": 6})  # fmt: skip
-    fig = plt.figure(figsize=(7.09, 4.33), layout="constrained")
+    height = 4.33 if chance is not None else 3.7
+    fig = plt.figure(figsize=(7.09, height), layout="constrained")
+    legend_bottom = 1 - LEGEND_INCHES / height
     # The legend is as wide as the left column, wider than panel a's axes. It gets the strip
     # above LEGEND_BOTTOM and stays out of the layout, which would narrow a and b to fit it.
-    fig.get_layout_engine().set(rect=(0, 0, 1, LEGEND_BOTTOM))
-    grid = fig.add_gridspec(2, 2, width_ratios=[55, 45], height_ratios=[85, 15])
+    fig.get_layout_engine().set(rect=(0, 0, 1, legend_bottom))
+    if chance is not None:
+        grid = fig.add_gridspec(2, 2, width_ratios=[55, 45], height_ratios=[85, 15])
+    else:
+        grid = fig.add_gridspec(2, 1, height_ratios=[82, 18])
     a = fig.add_subplot(grid[0, 0])
     b = fig.add_subplot(grid[1, 0], sharex=a)
-    c = fig.add_subplot(grid[:, 1])
     x = range(10)
 
     # ---- a: kappa against identity, back to front
@@ -258,7 +263,13 @@ def draw(kappa: pl.DataFrame, chance: pl.DataFrame) -> plt.Figure:
     b.set_xlabel("Sequence identity of the pair")
     a.set_xlim(-0.5, 9.5)
 
+    if chance is None:
+        letters(fig, a, b, None, legend_bottom)
+        check_text(fig, b)
+        return fig
+
     # ---- c: chance agreement per alphabet
+    c = fig.add_subplot(grid[:, 1])
     y, ticks = 0.0, []
     pad = mpl.rcParams["ytick.major.pad"]
     mean = dict(chance.select("alphabet", "mean_chance_percent_all_pairs").iter_rows())
@@ -284,7 +295,7 @@ def draw(kappa: pl.DataFrame, chance: pl.DataFrame) -> plt.Figure:
     c.set_xticks([0, 25, 50, 75, 100])
     c.set_xlabel("Same class expected by chance (%),\nmean over all 148,482 pairs")
     c.set_title("Chance agreement is set by the alphabet", fontsize=7)
-    letters(fig, a, b, c)
+    letters(fig, a, b, c, legend_bottom)
     check_text(fig, b)
     return fig
 
@@ -301,16 +312,14 @@ class CappedBar(mpl.legend_handler.HandlerTuple):
         ]
 
 
-def letters(fig, a, b, c) -> None:
+def letters(fig, a, b, c, legend_bottom: float) -> None:
     """Panel letters at the left edge of each panel, level with the panel's top."""
     fig.canvas.draw()  # runs the constrained layout
     fig.set_layout_engine("none")  # keep it: the letters must not move the panels
-    left = c.get_tightbbox().transformed(fig.transFigure.inverted()).x0
-    at = {
-        "a": (0.004, 0.993),
-        "b": (0.004, b.get_position().y1 + 0.03),
-        "c": (left, LEGEND_BOTTOM),
-    }
+    at = {"a": (0.004, 0.993), "b": (0.004, b.get_position().y1 + 0.03)}
+    if c is not None:
+        left = c.get_tightbbox().transformed(fig.transFigure.inverted()).x0
+        at["c"] = (left, legend_bottom)
     for k, (x, y) in at.items():
         fig.text(x, y, k, fontsize=8, fontweight="bold", ha="left", va="top")
 
