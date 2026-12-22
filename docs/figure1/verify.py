@@ -128,6 +128,18 @@ def main():
         # Since 2026-12-21: Figure 1 is kmerseek's steps (a), κ against identity (b) and bits per k-mer (c);
         # the supplementary SuppFig-alphabets holds only the example alphabets (its id panel-a, printed j).
         assert all(xml.find(f".//*[@id='panel-{p}']") is not None for p in "abc")
+        # The figure's name is the last thing on the page, in a group of its own that nothing moves, hides or
+        # covers. No other text on the three drawings names a figure.
+        last = list(xml.getroot())[-1]
+        assert last.attrib == {"id": "figure-name"} and len(last) == 1, last.attrib
+        want = {"x": "1182", "y": "36", "font-size": "16", "font-weight": "700", "fill": "#152d40", "text-anchor": "end"}
+        got = {k: value for k, value in last[0].attrib.items() if k != "font-family"}
+        assert (last[0].text, got) == ("Figure 1", want), (last[0].text, got)
+        words = [(f, "".join(e.itertext()))
+                 for f in ("Figure1-v15.svg", "SuppFig-alphabets.svg", "SuppFig-same-class.svg")
+                 for e in ElementTree.parse(work / f).iter("{http://www.w3.org/2000/svg}text")]
+        names = [w for w in words if re.search(r"\bfig(ure|\.)?\s*s?\d", w[1], re.I)]
+        assert names == [("Figure1-v15.svg", "Figure 1")], names
         alph = ElementTree.parse(work / "SuppFig-alphabets.svg")
         assert alph.find(".//*[@id='panel-a']") is not None and alph.find(".//*[@id='panel-b']") is None
         assert alph.find(".//*[@id='panel-c']") is None and alph.find(".//*[@id='kmerseek-row']") is None

@@ -90,6 +90,7 @@ def group(transform):
 def title(x, y, label, txt='', shown=None):
     # Panel titles stay in the artwork while the figure is drafted (Olga, 2026-12-21); they will come out,
     # and the panels move up, once she says so. The same titles are in caption.md.
+    # The figure's name holds the upper right corner (x 1119-1182, y 36): keep step 3's heading below it.
     s.append(f'<g id="panel-{label}">')
     # shown: the letter printed, when it differs from the id (the alphabets figure is panel j of Supplementary Fig. S1).
     t(x, y, shown or label, LETTER, ink, 1)
@@ -108,8 +109,8 @@ def tiles(x, y, word, w=18):
 
 
 # ---------------------------------------------------------------- Figure 1: kmerseek's steps
-# Figure 1 is this one panel (Olga, 2026-12-21); the example alphabets and κ are a supplementary figure,
-# drawn below from the same global list s and cut out of it before Figure 1 is written.
+# Panel a of Figure 1. The example alphabets are a supplementary figure, drawn below into the same global
+# list s and cut out of it before Figure 1 is written.
 KMERSEEK_AT = len(s)
 s.append('<g id="kmerseek-row" transform="translate(0 0)">')
 title(18, 36, 'a', 'Kmerseek extends an exact match in a biochemical alphabet')
@@ -536,10 +537,16 @@ for a_, c_, lab in lines_c:
     t(Xc(k_) + (-8 if a_ == 'protein20' else 0), Yc(k_ * H_c[a_]) - 12, k_, 15, c_, 1, 'end' if a_ == 'protein20' else 'middle')
 end()  # panel c
 end()  # translate
-C_END = len(s)
-# Figure 1: kmerseek's steps (a), then κ against identity (b) below, its left edge at panel a's (x 18).
+# The figure's name in the upper right corner (Olga, 2026-12-22), on the line of panel a's title. It is a
+# group of its own on the page, not part of a panel, so moving a panel leaves it in the corner.
+s.append('<g id="figure-name">')
+t(1182, 36, 'Figure 1', TEXT, ink, 1, 'end')
+end()
+NAME_END = len(s)
+# Figure 1: kmerseek's steps (a), then κ against identity (b) below, its left edge at panel a's (x 18),
+# with bits per k-mer (c) beside it, and the figure's name last, so nothing is drawn over it.
 kmerseek_part = (s[KMERSEEK_AT:KMERSEEK_END] + [f'<g id="kappa-row" transform="translate({18 - CX} {KMERSEEK_H})">']
-                 + s[KAPPA_AT:KAPPA_END] + ['</g>'] + s[C_AT:C_END])
+                 + s[KAPPA_AT:KAPPA_END] + ['</g>'] + s[C_AT:NAME_END])
 alphabet_part = s[:KMERSEEK_AT] + s[KMERSEEK_END:KAPPA_AT]
 
 
@@ -561,10 +568,10 @@ def write(prefix, svg_text):
     if '--svg-only' in sys.argv:
         return
     # Export from the Illustrator copy: Inkscape embeds the first installed font in a list, so the main
-    # SVG would give a Liberation PDF wherever Liberation is installed. A fixed creation date keeps the
-    # date out of the PDF; Inkscape 1.4.4 still changes a few compressed bytes between exports, so the
-    # hash below is of this export, written together with it.
-    env = dict(os.environ, SOURCE_DATE_EPOCH='0')
+    # SVG would give a Liberation PDF wherever Liberation is installed. A fixed creation date (one
+    # second into 1970) makes two exports of the same SVG identical. Inkscape 1.4.4 ignores 0 and
+    # writes the current time instead.
+    env = dict(os.environ, SOURCE_DATE_EPOCH='1')
     for opt in [['--export-filename=' + prefix + '.pdf'], ['--export-filename=' + prefix + '-preview.png', '--export-width=2400']]:
         subprocess.run(['inkscape', prefix + '-illustrator.svg'] + opt, check=True, env=env)
     # The repository's pre-commit hook stores PNGs with 256 colours; do it here so the hash below
