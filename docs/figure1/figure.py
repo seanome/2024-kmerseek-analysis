@@ -90,6 +90,7 @@ def group(transform):
 def title(x, y, label, txt='', shown=None):
     # Panel titles stay in the artwork while the figure is drafted (Olga, 2026-12-21); they will come out,
     # and the panels move up, once she says so. The same titles are in caption.md.
+    # The figure's name holds the upper right corner (x 1119-1182, y 36): keep step 3's heading below it.
     s.append(f'<g id="panel-{label}">')
     # shown: the letter printed, when it differs from the id (the alphabets figure is panel j of Supplementary Fig. S1).
     t(x, y, shown or label, LETTER, ink, 1)
@@ -541,9 +542,11 @@ end()  # translate
 s.append('<g id="figure-name">')
 t(1182, 36, 'Figure 1', TEXT, ink, 1, 'end')
 end()
-# Figure 1: kmerseek's steps (a), then κ against identity (b) below, its left edge at panel a's (x 18).
+NAME_END = len(s)
+# Figure 1: kmerseek's steps (a), then κ against identity (b) below, its left edge at panel a's (x 18),
+# with bits per k-mer (c) beside it, and the figure's name last, so nothing is drawn over it.
 kmerseek_part = (s[KMERSEEK_AT:KMERSEEK_END] + [f'<g id="kappa-row" transform="translate({18 - CX} {KMERSEEK_H})">']
-                 + s[KAPPA_AT:KAPPA_END] + ['</g>'] + s[C_AT:])
+                 + s[KAPPA_AT:KAPPA_END] + ['</g>'] + s[C_AT:NAME_END])
 alphabet_part = s[:KMERSEEK_AT] + s[KMERSEEK_END:KAPPA_AT]
 
 
