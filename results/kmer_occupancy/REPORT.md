@@ -281,18 +281,18 @@ Negative: fewer k-mers appear than random letters would give at the same number 
 
 ## 5. UniRef50 against UniRef90 against UniRef100
 
-UniRef50 and UniRef90 are UniRef100 with similar sequences merged at 50% and 90% identity. k is the k_half_occupancy measured in UniRef100. NA: that k was not counted there.
+UniRef50 and UniRef90 are UniRef100 with similar sequences merged at 50% and 90% identity. k is the k_half_occupancy measured in UniRef100 or, where that k was not counted in all three levels, the largest k counted in all three.
 
 | Alphabet | k | Quantity | UniRef50 | UniRef90 | UniRef100 | UniRef50 / UniRef100 |
 |---|---|---|---|---|---|---|
-| hp_lehninger2 | 36 | n_windows | NA | 42,355,985,749 | 86,119,740,338 | NA |
-| hp_lehninger2 | 36 | n_observed | NA | 21,000,667,482 | 23,280,196,519 | NA |
+| hp_lehninger2 | 35 | n_windows | 11,312,219,598 | 42,482,145,299 | 86,347,710,961 | 0.13 |
+| hp_lehninger2 | 35 | n_observed | 8,261,373,286 | 17,252,804,336 | 18,721,572,297 | 0.44 |
 | dayhoff6 | 12 | n_windows | 12,266,046,126 | 45,390,713,121 | 91,599,836,278 | 0.13 |
 | dayhoff6 | 12 | n_observed | 705,659,083 | 863,458,735 | 884,422,989 | 0.80 |
 | protein20 | 8 | n_windows | 12,432,460,423 | 45,897,517,913 | 92,514,637,475 | 0.13 |
 | protein20 | 8 | n_observed | 5,759,763,651 | 9,438,613,273 | 9,906,385,494 | 0.58 |
 
-From UniRef100 to UniRef50: dayhoff6 (k = 12): windows fall by 87%, observed k-mers by 20%; protein20 (k = 8): windows fall by 87%, observed k-mers by 42%.
+From UniRef100 to UniRef50: hp_lehninger2 (k = 35): windows fall by 87%, observed k-mers by 56%; dayhoff6 (k = 12): windows fall by 87%, observed k-mers by 20%; protein20 (k = 8): windows fall by 87%, observed k-mers by 42%.
 
 n_observed(UniRef50) <= n_observed(UniRef90) <= n_observed(UniRef100) at every k counted in all three: holds for all 24 alphabets.
 

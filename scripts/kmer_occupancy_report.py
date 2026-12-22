@@ -40,7 +40,8 @@ def uniref_section(w, table, summ):
     half = summ.set_index(["alphabet", "database"])["k_half_occupancy"]
     w(
         "UniRef50 and UniRef90 are UniRef100 with similar sequences merged at 50% and 90% identity. "
-        "k is the k_half_occupancy measured in UniRef100. NA: that k was not counted there.\n"
+        "k is the k_half_occupancy measured in UniRef100 or, where that k was not counted in all "
+        "three levels, the largest k counted in all three.\n"
     )
     w(
         "| Alphabet | k | Quantity | UniRef50 | UniRef90 | UniRef100 | UniRef50 / UniRef100 |"
@@ -49,6 +50,12 @@ def uniref_section(w, table, summ):
     falls = []
     for name in ["hp_lehninger2", "dayhoff6", "protein20"]:
         kk = int(half[(name, "uniref100")])
+        # Each level stops at its own k_max, so take the largest k all three reached.
+        shared = min(
+            table[(table["alphabet"] == name) & (table["database"] == d)]["k"].max()
+            for d in levels
+        )
+        kk = min(kk, int(shared))
         ratio = {}
         for q in ["n_windows", "n_observed"]:
             v = [
