@@ -17,12 +17,8 @@ HERE = Path(__file__).parent
 STATA = json.loads((HERE / "stata_palettes.json").read_text())
 INK, MUTED, HAIRLINE = "#1C211F", "#5E6663", "#C9CECB"
 
-# The two hand-made ramps from the amino acid alphabet palette comparison.
-CUSTOM = {
-    "Seanome teals": ["#D4E6E4", "#89C2BA", "#45B1A8", "#206E82", "#18495A"],
-    "current blue": ["#E3EBFA", "#8FAAE0", "#2F4F9E"],
-}
-
+# Hand-made ramp from the amino acid alphabet palette comparison.
+SEANOME_TEALS = ["#D4E6E4", "#89C2BA", "#45B1A8", "#206E82", "#18495A"]
 
 # matplotlib 3.11 added this one; its values are copied from there so that 3.10 can draw it.
 OKABE_ITO = "#000000 #E69F00 #56B4E9 #009E73 #F0E442 #0072B2 #D55E00 #CC79A7".split()
@@ -52,6 +48,26 @@ SECTIONS = {
                 "matplotlib, perceptually uniform",
                 named("viridis plasma inferno magma cividis"),
             ),
+            ("matplotlib, one hue", named("Greys Purples Blues Greens Oranges Reds")),
+            (
+                "matplotlib, several hues",
+                named(
+                    "YlOrBr YlOrRd OrRd PuRd RdPu BuPu GnBu PuBu YlGnBu PuBuGn BuGn YlGn"
+                ),
+            ),
+            (
+                "Ours",
+                [
+                    (
+                        "Seanome teals",
+                        LinearSegmentedColormap.from_list(
+                            "Seanome teals", SEANOME_TEALS
+                        ),
+                    )
+                ],
+            ),
+        ],
+        [
             ("seaborn, perceptually uniform", named("rocket mako flare crest")),
             (
                 "seaborn, cubehelix",
@@ -64,28 +80,6 @@ SECTIONS = {
                 seaborn_ramps("light:seagreen light:b dark:#69d_r dark:salmon_r"),
             ),
             ("Stata colorpalette HCL, 15 steps", stata("hclseq")),
-        ],
-        [
-            ("matplotlib, one hue", named("Greys Purples Blues Greens Oranges Reds")),
-            (
-                "matplotlib, several hues",
-                named(
-                    "YlOrBr YlOrRd OrRd PuRd RdPu BuPu GnBu PuBu YlGnBu PuBuGn BuGn YlGn"
-                ),
-            ),
-            (
-                "matplotlib, sequential (2)",
-                named(
-                    "gray bone pink spring summer autumn winter cool Wistia hot afmhot gist_heat copper"
-                ),
-            ),
-            (
-                "Ours",
-                [
-                    (n, LinearSegmentedColormap.from_list(n, c))
-                    for n, c in CUSTOM.items()
-                ],
-            ),
         ],
     ),
     "Diverging": (
