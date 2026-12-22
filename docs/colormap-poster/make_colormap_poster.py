@@ -154,7 +154,7 @@ PAGES = [
 ]
 
 WIDTH, HEIGHT = 8.5, 11
-MARGIN, GUTTER, LABEL, FOOT, TITLE = 0.5, 0.2, 1.32, 0.42, 0.52  # inches
+MARGIN, GUTTER, LABEL, FOOT, TITLE = 0.5, 0.2, 1.32, 0.42, 0.34  # inches
 # Heights in units of one colour row.
 HEADING, GAP, SECTION_GAP = 0.85, 0.3, 0.6
 
@@ -180,8 +180,8 @@ def draw_page(sections, footnote):
     count, names = 0, []
     y = MARGIN
     for section in sections:
-        text(MARGIN, y + 0.32, section, 25, fontweight="bold")
-        ax.plot([MARGIN, WIDTH - MARGIN], [y + 0.45] * 2, color=INK, lw=1)
+        text(MARGIN, y + 0.17, section, 14, fontweight="bold")
+        ax.plot([MARGIN, WIDTH - MARGIN], [y + 0.25] * 2, color=INK, lw=1)
         y += TITLE
         for i, column in enumerate(SECTIONS[section]):
             bar, yy = MARGIN + i * (col + GUTTER) + LABEL, y
