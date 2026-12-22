@@ -106,6 +106,6 @@ A separate agent, which had not seen this work, recomputed 15 numbered claims fr
 ## 6. What was not done, and why
 
 - `$SCRATCH/2024-kmerseek-analysis` on Sherlock is missing git objects, so it was not used or repaired. The work was done in a fresh clone at `$SCRATCH/worktrees/scope40-fp-per-query-v060`.
-- The SVGs and PNGs were made on Sherlock with Arial copied from Olga's Mac into `~/.fonts`, because Sherlock has no Arial or Liberation Sans.
+- The SVGs and PNGs were made on Sherlock with Arial copied from Olga's Mac into `~/.fonts`, because Sherlock has no Arial or Liberation Sans. The two E-value figures were drawn again on the Mac from the committed tables, to name the two lines that stand apart (gbmr4, k=13 and hp_lehninger_hpc3, k=15). A redraw without `--collect` also rewrites the two `_at_` tables, with last-digit differences of 0.0001 because it reads curves stored to 6 decimals. Those rewrites were not kept.
 - No merged figure and no by-score-column figure for 0.6.0: those curves were not made for 0.6.0.
 - Sensitivity under Edgar's own averaging was not computed: his page does not say how he averages.

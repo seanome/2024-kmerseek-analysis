@@ -206,6 +206,14 @@ def draw_tools(curves, version="v050"):
     return len(kmerseek), len(tools)
 
 
+# The two kmerseek 0.6.0 searches whose lines stand apart in figure 2. Each entry:
+# label, the reported E-value where the pointer touches the line, label position, alignment.
+CHECK_LABELS = {
+    "gbmr4.k13.c_max": ("gbmr4, k=13", 10.0, (25, 0.006), "left"),
+    "hp_lehninger_hpc3.k15.c2": ("hp_lehninger_hpc3,\nk=15", 177.8279410038923, (22, 420), "right"),
+}
+
+
 def draw_check(checks, version="v050"):
     """Figure 2: reported E-value cut-off against different-fold hits per query.
     For 0.6.0 only the first panel: there are no curves ranked by the other two E-values."""
@@ -226,6 +234,7 @@ def draw_check(checks, version="v050"):
         legend_ncol = 2
     line = np.array([1e-4, 1e4])
     n_drawn = {}
+    labels = dict(CHECK_LABELS) if version == "v060" else {}
     for ax, (col, title), letter in zip(axs, panels, "abc"):
         ax.fill_between(line, line * 0.5, line * 2, color="#e6e6e6", linewidth=0, zorder=0)
         ax.plot(line, line, color="black", linewidth=0.5, zorder=1)
@@ -240,6 +249,11 @@ def draw_check(checks, version="v050"):
             n += 1
             ax.plot(d["reported_evalue"], d["measured_fp_per_query"], linewidth=0.5, alpha=0.8, zorder=2,
                     color=GROUP_COLOUR[alphabet_size_group(kmerseek_parts(search)[1])])
+            if search.removeprefix("kmerseek.") in labels:
+                text, at_x, xytext, ha = labels.pop(search.removeprefix("kmerseek."))
+                at_y = d.filter((pl.col("reported_evalue") / at_x - 1).abs() < 1e-6)["measured_fp_per_query"].item()
+                ax.annotate(text, (at_x, at_y), xytext=xytext, ha=ha, va="center", zorder=3,
+                            arrowprops={"arrowstyle": "-", "linewidth": 0.5, "color": "black", "shrinkA": 1, "shrinkB": 0})
         n_drawn[col] = n
         for a in (ax.set_xscale, ax.set_yscale):
             a("log")
@@ -253,6 +267,7 @@ def draw_check(checks, version="v050"):
         ax.set_title(title, loc="center")
         if len(panels) > 1:
             pf.panel_label(ax, letter)
+    assert not labels, f"no line drawn for these labelled searches: {sorted(labels)}"
     axs[0].set_ylabel(f"{FP_LABEL}\nat or below the cut-off")
     handles = [Line2D([], [], color="black", linewidth=0.5, label="reported = measured"),
                Patch(color="#e6e6e6", label="within 2-fold")]
