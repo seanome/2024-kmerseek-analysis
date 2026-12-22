@@ -1,4 +1,5 @@
-"""Draw Figure 1 as SVG: a, the CED-9/BCL2 extension; b, class agreement against pair identity.
+"""Draw Figure 1 as SVG: a, the CED-9/BCL2 extension; b, class agreement against pair identity;
+c, bits per k-mer against k-mer length.
 
 Run from this folder with Python 3.8 or later. `--svg-only` skips the Inkscape PDF/PNG export.
 """
@@ -375,7 +376,7 @@ for k, (a_, name, desc, c) in enumerate(ex):
     assert px + PW < 588, px
 end()  # panel a
 end()  # translate
-CX = 600  # panel c sits right of panel b, below panel a
+CX = 600  # where the κ plot (panel b) is drawn; assembling Figure 1 moves it to the left edge
 
 # ---------------------------------------------------------------- panel b (kappa against identity, top right)
 with open('sf1_pfam_class_agreement_by_identity.csv', encoding='utf-8') as handle:
@@ -405,7 +406,7 @@ pid = float(pair['protein20']['seqid_ali']) * 100
 assert round(pid * 99 / 100) == 21
 
 with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
-    # One row per line point in panel c. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
+    # One row per line point in panel b. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
     # for cys2); observed and chance agreement are drawn, for the four main alphabets, in the supplementary figure.
     print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)

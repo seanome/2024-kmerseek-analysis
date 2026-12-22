@@ -8,6 +8,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from itertools import zip_longest
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -85,20 +86,30 @@ def citations(text):
     and the letters that only a range covers.
 
     A range such as Fig. 1a–c counts as its first letter. A figure without a letter and a "[no current panel; ...]"
-    placeholder are skipped. "Fig. S1a" and "Supplementary Fig. 1a" are the same panel.
+    placeholder are skipped. "Fig. S1a" and "Supplementary Fig. 1a" are the same panel. A letter without a number counts
+    if punctuation or "and" follows it, or if it is the next letter: "Fig. 1a, b" and "Fig. 1a and b show", but not
+    "Fig. 1b, a grouping" or "Fig. 1c, k = 17".
     """
     text = re.sub(r"(?i)\[no current panel;(?:[^\[\]]|\[[^\[\]]*\])*\]", lambda m: " " * len(m[0]), text)
-    panel = r"S?\d+[a-z](?:,[a-z])*(?![a-z])(?:[–-][a-z](?![a-z]))?"  # 1a, S1a, 1a,b or 1a–c
+    figure = re.compile(r"(?:\b(suppl?(?:ement\w*)?\.?|extended\s+data)\s+)?\bfig(?:ure)?s?\.?\s*(?=S?\d+[a-z](?![a-z]))", re.I)
+    # One panel and what joins it to the one before: 1a, S1a, 1a–c, 1a–1c, or a bare b. Not "k = 17", "k-mers" or "3D".
+    panel = re.compile(r"(?:(?:\s*[,;&]\s*(?:and\s+)?|\s+and\s+)(?![23]D\b))?(?:([Ss]?)(\d+)([A-Za-z])|([a-z]))(?:[–-](?:[Ss]?\d+)?([a-z]))?(?![A-Za-z0-9]|-[A-Za-z]|\s*[=<>≤≥≈])")
+    ends = re.compile(r"\s*(?:[,;.:)\]&]|and\b|\Z)")
     first, ranged = {}, set()
-    for m in re.finditer(rf"(?:\b(supplementary|extended data)\s+)?\bfig(?:s?\.|ures?)\s*({panel}(?:(?:\s*[,;]\s*(?:and\s+)?|\s+and\s+){panel})*)", text, re.I):
-        for p in re.finditer(r"(S?)(\d+)([a-z](?:,[a-z])*)(?:[–-]([a-z]))?", m[2]):
-            kind = m[1].capitalize() + " " if m[1] else "Supplementary " if p[1] else ""
-            fig, at = f"{kind}Fig. {p[2]}", m.start(2) + p.start()
+    for m in figure.finditer(text):
+        end, last = m.end(), ""
+        while True:
+            p = panel.match(text, end)
+            if not p or p[4] and not ends.match(text, p.end()) and ord(p[4]) != ord(last) + 1:
+                break
+            if p[2]:
+                s, number = p[1].upper(), p[2]
+                kind = "Extended Data " if m[1] and m[1][0] in "Ee" else "Supplementary " if m[1] or s else ""
+            fig, letter, at, end = f"{kind}Fig. {number}", (p[3] or p[4]).lower(), p.start(1 if p[2] else 4), p.end()
+            last = p[5] or letter
             around = re.sub(r"\s", " ", text[max(0, at - 20):max(0, at - 20) + 40])
-            for letter in p[3].split(","):
-                first.setdefault((fig, letter), (m.start(), around, f"{kind}Fig. {p[1]}{p[2]}"))
-            if p[4]:
-                ranged |= {(fig, chr(o)) for o in range(ord(p[3][-1]) + 1, ord(p[4]) + 1)}
+            first.setdefault((fig, letter), (at, around, f"{kind}Fig. {s}{number}"))
+            ranged |= {(fig, chr(o)) for o in range(ord(letter) + 1, ord(last) + 1)}
     return first, ranged - set(first)
 
 
@@ -108,6 +119,9 @@ def print_citation_order(text):
     Olga's rule: panels are first cited in order. A person decides how to repair the order, so this never fails.
     """
     first, ranged = citations(text)
+    if not first:
+        print('ORDER: not checked, because no lettered panel is cited under "## Results" in results.md')
+        return
     print("First citation of each panel in results.md, by position in the Results text:")
     for (_, letter), (position, around, name) in sorted(first.items(), key=lambda x: (x[1][0], x[0])):
         print(f"  {name + letter:<24}{position:>6}  {around}")
@@ -125,7 +139,8 @@ def print_citation_order(text):
 
 
 def main():
-    sys.stdout.reconfigure(errors="backslashreplace")  # the citation table prints manuscript text, such as κ, to any terminal
+    if hasattr(sys.stdout, "reconfigure"):  # not in Jupyter
+        sys.stdout.reconfigure(errors="backslashreplace")  # the citation table prints manuscript text, such as κ, to any terminal
     proteins = (ROOT / "proteins.txt").read_text(encoding="utf-8").splitlines()
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
@@ -229,7 +244,7 @@ def main():
         # Kmerseek's steps sit in one group; its positions below are in that group's coordinates.
         row = re.match(r"translate\(0 ([\d.]+)\)$", xml.find(".//*[@id='kmerseek-row']").get("transform"))
         yc = float(row[1])
-        texts = [(float(e.get("x")) + dx, float(e.get("y")) + dy - yc, e.text) for e, dx, dy in items
+        texts = [(float(e.get("x")) + dx, float(e.get("y")) + dy - yc, "".join(e.itertext())) for e, dx, dy in items
                  if e.tag.endswith("}text") and "rotate" not in e.get("transform", "")]
         column = lambda i: 398 + 12.5 * (i - 155)  # the step 2 grid: one residue every 12.5 units from the left stop
         for r in trace:
@@ -365,44 +380,49 @@ def main():
         u50 = {a: float(wide[a]["UniRef50 (2026_04)"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
         target_u50 = 7 * u50["protein20"]
         first_u50 = {a: math.ceil(round(target_u50 / u50[a], 9)) for a in u50}
-        # Panel c read back in its own coordinates, at panel a's k as printed there ("3 shared 17-mers").
+        # Panel c: every mark, in drawing order, against the list its numbers give. k is panel a's, as printed there.
         k_a = int(re.search(r"shared (\d+)-mers", " ".join(labels))[1])
         bits_a = k_a * u50["hp_lehninger2"]
         assert bits_a < target_u50  # the legend says "short of"
         panel_c = xml.find(".//*[@id='panel-c']")
-        assert [e.get("transform") for e in xml.iter() if panel_c in list(e)] == ["translate(618 506)"]
-        at_c = lambda k, b: (70 + 15 * k, 560 - b / 40 * 316)
-        read_c = lambda tag, *names: [(e, [float(e.get(q)) for q in names]) for e in panel_c.iter("{http://www.w3.org/2000/svg}" + tag)]
-        near = lambda got, want: len(got) == len(want) and all(abs(u - v) < 0.01 for u, v in zip(got, want))
-        ink_of = {"protein20": "#152d40", "dayhoff6": "#009E73", "hp_lehninger2": "#CC79A7"}
-        # The key's square and the plot's, and no other on the page.
-        squares = [e for e in xml.iter("{http://www.w3.org/2000/svg}rect") if (e.get("fill"), e.get("stroke")) == ("white", "#CC79A7")]
-        x_a, y_a = at_c(k_a, bits_a)
-        assert len(squares) == 2 and all(e in list(panel_c.iter()) for e in squares), len(squares)
-        for e, want in zip(squares, [(9, 183, 10, 10), (x_a - 5, y_a - 5, 10, 10)]):
-            assert near([float(e.get(q)) for q in ("x", "y", "width", "height")], want), want
-        # Each alphabet's line from 0 to the edge of the plot, its dot at the first whole k, and the dashed line.
-        drawn = [(e.get("stroke"), e.get("stroke-dasharray"), xy) for e, xy in read_c("line", "x1", "y1", "x2", "y2")]
-        circles = [(e.get("fill"), xy) for e, xy in read_c("circle", "cx", "cy")]
-        assert len(circles) == 4 and near(circles[0][1], (14, 159))  # the key's dot, then the three
-        for a, colour_a in ink_of.items():
-            end_k = min(32, 40 / u50[a])
-            assert sum(c == colour_a and near(xy, at_c(0, 0) + at_c(end_k, end_k * u50[a])) for c, _, xy in drawn) == 1, a
-            assert [xy for c, xy in circles if c == colour_a and near(xy, at_c(first_u50[a], first_u50[a] * u50[a]))], a
-        for x, c in zip((0, 160, 320), ink_of.values()):  # the colour key
-            assert (c, "none", [x, 101, x + 28, 101]) in drawn, (x, c)
-        assert sum(dash == "7 5" and near(xy, at_c(0, target_u50) + at_c(32, target_u50)) for _, dash, xy in drawn) == 1
-        # Every number and key in the panel, with its place: nothing missing, moved or added.
-        got_c = sorted((e.text, *xy, e.get("fill")) for e, xy in read_c("text", "x", "y") if (e.text == "HP" or re.search(r"\d", e.text)) and xy[1] > 90)
-        ink = ink_of["protein20"]
-        want_c = [("protein20", 36, 106, ink), ("dayhoff6", 196, 106, ink), ("HP", 356, 106, ink), (f"{target_u50:.2f} bits: a 7-residue amino-acid k-mer", 36, 135, ink),
-                  (f"k = {k_a}, the k-mer length in panel a", 36, 193, ink), (f"{bits_a:.2f} bits", x_a + 10, y_a + 16, ink_of["hp_lehninger2"])]
-        want_c += [(str(v), 60, at_c(0, v)[1] + 5, "#465d6e") for v in range(0, 41, 10)] + [(str(k), at_c(k, 0)[0], 582, "#465d6e") for k in range(0, 33, 8)]
-        for a in ink_of:
-            x, y = at_c(first_u50[a], first_u50[a] * u50[a])
-            want_c.append((f"k = {first_u50[a]}", x - 8, y - 12, ink_of[a]))
-        assert [(g[0], g[3]) for g in got_c] == [(w[0], w[3]) for w in sorted(want_c)], got_c
-        assert all(near(g[1:3], w[1:3]) for g, w in zip(got_c, sorted(want_c))), got_c
+        holder = list(xml.getroot())[-2]  # only the figure's name is drawn after it, so nothing covers panel c
+        assert (holder.attrib, list(holder), panel_c.attrib) == ({"transform": "translate(618 506)"}, [panel_c], {"id": "panel-c"}), "panel c is moved, hidden or not drawn last"
+        ink, grey, pink = "#152d40", "#465d6e", "#CC79A7"
+        ink_of = {"protein20": ink, "dayhoff6": "#009E73", "hp_lehninger2": pink}
+        num = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")
+        words_at = lambda x, y, words, colour=ink, anchor="start", weight="400", size="15": ("text", num(x), num(y), size, weight, colour, anchor, words)
+        line_at = lambda x1, y1, x2, y2, colour, width="2.4", dash="none": ("line", num(x1), num(y1), num(x2), num(y2), colour, width, dash)
+        dot_at = lambda x, y, colour: ("circle", num(x), num(y), "5", colour)
+        square_at = lambda x, y: ("rect", num(x), num(y), "10", "10", "white", pink, "2")
+        x_c, y_c = lambda k: 70 + 15 * k, lambda b: 560 - b / 40 * 316
+        want_c = [words_at(0, 36, "c", weight="700", size="18.5"),
+                  words_at(22, 36, f"A {first_u50['hp_lehninger2']}-letter HP k-mer carries as many bits as 7 amino acids", weight="700", size="16"),
+                  words_at(0, 60, "Bits per k-mer = k × bits per letter (UniRef50 2026_04 frequencies,", grey), words_at(0, 80, "letters treated as independent)", grey)]
+        for x, a, name in zip((0, 160, 320), ink_of, ("protein20", "dayhoff6", "HP")):
+            want_c += [line_at(x, 101, x + 28, 101, ink_of[a]), words_at(x + 36, 106, name)]
+        want_c += [line_at(0, 130, 28, 130, grey, "1.6", "7 5"), words_at(36, 135, f"{target_u50:.2f} bits: a 7-residue amino-acid k-mer"),
+                   dot_at(14, 159, grey), words_at(36, 164, "First whole k that reaches it"),
+                   square_at(9, 183), words_at(36, 193, f"k = {k_a}, the k-mer length in panel a")]
+        for v in range(0, 41, 10):
+            want_c += [line_at(70, y_c(v), 550, y_c(v), "#d1dce2", "1"), words_at(60, y_c(v) + 5, str(v), grey, "end")]
+        want_c += [words_at(x_c(k), 582, str(k), grey, "middle") for k in range(0, 33, 8)]
+        want_c += [words_at(310, 602, "k-mer length (residues)", ink, "middle"), ("g", "translate(20,402.0) rotate(-90)"), words_at(0, 0, "Mean bits per k-mer", ink, "middle"),
+                   line_at(70, y_c(target_u50), 550, y_c(target_u50), grey, "1.6", "7 5")]
+        for a in reversed(list(ink_of)):  # each line runs from 0 to the edge of the plot
+            k = min(32, 40 / u50[a])
+            want_c.append(line_at(70, 560, x_c(k), y_c(k * u50[a]), ink_of[a]))
+        for a, k in first_u50.items():
+            if a in ink_of:
+                x, y = x_c(k), y_c(k * u50[a])
+                want_c += [dot_at(x, y, ink_of[a]), words_at(x - 8, y - 12, f"k = {k}", ink_of[a], "end", "700")]
+        x, y = x_c(k_a), y_c(bits_a)
+        want_c += [square_at(x - 5, y - 5), words_at(x + 10, y + 16, f"{bits_a:.2f} bits", pink, weight="700")]
+        got_c = [(e.tag.split("}")[1], *(v for name, v in e.attrib.items() if name != "font-family"), *([e.text] if e.tag.endswith("}text") else []))
+                 for e in list(panel_c.iter())[1:]]
+        for got, want in zip_longest(got_c, want_c):
+            assert got == want, f"Figure 1c draws {got}, expected {want}"
+        squares = [e for e in xml.iter("{http://www.w3.org/2000/svg}rect") if (e.get("fill"), e.get("stroke")) == ("white", pink)]
+        assert len(squares) == 2, f"{len(squares)} open pink squares on the page, expected panel c's two"
         # The Results paragraph says Swiss-Prot and human frequencies give the same three lengths, and quotes cys2's.
         first_db = {c: {a: math.ceil(round(7 * float(wide["protein20"][c]) / float(wide[a][c]), 9)) for a in u50}
                     for c in ("Swiss-Prot (2026_03)", "Human (2026_03)")}
@@ -451,12 +471,12 @@ def main():
                 ", ".join(sorted(LEHNINGER_H))[:-3] + " and Y are hydrophobic": 1,
                 ", ".join(sorted(LEHNINGER_P))[:-3] + " and T are polar": 1,
                 "whose κ is above Lehninger HP's in all ten bins": 1,
-                f"marks k = {k_a}, the k-mer length in panel a: a {k_a}-residue HP k-mer carries {bits_a:.2f} bits, short of the {target_u50:.2f} bits of the dashed line": 1,
-                f"shares {WORDS[len(seed) - k_a + 1]} {k_a}-residue stretches (k-mers, k = {k_a}) in the hydrophobic–polar (HP) alphabet": 1,
-                # Typed here: kmerseek v0.6.0's README (300 human proteins, k = 19) and scripts/evalue_columns_ced9.sbatch (filters off).
-                f"a Kmerseek 0.6.0 search of CED-9 at k = 19 in that alphabet reports the same BCL2 match, at CED-9 {kept[0]['CED9']}–{kept[-1]['CED9']}, among 300 human proteins from a UniProt search for BCL2, with no minimum number of shared k-mers and no E-value limit": 1,
-                f"The dashed line is {target_u50:.2f} bits": 1,
-                f"{first_u50['protein20']} for protein20, {first_u50['dayhoff6']} for dayhoff6 and {first_u50['hp_lehninger2']} for Lehninger HP": 1,
+                f"[The open square marks k = {k_a}, the k-mer length in panel a: a {k_a}-residue HP k-mer carries {bits_a:.2f} bits, short of the {target_u50:.2f} bits of the dashed line": 1,
+                f"[The drawing is worked out on this one pair, not taken from a database search, from {WORDS[len(seed) - k_a + 1]} overlapping {k_a}-residue stretches (k-mers, k = {k_a}) that match in the hydrophobic–polar (HP) alphabet": 1,
+                # Typed here, from kmerseek v0.6.0: README.md (300 human proteins, k = 19), scripts/evalue_columns_ced9.sbatch (cut-offs off), src/rust/main.rs (defaults).
+                f"the Kmerseek 0.6.0 README reports the same kept region, CED-9 {kept[0]['CED9']}–{kept[-1]['CED9']}, from a search at k = 19 of 300 human proteins (UniProt's results for BCL2), run with Kmerseek's cut-offs off; its defaults would leave BCL2 out": 1,
+                f"The dashed line is {target_u50:.2f} bits": 1, "Pink marks the Lehninger HP alphabet in all three panels": 1,
+                f"Each filled point marks the first whole k that reaches it: {first_u50['protein20']} for protein20, {first_u50['dayhoff6']} for dayhoff6 and {first_u50['hp_lehninger2']} for Lehninger HP": 1,
             },
             "results.md": {
                 f"{min(hp20):.3f} to {max(hp20):.3f}": 1, f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
@@ -500,12 +520,12 @@ def main():
             for phrase, expected_times in phrases.items():
                 found = times(phrase, text)
                 assert found == expected_times, f"{name} says {phrase!r} {found} times, expected {expected_times}"
+        legend = (ROOT / "caption.md").read_text(encoding="utf-8").splitlines()  # lines 1, 3 and 5 are panels a, b and c
+        for line, start in ((1, "[The drawing is worked out on this one pair"), (1, "Pink marks"), (5, "The dashed line is"), (5, "Each filled point marks"), (5, "[The open square marks")):
+            assert start in legend[line - 1], f"caption.md line {line} no longer says {start!r}"
     # The text under "## Results", up to the next "##" heading.
     results = re.search(r"(?ms)^## Results\b[^\n]*\n(.*?)(?=^## |\Z)", (ROOT / "results.md").read_text(encoding="utf-8"))
-    if results:
-        print_citation_order(results[1])
-    else:
-        print('ORDER: not checked, because results.md has no "## Results" heading')
+    print_citation_order(results[1] if results else "")
     print("Verified Figure 1 v15: SVGs and tables rebuild identically; exports, HP classes and quoted numbers checked.")
 
 
