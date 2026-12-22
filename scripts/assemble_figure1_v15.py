@@ -9,6 +9,7 @@ Run from the repo root:
     python scripts/assemble_figure1_v15.py
 """
 
+import hashlib
 import re
 import subprocess
 from pathlib import Path
@@ -38,16 +39,46 @@ def size_mm(value: str) -> float:
     return float(m.group(1)) * (1.0 if m.group(2) == "mm" else MM_PER_PT)
 
 
+def blob_hash(data: bytes) -> str:
+    """Return the git blob hash of `data` (what `git hash-object` prints)."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
 def read_panel(commit: str, path: str) -> tuple[bytes, str]:
     """Return the panel file's bytes and where they came from.
 
     Reads the working-tree file if it exists. Otherwise reads it from `commit`, which
     must be in this clone (it may be missing after a squash merge or before the PR that
     made it is fetched).
+
+    The returned source text ends with the git blob hash of the bytes used. When the
+    working-tree file is used, it is compared with the copy at `commit`, and a warning
+    is printed if the two differ or if `commit` cannot be read.
     """
     file = REPO / path
     if file.exists():
-        return file.read_bytes(), path
+        raw = file.read_bytes()
+        used = blob_hash(raw)
+        listed = subprocess.run(
+            ["git", "rev-parse", "--verify", "--quiet", f"{commit}:{path}"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if listed.returncode != 0:
+            print(
+                f"WARNING: {path} was read from the working tree, and commit {commit} "
+                f"cannot be read, so the file was not compared with that commit."
+            )
+        elif listed.stdout.strip() != used:
+            print(
+                f"WARNING: {path} in the working tree (blob {used[:8]}) differs from "
+                f"the copy at commit {commit} (blob {listed.stdout.strip()[:8]}). "
+                f"Update PANELS and figures/Figure1-v15_notes.md to the commit that "
+                f"made this file."
+            )
+        return raw, f"{path} (working tree, blob {used[:8]})"
     result = subprocess.run(
         ["git", "show", f"{commit}:{path}"], cwd=REPO, capture_output=True
     )
@@ -57,7 +88,7 @@ def read_panel(commit: str, path: str) -> tuple[bytes, str]:
             f"({result.stderr.decode().strip()}). Check out or fetch the branch that "
             f"holds {path}."
         )
-    return result.stdout, f"{commit}:{path}"
+    return result.stdout, f"{commit}:{path} (blob {blob_hash(result.stdout)[:8]})"
 
 
 def main() -> None:
