@@ -332,7 +332,7 @@ The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" i
 
 ## Run details
 
-- `rustc 1.89.0 (29483883e 2025-08-04)`; Cargo.lock committed in `tools/kmer_occupancy/`.
+- Cargo.lock is committed in `tools/kmer_occupancy/`. The count logs do not record the compiler version, so it is not given here.
 - human: 24 count runs, 3 s in total on 8 threads; median 1.17e+07 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 0.02 GiB.
 - swissprot: 24 count runs, 46 s in total on 8 threads; median 1.66e+07 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 0.86 GiB.
 - uniref50: 24 count runs, 8361 s in total on 16 threads; median 2.45e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 36.26 GiB.

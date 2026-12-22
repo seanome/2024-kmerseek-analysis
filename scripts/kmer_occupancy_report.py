@@ -4,7 +4,6 @@ Every number in the report and captions is read from the files on disk:
 kmer_occupancy.tsv, kmer_occupancy_summary.tsv, checks.tsv and raw/<db>/log_*.tsv.
 """
 
-import subprocess
 import sys
 from pathlib import Path
 
@@ -98,9 +97,6 @@ def main():
             for f in (RES / "raw").glob("*/log_*.tsv")
         ]
     )
-    rustc = subprocess.run(
-        ["rustc", "--version"], capture_output=True, text=True
-    ).stdout.strip()
 
     out = []
     w = out.append
@@ -333,7 +329,10 @@ def main():
     )
 
     w("## Run details\n")
-    w(f"- `{rustc}`; Cargo.lock committed in `tools/kmer_occupancy/`.")
+    w(
+        "- Cargo.lock is committed in `tools/kmer_occupancy/`. The count logs do not record the "
+        "compiler version, so it is not given here."
+    )
     for db in dbs:
         lg = logs[logs["database"] == db]
         w(
