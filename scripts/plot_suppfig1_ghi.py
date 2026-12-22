@@ -133,14 +133,19 @@ def read_calibration() -> tuple[dict[str, list[dict]], dict[str, dict[str, float
     path = T / "suppfig1_evalue_calibration_v060_by_setting.tsv"
     for r in csv.DictReader(path.open(), delimiter="\t"):
         if r["set"] == "primary" and r["score_col"].endswith("_m"):
-            ratios.setdefault((r["score_col"], r["cutoff_log10"]), []).append(float(r["R"]))
+            ratios.setdefault((r["score_col"], r["cutoff_log10"]), []).append(
+                float(r["R"])
+            )
             if float(r["cutoff_log10"]) == 0:
                 at_one.setdefault(r["score_col"][:-2], {})[r["setting"]] = float(r["R"])
     path = T / "suppfig1_evalue_calibration_v060_median.tsv"
     for r in csv.DictReader(path.open(), delimiter="\t"):
         if r["set"] != "primary" or not r["score_col"].endswith("_m"):
             continue
-        v = {c: float(r[c]) for c in ("cutoff", "median_R", "lo95", "hi95", "expected_per_setting")}
+        v = {
+            c: float(r[c])
+            for c in ("cutoff", "median_R", "lo95", "hi95", "expected_per_setting")
+        }
         v["sparse"] = r["sparse"] == "1"
         each = ratios[r["score_col"], r["cutoff_log10"]]
         check(
@@ -152,7 +157,10 @@ def read_calibration() -> tuple[dict[str, list[dict]], dict[str, dict[str, float
             and v["sparse"] == (v["expected_per_setting"] < 20),
             f"{r['score_col']} at {v['cutoff']:g}: expected chance hits do not fit 17,139 queries",
         )
-        check(0 <= v["lo95"] <= v["median_R"] <= v["hi95"] <= 1.15, "interval leaves the axis")
+        check(
+            0 <= v["lo95"] <= v["median_R"] <= v["hi95"] <= 1.15,
+            "interval leaves the axis",
+        )
         med.setdefault(r["score_col"][:-2], []).append(v)
     for key, *_ in SCORES:
         med[key].sort(key=lambda v: v["cutoff"])
@@ -216,9 +224,17 @@ def main() -> None:
                     w.writerow(["i", key, f"{v['cutoff']:.4g}", f"{v[col]:.6f}", unit])
         for key in ("run", "step"):
             for n, v in sorted(at_one[key].items()):
-                w.writerow(["i_setting", key, n, f"{v:.6f}", "observed/expected at E<=1"])
+                w.writerow(
+                    ["i_setting", key, n, f"{v:.6f}", "observed/expected at E<=1"]
+                )
         w.writerow(
-            ["i_setting", "step", "closer to 1 than run", closer, "settings of 22, E<=1"]
+            [
+                "i_setting",
+                "step",
+                "closer to 1 than run",
+                closer,
+                "settings of 22, E<=1",
+            ]
         )
 
     pf.use_style()
@@ -306,7 +322,13 @@ def main() -> None:
     # ---------------- h: bits per k-mer ----------------
     y0 = 76.0
     text_mm(2, y0, "h", fontsize=8, fontweight="bold", va="top")
-    text_mm(7, y0 + 0.3, "k-mer length that matches 7 amino acid letters", fontsize=7, va="top")
+    text_mm(
+        7,
+        y0 + 0.3,
+        "k-mer length that matches 7 amino acid letters",
+        fontsize=7,
+        va="top",
+    )
     ax = ax_mm(16, y0 + 14, 68, 41)
     ax.axhline(ref_bits, color="#8c9ba5", lw=0.8, ls=(0, (4, 3)))
     for name, _, col, _ in ALPHABETS:
@@ -375,7 +397,16 @@ def main() -> None:
     ] + [
         (Line2D([], [], color="black", lw=0.6, ls=":"), "observed = expected"),
         (
-            Line2D([], [], color="none", marker="o", ms=3, mfc="white", mec="black", mew=0.7),
+            Line2D(
+                [],
+                [],
+                color="none",
+                marker="o",
+                ms=3,
+                mfc="white",
+                mec="black",
+                mew=0.7,
+            ),
             "open: under 20 hits expected",
         ),
         (Line2D([], [], color=RUN_INK, lw=0.5), "vertical line: 95% interval"),
@@ -413,17 +444,22 @@ def main() -> None:
     print(f"wrote {STEM}.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm) and {VALUES}")
     for a, _, _, _ in ALPHABETS:
         print(a, *(f"{bits[a, s]:.3f}" for s in sources), "first k", first_k[a])
-    print(f"step-adjusted closer to 1 than raw at E <= 1: {closer} of {N_SETTINGS} settings")
+    print(
+        f"step-adjusted closer to 1 than raw at E <= 1: {closer} of {N_SETTINGS} settings"
+    )
 
 
 def draw_evalue_only() -> None:
-    """Panel c of the new Supplementary Fig. 2 (2026-12-22): the E-value panel alone, across
+    """Panel e of Supplementary Fig. 2 (2026-12-22): the E-value panel alone, across
     a 7.2 inch page. Title, key and note on the left; the plot to their right."""
     calib, _ = read_calibration()
     highest = {name: max(v["median_R"] for v in calib[key]) for key, name, *_ in SCORES}
     old_title = "Chance hits, observed / expected from the E-value"
     over = {n: v for n, v in highest.items() if v >= 1}
-    print("highest plotted observed / expected:", {n: round(v, 4) for n, v in highest.items()})
+    print(
+        "highest plotted observed / expected:",
+        {n: round(v, 4) for n, v in highest.items()},
+    )
     pf.use_style()
     w_mm, h_mm = 7.2 * 25.4, 36.0
     fig = plt.figure(figsize=(w_mm / 25.4, h_mm / 25.4))
@@ -431,23 +467,38 @@ def draw_evalue_only() -> None:
     def text_mm(x, y, s, **kw):
         fig.text(x / w_mm, 1 - y / h_mm, s, va="top", **kw)
 
-    text_mm(1.0, 0.8, "c", fontsize=8, fontweight="bold")
+    text_mm(1.0, 0.8, "e", fontsize=8, fontweight="bold")
     if over:  # a line reaches 1: keep the old title
         print("title kept, a plotted value is 1.0 or above:", over)
         text_mm(6, 1.1, old_title, fontsize=7)
         y = 5.4
     else:
-        text_mm(6, 1.1, "All three E-values give fewer chance hits than expected", fontsize=7)
+        text_mm(
+            6,
+            1.1,
+            "All three E-values give fewer chance hits than expected",
+            fontsize=7,
+        )
         text_mm(6, 5.2, old_title, fontsize=6)
         y = 8.8
     text_mm(6, y, "Shuffled SCOPe40 queries, Kmerseek 0.6.0, median of 22 settings",
             fontsize=5.5, color=s1.GROUP_INK)  # fmt: skip
     leg = [
-        (Line2D([], [], color=ink, marker=mk, ms=3, lw=1.0), name) for _, name, ink, mk in SCORES
+        (Line2D([], [], color=ink, marker=mk, ms=3, lw=1.0), name)
+        for _, name, ink, mk in SCORES
     ] + [
         (Line2D([], [], color="black", lw=0.6, ls=":"), "observed = expected"),
         (
-            Line2D([], [], color="none", marker="o", ms=3, mfc="white", mec="black", mew=0.7),
+            Line2D(
+                [],
+                [],
+                color="none",
+                marker="o",
+                ms=3,
+                mfc="white",
+                mec="black",
+                mew=0.7,
+            ),
             "open: under 20 hits expected",
         ),
         (Line2D([], [], color=RUN_INK, lw=0.5), "vertical line: 95% interval"),
@@ -474,7 +525,9 @@ def draw_evalue_only() -> None:
     ax.set_ylim(0, 1.15)
     s1.assert_no_text_collisions(fig)
     s1.save(fig, REPO / "figures/suppfig2_evalue_full_width")
-    print(f"wrote figures/suppfig2_evalue_full_width.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm)")
+    print(
+        f"wrote figures/suppfig2_evalue_full_width.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm)"
+    )
 
 
 if __name__ == "__main__":
