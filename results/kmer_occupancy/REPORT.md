@@ -10,8 +10,8 @@ Figures: [human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupan
 
 | Step | Status |
 |---|---|
-| Counter crate `tools/kmer_occupancy` (windows, count, expected); cargo test and clippy clean | done |
-| Brute-force checks: C1, C2 and random proteins with 2, 20 letters (cargo + pytest) | done |
+| Counter crate `tools/kmer_occupancy` (windows, count, expected); cargo test and clippy clean | done; run by hand, status not read from a file |
+| Brute-force checks: C1, C2 and random proteins with 2, 20 letters (cargo + pytest) | done; run by hand, status not read from a file |
 | Stage A: Swiss-Prot and human, all 24 alphabets, on the laptop | done |
 | Merge tables, checks C3 to C7 | done |
 | Figures and captions | done |
@@ -300,16 +300,18 @@ n_observed(UniRef50) <= n_observed(UniRef90) <= n_observed(UniRef100) at every k
 
 | Check | What | Status | Detail |
 |---|---|---|---|
-| C1 | Hand example MKVLA + MKVXLA, hp_lehninger2, k = 2: 7 windows, 3 observed, 1 nullomer | pass | cargo test `c1_hand_example` |
-| C2 | First 2,000 Swiss-Prot records: Python set count equals Rust count (protein20 k 1-3, hp_lehninger2 k 5, 10, 15, dayhoff6 k 3, 5, 7) | pass | pytest `test_c2_first_2000_swissprot_records` |
+| C1 | Hand example MKVLA + MKVXLA, hp_lehninger2, k = 2: 7 windows, 3 observed, 1 nullomer | pass when run by hand | cargo test `c1_hand_example` |
+| C2 | First 2,000 Swiss-Prot records: Python set count equals Rust count (protein20 k 1-3, hp_lehninger2 k 5, 10, 15, dayhoff6 k 3, 5, 7) | pass when run by hand | pytest `test_c2_first_2000_swissprot_records` |
 | C3 | all | pass | 0 of 2235 rows break it |
 | C4 | all | pass | 0 rises: [] |
 | C5 | all | pass | 0 (database, k) pairs differ |
 | C6 | swissprot | pass | n_observed = 20 |
 | C7 | swissprot | pass | 20 counts vs origin/codex/all-alphabet-figure:tables/swissprot_2026_03_residue_counts.csv; differences: none |
-| M1-M5 | Random-letters model tests in cargo; also a Python sum over every one of the a^k k-mers matches | pass | cargo tests `m1`-`m4_m5`; pytest `test_expected_matches_sum_over_every_kmer` |
+| M1-M5 | Random-letters model tests in cargo; also a Python sum over every one of the a^k k-mers matches | pass when run by hand | cargo tests `m1`-`m4_m5`; pytest `test_expected_matches_sum_over_every_kmer` |
 
 Also tested: random proteins with lower case and non-standard residues, 2- and 20-letter alphabets, every counted k, against a plain set count (cargo and pytest); an X-rich protein where n_observed must stay at or below 2^k; a mutated counter (no reset at a non-standard residue) fails the tests.
+
+C3 to C7 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the tests in the paragraph above were run by hand; this report does not re-run them or read their result from a file. C2 needs the Swiss-Prot file (`~/data/uniprot/uniprot_sprot.2026_03.fasta.gz`) and is skipped on a machine without it.
 
 ## 7. The old "negative space" figure
 
