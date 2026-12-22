@@ -188,6 +188,7 @@ results/
 !/results/leaderboard/
 # k-mer occupancy tables (small TSVs; see results/kmer_occupancy/REPORT.md).
 !/results/kmer_occupancy/
+/results/kmer_occupancy/**/*.partial
 results-test/
 *.report.html
 *.timeline.html

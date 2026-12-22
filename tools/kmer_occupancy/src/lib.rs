@@ -1,6 +1,6 @@
 //! Exact k-mer occupancy and nullomer counts for reduced amino-acid alphabets.
 //!
-//! Words used here (from the task prompt, `prompt.md` version 2, section 2):
+//! Words used here:
 //! * possible k-mers: `a^k`, where `a` is the number of letters in the alphabet.
 //! * window: one k-mer position inside one protein record. A window is valid only if all
 //!   `k` residues are among the 20 standard amino acids `ACDEFGHIKLMNPQRSTVWY` (after
@@ -321,7 +321,8 @@ pub struct KPlan {
     pub total_bits: u128,
 }
 
-/// Work out k_bound, k_fit and k_max (prompt section 5).
+/// Work out k_bound, k_fit and k_max. k_max is k_bound, or k_fit when the memory limit comes
+/// first: past k_bound at least half of the possible k-mers must be nullomers.
 pub fn plan_k(a: u64, n_windows: &[u64], max_bits: u128) -> Result<KPlan> {
     let k_bound = (1..=K_WINDOWS_MAX).find(|&k| match pow_u128(a, k) {
         Some(p) => 2 * u128::from(n_windows[k]) < p,
@@ -512,7 +513,7 @@ pub fn n_count_vectors(a: usize, k: usize) -> f64 {
 /// Above this many count vectors the model is not computed (NA, "too_many_count_vectors").
 pub const MAX_COUNT_VECTORS: f64 = 1e9;
 
-/// Random-letters model (prompt section 7). Letters are drawn independently with the
+/// Random-letters model. Letters are drawn independently with the
 /// given shares; `n_windows` independent windows of length `k`. Returns `None` when the
 /// number of count vectors exceeds [`MAX_COUNT_VECTORS`].
 pub fn expected_random(shares: &[f64], k: usize, n_windows: u64) -> Option<Expected> {
@@ -585,7 +586,7 @@ mod tests {
     const HP: &str = "AFGILMPVWY CDEHKNQRST";
     const P20: &str = "A C D E F G H I K L M N P Q R S T V W Y";
 
-    /// C1: the hand example from the prompt.
+    /// C1: a hand example, MKVLA and MKVXLA.
     #[test]
     fn c1_hand_example() {
         let alpha = Alphabet::from_classes("hp_lehninger2", HP).unwrap();

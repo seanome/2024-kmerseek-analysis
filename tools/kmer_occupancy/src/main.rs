@@ -5,6 +5,7 @@ use kmer_occupancy::{
     write_window_stats, Alphabet, Bitmaps, MAX_COUNT_VECTORS,
 };
 use std::io::Write;
+use std::path::Path;
 use std::time::Instant;
 
 /// Exact k-mer occupancy and nullomer counts for reduced amino-acid alphabets.
@@ -72,6 +73,16 @@ fn set_threads(t: usize) -> Result<()> {
     Ok(())
 }
 
+/// Fail before a long count, not after it, when an output folder does not exist.
+fn check_folder(path: &str) -> Result<()> {
+    let parent = Path::new(path).parent().unwrap_or(Path::new(""));
+    ensure!(
+        parent.as_os_str().is_empty() || parent.is_dir(),
+        "the folder of {path} does not exist"
+    );
+    Ok(())
+}
+
 fn main() -> Result<()> {
     match Cli::parse().cmd {
         Cmd::Windows {
@@ -80,6 +91,7 @@ fn main() -> Result<()> {
             threads,
         } => {
             set_threads(threads)?;
+            check_folder(&out)?;
             let t0 = Instant::now();
             let ws = window_stats_file(&fasta)?;
             let mut f = std::io::BufWriter::new(
@@ -105,6 +117,10 @@ fn main() -> Result<()> {
             log,
         } => {
             set_threads(threads)?;
+            check_folder(&out)?;
+            if let Some(log) = &log {
+                check_folder(log)?;
+            }
             let alpha = Alphabet::from_classes(&alphabet_name, &classes)?;
             let a = alpha.n_letters as u64;
             let nw = read_n_windows(&windows)?;
@@ -132,11 +148,8 @@ fn main() -> Result<()> {
             })?;
             let obs = bm.n_observed();
             let secs = t0.elapsed().as_secs_f64();
-            let mut f = std::io::BufWriter::new(std::fs::File::create(&out)?);
-            writeln!(
-                f,
-                "alphabet\tn_letters\tk\tpossible_kmers\tn_windows\tn_observed\tstop_reason"
-            )?;
+            // Every check comes before the output is touched, and the output is renamed into
+            // place, so a failure leaves an earlier file as it was.
             for k in 1..=plan.k_max {
                 ensure!(
                     win[k] == nw[k],
@@ -144,11 +157,21 @@ fn main() -> Result<()> {
                     win[k],
                     nw[k]
                 );
-                let possible = a.pow(k as u32);
                 ensure!(
-                    obs[k] <= possible && obs[k] <= win[k],
+                    obs[k] <= a.pow(k as u32) && obs[k] <= win[k],
                     "k = {k}: n_observed too large"
                 );
+            }
+            let tmp = format!("{out}.partial");
+            let mut f = std::io::BufWriter::new(
+                std::fs::File::create(&tmp).with_context(|| format!("creating {tmp}"))?,
+            );
+            writeln!(
+                f,
+                "alphabet\tn_letters\tk\tpossible_kmers\tn_windows\tn_observed\tstop_reason"
+            )?;
+            for k in 1..=plan.k_max {
+                let possible = a.pow(k as u32);
                 let stop = if k == plan.k_max {
                     plan.stop_reason.as_str()
                 } else {
@@ -161,6 +184,7 @@ fn main() -> Result<()> {
                 )?;
             }
             f.flush()?;
+            std::fs::rename(&tmp, &out).with_context(|| format!("moving {tmp} to {out}"))?;
             let threads_used = rayon::current_num_threads();
             eprintln!(
                 "count {alphabet_name}: {residues} residues in {secs:.1} s on {threads_used} threads \
@@ -168,7 +192,8 @@ fn main() -> Result<()> {
                 residues as f64 / secs / threads_used as f64
             );
             if let Some(log) = log {
-                let mut g = std::fs::File::create(&log)?;
+                let mut g =
+                    std::fs::File::create(&log).with_context(|| format!("creating {log}"))?;
                 writeln!(g, "alphabet\tn_letters\tk_max\tbitmap_gib\tresidues\tseconds\tthreads\tresidues_per_second_per_thread")?;
                 writeln!(
                     g,

@@ -8,6 +8,13 @@ per alphabet. Outputs go to <outdir>/<database>/:
     count_<alphabet>.tsv        output of `count`
     log_<alphabet>.tsv          run time and speed of `count`
     input.tsv                   database, release, FASTA path, sha256, bytes
+    alphabets.tsv               copy of the alphabets file the counts are made with
+    download_record.tsv         copy of the UniRef download record, when there is one
+
+Files that exist are reused, so a stopped run can be continued. Before reusing anything the
+script compares the request with input.tsv (release, bytes, and sha256 when both are known)
+and alphabets.tsv (residue groups), and stops when they differ. To count another FASTA or
+release, give another --outdir or delete the database's folder.
 
 The same script runs on the laptop (Swiss-Prot, human) and inside the Sherlock jobs
 (UniRef50/90/100, one alphabet per job via --alphabets).
@@ -29,6 +36,7 @@ REPO = Path(__file__).resolve().parents[1]
 DEFAULT_BIN = REPO / "tools/kmer_occupancy/target/release/kmer_occupancy"
 DEFAULT_ALPHABETS = REPO / "tools/kmer_occupancy/alphabets_24.tsv"
 DEFAULT_OUT = REPO / "results/kmer_occupancy/raw"
+DATABASES = ["human", "swissprot", "uniref50", "uniref90", "uniref100"]
 
 
 def read_alphabets(path):
@@ -44,6 +52,13 @@ def read_alphabets(path):
     return rows
 
 
+def read_tsv(path):
+    """Rows of a TSV with a header, as dicts. Lines starting with # are skipped."""
+    with open(path) as f:
+        lines = [x.rstrip("\n").split("\t") for x in f if not x.startswith("#")]
+    return [dict(zip(lines[0], x)) for x in lines[1:]]
+
+
 def sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -57,6 +72,41 @@ def run(cmd):
     subprocess.run([str(c) for c in cmd], check=True)
 
 
+def check_record(out, release, n_bytes, digest, alphabets):
+    """Stop unless the files in `out` were made from this FASTA, release and alphabets."""
+    advice = f"Give another --outdir, or delete {out} to count again."
+    for name in ["input.tsv", "alphabets.tsv"]:
+        if not (out / name).exists():
+            sys.exit(f"{out} has windows.tsv but no {name}. {advice}")
+    old = read_tsv(out / "input.tsv")[0]
+    wrong = []
+    if old["release"] != release:
+        wrong.append(f"release {old['release']}, not {release}")
+    if int(old["bytes"]) != n_bytes:
+        wrong.append(f"a FASTA of {old['bytes']} bytes, not {n_bytes}")
+    if "not_computed" not in (old["sha256"], digest) and old["sha256"] != digest:
+        wrong.append(f"a FASTA with sha256 {old['sha256']}, not {digest}")
+    groups = {
+        name: classes for name, _n, classes in read_alphabets(out / "alphabets.tsv")
+    }
+    for name, _n, classes in alphabets:
+        if groups.get(name) != classes:
+            wrong.append(f"{name} = {groups.get(name)}, not {classes}")
+    if wrong:
+        sys.exit(f"{out} was made with " + "; ".join(wrong) + f". {advice}")
+
+
+def reusable(target, n_letters, max_bits):
+    """True if the count file is complete, or max_bits would not let it go further."""
+    rows = read_tsv(target)
+    if not rows or not rows[-1]["stop_reason"]:
+        return False
+    if rows[-1]["stop_reason"] != "memory_limit":
+        return True
+    next_k = int(rows[-1]["k"]) + 1
+    return sum(n_letters**j for j in range(1, next_k + 1)) > max_bits
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -64,7 +114,7 @@ def main(argv=None):
     p.add_argument(
         "--database",
         required=True,
-        help="swissprot | human | uniref50 | uniref90 | uniref100",
+        choices=DATABASES,
     )
     p.add_argument(
         "--release",
@@ -76,7 +126,7 @@ def main(argv=None):
     p.add_argument("--bin", type=Path, default=DEFAULT_BIN)
     p.add_argument("--alphabets-file", type=Path, default=DEFAULT_ALPHABETS)
     p.add_argument(
-        "--alphabets", nargs="*", help="only these alphabets (default: all 24)"
+        "--alphabets", nargs="+", help="only these alphabets (default: all 24)"
     )
     p.add_argument(
         "--max-bits", type=int, default=1 << 35, help="total bitmap bits per count run"
@@ -90,24 +140,29 @@ def main(argv=None):
     p.add_argument("--windows-only", action="store_true")
     args = p.parse_args(argv)
 
-    out = args.outdir / args.database
-    out.mkdir(parents=True, exist_ok=True)
-    fasta = args.fasta.expanduser().resolve()
+    all_alphabets = alphabets = read_alphabets(args.alphabets_file)
+    if args.alphabets:
+        missing = set(args.alphabets) - {a[0] for a in alphabets}
+        if missing:
+            sys.exit(f"unknown alphabets: {sorted(missing)}")
+        alphabets = [a for a in alphabets if a[0] in set(args.alphabets)]
 
-    info = out / "input.tsv"
-    if not info.exists():
-        digest = "not_computed" if args.skip_sha256 else sha256(fasta)
-        home = Path.home()
-        shown = (
-            f"~/{fasta.relative_to(home)}" if fasta.is_relative_to(home) else str(fasta)
-        )
-        info.write_text(
-            "database\trelease\tfasta\tsha256\tbytes\n"
-            f"{args.database}\t{args.release}\t{shown}\t{digest}\t{fasta.stat().st_size}\n"
-        )
+    out = args.outdir / args.database
+    fasta = args.fasta.expanduser().resolve()
+    n_bytes = fasta.stat().st_size
+    digest = "not_computed" if args.skip_sha256 else sha256(fasta)
+    out.mkdir(parents=True, exist_ok=True)
 
     windows = out / "windows.tsv"
-    if not windows.exists():
+    if windows.exists():
+        check_record(out, args.release, n_bytes, digest, alphabets)
+    else:
+        left = sorted(f.name for f in out.glob("count_*.tsv"))
+        if left:
+            sys.exit(
+                f"{out} has {len(left)} count files but no windows.tsv, so what they were "
+                "counted from is unknown. Give another --outdir, or delete the folder."
+            )
         tmp = windows.with_suffix(".tsv.partial")
         run(
             [
@@ -121,21 +176,29 @@ def main(argv=None):
                 args.threads,
             ]
         )
+        home = Path.home()
+        shown = (
+            f"~/{fasta.relative_to(home)}" if fasta.is_relative_to(home) else str(fasta)
+        )
+        (out / "input.tsv").write_text(
+            "database\trelease\tfasta\tsha256\tbytes\n"
+            f"{args.database}\t{args.release}\t{shown}\t{digest}\t{n_bytes}\n"
+        )
+        (out / "alphabets.tsv").write_text(
+            "alphabet\tn_letters\tclasses\n"
+            + "".join(f"{name}\t{n}\t{classes}\n" for name, n, classes in all_alphabets)
+        )
+        download = fasta.parent / "download_record.tsv"
+        if download.exists():
+            (out / "download_record.tsv").write_text(download.read_text())
+        # Last, so that windows.tsv never exists without the record of its input.
         os.replace(tmp, windows)
     if args.windows_only:
         return 0
 
-    alphabets = read_alphabets(args.alphabets_file)
-    if args.alphabets:
-        known = {a[0] for a in alphabets}
-        missing = set(args.alphabets) - known
-        if missing:
-            sys.exit(f"unknown alphabets: {sorted(missing)}")
-        alphabets = [a for a in alphabets if a[0] in set(args.alphabets)]
-
-    for name, _n, classes in alphabets:
+    for name, n_letters, classes in alphabets:
         target = out / f"count_{name}.tsv"
-        if target.exists():
+        if target.exists() and reusable(target, n_letters, args.max_bits):
             print(f"{target} exists, skipping", flush=True)
             continue
         tmp = target.with_suffix(".tsv.partial")

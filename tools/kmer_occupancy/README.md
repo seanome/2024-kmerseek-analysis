@@ -19,3 +19,13 @@ cargo test --release
   report and captions: `scripts/kmer_occupancy_report.py`
 - UniRef on Sherlock: `scripts/kmer_occupancy_sherlock.py plan|submit` with the jobs in `sherlock/`
 - Results: `results/kmer_occupancy/REPORT.md`
+
+The Sherlock jobs write to `~/kmer_occupancy/`, and the report reads only this repository. To
+bring new UniRef counts back, from the repository root on the laptop:
+
+```bash
+rsync -av --exclude '*.partial' 'dtn.sherlock.stanford.edu:~/kmer_occupancy/raw/uniref*' results/kmer_occupancy/raw/
+python scripts/kmer_occupancy_merge.py
+python scripts/kmer_occupancy_figures.py
+python scripts/kmer_occupancy_report.py
+```

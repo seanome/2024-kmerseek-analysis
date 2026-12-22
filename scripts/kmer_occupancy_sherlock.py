@@ -4,7 +4,8 @@
     python3 scripts/kmer_occupancy_sherlock.py submit              # all three UniRef levels
     python3 scripts/kmer_occupancy_sherlock.py submit --levels uniref50
 
-Run from the repository root on a Sherlock login node (submitting is light work).
+Run from the repository root on a Sherlock login node (submitting is light work). The
+login node's own python3 (3.6) is enough: no module is needed.
 
 Chain, per UniRef level:
 
@@ -13,15 +14,18 @@ Chain, per UniRef level:
                                                                          └─► merge (once)
 
 Every job is submitted with `sbatch --parsable`, and each waits on the jobs before it with
-`--dependency=afterok:...`, so a failure stops what depends on it.
+`--dependency=afterok:...`. `--kill-on-invalid-dep=yes` cancels the waiting jobs when one of
+those fails. `singleton` makes a job wait for an earlier job with the same name, so running
+submit twice does not make two jobs write the same files.
 
 Memory and time come from the table this script prints. n_windows(k) is not known before
 the windows job runs, so the plan uses the residue count from seqkit (PR 257,
 docs/figure1b/counts/<level>/seqkit_stats.tsv) as an upper bound on it. That makes the
 planned k_bound at least the true one, so the planned bitmap memory is an upper bound.
-Time: the counter ran 7.4e7 residues per second on 16 laptop threads with 4 GiB of
-bitmaps (Swiss-Prot, hp_lehninger2, k up to 34). The plan assumes 1.5e7 per second on 16
-Sherlock threads (5 times slower, for bitmaps up to 250 GiB), doubles it, and adds an hour.
+Time: in the 72 UniRef count logs of release 2026_04 (results/kmer_occupancy/raw/uniref*/
+log_*.tsv, 16 threads) the slowest run read 1.13e7 residues per second (uniref100,
+hp_thomas_dill_no_c2) and the median 3.49e7. The plan assumes 1.1e7, doubles the time that
+gives, and adds an hour.
 """
 
 import argparse
@@ -36,17 +40,15 @@ sys.path.insert(0, str(REPO / "scripts"))
 from kmer_occupancy_run import DEFAULT_ALPHABETS, read_alphabets  # noqa: E402
 
 RELEASE = "2026_04"
-# Residues (seqkit sum_len, which includes non-standard ones) and records, release 2026_04,
-# from PR 257's docs/figure1b/counts/<level>/seqkit_stats.tsv.
+# Residues (seqkit sum_len, which includes non-standard ones), release 2026_04, from
+# PR 257's docs/figure1b/counts/<level>/seqkit_stats.tsv.
 RESIDUES = {
     "uniref50": 12_727_386_480,
     "uniref90": 46_791_580_351,
     "uniref100": 94_125_002_843,
 }
-RECORDS = {"uniref50": 41_243_524, "uniref90": 125_724_408, "uniref100": 227_086_028}
-FASTA_GZ_GB = {"uniref50": 9.2, "uniref90": 32.7, "uniref100": 63.1}
 CPUS = 16
-RATE = 1.5e7  # residues per second on CPUS threads, planning value
+RATE = 1.1e7  # residues per second on CPUS threads: the slowest logged run, see above
 NORMAL_MAX_GB = 240  # above this, use bigmem
 SB = "tools/kmer_occupancy/sherlock"
 
@@ -94,15 +96,28 @@ def print_plan(rows):
         )
 
 
+SUBMITTED = []  # job ids queued so far, to show if a later submission is refused
+
+
 def sbatch(args, dry):
-    cmd = ["sbatch", "--parsable"] + args
+    cmd = ["sbatch", "--parsable", "--kill-on-invalid-dep=yes"] + args
     print("+", " ".join(cmd), flush=True)
     if dry:
         return (
             f"<{args[args.index('--job-name') + 1] if '--job-name' in args else 'job'}>"
         )
-    out = subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip()
-    return out.split(";")[0]
+    # Only stdout is captured, so sbatch's own error message reaches the terminal.
+    # universal_newlines, not text: the login node has Python 3.6.
+    done = subprocess.run(cmd, stdout=subprocess.PIPE, universal_newlines=True)
+    if done.returncode:
+        print("sbatch refused the job above (its message is just before this).")
+        if SUBMITTED:
+            print(f"{len(SUBMITTED)} jobs are already queued. To cancel them:")
+            print("scancel " + " ".join(SUBMITTED))
+        sys.exit(1)
+    job = done.stdout.strip().split(";")[0]
+    SUBMITTED.append(job)
+    return job
 
 
 def main(argv=None):
@@ -133,11 +148,14 @@ def main(argv=None):
     if not Path(SB).is_dir():
         sys.exit("run from the repository root")
     scratch = os.environ.get("SCRATCH")
-    if not scratch and not args.dry_run:
-        sys.exit("$SCRATCH is not set; run on Sherlock")
+    if not scratch:
+        if not args.dry_run:
+            sys.exit("$SCRATCH is not set; run on Sherlock")
+        scratch = "$SCRATCH"
     raw = f"{args.outdir}/raw"
     logs = f"{args.outdir}/logs"
-    os.makedirs(logs, exist_ok=True)
+    if not args.dry_run:
+        os.makedirs(logs, exist_ok=True)
     common = ["--output", f"{logs}/%x.%j.out"]
 
     build = sbatch(
@@ -153,6 +171,7 @@ def main(argv=None):
             "8",
             "--mem",
             "8G",
+            "--dependency=singleton",
             f"{SB}/build.sbatch",
         ],
         args.dry_run,
@@ -172,6 +191,7 @@ def main(argv=None):
                 "4",
                 "--mem",
                 "8G",
+                "--dependency=singleton",
                 f"{SB}/fetch_uniref.sbatch",
                 level,
             ],
@@ -204,7 +224,7 @@ def main(argv=None):
                 str(CPUS),
                 "--mem",
                 "16G",
-                f"--dependency=afterok:{build}:{fetch}",
+                f"--dependency=afterok:{build}:{fetch},singleton",
                 f"{SB}/run.sbatch",
             ]
             + run_args
@@ -226,7 +246,7 @@ def main(argv=None):
                         str(CPUS),
                         "--mem",
                         f"{r['mem_gb']}G",
-                        f"--dependency=afterok:{windows}",
+                        f"--dependency=afterok:{windows},singleton",
                         f"{SB}/run.sbatch",
                     ]
                     + run_args
@@ -247,7 +267,7 @@ def main(argv=None):
             "2",
             "--mem",
             "4G",
-            "--dependency=afterok:" + ":".join(counts),
+            "--dependency=afterok:" + ":".join(counts) + ",singleton",
             f"{SB}/merge.sbatch",
             "--raw",
             raw,
@@ -258,6 +278,9 @@ def main(argv=None):
         args.dry_run,
     )
     print(f"results: {raw}; logs: {logs}; merged tables: {args.outdir}/merged")
+    print(
+        "next: copy the counts into the repository, see tools/kmer_occupancy/README.md"
+    )
     return 0
 
 

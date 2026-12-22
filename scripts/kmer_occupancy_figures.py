@@ -25,9 +25,10 @@ from matplotlib.ticker import FixedLocator, NullLocator
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "notebooks"))
+sys.path.insert(0, str(REPO / "scripts"))
 import pubfig as pf  # noqa: E402
+from kmer_occupancy_run import DATABASES  # noqa: E402
 
-DATABASES = ["human", "swissprot", "uniref50", "uniref90", "uniref100"]
 LABEL = {
     "human": "Human",
     "swissprot": "Swiss-Prot",
@@ -46,6 +47,7 @@ COLOUR = {
 }
 COMPARE = ["human", "swissprot", "uniref50"]  # the databases drawn together in one plot
 GUIDE = "#e3e3e3"
+HALF = "#b0b0b0"  # the 50% line of the curves figure
 FORMATS = ("pdf", "svg", "png")
 
 
@@ -181,9 +183,12 @@ def figure_compare(summary, out):
     """One plot: each alphabet is a band holding one line per database, small to large."""
     order, n_letters = row_order(summary)
     dbs = [d for d in COMPARE if d in set(summary["database"])]
+    if not dbs:
+        print(f"none of {', '.join(COMPARE)} has results; {out.name} not drawn")
+        return
     ypos = y_positions(order, n_letters, gap=0.5)
     s = summary.set_index(["alphabet", "database"])
-    offsets = np.linspace(-0.31, 0.31, len(dbs))
+    offsets = [0.0] if len(dbs) == 1 else np.linspace(-0.31, 0.31, len(dbs))
     label = dict(textcoords="offset points", va="center_baseline", fontsize=5)
     fig, ax = pf.figure(pf.TWO_COLUMN_MM, 170)
     for name in order:
@@ -195,13 +200,34 @@ def figure_compare(summary, out):
             if pd.notna(k1) and pd.notna(kh):
                 ax.plot([k1, kh], [y, y], color=c, lw=0.9, zorder=1)
             if pd.notna(k1):
-                ax.plot(k1, y, "o", ms=3.4, mfc="white", mec=c, mew=0.8, zorder=2)
+                # When both k are equal, a wider ring around the filled circle shows it.
+                ax.plot(
+                    k1,
+                    y,
+                    "o",
+                    ms=5.0 if k1 == kh else 3.4,
+                    mfc="none" if k1 == kh else "white",
+                    mec=c,
+                    mew=0.8,
+                    zorder=2,
+                )
                 ax.annotate(
                     f"{int(k1)}", (k1, y), xytext=(-3.5, 0), ha="right", **label
                 )
             if pd.notna(kh):
                 ax.plot(kh, y, "o", ms=3.4, color=c, mec=c, mew=0.8, zorder=3)
                 ax.annotate(f"{int(kh)}", (kh, y), xytext=(3.5, 0), ha="left", **label)
+            if pd.isna(k1) or pd.isna(kh):
+                ax.text(
+                    1.0,
+                    y,
+                    f"{LABEL[db]}: not reached",
+                    transform=ax.get_yaxis_transform(),
+                    ha="right",
+                    va="center_baseline",
+                    fontsize=5,
+                    color="#555555",
+                )
     ks = s.loc[(slice(None), dbs), ["k_first_nullomer", "k_half_occupancy"]]
     lo, hi = ks.min().min() / 1.12, ks.max().max() * 1.1
     ticks = [t for t in (4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 35) if lo <= t <= hi]
@@ -277,7 +303,7 @@ def figure_curves(table, summary, out):
         )
         ax.set_ylim(-3, 103)
         ax.set_yticks([0, 50, 100])
-        ax.axhline(50, color=GUIDE, lw=0.3, zorder=0)
+        ax.axhline(50, color=HALF, lw=0.5, zorder=0)
         ax.set_title(f"{name} ({n_letters[name]})", fontsize=6, pad=2)
         if i % ncols == 0:
             ax.set_ylabel("Occupancy (%)")
@@ -295,11 +321,11 @@ def figure_curves(table, summary, out):
             ls=(0, (2.5, 1.5)),
             label="dashed: random-letters model, not measured",
         ),
+        Line2D([], [], color=HALF, lw=0.5, label="grey: half of the possible k-mers"),
+        Line2D([], [], ls="none", label=" "),  # so the databases start a new column
     ]
     handles += [Line2D([], [], color=COLOUR[d], lw=1.5, label=LABEL[d]) for d in dbs]
-    fig.legend(
-        handles=handles, loc="outside upper center", ncol=len(handles), frameon=False
-    )
+    fig.legend(handles=handles, loc="outside upper center", ncol=5, frameon=False)
     pf.save(fig, out, formats=FORMATS)
     plt.close(fig)
 
@@ -310,7 +336,7 @@ def main(argv=None):
     p.add_argument("--figures", type=Path, default=REPO / "figures")
     args = p.parse_args(argv)
     pf.use_style()
-    # Same bytes on every run: fixed SVG ids and no creation date in the PDF and SVG.
+    # Same bytes on every run: fixed SVG ids and a fixed creation date (1970-01-01).
     plt.rcParams["svg.hashsalt"] = "kmer_occupancy"
     os.environ["SOURCE_DATE_EPOCH"] = "0"
     na = ["NA"]
