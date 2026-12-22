@@ -258,8 +258,14 @@ def main(download_dir: Path, out_dir: Path) -> None:
     # cys2 itself is left out: its four settings are already searched against these
     # references by run-phylum, and re-indexing them is days on bigmem. Notebook 365 joins
     # the two runs' tables, as it already joins the cys_hp3 tables of notebook 297.
+    # `matched_settings` leaves out the rest of what run-phylum already searched for the
+    # same reason: `cys_hp3` IS kmerseek's `hp_pbotc_1st_ed_hpc3` with no mask, so that
+    # alphabet's k13 and k15 would have repeated two finished searches exactly. 21 settings
+    # remain, so 63 index and 63 search tasks over the three held-out references.
     others = [m for m in cfu.ALPHABET_LETTERS if m != "cys2"]
-    matched = cfu.settings_table(queries, cfu.matched_settings(others))
+    matched = cfu.settings_table(
+        queries, cfu.matched_settings(others, skip_already_searched=True)
+    )
     matched.write_csv(out_dir / "settings_matched_bits.csv")
     print("\nsettings at matched bits per k-mer:")
     print(matched)

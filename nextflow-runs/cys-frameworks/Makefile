@@ -45,7 +45,7 @@ SHERLOCK_DATA ?= /scratch/users/olgabot/data/cys-frameworks
 SWISSPROT ?= $(DATA)/uniprot_sprot.fasta.gz
 TABLES    := $(abspath $(dir $(firstword $(MAKEFILE_LIST))))/../../tables/cys_frameworks
 
-.PHONY: pilot-alphabets run-phylum-alphabets reduce-cys2 sync-reduced help check-kmerseek build-image push-image data sync-data stub pilot run-phylum run-genus running require-sherlock require-cys2-memory watch stop
+.PHONY: pilot-alphabets run-phylum-alphabets reduce-cys2 sync-reduced help check-kmerseek build-image push-image data sync-data stub pilot run-phylum run-genus running require-sherlock require-cys2-memory require-index-memory watch stop
 
 # --- The Nextflow head runs as a SLURM job -------------------------------------------------
 # Sherlock kills any login-node process after ten CPU-minutes, and a login node that
@@ -215,16 +215,21 @@ pilot: require-sherlock
 # for (tables/cys_frameworks/settings_matched_bits.csv, written by `make data`; the
 # derivation and the two measures it sets aside are in scripts/cys_matched_bits_settings.py).
 #
-# 23 settings over 6 alphabets, so 69 index and 69 search tasks over the three held-out
+# 21 settings over 6 alphabets, so 63 index and 63 search tasks over the three held-out
 # references. cys2 itself is not in the file: run-phylum already searched its four
-# settings against these references, and re-indexing them is days on bigmem. Notebook 365
-# joins the two runs' tables.
+# settings against these references, and re-indexing them is days on bigmem. Nor are
+# hp_pbotc_1st_ed_hpc3 k13 and k15, which are the same index and search as the finished
+# cys_hp3 k13 and k15 (cys_hp3 is that alphabet with no mask). Notebook 365 joins the two
+# runs' tables.
 #
-# Run the pilot first and read its peak_rss: main.nf sizes an index from the k-size alone,
-# and that table was fitted to cys2 and cys_hp3. A two-letter alphabet at k16 with no
-# low-complexity mask has 65_536 possible k-mers over 209 million reference positions, the
-# same shape as the unmasked cys2 index that was killed at 1.4 TB, so do not launch
-# run-phylum-alphabets on a guess.
+# Run the pilot first and let it fill each setting's index_memory_gb
+# (scripts/set_index_memory_from_trace.py): main.nf's fallback sizes an index from the
+# k-size alone, and that table was fitted to cys2 and cys_hp3. A two-letter alphabet at
+# k16 with no low-complexity mask has 65_536 possible k-mers over 209 million reference
+# positions, the same shape as the unmasked cys2 index that was killed at 1.4 TB, and the
+# k-only rule asks 100 GB for it while asking 1.6 TB for protein20 k4. main.nf refuses a
+# full run whose settings carry no measured ask, so run-phylum-alphabets cannot launch on
+# a guess.
 MATCHED_SETTINGS := $(TABLES)/settings_matched_bits.csv
 
 pilot-alphabets: require-sherlock
@@ -244,7 +249,7 @@ pilot-alphabets: require-sherlock
 	    --outdir $(CURDIR)/pilot-alphabets/results \
 	    $(NF_ARGS)
 
-run-phylum-alphabets: require-sherlock require-cys2-memory
+run-phylum-alphabets: require-sherlock require-cys2-memory require-index-memory
 	mkdir -p run-phylum-alphabets
 	cd run-phylum-alphabets && \
 	  ml load biology nextflow && \
@@ -254,6 +259,7 @@ run-phylum-alphabets: require-sherlock require-cys2-memory
 	    --settings $(MATCHED_SETTINGS) \
 	    --cys2_memory_gb $(CYS2_MEMORY_GB) \
 	    --reference_scale $(REFERENCE_SCALE) \
+	    --require_index_memory true \
 	    --swissprot_fasta $(SWISSPROT) \
 	    --reference_entries $(DATA)/reference_entries.csv \
 	    --level phylum \
@@ -270,6 +276,23 @@ CYS2_MEMORY_GB ?=
 # memory. Measured cys2 peaks were 14.4-27.1 GB and cys_hp3 k9 was 46 GB, so an unscaled
 # cys_hp3 k9 asks 64 GB for a task that needs about 1.2 TB: killed three times, and
 # indexReference ends at `finish`, which stops the run.
+# Every setting of the ladder has to carry a measured index ask before the full run, for
+# the reason above: the k-only fallback cannot tell a 2-letter alphabet at k16 from a
+# 20-letter one at k6. main.nf throws on a missing one too; this check says so before the
+# run starts, with the command that fills them in.
+require-index-memory:
+	@MISSING=$$(python3 -c "import csv,sys; rows=list(csv.DictReader(open('$(MATCHED_SETTINGS)'))); print(sum(1 for r in rows if not (r.get('index_memory_gb') or '').strip()))"); \
+	  test "$$MISSING" = "0" || { \
+	  echo ""; \
+	  echo "  $$MISSING setting(s) in $(MATCHED_SETTINGS) have no index_memory_gb."; \
+	  echo "  Run pilot-alphabets first, then fill the column from its trace:"; \
+	  echo "    python3 scripts/set_index_memory_from_trace.py \\"; \
+	  echo "      --trace pilot-alphabets/cys_frameworks.<date>.trace.txt \\"; \
+	  echo "      --settings $(MATCHED_SETTINGS) --reference-scale 25"; \
+	  echo "  Sizing a full index from the k-size alone killed three of them."; \
+	  echo ""; \
+	  exit 1; }
+
 require-cys2-memory:
 	@test -n "$(CYS2_MEMORY_GB)" || { \
 	  echo ""; \
@@ -340,6 +363,10 @@ stop: require-sherlock
 # file's size (scripts/submit_cys_reduce.py). `make reduce-cys2 DRY=1` prints the table and
 # submits nothing. Finished files are skipped, so it is safe to run again.
 REDUCE_KSIZES ?=
+# Needs hit files from kmerseek 0.6.0 or later. The reducer ranks a top-N list on the
+# region E-value and refuses a file whose E-values are all null, which every pre-0.6.0
+# search without region extension writes. So this target cannot rebuild the October 2026
+# run-phylum tables; it is for the rerun. See reduce_phylum_hits.sbatch's header.
 reduce-cys2: require-sherlock
 	python3 $(MAKEFILE_DIR)/../../scripts/submit_cys_reduce.py --alphabet cys2 \
 	  $(if $(REDUCE_KSIZES),--ksizes $(REDUCE_KSIZES)) $(if $(DRY),--dry-run)

@@ -190,12 +190,26 @@ def draw_ladder(table: pl.DataFrame) -> None:
     ax.set_xticks(range(0, 31, 2))
     ax.set_xticks(range(0, 31), minor=True)
     ax.set_xlabel("k-mer size that carries those bits (residues)")
+    # The worst rounding gap is read off the table rather than written in by hand: it was
+    # given as "within 2 bits" while protein20 k6 sits 2.07 bits under cys2 k28's 28. A
+    # cys2 k-mer of k residues holds k bits, so the cys2 k-size it is matched to is also
+    # the target in bits.
+    worst, worst_row = 0.0, ""
+    for row in table.filter(pl.col("alphabet") != "cys2").iter_rows(named=True):
+        for cys2_k in str(row["matched_to_cys2_ksize"]).split(","):
+            gap = abs(row["bits_per_kmer"] - float(cys2_k))
+            if gap > worst:
+                worst = gap
+                worst_row = (
+                    f"{row['alphabet']} k{row['ksize']} is {row['bits_per_kmer']:.2f} bits "
+                    f"against cys2 k{cys2_k.strip()}'s {float(cys2_k):.0f}"
+                )
     ax.set_title(
         "A k-mer of k residues in an alphabet of L letters can hold k x log2(L) bits. Each row "
         "gives the k that\nbrings that alphabet to the same bits as a cys2 k-mer of 16, 20, 24 "
         "or 28 residues: the marks in a row\nstand for those four cys2 settings, left to right. "
-        "Rounding to a whole k leaves each within 2 bits, and\ncan put two cys2 settings on one "
-        "k: protein20 k6 is the nearest k to both cys2 k24 and cys2 k28.",
+        f"Rounding to a whole k leaves each within {worst:.2f} bits\n({worst_row}), and can put "
+        "two cys2 settings on one k: protein20 k6 is the nearest k to both cys2 k24 and k28.",
         fontsize=6,
         loc="left",
     )

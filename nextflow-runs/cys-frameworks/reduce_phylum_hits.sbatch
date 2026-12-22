@@ -15,6 +15,15 @@
 # The cys2 run (finished 2026-10-18) is submitted by scripts/submit_cys_reduce.py, which
 # reads each file's size and asks 2x the file in memory (`make reduce-cys2`).
 #
+# Which kmerseek the hit files must come from: 0.6.0 or later. Since 2026-12-14 the reducer
+# ranks a top-N list on the region E-value and stops with an error on a hit file whose
+# E-values are all null, rather than returning one tie covering the database. A search
+# before 0.6.0 that does not extend regions writes no finite region E-value, so every such
+# file is refused. The run-phylum files of October 2026 are those: they were searched with
+# image 2026-10-17-cys-frameworks-05b4131 and can no longer be reduced with --top-n. Their
+# already-reduced tables, ranked on the region Poisson score, are the ones notebook 365
+# reads until the searches are run again.
+#
 # Submit from a Sherlock login node, one job per file, e.g.:
 #   sbatch --mem=256G --export=ALL,HITS_FILE=phylum.Mollusca.cys_hp3.k11.hits.csv \
 #       nextflow-runs/cys-frameworks/reduce_phylum_hits.sbatch

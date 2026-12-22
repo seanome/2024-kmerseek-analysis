@@ -196,11 +196,20 @@ data_table
 md(r"""
 ## 1. What each tool returns
 
-kmerseek ranks a target by its best region's Poisson score: minus log10 of the chance of
-that many shared k-mers in the region if the k-mers matched at random, so bigger is
-stronger. Ties go to more shared k-mers. These settings do not extend regions, so kmerseek
-reports no E-value (every `region_evalue` is infinite) and the Poisson score is the score
-it has. phmmer ranks by E-value, smaller first. The regex gives an unranked set of targets.
+kmerseek's own ranking is whichever key the reduce step wrote, and this notebook reads
+that key off each table rather than assuming it. The `ranking` column of the settings
+table below names it per setting, and every kmerseek number here is ranked on it:
+
+- `best_region_evalue`, smallest first: the region E-value, written by a search on
+  kmerseek 0.6.0 or later, which falls back to the run E-value and so needs no
+  Karlin-Altschul K.
+- `best_region_poisson_score`, largest first: minus log10 of the chance of that many
+  shared k-mers in the region if the k-mers matched at random, so bigger is stronger.
+  This is what a search before 0.6.0 had to rank on, because without region extension it
+  wrote no finite region E-value.
+
+Ties go to more shared k-mers either way. phmmer ranks by E-value, smaller first. The
+regex gives an unranked set of targets.
 
 The figure shows, per phylum and tool, the toxin share of every hit the tool returned
 (each query-target pair counted once), against the toxin share of the reference itself (a
@@ -232,7 +241,36 @@ def regex_hits(c: str, slack: int) -> pl.DataFrame:
             .unique(["query_id", "target_accession"]))
 
 
-SCORE_KEY = ["best_region_poisson_score", "n_shared_kmers"]
+# Which column a table is ranked on is read off the table, never assumed. The reducer
+# ranked on the region Poisson score, largest first, until 2026-12-14, and on the region
+# E-value, smallest first, after it (`RANK_KEY` in scripts/reduce_cys_framework_hits.py).
+# A table written by either reducer can therefore be read here, and `ranking` in the
+# settings table below says which one each setting carries, so no number in this notebook
+# is quoted without the key it was ranked on.
+RANK_COLUMN_DESCENDING = {"best_region_evalue": False, "best_region_poisson_score": True}
+
+
+def rank_key_of(df: pl.DataFrame) -> tuple[list[str], list[bool]]:
+    # The table's ranking columns and the sort direction of each, best first. A column has
+    # to separate the rows to count: the cys_hp3 tables of notebook 297 carry a
+    # `best_region_evalue` of infinity on every row, because a search without region
+    # extension writes no finite region E-value, and ranking on it would put every target
+    # of a query in one tie. So a column is used only where some row has a real number in
+    # it, and the Poisson score is what is left for those tables.
+    for column, descending in RANK_COLUMN_DESCENDING.items():
+        if column not in df.columns:
+            continue
+        values = df[column]
+        usable = values.len() - values.null_count()
+        if values.dtype.is_float():
+            usable = int(values.is_finite().sum() or 0)
+        if usable:
+            # More shared k-mers breaks a tie on the ranking column, as the reducer does.
+            return [column, "n_shared_kmers"], [descending, True]
+    raise KeyError(
+        f"no column of {list(RANK_COLUMN_DESCENDING)} holds a real number in this table, so "
+        f"there is nothing to rank on; its columns are {df.columns}"
+    )
 
 
 def kmerseek_groups(c: str, alphabet: str, k: int) -> pl.DataFrame:
@@ -242,31 +280,40 @@ def kmerseek_groups(c: str, alphabet: str, k: int) -> pl.DataFrame:
     path = reduced(c, alphabet, k, "top10_groups")
     if path.exists():
         g = pl.read_parquet(path).rename({"n_tied": "n", "n_toxins": "t", "n_before": "before"})
+        key, _ = rank_key_of(g)
     else:
-        g = (pl.read_parquet(reduced(c, alphabet, k, "top10"))
+        pairs = pl.read_parquet(reduced(c, alphabet, k, "top10"))
+        key, _ = rank_key_of(pairs)
+        g = (pairs
              .with_columns(toxin=pl.col("target_accession").is_in(list(clade[c]["toxins"])))
-             .group_by("query_id", *SCORE_KEY, "n_before")
+             .group_by("query_id", *key, "n_before")
              .agg(n=pl.len(), t=pl.col("toxin").sum()).rename({"n_before": "before"}))
-    return g.select("query_id", *SCORE_KEY, pl.col("n", "t", "before").cast(pl.Int64)).sort("query_id", "before")
+    return g.select("query_id", *key, pl.col("n", "t", "before").cast(pl.Int64)).sort("query_id", "before")
 
+
+RANKING_OF_TOOL = {"phmmer": "evalue, smallest first", "regex": "none, an unranked set"}
 
 TOOLS = {c: {} for c in CLADES}
 overview_rows = []
 for c in CLADES:
     toxins = list(clade[c]["toxins"])
     for (a, k), name in zip(SETTINGS, KM):
-        TOOLS[c][name] = ("kmerseek", kmerseek_groups(c, a, k))
+        groups = kmerseek_groups(c, a, k)
+        TOOLS[c][name] = ("kmerseek", groups)
         n = pl.read_parquet(reduced(c, a, k, "per_query_counts"))
+        key, descending = rank_key_of(groups)
         overview_rows.append({"phylum": c, "method": name, "n_query_target_pairs": int(n["n_pairs"].sum()),
-                              "n_toxin_pairs": int(n["n_toxin_pairs"].sum()), "n_queries_with_hits": n.height})
+                              "n_toxin_pairs": int(n["n_toxin_pairs"].sum()), "n_queries_with_hits": n.height,
+                              "ranking": f"{key[0]}, {'largest' if descending[0] else 'smallest'} first"})
     TOOLS[c][f"phmmer E<={PHMMER_MAX_EVALUE}"] = ("phmmer", phmmer_hits(c))
     for slack in (0, 2):
         TOOLS[c][f"regex slack {slack}"] = ("regex", regex_hits(c, slack))
     for name in METHODS[len(KM):]:
-        hits = TOOLS[c][name][1]
+        tool, hits = TOOLS[c][name]
         overview_rows.append({"phylum": c, "method": name, "n_query_target_pairs": hits.height,
                               "n_toxin_pairs": int(hits["target_accession"].is_in(toxins).sum()),
-                              "n_queries_with_hits": hits["query_id"].n_unique()})
+                              "n_queries_with_hits": hits["query_id"].n_unique(),
+                              "ranking": RANKING_OF_TOOL[tool]})
 overview = (pl.DataFrame(overview_rows)
             .with_columns(toxin_share_of_all_hits=(pl.col("n_toxin_pairs") / pl.col("n_query_target_pairs")).round(4)))
 
@@ -304,8 +351,9 @@ Mollusca rows. Cutting a tied group by accession would pick an arbitrary part of
 so when a tied group crosses the 10th place it adds the number of toxins expected if the
 tie were broken at random: the places left times the toxin share of the group. The regex
 gives an unranked set, which is one big tie, and the same rule applies to it. Ties for
-kmerseek are on the Poisson score and the shared k-mer count together; for phmmer, on the
-E-value. This is the method of notebooks 296 and 297. The table also gives the median
+kmerseek are on its ranking key and the shared k-mer count together, where the key is the
+one section 1's table names for that setting; for phmmer, on the E-value. This is the
+method of notebooks 296 and 297. The table also gives the median
 size of the score group that holds the 10th place, next to the largest group that reaches
 the top 10 at all, to show how much of each kmerseek number is a ranked list and how much
 is a tie.
@@ -747,8 +795,9 @@ print(f"  toxins in top {TOP_N}: {best_name} {example[best_name]:.2f}, regex sla
 # TOP_N of them: a tied group is listed whole, so the text can speak for every row shown.
 # `place_group_starts` is the place the group begins at; within a group the order by
 # accession carries no meaning, since every target in it has the same score.
+example_key, example_descending = rank_key_of(pairs)
 top = (pairs.filter(pl.col("query_id") == qid)
-       .sort([*SCORE_KEY, "target_accession"], descending=[True, True, False])
+       .sort([*example_key, "target_accession"], descending=[*example_descending, False])
        .with_columns(place_group_starts=pl.col("n_before") + 1)
        .with_columns(toxin=pl.col("target_accession").is_in(list(clade[c]["toxins"]))))
 want = set(top["target_accession"])
@@ -764,25 +813,50 @@ top = top.with_columns(name=pl.col("target_accession").replace_strict(names, def
                        organism=pl.col("target_accession").replace_strict(organisms, default=""))
 print(f"\ntargets listed: {top.height} (every target in the score groups reaching place {TOP_N})")
 print(f"source organisms of those targets: {dict(sorted(top['organism'].value_counts().iter_rows()))}")
+# A matched region lines the two stretches up residue for residue with no gaps, so the
+# two strings are the same length on every row. That is asserted rather than assumed:
+# `zip` would silently stop at the shorter one, and a denominator taken from the first
+# row alone would be wrong for a query whose targets have regions of different lengths.
 shared = top.with_columns(
+    region_length=pl.col("best_region_subseq").str.len_chars(),
+    target_region_length=pl.col("best_target_subseq").str.len_chars())
+mismatched = shared.filter(pl.col("region_length") != pl.col("target_region_length"))
+assert mismatched.is_empty(), (
+    "a matched region and its target stretch differ in length, so the identical-residue "
+    f"count below would be read over part of the pair only:\n{mismatched}")
+shared = shared.with_columns(
     n_identical_residues_in_region=pl.struct("best_region_subseq", "best_target_subseq").map_elements(
         lambda r: sum(a == b for a, b in zip(r["best_region_subseq"], r["best_target_subseq"])),
         return_dtype=pl.Int64))
+lengths = sorted(set(shared["region_length"]))
+over = f"of {lengths[0]}" if len(lengths) == 1 else f"of {lengths[0]} to {lengths[-1]} residues each"
 print(f"identical residues between the query's region and each target's, over {shared.height} targets: "
       f"{shared['n_identical_residues_in_region'].min()} to {shared['n_identical_residues_in_region'].max()} "
-      f"of {len(shared['best_region_subseq'][0])}")
+      f"{over}")
 print("\nscore groups in this query's top 10 (targets tied on score and shared k-mers):")
 print(TOOLS[c][best_name][1].filter(pl.col("query_id") == qid))
 
 peptide = example["peptide"]
 assert all(peptide.find(q) >= 0 for q in top["best_region_subseq"])
 first = top.row(0, named=True)
+# At most MAX_TARGET_ROWS target rows are drawn, with a line saying how many are left.
+# A score group reaching place 10 can hold hundreds of targets (`largest_tie_in_top10` in
+# section 2 reaches 1,302 at this very setting), and the figure's height grows with the
+# rows, so an uncapped list would ask matplotlib for a drawing metres tall.
+MAX_TARGET_ROWS = 16
+shown = top.head(MAX_TARGET_ROWS)
+left_out = top.height - shown.height
 rows_drawn = [(f"query {qid.split(':')[1]} (whole peptide)", peptide, None, 0),
-              ("two-letter reading of the top hit's region", first["best_moltype_seq"], None,
+              # Every target in this group shares one `best_moltype_seq`, so the reading
+              # is the group's, not one target's; naming it after the first row would
+              # give that row a standing the equal scores do not support.
+              ("two-letter reading of the shared region", first["best_moltype_seq"], None,
                peptide.find(first["best_region_subseq"]))] + [
     (f"place {r['place_group_starts']}: {r['target_accession']} {r['name'][:34]}", r["best_target_subseq"], r["toxin"],
      peptide.find(r["best_region_subseq"]))
-    for r in top.iter_rows(named=True)]
+    for r in shown.iter_rows(named=True)]
+if left_out:
+    print(f"figure: {shown.height} of {top.height} targets drawn, {left_out} more tied and not drawn")
 fig, ax = pf.figure(pf.TWO_COLUMN_MM, 10 + 4.5 * len(rows_drawn))
 width = max(len(r[1]) + r[3] for r in rows_drawn)
 for i, (label, seq, toxin, start) in enumerate(rows_drawn):
@@ -801,11 +875,13 @@ ax.axis("off")
 # residues and makes constrained_layout shrink the drawing to nothing.
 ax.text(-30, 2.4, "Yellow box: cysteine.  Square at the right: target carries UniProt's Toxin keyword; x: it does not.\n"
         f"{best_name}, best region of each target, under the query residues it matched.\n"
-        "Targets sharing a place are tied on score, so their order here carries no meaning.", fontsize=6, va="center")
+        "Targets sharing a place are tied on score, so their order here carries no meaning."
+        + (f"\n{shown.height} of {top.height} targets drawn; {left_out} more are tied with them."
+           if left_out else ""), fontsize=6, va="center")
 pf.save(fig, FIG / f"365_example_{qid.split(':')[1]}_top10_regions_cys2_k{best_k}_phylum_run_swissprot",
         formats=("pdf", "png"))
 shared.select("place_group_starts", "target_accession", "toxin", "name", "organism",
-              "n_identical_residues_in_region", "best_region_poisson_score", "n_shared_kmers",
+              "n_identical_residues_in_region", "region_length", *example_key,
               "n_tied", "best_region_subseq", "best_target_subseq", "best_moltype_seq")
 """)
 
@@ -898,8 +974,11 @@ toxin, not a homolog with the same fold, so a toxin of an unrelated family count
 correct. The intervals resample individual queries, and related peptides are not
 independent, so they do not measure uncertainty across protein families; the Arthropoda
 lead would need family-level resampling before it could be called general. `cys2` here has
-no region extension, so it ranks by the Poisson score of the best region and reports no
-E-value. The three k12 hit files (800 GB and 982 GB for Arthropoda and Mollusca, 254 GB
+no region extension, so a region is a gapless run of shared k-mers: a loop whose length
+differs between the two peptides breaks the run in two, while the slack-2 regex is allowed
+exactly that change (`tables/cys_frameworks/slack0_paired_difference.csv` measures what
+the slack is worth). The key each setting is ranked on is the `ranking` column of section
+1's table. The three k12 hit files (800 GB and 982 GB for Arthropoda and Mollusca, 254 GB
 for Cnidaria) were not reduced, so k12 is not scored.
 
 **Decisions.**
