@@ -6,17 +6,17 @@
 <text x="26" y="30" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Pfam-A 38.2 seed alignments: 148,482 pairs, 10-point identity bins</text>
 <line x1="18" y1="52" x2="46" y2="52" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
 <circle cx="32" cy="52" r="4" fill="#152d40"/>
-<text x="52" y="57" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Protein20</text>
+<text x="52" y="57" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">protein20</text>
 <line x1="168" y1="52" x2="196" y2="52" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
 <circle cx="182" cy="52" r="4" fill="#CC79A7"/>
-<text x="202" y="57" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">H/P</text>
+<text x="202" y="57" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">HP</text>
 <line x1="318" y1="52" x2="346" y2="52" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
 <circle cx="332" cy="52" r="4" fill="#009E73"/>
-<text x="352" y="57" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Dayhoff6</text>
+<text x="352" y="57" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">dayhoff6</text>
 <line x1="18" y1="76" x2="46" y2="76" stroke="#465d6e" stroke-width="2.4" stroke-dasharray="none"/>
-<text x="52" y="81" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">observed</text>
+<text x="52" y="81" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Observed</text>
 <line x1="150" y1="76" x2="178" y2="76" stroke="#465d6e" stroke-width="2.2" stroke-dasharray="7 5"/>
-<text x="184" y="81" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">expected by chance</text>
+<text x="184" y="81" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Expected by chance</text>
 <polygon points="340,69 338.27,73.62 333.34,73.84 337.2,76.91 335.89,81.66 340,78.94 344.11,81.66 342.8,76.91 346.66,73.84 341.73,73.62" fill="#465d6e" stroke="white" stroke-width="1"/>
 <text x="352" y="81" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">CED-9 vs BCL2</text>
 <line x1="70" y1="380" x2="560" y2="380" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
@@ -86,7 +86,7 @@
 <line x1="199.63" y1="241.98" x2="211.63" y2="241.98" stroke="#152d40" stroke-width="1.6" stroke-dasharray="none"/>
 <text x="195.63" y="220.92" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">19.3</text>
 </g>
-<text x="18" y="454" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Bracket: H/P at 20–30% identity. Observed 70.4%, chance 51.1%,</text>
+<text x="18" y="454" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Bracket: HP at &gt;20% to 30% identity. Observed 70.4%, chance 51.1%,</text>
 <text x="18" y="474" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">gap 19.3 points. κ = gap / (100 − chance) = 19.3 / 48.9 = 0.39</text>
 <text x="18" y="494" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">(mean κ over the 37,085 pairs: 0.394).</text>
 </svg>

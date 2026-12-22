@@ -11,11 +11,11 @@ if set(sys.argv[1:]) - {'--svg-only'}:
     sys.exit(f'Unknown option: {" ".join(sys.argv[1:])}. The only option is --svg-only.')
 
 # One colour, one meaning, across both panels (Okabe-Ito, per the seanome-style skill). Pink is the
-# Lehninger H/P alphabet in both: its match score in a, its lines in b.
+# Lehninger HP alphabet in both: its match score in a, its lines in b.
 ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
 hyd = '#E69F00'; pol = '#56B4E9'  # residue classes: hydrophobic, polar (panel a)
 hpc = '#CC79A7'; hpc_pale = '#E8BCD6'; teal = '#009E73'; cysc = '#0072B2'; other = '#c4c4c4'
-# alphabets: H/P (Lehninger), the other H/P alphabets, Dayhoff6, Cys2, the other 13; Protein20 is ink
+# alphabets: HP (Lehninger), the other HP alphabets, dayhoff6, cys2, the other 13; protein20 is ink
 bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
 barc = '#9aa5ad'  # pairs per bin (b)
@@ -133,7 +133,7 @@ def same(i):
 
 # kmerseek v0.6.0 (src/rust/search.rs): find_matched_regions merges the overlapping exact
 # 17-mer matches on one diagonal into one exact run; xdrop_walk then extends each side,
-# +1 per H/P match and -2 per mismatch, and stops once the score is more than 8 below its best.
+# +1 per HP match and -2 per mismatch, and stops once the score is more than 8 below its best.
 ksize, C, XDROP = 17, 2, 8
 seed_lo = 163
 seed_hi = seed_lo
@@ -167,7 +167,8 @@ S = M - C * (N - M)
 assert (lo, left, right, hi, N, M, S) == (155, 163, 188, 194, 26, 24, 20)
 assert S == scores[left] + scores[right] - L
 ident = sum(proteins[0][i - 1] == proteins[1][i - 25] for i in range(left, right + 1))
-assert ident == 5  # caption and results: five identical amino acids of 26
+ident_aa = ident
+assert ident_aa == 5  # caption and results: five identical amino acids of 26
 with open('extension.tsv', 'w', encoding='utf-8', newline='\n') as out:
     print('CED9', 'BCL2', 'CED9_AA', 'BCL2_AA', 'CED9_HP', 'BCL2_HP', 'score', 'seed', 'kept', 'stop', sep='\t', file=out)
     for i in sorted(scores):
@@ -175,25 +176,25 @@ with open('extension.tsv', 'w', encoding='utf-8', newline='\n') as out:
               seed_lo <= i <= seed_hi, left <= i <= right, i in (lo, hi), sep='\t', file=out)
 
 # Step headings, then the keys, before any mark they explain.
-for x, num, txt in [(18, '1', 'Convert into biochemical alphabet'), (304, '2', 'Extend the exact match in both directions'), (924, '3', 'Map overlapping features')]:
+for x, num, txt in [(18, '1', 'Convert to HP classes'), (304, '2', 'Extend the exact match in both directions'), (924, '3', 'Map overlapping features')]:
     t(x, 80, num, TEXT, ink, 1)
     t(x + 16, 80, txt, TEXT, ink, 1)
 tiles(18, 112, 'H', 23); t(47, 112, 'Hydrophobic', 16)
 tiles(150, 112, 'P', 23); t(179, 112, 'Polar', 16)
-t(18, 140, 'Lehninger H/P alphabet', 16, muted)
+t(18, 140, 'Lehninger HP alphabet', 16, muted)
 t(18, 160, 'H AFGILMPVWY  P CDEHKNQRST', 13, muted, 0, 'start', True)  # kmerseek v0.6.0 alphabets.rs
 l(310, 101, 310, 112, ink, 2); t(320, 112, 'Class match +1', 16)
-t(448, 113, '×', 16, ink, 1, 'middle'); t(460, 112, f'mismatch −{C}', 16)
+t(448, 113, '×', 16, ink, 1, 'middle'); t(460, 112, f'Mismatch −{C}', 16)
 l(574, 98, 574, 116, ink, 2, '2 3'); t(584, 112, f'X-drop stop: more than {XDROP} below best', 16)
 l(310, 132, 310, 142, hpc, 1.2); ring(310, 132, hpc, 5.8); t(322, 138, 'Best endpoint', 16)
 box(452, 128, 14, 11, seedc, seedline, 1.6); t(474, 138, f'Exact seed ({L} aa)', 16)
 box(626, 128, 14, 11, 'white', seedline, 1.6); t(648, 138, f'Extension (+{N - L} aa)', 16)
 # Two encodings each (Olga, 2026-12-21): kept residues black and bold, residues outside the kept region grey and italic.
-t(800, 138, 'A', 16, ink, 1, 'middle', True); t(812, 138, 'kept', 16)
-t(800, 162, 'A', 16, faint, 0, 'middle', True, True); t(812, 162, 'not kept', 16, faint, 0, 'start', False, True)
+t(800, 138, 'A', 16, ink, 1, 'middle', True); t(812, 138, 'Kept', 16)
+t(800, 162, 'A', 16, faint, 0, 'middle', True, True); t(812, 162, 'Not kept', 16, faint, 0, 'start', False, True)
 box(924, 101, 14, 11, 'none', bh1c, BH1W); t(946, 112, 'BH1 motif (20 aa)', 16)
 s.append(f'<polygon points="930,128 944,128 938,139 924,139" fill="{bandc}" fill-opacity="{band}"/>')  # leans like the band
-t(952, 138, 'Same columns in both', 16)
+t(952, 138, 'Kept region in both proteins', 16)
 
 D = 56  # everything below the keys
 group(f'translate(0 {D})')
@@ -204,7 +205,7 @@ for i, (name, seq) in enumerate(zip(['CED-9', 'BCL2'], proteins)):
     t(113, y, ['Query', 'Target, in a database'][i], 16, muted)
     for j, c in enumerate(seq[:10]):
         t(27.5 + 20 * j, y + 29, c, 16, ink, 0, 'middle', True)
-    s.append(f'<g id="step1-{name.lower()}">')  # verify.py reads these H/P letters back
+    s.append(f'<g id="step1-{name.lower()}">')  # verify.py reads these HP letters back
     tiles(18, y + 60, enc(seq[:10]), 20)
     end()
     t(224, y + 60, '…', 16)
@@ -225,7 +226,7 @@ for side, start in [(-1, seed_lo), (1, seed_hi)]:
     a = pos(start); b = a + side * 65
     l(a, 111, b, 111, ink, 2)
     l(b, 111, b - side * 8, 106, ink, 2); l(b, 111, b - side * 8, 116, ink, 2)
-t(pos((seed_lo + seed_hi) / 2), 116, f'{L} H/P matches', 16, ink, 1, 'middle')
+t(pos((seed_lo + seed_hi) / 2), 116, f'{L} HP matches', 16, ink, 1, 'middle')
 for i in [lo, hi]:
     l(pos(i), 130, pos(i), 275, ink, 2, '2 3')
 poly([(pos(i), Yscore(scores[i])) for i in range(lo, hi + 1)], hpc, 3)
@@ -243,13 +244,13 @@ for j, (start, finish) in enumerate(bh1):
     width = (finish - start + 1) * w
     box(x, [297, 397][j], width, 20, 'none', bh1c, BH1W)
 # Identity inside the BH1 motif, counted from the two sequences drawn (Olga, 2026-12-21: the Results say
-# 25% amino acid identity but 90% in H/P).
+# 25% amino acid identity but 90% in HP).
 bh1_cols = range(bh1[0][0], bh1[0][1] + 1)
 bh1_aa = sum(proteins[0][i - 1] == proteins[1][i - 1 - 24] for i in bh1_cols)
 bh1_hp = sum(same(i) for i in bh1_cols)
 assert (bh1_aa, bh1_hp) == (5, 18), (bh1_aa, bh1_hp)
 t(x + width / 2, 435, f'BH1 motif ({len(bh1_cols)} aa): {bh1_aa / len(bh1_cols):.0%} same amino acid, '
-  f'{bh1_hp / len(bh1_cols):.0%} same H/P class', 16, ink, 1, 'middle')
+  f'{bh1_hp / len(bh1_cols):.0%} same HP class', 16, ink, 1, 'middle')
 end()
 for i in range(lo, hi + 1):
     x = pos(i); keep = left <= i <= right
@@ -265,7 +266,7 @@ for i in range(lo, hi + 1):
         l(x, 352, x, 361, ink if keep else faint, 2)
     else:
         t(x, 362, '×', 16, ink if keep else faint, 1, 'middle')
-for y, name in [(313, 'CED-9'), (342, 'CED-9 H/P'), (384, 'BCL2 H/P'), (413, 'BCL2')]:
+for y, name in [(313, 'CED-9'), (342, 'CED-9 HP'), (384, 'BCL2 HP'), (413, 'BCL2')]:
     t(294, y, name, 16, ink, 1)
 box(pos(left - .5), 278, N * w, 7, 'white', seedline, 1.6)
 r(pos(seed_lo - .5), 278, L * w, 7, seedc)
@@ -288,8 +289,9 @@ for name, plen, start, x, y, bh in [('CED-9', 280, left, a, 162, 160), ('BCL2', 
     t(x0 + 64, ty, f'BH1 {bh}–{bh + 19}', 16, ink, 1)
     t(x0 + plen * scale + 6, y + 6, plen, 16, muted)
     t(x + ww + 6, by + 10, f'{start}–{start + N - 1}', 16, ink, 1)
-t(1050, 350, f'{M} of {N} H/P matches', 16, ink, 1, 'middle')
-t(1050, 380, f'S = {M} − {C} × {N - M} = {S}', 16, ink, 1, 'middle')
+t(1050, 350, f'{M} of {N} HP matches', 16, ink, 1, 'middle')
+t(1050, 380, f'{ident_aa} of {N} same amino acid', 16, ink, 1, 'middle')
+t(1050, 410, f'S = {M} − {C} × {N - M} = {S}', 16, ink, 1, 'middle')
 end()  # translate
 end()  # panel a
 end()  # kmerseek row
@@ -308,8 +310,8 @@ with open('alphabets_v060.tsv', encoding='utf-8') as handle:
         classes.setdefault(r_['alphabet'], []).append(r_['residues'])
 with open('bits_per_letter_wide.tsv', encoding='utf-8') as handle:
     bits_db = {r_['kmerseek_moltype']: r_ for r_ in csv.DictReader(handle, delimiter='\t')}
-ex = [('protein20', 'Protein20', 'Amino acids', ink), ('dayhoff6', 'Dayhoff6', 'Substitution groups', teal),
-      ('hp_lehninger2', 'H/P', 'Hydrophobic or polar', hpc)]  # Cys2 left out of b (Olga, 2026-12-21)
+ex = [('protein20', 'protein20', 'Amino acids', ink), ('dayhoff6', 'dayhoff6', 'Substitution groups', teal),
+      ('hp_lehninger2', 'HP', 'Hydrophobic or polar', hpc)]  # cys2 left out of b (Olga, 2026-12-21)
 for a_, *_ in ex:  # every alphabet is a partition of the 20 amino acids
     assert sorted(''.join(classes[a_])) == sorted('ACDEFGHIKLMNPQRSTVWY'), a_
 assert classes['hp_lehninger2'] == hp
@@ -383,9 +385,9 @@ alph = list(dict.fromkeys(r_['alphabet'] for r_ in rows))
 assert len(alph) == 24
 hp_alph = [x for x in alph if x.startswith('hp_')]
 assert len(hp_alph) == 8 and 'hp_lehninger2' in hp_alph
-main = [('protein20', ink), ('hp_lehninger2', hpc), ('dayhoff6', teal)]  # Cys2 is a grey line (Olga, 2026-12-21)
-# Drawing order: Protein20 last, because Cys2's line lies within 4 units of it and the title compares
-# H/P with Protein20. GBMR4 goes above the pale H/P lines: it agrees more than Lehninger H/P in
+main = [('protein20', ink), ('hp_lehninger2', hpc), ('dayhoff6', teal)]  # cys2 is a grey line (Olga, 2026-12-21)
+# Drawing order: protein20 last, because cys2's line lies within 4 units of it and the title compares
+# HP with protein20. gbmr4 goes above the pale HP lines: it agrees more than Lehninger HP in
 # every bin, and the caption says so.
 on_top_last = main[::-1]
 rest = [x for x in alph if x not in hp_alph and x not in dict(main)]
@@ -403,7 +405,7 @@ assert round(pid * 99 / 100) == 21
 
 with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
     # One row per line point in panel c. kappa is a mean over n_kappa_defined pairs (fewer than n_pairs only
-    # for Cys2); observed and chance agreement are drawn, for the four main alphabets, in the supplementary figure.
+    # for cys2); observed and chance agreement are drawn, for the four main alphabets, in the supplementary figure.
     print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
     for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
@@ -419,7 +421,7 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
 
 KAPPA_AT = len(s)  # Olga, 2026-12-21: κ against identity is Figure 1b again, under panel a
 group(f'translate({CX} {PB})')
-title(0, 36, 'b', 'H/P classes agree beyond chance more than amino acids do')
+title(0, 36, 'b', 'HP classes agree beyond chance more than amino acids do')
 t(0, 60, 'Pfam-A 38.2 seed alignments (hand-curated family alignments):', 15, muted)
 t(0, 80, f'{sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 15, muted)
 
@@ -431,11 +433,11 @@ def key(x, y, c, label, marker=True, dash='', w=2.4):
     t(x + 36, y, label, 15)
 
 
-key(0, 106, ink, 'Protein20 (amino acids)')
-key(276, 106, hpc, 'H/P (hydrophobic or polar)')
-key(0, 130, teal, 'Dayhoff6 (6 substitution groups)')
+key(0, 106, ink, 'protein20 (amino acids)')
+key(276, 106, hpc, 'HP (hydrophobic or polar)')
+key(0, 130, teal, 'dayhoff6 (6 substitution groups)')
 key(276, 130, other, '14 other alphabets', False, w=1.6)
-key(0, 154, hpc_pale, '7 other H/P alphabets (2 keep C apart)', False, w=1.6)
+key(0, 154, hpc_pale, '7 other HP alphabets (2 keep C apart)', False, w=1.6)
 for k, (_, c) in enumerate(main):  # the same filled stars as in the plot, one per highlighted alphabet
     star(6 + 13 * k, 173, c, 7)
 t(50, 178, 'CED-9 vs BCL2, Bcl-2 domain (99 positions)', 15)
@@ -447,7 +449,7 @@ X0, XS = 70, 4.6  # x of 0% identity, units per percentage point
 
 
 def pointer(x, y, up):
-    # Label above the H/P star, `up` units higher, with a plain line down to it.
+    # Label above the HP star, `up` units higher, with a plain line down to it.
     t(x, y - up, 'CED-9 vs BCL2', 15, ink, 0, 'middle')
     l(x, y - up + 6, x, y - 13, ink, 1.2)
 
@@ -493,7 +495,7 @@ AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
 
 # ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
 # k × H with UniRef50 2026_04 Shannon bits per letter (bits_per_letter_wide.tsv, PR 257), residues treated as
-# independent; UniRef50 and no Cys2 at Olga's request (2026-12-21). Dashed line: the bits of a 7-residue
+# independent; UniRef50 and no cys2 at Olga's request (2026-12-21). Dashed line: the bits of a 7-residue
 # amino-acid k-mer. Each point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
 CDB = 'UniRef50 (2026_04)'
 H_c = {a_: float(bits_db[a_][CDB]) for a_ in ['protein20', 'dayhoff6', 'hp_lehninger2']}
@@ -505,15 +507,15 @@ for db_ in ('Swiss-Prot (2026_03)', 'Human (2026_03)'):  # the legend and Result
     assert first_k_db == first_k_c, (db_, first_k_db)
 C_AT = len(s)
 group(f'translate(618 {KMERSEEK_H})')
-title(0, 36, 'c', 'A 30-letter H/P word carries as many bits as 7 amino acids')
+title(0, 36, 'c', 'A 30-letter HP k-mer carries as many bits as 7 amino acids')
 t(0, 60, 'Bits per k-mer = k × bits per letter (UniRef50 2026_04 frequencies,', 15, muted)
 t(0, 80, 'letters treated as independent)', 15, muted)
-lines_c = [('protein20', ink, 'Protein20'), ('dayhoff6', teal, 'Dayhoff6'), ('hp_lehninger2', hpc, 'H/P')]
+lines_c = [('protein20', ink, 'protein20'), ('dayhoff6', teal, 'dayhoff6'), ('hp_lehninger2', hpc, 'HP')]
 for k, (a_, c_, lab) in enumerate(lines_c):
     xx = [0, 160, 320][k]
     l(xx, 101, xx + 28, 101, c_, 2.4); t(xx + 36, 106, lab, 15)
 l(0, 130, 28, 130, muted, 1.6, '7 5'); t(36, 135, f'{target_c:.2f} bits: a 7-residue amino-acid k-mer', 15)
-dot(14, 159, muted, 5); t(36, 164, 'first whole k that reaches it', 15)
+dot(14, 159, muted, 5); t(36, 164, 'First whole k that reaches it', 15)
 ctop, cbot, CX0, CXS, KMAX, BMAX = 244, 560, 70, 15, 32, 40
 Xc = lambda k: CX0 + k * CXS
 Yc = lambda b: cbot - b / BMAX * (cbot - ctop)
@@ -522,8 +524,8 @@ for v in range(0, BMAX + 1, 10):
     t(Xc(0) - 10, Yc(v) + 5, v, 15, muted, 0, 'end')
 for k in range(0, KMAX + 1, 8):
     t(Xc(k), cbot + 22, k, 15, muted, 0, 'middle')
-t(Xc(KMAX / 2), cbot + 42, 'k-mer length k (letters)', 15, ink, 0, 'middle')
-group(f'translate({CX0 - 50},{(ctop + cbot) / 2}) rotate(-90)'); t(0, 0, 'Bits per k-mer', 15, ink, 0, 'middle'); end()
+t(Xc(KMAX / 2), cbot + 42, 'k-mer length (residues)', 15, ink, 0, 'middle')
+group(f'translate({CX0 - 50},{(ctop + cbot) / 2}) rotate(-90)'); t(0, 0, 'Mean bits per k-mer', 15, ink, 0, 'middle'); end()
 l(Xc(0), Yc(target_c), Xc(KMAX), Yc(target_c), muted, 1.6, '7 5')
 for a_, c_, lab in lines_c[::-1]:
     kend = min(KMAX, BMAX / H_c[a_])
@@ -592,11 +594,11 @@ SW_ = 584  # 89 mm, one column, at the same units per point as Figure 1
 s.append('<g id="panel-k">'); t(4, 30, 'k', LETTER, ink, 1); end()
 t(26, 30, f'Pfam-A 38.2 seed alignments: {sum(counts):,} pairs, 10-point identity bins', 15, muted)
 for k, (x, c) in enumerate(main):
-    lab = {'protein20': 'Protein20', 'hp_lehninger2': 'H/P', 'dayhoff6': 'Dayhoff6'}[x]
+    lab = {'protein20': 'protein20', 'hp_lehninger2': 'HP', 'dayhoff6': 'dayhoff6'}[x]
     xx = 18 + k * 150
     l(xx, 52, xx + 28, 52, c, 2.4); dot(xx + 14, 52, c, 4); t(xx + 34, 57, lab, 15)
-l(18, 76, 46, 76, muted, 2.4); t(52, 81, 'observed', 15)
-l(150, 76, 178, 76, muted, 2.2, '7 5'); t(184, 81, 'expected by chance', 15)
+l(18, 76, 46, 76, muted, 2.4); t(52, 81, 'Observed', 15)
+l(150, 76, 178, 76, muted, 2.2, '7 5'); t(184, 81, 'Expected by chance', 15)
 star(340, 76, muted, 7); t(352, 81, 'CED-9 vs BCL2', 15)
 STOP, SBOT, SX0, SXS = 110, 380, 70, 4.9
 Ys_ = lambda v: SBOT - v / 100 * (SBOT - STOP)
@@ -617,7 +619,7 @@ for x, c in on_top_last:
         dot(px_, py_, c, 4)
 for x, c in on_top_last:
     star(Xs_(pid), Ys_(float(pair[x]['observed_agreement']) * 100), c)
-# The worked example: H/P in the 20-30% bin, a measuring bracket from the chance line to the observed point.
+# The worked example: HP in the 20-30% bin, a measuring bracket from the chance line to the observed point.
 EXB = '(0.2, 0.3]'
 ex_v = val['hp_lehninger2', EXB]
 obs, chance, kap = (float(ex_v[c_]) for c_ in ('observed_agreement', 'chance_agreement', 'kappa'))
@@ -631,7 +633,7 @@ t(bx - 10, (y_o + y_c) / 2 + 5, f'{100 * (obs - chance):.1f}', 15, ink, 1, 'end'
 end()
 gap = 100 * (obs - chance)
 assert abs(gap / (100 - 100 * chance) - kap) < 0.002, (gap, chance, kap)  # the bracket arithmetic is κ
-t(18, SBOT + 74, f'Bracket: H/P at 20–30% identity. Observed {100 * obs:.1f}%, chance {100 * chance:.1f}%,', 15)
+t(18, SBOT + 74, f'Bracket: HP at >20% to 30% identity. Observed {100 * obs:.1f}%, chance {100 * chance:.1f}%,', 15)
 t(18, SBOT + 94, f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.2f}', 15)
 t(18, SBOT + 114, f'(mean κ over the {int(ex_v["n_pairs"]):,} pairs: {kap:.3f}).', 15, muted)
 SH = SBOT + 126

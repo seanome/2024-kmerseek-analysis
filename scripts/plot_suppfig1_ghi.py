@@ -297,7 +297,7 @@ def main() -> None:
     text_mm(
         118,
         top - 2,
-        "Residue frequencies from (bits per letter on each bar)",
+        "Bits per letter, by source of the residue frequencies",
         fontsize=6,
         color=s1.GROUP_INK,
         va="bottom",
@@ -306,7 +306,7 @@ def main() -> None:
     # ---------------- h: bits per k-mer ----------------
     y0 = 76.0
     text_mm(2, y0, "h", fontsize=8, fontweight="bold", va="top")
-    text_mm(7, y0 + 0.3, "How long a k-mer carries 29.18 bits", fontsize=7, va="top")
+    text_mm(7, y0 + 0.3, "k-mer length that matches 7 amino acid letters", fontsize=7, va="top")
     ax = ax_mm(16, y0 + 14, 68, 41)
     ax.axhline(ref_bits, color="#8c9ba5", lw=0.8, ls=(0, (4, 3)))
     for name, _, col, _ in ALPHABETS:
@@ -364,7 +364,7 @@ def main() -> None:
     text_mm(
         x0,
         y0 + 4.6,
-        "Shuffled SCOPe40 queries, kmerseek 0.6.0, median of 22 settings",
+        "Shuffled SCOPe40 queries, Kmerseek 0.6.0, median of 22 settings",
         fontsize=5.5,
         color=s1.GROUP_INK,
         va="top",

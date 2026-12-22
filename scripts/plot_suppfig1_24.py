@@ -270,7 +270,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     )
     ax_b.set_xlim(0, 4.5)
     ax_b.set_xticks([0, 1, 2, 3, 4])
-    ax_b.set_xlabel("Bits per letter")
+    ax_b.set_xlabel("Chance-match bits")
 
     # c: k-mer occupancy, one line per database, from the first k with a nullomer (open) to
     # the first k where under half of the possible k-mers appear (filled).
@@ -384,7 +384,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     )
     headers = {
         "a": "Classes; width = share of\nSwiss-Prot 2026_03 residues",
-        "b": "Information\nper letter",
+        "b": "Chance-match\nbits per letter",
         "c": "Possible k-mers that\nappear in each database",
         "d": "Class agreement\nabove chance",
         "e": "Pairs with a\nrun ≥ k*",
@@ -437,7 +437,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     fig.text(
         x_d,
         y_src,
-        f"{src}\n20–30% identity, ≥{MIN_COLS} aligned\npositions: n = {n_pairs:,} pairs"
+        f"{src},\nidentity >20% to 30%,\n≥{MIN_COLS} aligned positions:\nn = {n_pairs:,} pairs"
         f"\nκ for cys2: n = {n_cys2:,} pairs",
         fontsize=6,
         ha="left",

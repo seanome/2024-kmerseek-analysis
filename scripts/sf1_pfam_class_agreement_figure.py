@@ -7,6 +7,7 @@ scripts/plot_suppfig1_24.py, so the rows line up with the five-panel figure.
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import matplotlib as mpl
@@ -65,7 +66,7 @@ def check_captions(main: pl.DataFrame, by_id: pl.DataFrame) -> None:
     comp = by_id.filter(pl.col("alphabet").is_in(hp + ["protein20"]))
     w_pair = (comp["kappa_hi"] - comp["kappa_lo"]).max()
     w_fam = (comp["kappa_family_hi"] - comp["kappa_family_lo"]).max()
-    # every H/P interval above protein20's in every bin, both resampling methods
+    # every HP interval above protein20's in every bin, both resampling methods
     for b in by_id["identity_bin"].unique():
         g = by_id.filter(pl.col("identity_bin") == b)
         p = g.filter(pl.col("alphabet") == "protein20").row(0, named=True)
@@ -73,7 +74,7 @@ def check_captions(main: pl.DataFrame, by_id: pl.DataFrame) -> None:
         s1.check(
             h["kappa_lo"].min() > p["kappa_hi"]
             and h["kappa_family_lo"].min() > p["kappa_family_hi"],
-            f"an H/P interval overlaps protein20's in bin {b}: caption claim fails",
+            f"an HP interval overlaps protein20's in bin {b}: caption claim fails",
         )
     # kappa from the mean tick and dot vs the bar, every alphabet but cys2
     other = by_id.filter(pl.col("alphabet") != "cys2")
@@ -93,7 +94,7 @@ def check_captions(main: pl.DataFrame, by_id: pl.DataFrame) -> None:
             sup,
             [
                 f"{counts:,}",
-                f"({kstar_cys2})",
+                f"cys2: 8 to 18 against {kstar_cys2})",
                 f"{c_claim['n_pairs']:,} pairs",
                 f"{c_claim['n_pairs'] - c_claim['n_kappa_defined']:,} pairs",
                 f"remaining {c_claim['n_kappa_defined']:,} pairs",
@@ -105,9 +106,13 @@ def check_captions(main: pl.DataFrame, by_id: pl.DataFrame) -> None:
                 f"{c_all['n_kappa_zero']:,} of these",
                 f"{c_all['n_kappa_defined'] - c_all['n_kappa_zero']:,} pairs where both",
                 f"is {c_all['kappa_nonzero']:.2f}",
-                f"({c_claim['kappa_nonzero']:.2f} at 20–30%",
+                f"({c_claim['kappa_nonzero']:.2f} in the bin above 20% and at most 30%",
                 f"{c_claim['kappa']:.2f} for all {c_claim['n_kappa_defined']:,}",
-                f"at most {w_fam:.3f} wide, against {w_pair:.3f}",
+                # both are upper bounds, so round the widest interval up, not to nearest
+                (
+                    f"at most {math.ceil(w_fam * 1000) / 1000:.3f} wide, "
+                    f"against at most {math.ceil(w_pair * 1000) / 1000:.3f}"
+                ),
             ],
         ),
     }
@@ -249,13 +254,13 @@ GRID_AXIS_MM = 7.5  # x axis below each block
 
 
 def bin_title(label: str) -> str:
-    """'(0.2, 0.3]' -> 'identity >20–30%'; 'all' -> 'all identities'."""
+    """'(0.2, 0.3]' -> 'identity >20% to 30%'; 'all' -> 'all identities'."""
     if label == "all":
         return "all identities"
     lo, hi = (s.strip(" ()[]") for s in label.split(","))
     lo_s = "0" if lo == "-inf" else f"{round(100 * float(lo))}"
     hi_s = "100" if hi == "inf" else f"{round(100 * float(hi))}"
-    return f"identity >{lo_s}–{hi_s}%" if lo != "-inf" else f"identity ≤{hi_s}%"
+    return f"identity >{lo_s}% to {hi_s}%" if lo != "-inf" else f"identity ≤{hi_s}%"
 
 
 def draw_by_identity(

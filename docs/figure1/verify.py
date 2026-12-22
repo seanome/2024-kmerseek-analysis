@@ -138,7 +138,7 @@ def main():
         for r in rows(ROOT / "alphabets_v060.tsv"):
             groups.setdefault(r["alphabet"], []).append(r["residues"])
         bits = {r["kmerseek_moltype"]: r for r in rows(ROOT / "bits_per_letter_wide.tsv")}
-        shown = ["protein20", "dayhoff6", "hp_lehninger2"]  # Cys2 is not in panel a
+        shown = ["protein20", "dayhoff6", "hp_lehninger2"]  # cys2 is not in panel a
         for a in shown:
             assert sorted("".join(groups[a])) == sorted("ACDEFGHIKLMNPQRSTVWY"), a
         uniform = {a: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in groups[a]) for a in shown}
@@ -159,7 +159,7 @@ def main():
         # BH1 starts at CED-9 160; the drawn columns start at the left X-drop stop, 155.
         close = lambda a, b: math.isclose(float(a), b, abs_tol=0.006)  # figure.py rounds to 2 decimals
         assert all(close(b.get("x"), 398 + 4.5 * 12.5) and close(b.get("width"), 20 * 12.5) for b in blocks)
-        # Step 1 tiles: the first ten residues of each protein in Lehninger H/P.
+        # Step 1 tiles: the first ten residues of each protein in Lehninger HP.
         for name, seq in zip(["ced-9", "bcl2"], proteins):
             tiles = "".join(e.text for e in xml.find(f".//*[@id='step1-{name}']").findall(".//{*}text"))
             assert tiles == "".join(map(hp, seq[:10])), (name, tiles)
@@ -188,9 +188,9 @@ def main():
             assert abs(px - column(int(r["CED9"]))) < 0.01 and abs(py - (261 - (int(r["score"]) - 8) * 10)) < 0.01, r["CED9"]
         assert [e.get("y") for e in blocks] == ["297", "397"]  # CED-9 row box, then BCL2 row box
         labels = [v for _, _, v in texts]
-        for label in ["163–188", "139–164", "BH1 160–179", "BH1 136–155", "24 of 26 H/P matches", "S = 24 − 2 × 2 = 20", "3 shared 17-mers"]:
+        for label in ["163–188", "139–164", "BH1 160–179", "BH1 136–155", "24 of 26 HP matches", "5 of 26 same amino acid", "S = 24 − 2 × 2 = 20", "3 shared 17-mers"]:
             assert labels.count(label) == 1, label
-        # The score column and the stops, recomputed by walking out from the seed: +1 per H/P match,
+        # The score column and the stops, recomputed by walking out from the seed: +1 per HP match,
         # -2 per mismatch, stop once the score is more than 8 below the best on that side.
         by_pos = {int(r["CED9"]): r for r in trace}
         seed = [int(r["CED9"]) for r in trace if r["seed"] == "True"]
@@ -236,7 +236,7 @@ def main():
             assert all(get[a, b][column_name] == by_bin[a, b][column_name] for a in alphabets for b in bins), column_name
         # The κ panel (Figure 1b) read back: every 10-point line is one alphabet's κ.
         ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
-        colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6"}  # Cys2 is a grey line
+        colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6"}  # cys2 is a grey line
         lines = [[tuple(map(float, q.split(","))) for q in e.get("points").split()] + [(e.get("stroke"), e.get("stroke-dasharray"))]
                  for e, dx, dy in placed(xml.getroot()) if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
         kappa_lines = {a: [(70 + p * 4.6, 470 - (float(by_bin[a, b]["kappa"]) + 0.06) / 1.06 * 226) for p, b in zip(ident, bins)] for a in alphabets}
@@ -249,7 +249,7 @@ def main():
             assert len(hit) == 1 and (stroke not in colour or colour[stroke] == hit[0]), (stroke, hit)
             unmatched -= set(hit)
         # Supplementary figure: observed (solid) and chance (dashed) share for the three main alphabets, and
-        # the κ bracket for H/P at 20-30% identity, whose ends are the observed and chance shares of that bin.
+        # the κ bracket for HP at 20-30% identity, whose ends are the observed and chance shares of that bin.
         supp = ElementTree.parse(work / "SuppFig-same-class.svg")
         sl = [([tuple(map(float, q.split(","))) for q in e.get("points").split()], e.get("stroke"), e.get("stroke-dasharray"))
               for e in supp.getroot().iter() if e.tag.endswith("}polyline")]
@@ -274,9 +274,9 @@ def main():
             assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
         assert get["cys2", "(0.2, 0.3]"]["n_kappa_defined"] == by_bin["cys2", "(0.2, 0.3]"]["n_kappa_defined"]
         assert get["hp_lehninger2", "CED-9 vs BCL2"]["kappa"].startswith("0.5141")
-        # H/P agrees more than amino acids in every identity bin (the panel b title).
+        # HP agrees more than amino acids in every identity bin (the panel b title).
         assert all(float(by_bin["hp_lehninger2", b]["kappa"]) > float(by_bin["protein20", b]["kappa"]) for b in bins)
-        # Every H/P alphabet's interval lies above Protein20's in every bin, pairs or whole families resampled.
+        # Every HP alphabet's interval lies above protein20's in every bin, pairs or whole families resampled.
         hps = [a for a in alphabets if a.startswith("hp_")]
         for lo, hi in [("kappa_lo", "kappa_hi"), ("kappa_family_lo", "kappa_family_hi")]:
             assert all(float(by_bin[a, b][lo]) > float(by_bin["protein20", b][hi]) for a in hps for b in bins)
@@ -308,14 +308,14 @@ def main():
         u50 = {a: float(wide[a]["UniRef50 (2026_04)"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
         target_u50 = 7 * u50["protein20"]
         first_u50 = {a: math.ceil(round(target_u50 / u50[a], 9)) for a in u50}
-        # The Results paragraph says Swiss-Prot and human frequencies give the same three lengths, and quotes Cys2's.
+        # The Results paragraph says Swiss-Prot and human frequencies give the same three lengths, and quotes cys2's.
         first_db = {c: {a: math.ceil(round(7 * float(wide["protein20"][c]) / float(wide[a][c]), 9)) for a in u50}
                     for c in ("Swiss-Prot (2026_03)", "Human (2026_03)")}
         for c, got_k in first_db.items():
             assert {a: got_k[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")} == {"protein20": 7, "dayhoff6": 13, "hp_lehninger2": 30}, (c, got_k)
             assert all(got_k[a] == first_u50[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")), (c, got_k)
         assert first_db["Swiss-Prot (2026_03)"] == first_k, first_db  # the same lengths as Supplementary Fig. S1h
-        p_cys = 0.0  # the cysteine share whose Shannon entropy is Cys2's bits per letter
+        p_cys = 0.0  # the cysteine share whose Shannon entropy is cys2's bits per letter
         lo, hi = 1e-6, 0.5
         for _ in range(60):
             p_cys = (lo + hi) / 2
@@ -338,7 +338,7 @@ def main():
         pid = float(p20["seqid_ali"]) * 100
         collision = {a: float(s24[a]["bits_swissprot"]) for a in ("hp_lehninger2", "cys2")}
         assert 9 <= bits["hp_lehninger2"] / bits["cys2"] < 10  # "nearly tenfold"
-        # GBMR4 is the highest of the 14 grey lines (Cys2 is one of them) and above Lehninger H/P in every bin.
+        # gbmr4 is the highest of the 14 grey lines (cys2 is one of them) and above Lehninger HP in every bin.
         rest = [a for a in alphabets if a not in hps and a not in ("protein20", "dayhoff6")]
         assert len(rest) == 14 and all(float(by_bin["gbmr4", b]["kappa"]) == max(float(by_bin[a, b]["kappa"]) for a in rest) for b in bins)
         assert all(float(by_bin["gbmr4", b]["kappa"]) > float(by_bin["hp_lehninger2", b]["kappa"]) for b in bins)
@@ -346,7 +346,7 @@ def main():
         quoted = {
             "caption.md": {
                 "CED-9 163–181 and BCL2 139–157": 1, "CED-9 163–188 and BCL2 139–164": 1, "CED-9 160–179 and BCL2 136–155": 1,
-                "24 share their H/P class": 1, "five share their amino acid": 1, "the extension adds seven more": 1,
+                "24 share their HP class": 1, "five share their amino acid": 1, "the extension adds seven more": 1,
                 f"{int(by_bin['protein20', 'all']['n_pairs']):,} pairs": 1,
                 f"{int(by_bin['cys2', 'all']['n_kappa_defined']):,} pairs": 1, f"{int(by_bin['cys2', 'all']['n_kappa_zero']):,}": 1,
                 f"{float(p20['seqid_ali']) * 100:.1f}% identity": 1, f"{n_cols} aligned positions": 1,
@@ -355,7 +355,7 @@ def main():
                 f"the last {179 - seed[0] + 1} residues of each BH1 motif and the {WORDS[seed[-1] - 179]} after it": 1,
                 ", ".join(sorted(LEHNINGER_H))[:-3] + " and Y are hydrophobic": 1,
                 ", ".join(sorted(LEHNINGER_P))[:-3] + " and T are polar": 1,
-                "whose κ is above Lehninger H/P's in all ten bins": 1,
+                "whose κ is above Lehninger HP's in all ten bins": 1,
             },
             "results.md": {
                 f"{min(hp20):.3f} to {max(hp20):.3f}": 1, f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
@@ -370,21 +370,21 @@ def main():
                 f"{int(cys20['n_pairs']) - int(cys20['n_kappa_defined']):,} pairs": 1, f"other {int(cys20['n_kappa_defined']):,} pairs": 1,
                 f"{bits['hp_lehninger2']:.3f} bits per letter": 1, f"{bits['cys2']:.3f} bits per letter": 1,
                 f"only {p_cys * 100:.2f}% of Swiss-Prot residues": 1, f"{target:.2f} bits": 1, f"{target_u50:.2f} bits": 1,  # the note on S1h (Swiss-Prot); the Results paragraph (UniRef50)
-                f"{first_u50['dayhoff6']} residues for Dayhoff6": 1,
-                f"{first_u50['hp_lehninger2']} for Lehninger H/P;": 1, f"needs {first_u50['cys2']}": 1,
+                f"{first_u50['dayhoff6']} residues for dayhoff6": 1,
+                f"{first_u50['hp_lehninger2']} for Lehninger HP;": 1, f"needs {first_u50['cys2']}": 1,
                 f"(7, {first_u50['dayhoff6']} and {first_u50['hp_lehninger2']}) are the same with Swiss-Prot or human frequencies": 1,
-                f"Cys2 needs {first_db['Swiss-Prot (2026_03)']['cys2']} with Swiss-Prot and {first_db['Human (2026_03)']['cys2']} with human frequencies": 1,
+                f"cys2 needs {first_db['Swiss-Prot (2026_03)']['cys2']} with Swiss-Prot and {first_db['Human (2026_03)']['cys2']} with human frequencies": 1,
                 f"A {first_k['hp_lehninger2']}-residue hydrophobic–polar k-mer": 2,
-                f"H/P carries {(first_u50['hp_lehninger2'] - 1) * u50['hp_lehninger2']:.2f} bits": 1,
-                f"a median of {med['run']:.2f}, {med['step']:.2f} and {med['ka']:.2f} background matches": 1,
-                f"closer to one in {closer} of the 22 settings": 1, f"GBMR7 (k = 11) from {gbmr_run['gbmr7']:.2f} to {gbmr['gbmr7']:.2f}": 1,
-                f"GBMR4 (k = 13) from {gbmr_run['gbmr4']:.2f} to {gbmr['gbmr4']:.2f}": 1,
+                f"HP carries {(first_u50['hp_lehninger2'] - 1) * u50['hp_lehninger2']:.2f} bits": 1,
+                f"a median of {med['run']:.2f}, {med['step']:.2f} and {med['ka']:.2f} chance matches": 1,
+                f"closer to one in {closer} of the 22 settings": 1, f"gbmr7 (k = 11) from {gbmr_run['gbmr7']:.2f} to {gbmr['gbmr7']:.2f}": 1,
+                f"gbmr4 (k = 13) from {gbmr_run['gbmr4']:.2f} to {gbmr['gbmr4']:.2f}": 1,
                 f"between {min(step_flat):.2f} and {max(step_flat):.2f} of the expected": 1,
-                f"{len(agreed)} of the 20": 2, f"{WORDS[n_mismatch]} H/P mismatches": 1, f"{n_match} positions share": 1,
+                f"{len(agreed)} of the 20": 2, f"{WORDS[n_mismatch]} HP mismatches": 1, f"{n_match} positions share": 1,
                 f"ends {WORDS[kept_ends[1] - 179]} residues beyond": 1, f"at {pid:.1f}% identity": 1,
                 f"at {first_u50['hp_lehninger2'] - 1} residues": 1, "nearly tenfold": 2,
-                f"H/P {collision['hp_lehninger2']:.3f} and Cys2 {collision['cys2']:.3f} bits per letter": 1,
-                f"k* for Cys2, {int(s24['cys2']['kstar'])} residues": 1,
+                f"HP {collision['hp_lehninger2']:.3f} and cys2 {collision['cys2']:.3f} chance-match bits per letter": 1,
+                f"k* for cys2, {int(s24['cys2']['kstar'])} residues": 1,
             },
             "README.md": {
                 "163–181": 1, "X-drop stops at 155 and 194": 1, "CED-9 163–188 and BCL2 139–164": 1, "S = 20": 1,
@@ -399,7 +399,7 @@ def main():
             for phrase, expected_times in phrases.items():
                 found = times(phrase, text)
                 assert found == expected_times, f"{name} says {phrase!r} {found} times, expected {expected_times}"
-    print("Verified Figure 1 v15: SVGs and tables rebuild identically; exports, H/P classes and quoted numbers checked.")
+    print("Verified Figure 1 v15: SVGs and tables rebuild identically; exports, HP classes and quoted numbers checked.")
 
 
 if __name__ == "__main__":
