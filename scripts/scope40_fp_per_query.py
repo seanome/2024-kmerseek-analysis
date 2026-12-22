@@ -125,6 +125,8 @@ def collect(fp_dir, merged_dir):
     if "fold" not in LEVELS:  # the superfamily rule writes sensitivity_fold empty: leave it out
         assert curves["sensitivity_fold"].null_count() == curves.height
         curves = curves.drop("sensitivity_fold")
+    else:  # the default rule fills sensitivity_fold: an empty one means --fp holds superfamily-rule curves
+        assert curves["sensitivity_fold"].null_count() == 0, "--fp has curves with an empty sensitivity_fold"
     TABLES.mkdir(exist_ok=True)
     curves.write_csv(CURVES, separator="\t", float_precision=6)
     checks.write_csv(CHECK, separator="\t")
