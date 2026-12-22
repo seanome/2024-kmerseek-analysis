@@ -560,12 +560,12 @@ def draw(
             (
                 {"marker": "D", "ms": 3.2, "mfc": HUMAN, "mec": "white", "mew": 0.3},
                 (
-                    "smallest k tested: first k with a nullomer in human"
+                    "smallest k to test: first k with a nullomer in human"
                     if "e" in panels
-                    else "smallest k tested: first nullomer in human"
+                    else "smallest k to test: first nullomer in human"
                 ),
             ),
-            (None, "largest k tested: the UniRef50 filled circle"),
+            (None, "largest k to test: the UniRef50 filled circle"),
             *([] if "e" in panels else [(None, kstar_text)]),
         ],
         "d": [
