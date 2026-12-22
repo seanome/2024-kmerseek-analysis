@@ -411,7 +411,7 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
     print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
     for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
-        drawn = 'kappa; observed and chance in Supplementary Fig. S1k' if x in dict(main) else 'kappa'
+        drawn = 'kappa; observed and chance in SuppFig-same-class.svg (not in the paper)' if x in dict(main) else 'kappa'
         for bn in bins:
             v = val[x, bn]
             print(x, bn, v['mean_identity'], v['n_pairs'], v['n_kappa_defined'], v['n_kappa_zero'], v['kappa'],

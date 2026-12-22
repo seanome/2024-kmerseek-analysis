@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Rebuild the five-panel alphabet figure with all 24 amino-acid alphabets.
+"""Draw the 24 amino-acid alphabets: panels a, c and d of the new Supplementary Fig. 1 with
+--sf1 (from the saved table), or the older five-panel figure without it.
 
 Layout adapted from plot_suppfig1_alphabets.py at 79a38a65.
 Panel c (k-mer occupancy) replaced the notebook 274 seed lengths on 2026-12-21; that panel is
@@ -7,13 +8,15 @@ still drawn by plot_sf3cd.py. Its counts come from PR 271.
 Definitions: seanome/kmerseek at 22fc998a8d00e24faf9db6e4a6e25c8f95a727c3.
 Original 19 measurements: suppfig1 worktree at 2c9ecfad.
 Run this script with numpy, polars, matplotlib and seaborn installed.
-The original Pfam pair alignments are required at PFAM_PAIRS below.
+Without --sf1 the original Pfam pair alignments are required at PFAM_PAIRS below, and
+tables/suppfig1_24_values.csv is rewritten.
 Missing human seed measurements remain null, displayed as an em dash.
 """
 
 from __future__ import annotations
 
 import math
+import os
 import re
 import sys
 import textwrap
@@ -31,6 +34,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
 sys.path.insert(0, str(REPO / "notebooks"))
 import hp_conservation_utils as hc  # noqa: E402
 import pubfig as pf  # noqa: E402
@@ -56,9 +60,10 @@ SIZE_GROUPS = [
 ]
 CONTROL = "cys2"
 
-# One meaning per colour, across the paper's figures: purple = a measured value of an
-# alphabet, grey = the log2(n) reference. Blues in a only separate neighbours. Panel c has
-# one colour per database, the colours of PR 271's figures.
+# One meaning per colour within a figure. Both: one colour per database, the colours of PR
+# 271's figures. Older five-panel figure: purple = a measured value of an alphabet, light
+# grey = the log2(n) reference, the two teals in a only separate neighbours. New figure:
+# teal in a = the class's share of residues (share_colours.py).
 PURPLE = "#7B3294"
 REF_GREY = "#8C8C8C"
 JOIN = "#CFCFCF"
@@ -96,7 +101,8 @@ TOP_MM = 33.5  # panel titles and keys
 BOTTOM_MM = 9.0  # x axes
 BAR_MM = 3.0
 HUMAN_DY_MM = 1.2
-HUMAN = "#444444"  # the human proteome: a diamond in b and in c
+# the human proteome: a line in the new figure, a diamond in b and c of the older one
+HUMAN = "#444444"
 UNIREF50_BITS = REPO / "tables/kstar_swissprot_vs_uniref50.tsv"
 KEY_X_MM = {
     "a": 27.0,
@@ -111,10 +117,10 @@ KEY_GAP_MM = 0.45
 A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 # Two layouts. "abcde" is the five-column table as it was. "asc" is the top row of the new
-# Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, above a second row of
-# panels. Panel a is coloured by class share (share_colours.py), and panel c has human,
-# Swiss-Prot and UniRef50 (draw_databases), with the number of k-mer sizes beside it. "s" is the same-class share expected
-# by chance, which only this layout has. The letters printed are a, c, d ("letter").
+# Supplementary Fig. 1 (2026-12-22): 7.2 inches wide. "a" is coloured by class share
+# (share_colours.py). "s" is the same-class share expected by chance, which only this layout
+# has. "c" has human, Swiss-Prot and UniRef50 (draw_databases), with the number of k-mer
+# sizes to test beside it. "letter" gives the letters printed: a, c, d.
 LAYOUTS = {
     "abcde": {
         # top: 7 mm more than TOP_MM, for the UniRef50 entry added to b's key
@@ -134,9 +140,8 @@ LAYOUTS = {
     },
 }  # fmt: skip
 CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
-N_SIZES_COL_MM = (
-    7.7  # asc: the number of k-mer sizes to test, this far right of the k-mer size axis
-)
+# asc: the number of k-mer sizes to test, this far right of the k-mer size axis
+N_SIZES_COL_MM = 7.7
 
 
 def check(ok: bool, msg: str) -> None:
@@ -187,6 +192,21 @@ def row_positions(
     return ys, labels, y
 
 
+def check_class_shares(t: pl.DataFrame) -> None:
+    """Stop if a saved class share is not the share in the Swiss-Prot residue counts."""
+    counts = dict(pl.read_csv(SWISSPROT_COUNTS).iter_rows())
+    total = sum(counts.values())
+    for name, classes, shares in t.select(
+        "alphabet", "classes", "class_shares"
+    ).iter_rows():
+        pairs = zip(classes.split(), map(float, shares.split()), strict=True)
+        for c, share in pairs:  # saved with 6 decimals
+            check(
+                abs(sum(counts[r] for r in c) / total - share) < 1e-6,
+                f"{name}: share of class {c} differs from {SWISSPROT_COUNTS.name}",
+            )
+
+
 def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
     """One box per class, in rows at ys on an x axis of 0 to 100 that is axis_mm wide.
 
@@ -199,6 +219,7 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
     for y, cls, shares in zip(ys, t["classes"].to_list(), t["class_shares"].to_list()):
         x = 0.0
         prev_right = -1.0  # right edge (in %) of the last label printed above this bar
+        prev_label = None
         classes, values = cls.split(), [float(v) for v in shares.split()]
         check(len(classes) == len(values), f"classes and shares differ in row {y}")
         for i, (c, q) in enumerate(zip(classes, values)):
@@ -238,7 +259,7 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
                     abs(cx - (x + w / 2)) * mm_per_pct <= 1.5,
                     f"label {c} in row {y} would sit {abs(cx - (x + w / 2)) * mm_per_pct:.1f} mm from its segment",
                 )
-                ax.text(
+                label = ax.text(
                     cx,
                     y - bar_mm / 2 - 0.15,
                     c,
@@ -247,6 +268,15 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
                     family=MONO,
                     fontsize=5,
                 )
+                push = cx - (x + w / 2)
+                if colours is not None and push > 0 and prev_label is not None:
+                    # Two narrow boxes side by side (C and W): each label gives way by half,
+                    # so that each stays over its own box.
+                    px, py = prev_label.get_position()
+                    prev_label.set_position((px - push / 2, py))
+                    label.set_x(cx - push / 2)
+                    cx -= push / 2
+                prev_label = label
                 prev_right = cx + half
             x += w
         check(abs(x - 100) < 1e-3, f"class shares do not sum to 100% in row {y}")
@@ -350,7 +380,7 @@ def draw(
             color=GROUP_INK,
         )
 
-    # Row guides from each row across b, d, e (7c): every mark reads back to its label.
+    # Row guides across s, b, d, e (7c): every mark reads back to its label. c has its own.
     for k in set("sbde") & set(panels):
         for y in ys:
             axes[k].axhline(y, color=GUIDE, lw=0.3, zorder=0)
@@ -360,6 +390,7 @@ def draw(
     ax_a.set_xticks([0, 25, 50, 75, 100])
     ax_a.set_xlabel("Share of Swiss-Prot residues (%)")
     fig.canvas.draw()
+    check_class_shares(t)
     draw_class_boxes(ax_a, t, ys, COLS["a"][1], BAR_MM, colours)
 
     # s: same-class share expected by chance, mean over all Pfam pairs. Read from the table
@@ -463,8 +494,15 @@ def draw(
     check(set(occ["alphabet"]) == set(test) == set(names), "panel c alphabets differ")
     first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
     if sf1:
-        for y in ys:
-            ax_c.axhline(y, color=GUIDE, lw=0.3, zorder=0)
+        # The guide runs at Swiss-Prot's height, so it stops short of that line's numbers.
+        pad = 3.4 * (lay["k_lim"][1] - lay["k_lim"][0]) / COLS["c"][1]  # 3.4 mm
+        for y, name in zip(ys, names):
+            sp = first[name, "swissprot"]
+            left = min(sp["k_first_nullomer"] - pad, test[name]["k_min"])
+            right = max(sp["k_half_occupancy"] + pad, test[name]["k_max"])
+            for ends in ((lay["k_lim"][0], left), (right, lay["k_lim"][1])):
+                if ends[1] > ends[0]:
+                    ax_c.plot(ends, [y, y], color=GUIDE, lw=0.3, zorder=0)
         draw_databases(ax_c, ys, names, [("human", "human", HUMAN), *DATABASES])
     else:
         for a, b in zip(ys, ys[1:]):
@@ -491,7 +529,7 @@ def draw(
                         va="center_baseline",
                         fontsize=5,
                     )
-            # The k-sizes to test start at the human value, which is in the table, not drawn.
+            # The k-sizes to test start at the human value, drawn as a diamond below.
             lo = first[name, "human"]["k_first_nullomer"]
             hi = first[name, "uniref50"]["k_half_occupancy"]
             saved = test[name]
@@ -532,6 +570,11 @@ def draw(
                 va="center",
                 fontsize=6,
             )
+    check(
+        lay["k_lim"][0] < occ["k_first_nullomer"].min()
+        and occ["k_half_occupancy"].max() < lay["k_lim"][1],
+        "a k-mer size lies outside the k-mer size axis",
+    )
     ax_c.set_xlim(*lay["k_lim"])
     if sf1:
         ax_c.set_xticks(range(5, 36, 5))
@@ -690,7 +733,8 @@ def draw(
             ),
         ]
         del keys["a"]
-        colours.draw_key(fig, KEY_X_MM["a"], KEY_TOP_MM["a"], W_MM, h_mm)
+        bar_end = colours.draw_key(fig, KEY_X_MM["a"], KEY_TOP_MM["a"], W_MM, h_mm)
+        check(bar_end <= TOP_MM - 1.2, "panel a's colour bar runs into the plot")
     keys = {k: v for k, v in keys.items() if k in panels}
     check(ds == "pfam", "the data line names Pfam")
 
@@ -811,6 +855,9 @@ def join_letters(svg: str) -> str:
     one style, so the label is a single line of text in Illustrator. Letters at another
     height, such as subscripts, start a new run at their own position."""
 
+    def font_px(style: str) -> float:
+        return float(re.search(r"([\d.]+)px", style).group(1))
+
     def one_label(m: re.Match) -> str:
         letters = re.findall(
             r'<tspan x="([-\d.]+)" y="([-\d.]+)" style="([^"]*)">([^<]*)</tspan>',
@@ -820,6 +867,21 @@ def join_letters(svg: str) -> str:
             len(letters) == m.group(1).count("<tspan"), "a label was not read in full"
         )
         letters.sort(key=lambda r: float(r[0]))
+        # Matplotlib rounds a label's height up to a whole point, which lifts the label off
+        # its neighbours' line. The largest letters stand on the baseline, so their y is that
+        # lift: take it off every letter, or a subscript shifts against the rest.
+        lift = float(max(letters, key=lambda r: font_px(r[2]))[1])
+        # Plain spaces, so that a search finds the label, and the fonts of the other labels.
+        fonts = "'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif"
+        letters = [
+            (
+                x,
+                f"{float(y) - lift:g}",
+                st.replace("'Arial'", fonts),
+                c.replace("\xa0", " "),
+            )
+            for x, y, st, c in letters
+        ]
         runs = []
         height = letters[0][1]
         for x, y, style, char in letters:
@@ -841,7 +903,8 @@ def join_letters(svg: str) -> str:
 
 
 def save(fig, stem: Path) -> None:
-    """Write stem.pdf, .svg and .png at the drawn size, the PNG with 256 colours.
+    """Write stem.pdf, .svg and .png at the drawn size, the PNG with 256 colours
+    unless it has a colour bar (scripts/shrink_png leaves those in full colour).
 
     Not pf.save: the style's savefig.bbox 'tight' crops the canvas (a figure laid out at
     183 mm came out 179.7 mm), pf.save's Path.with_suffix cuts a stem at its last dot
@@ -853,7 +916,10 @@ def save(fig, stem: Path) -> None:
 
     stem = Path(stem)
     stem.parent.mkdir(parents=True, exist_ok=True)
-    with mpl.rc_context({"savefig.bbox": "standard"}):
+    # Same bytes from the same inputs: fixed ids and no date in the SVG and PDF.
+    os.environ.setdefault("SOURCE_DATE_EPOCH", "0")
+    salt = mpl.rcParams["svg.hashsalt"] or stem.name
+    with mpl.rc_context({"savefig.bbox": "standard", "svg.hashsalt": salt}):
         for ext in ("pdf", "svg", "png"):
             fig.savefig(stem.parent / f"{stem.name}.{ext}")
     svg = stem.parent / f"{stem.name}.svg"
@@ -1072,7 +1138,7 @@ def updated_table():
 
 if __name__ == "__main__":
     if "--sf1" in sys.argv:
-        # Panels a-c of the new Supplementary Fig. 1, from the saved table: nothing is
+        # Panels a, c and d of the new Supplementary Fig. 1, from the saved table: nothing is
         # recomputed and the table is not rewritten.
         saved = order_rows(pl.read_csv(REPO / "tables/suppfig1_24_values.csv"))
         draw(saved, {}, "pfam", FIG / "suppfig1_acd", panels="asc")

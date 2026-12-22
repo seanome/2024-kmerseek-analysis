@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Supplementary Fig. S1, panel l: k-mer occupancy in human, Swiss-Prot and UniRef50.
+"""Older figures/SuppFig1.pdf, panel l: k-mer occupancy in human, Swiss-Prot and UniRef50.
 
-Panel c draws Swiss-Prot and UniRef50 only. This panel adds the human proteome, whose first
+Panel c of that figure draws Swiss-Prot and UniRef50 only. This panel adds the human proteome, whose first
 k with a nullomer is the smallest k to test, and shades the k-sizes to test (Olga,
 2026-12-21). Rows, row order and database colours come from scripts/plot_suppfig1_24.py.
 
 Inputs (tables/): suppfig1_kmer_occupancy.tsv, exact counts from tools/kmer_occupancy
 (PR 271), and ksizes_to_test_24_alphabets.tsv.
 Writes figures/suppfig1_24_alphabets_l.{pdf,svg,png}, which scripts/assemble_suppfig1.py
-adds to the earlier figure. The new Supplementary Fig. 1 has the same lines as its panel c.
+adds to the earlier figure. The new Supplementary Fig. 1 has the same lines as its panel d.
 """
 
 from __future__ import annotations

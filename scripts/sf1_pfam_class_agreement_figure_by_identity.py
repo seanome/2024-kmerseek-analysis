@@ -27,7 +27,7 @@ averaged over every pair, those included.
 
 Writes figures/suppfig1_24_alphabets_f_by_identity.{pdf,png} and the numbers drawn:
 _kappa.csv (a, and the kappa behind b) and _gap.csv (b). It also writes _chance.csv, which
-this figure does not draw: Supplementary Fig. 1 b (plot_suppfig1_24.py --sf1) reads it.
+this figure does not draw: Supplementary Fig. 1 c (plot_suppfig1_24.py --sf1) reads it.
 """
 
 from __future__ import annotations
@@ -42,6 +42,7 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import polars as pl  # noqa: E402
+from matplotlib import _mathtext as mathtext  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
@@ -279,6 +280,9 @@ def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
     pf.use_style()
     mpl.rcParams.update({"font.size": 6, "axes.labelsize": 6.5, "xtick.labelsize": 6,
                          "ytick.labelsize": 6, "legend.fontsize": 6})  # fmt: skip
+    # The subscripts in panel b's label print at 5 pt, the smallest size Nature takes.
+    # Matplotlib would draw them at 0.7 of the label, 4.55 pt, and has no setting for it.
+    mathtext.SHRINK_FACTOR = 5 / mpl.rcParams["axes.labelsize"]
     fig = plt.figure(figsize=(7.09, 3.9), layout="constrained")
     # a and b are stacked on one identity axis; its numbers and title are under b.
     grid = fig.add_gridspec(2, 1, height_ratios=[22, 78])

@@ -47,6 +47,11 @@ class ShareColours:
     title = "Classes; width = share of\nSwiss-Prot 2026_03 residues"
 
     def __init__(self, shares: list[float]):
+        if not 0 < min(shares) < 2**-DEEP_TEAL_BITS:
+            raise SystemExit(
+                f"STOP: the rarest class has a share of {min(shares):.4f}; the colour "
+                f"stops need one above 0 and below {2**-DEEP_TEAL_BITS:.4f}"
+            )
         self.max_bits = -math.log2(min(shares))  # the rarest class
         light = [lightness(c) for c in SEANOME_TEALS]
         middle = OCEAN_TEAL_BITS / self.max_bits
@@ -67,13 +72,11 @@ class ShareColours:
 
     def fill_and_ink(self, share: float) -> tuple[str, str]:
         fill = self.shade(-math.log2(share))
-        ink = max(("black", "white"), key=lambda c: contrast(fill, c))
-        if contrast(fill, ink) < 4.5:
-            raise SystemExit(f"STOP: letters on {fill} have contrast below 4.5:1")
-        return fill, ink
+        # The better of black and white is at least 4.58:1 on any colour.
+        return fill, max(("black", "white"), key=lambda c: contrast(fill, c))
 
-    def draw_key(self, fig, x: float, y: float, w_mm: float, h_mm: float) -> None:
-        """Colour bar with its label, top left at x, y (mm)."""
+    def draw_key(self, fig, x: float, y: float, w_mm: float, h_mm: float) -> float:
+        """Colour bar with its label, top left at x, y (mm). Returns its lower end (mm)."""
 
         def text(xx, yy, s, **kw):
             fig.text(xx / w_mm, 1 - yy / h_mm, s, va="top", fontsize=5.5, **kw)
@@ -107,3 +110,4 @@ class ShareColours:
             )
         text(x + BAR_W + 1.0, top - 2.3, "share")
         text(x + BAR_W + 1.0, top + BAR_H + 0.6, "bits")
+        return top + BAR_H + 2.7  # under the tick numbers

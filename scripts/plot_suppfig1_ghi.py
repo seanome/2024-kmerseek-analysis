@@ -29,6 +29,9 @@ Inputs, all in tables/:
 Writes figures/suppfig1_24_alphabets_ghi.{pdf,svg,png} and tables/suppfig1_ghi_values.csv.
 
     python scripts/plot_suppfig1_ghi.py
+    python scripts/plot_suppfig1_ghi.py --sf1   only the E-value panel, as panel e of the new
+                                                Supplementary Fig. 1:
+                                                figures/suppfig1_evalue_full_width.*
 """
 
 from __future__ import annotations
@@ -501,7 +504,10 @@ def draw_evalue_only() -> None:
             ),
             "open: under 20 hits expected",
         ),
-        (Line2D([], [], color=RUN_INK, lw=0.5), "vertical line: 95% interval"),
+        (
+            Line2D([], [], color="none", marker="|", ms=5, mec="black", mew=0.5),
+            "95% interval",
+        ),
     ]
     fig.legend(
         [h for h, _ in leg], [t for _, t in leg], loc="upper left", ncol=2,
@@ -531,7 +537,9 @@ def draw_evalue_only() -> None:
 
 
 if __name__ == "__main__":
-    if "--sf1" in sys.argv:
+    if sys.argv[1:] == ["--sf1"]:
         draw_evalue_only()
+    elif sys.argv[1:]:
+        raise SystemExit(f"STOP: unknown arguments {sys.argv[1:]}; use --sf1 or none")
     else:
         main()

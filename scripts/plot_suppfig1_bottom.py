@@ -6,7 +6,9 @@ kmerseek's alphabets.rs snapshot). Panel n, a placeholder for k-mer occupancy, w
 Olga's request (2026-12-21): panel c shows the measured occupancy.
 
 Writes figures/suppfig1_24_alphabets_m.{svg,pdf,png}; scripts/assemble_suppfig1.py puts
-it under page 1.
+it under page 1. With --sf1: panel b of the new Supplementary Fig. 1,
+figures/suppfig1_hp_residues_half.{svg,pdf,png}, which
+scripts/assemble_suppfig1_suppfig2.py places.
 """
 
 from __future__ import annotations
@@ -40,7 +42,7 @@ PITCH, SQ, GAP = 2.75, 2.42, 1.3
 LEGEND_Y, GROUP_Y, RES_Y, FIRST_ROW_Y, ROW = 5.0, 12.0, 15.6, 19.2, 3.1
 
 
-# Panel d of the new Supplementary Fig. 1 (2026-12-22): the same grid in half a 7.2 inch page.
+# Panel b of the new Supplementary Fig. 1 (2026-12-22): the same grid in half a 7.2 inch page.
 HALF = {"STEM": REPO / "figures/suppfig1_hp_residues_half", "W": 7.2 * 25.4 / 2, "LETTER": "b",
         "NAME_RIGHT": 29.5, "X0": 31.0, "PITCH": 2.4, "SQ": 2.1}  # fmt: skip
 

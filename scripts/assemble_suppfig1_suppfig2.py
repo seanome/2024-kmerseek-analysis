@@ -149,7 +149,7 @@ def supp_fig_2() -> None:
     w_ab, h_ab = size_pt(ab)
     if w_ab > PAGE_W:
         raise SystemExit(
-            f"STOP: panels are {w_ab:.2f} pt wide, the page is {PAGE_W} pt"
+            f"STOP: panels a-b are {w_ab:.2f} pt wide, the page is {PAGE_W} pt"
         )
     write_page([nest(ab, 0, 0, w_ab, h_ab, "ab_")], h_ab, F1 / "SuppFig2.svg")
 
