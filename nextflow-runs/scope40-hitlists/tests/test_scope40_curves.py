@@ -81,6 +81,74 @@ def main():
         assert [tuple(r[:6]) for r in one.iter_rows()] == [(0, 0.0, 10.0, 1.0, 0.0, 0.0),
                                                             (1, 1.0, 7.0, 1.0, 1.0, 1.0)], one
     print("ok: fp_per_query and evalue_check match the hand-worked list")
+    superfamily_rule()
+    print("ok: the superfamily rule matches three hand-worked lists")
+
+
+# --fp-rule different-superfamily, against three more hand-worked lists. Five domains:
+# D1 and D2 in one family, D3 in the same superfamily, D4 in the same fold but another
+# superfamily, D5 in another fold. The benchmark queries are D1 and D2. D1 can find 1 family
+# member (D2), 1 superfamily member outside its family (D3) and 1 fold member outside its
+# superfamily (D4); D2 finds D1 and never D3 or D4. Lower score is better.
+SF_DOMAINS = [("D1", "a.1.1.1"), ("D2", "a.1.1.1"), ("D3", "a.1.1.2"), ("D4", "a.1.2.1"), ("D5", "b.1.1.1")]
+SF_HITS = [("D1", "D2", 0.001), ("D2", "D1", 0.002), ("D1", "D4", 0.01), ("D1", "D3", 0.1), ("D1", "D5", 1)]
+SF_TIE = [h if h[:2] != ("D1", "D4") else ("D1", "D4", 0.1) for h in SF_HITS]
+SF_NO_D4 = [h for h in SF_HITS if h[:2] != ("D1", "D4")]
+# n_fp, fp_per_query, worst score in the list, family, superfamily, fold (None: not written)
+DEFAULT_ROWS = [(0, 0.0, 0.1, 1.0, 0.5, 0.5), (1, 0.5, 1.0, 1.0, 0.5, 0.5)]
+SF_ROWS = [(0, 0.0, 0.002, 1.0, 0.0, None), (1, 0.5, 0.1, 1.0, 0.5, None), (2, 1.0, 1.0, 1.0, 0.5, None)]
+
+
+def sf_curve(tmp, hits, rule):
+    (tmp / "dom.tsv").write_text("domain_id\tscop_id\n" + "".join(f"{d}\t{s}\n" for d, s in SF_DOMAINS))
+    (tmp / "hits.tsv").write_text("".join(f"{q}\t{t}\t{s}\t0\n" for q, t, s in hits))
+    dom = sc.domain_table(tmp / "dom.tsv")
+    h = sc.label(sc.read_hits(tmp / "hits.tsv", "bits", ["query", "target", "bits", "evalue"], dom,
+                              False, False), dom)
+    codes = sc.query_codes(dom)
+    assert sorted(dom.filter(pl.col("idx").is_in(codes.to_list()))["domain_id"]) == ["D1", "D2"]
+    kw = {} if rule is None else {"rule": rule}  # None: call as the code before --fp-rule did
+    fq = sc.fp_per_query(h, dom, False, codes, **kw)
+    chk = sc.evalue_check(h, codes, **kw)
+    at = dict(zip([round(e, 6) for e in chk["reported_evalue"]], zip(chk["n_fp"], chk["measured_fp_per_query"])))
+    return [tuple(r[:6]) for r in fq.iter_rows()], (at[0.01], at[1.0])
+
+
+def close(got, want):
+    """Rows equal, floats within 1e-12, None only where None is expected."""
+    return len(got) == len(want) and all(
+        len(g) == len(w) and all((a is None and b is None) or (a is not None and b is not None and abs(a - b) < 1e-12)
+                                 for a, b in zip(g, w)) for g, w in zip(got, want))
+
+
+def superfamily_rule():
+    import os
+    default_only = os.environ.get("SF_TESTS_DEFAULT_ONLY") == "1"  # run on the scorer before --fp-rule
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        for rule in ([None] if default_only else [None, "different-fold"]):
+            # test 1, default rule: one different-fold hit (D1 -> D5); D1 -> D4 is a true fold hit
+            rows, chk = sf_curve(tmp, SF_HITS, rule)
+            assert close(rows, DEFAULT_ROWS), ("test 1 default", rule, rows)
+            assert chk == ((0, 0.0), (1, 0.5)), ("test 1 default E-value check", rule, chk)
+            # test 2, default rule: the tie between D1 -> D4 and D1 -> D3 changes nothing
+            rows, _ = sf_curve(tmp, SF_TIE, rule)
+            assert close(rows, DEFAULT_ROWS), ("test 2 default", rule, rows)
+        if default_only:
+            return
+        # test 1, superfamily rule: D1 -> D4 (same fold, other superfamily) is false too
+        rows, chk = sf_curve(tmp, SF_HITS, "different-superfamily")
+        assert close(rows, SF_ROWS), ("test 1 superfamily", rows)
+        assert chk == ((1, 0.5), (2, 1.0)), ("test 1 superfamily E-value check", chk)
+        # test 2, superfamily rule: at the tie the false hit D1 -> D4 sorts before D1 -> D3, so
+        # the first row has superfamily 0.0, not 0.5
+        rows, _ = sf_curve(tmp, SF_TIE, "different-superfamily")
+        assert close(rows, SF_ROWS), ("test 2 superfamily", rows)
+        # test 3: with no same-fold, other-superfamily hit, both rules give the same n_fp,
+        # family and superfamily on every row
+        a, _ = sf_curve(tmp, SF_NO_D4, "different-fold")
+        b, _ = sf_curve(tmp, SF_NO_D4, "different-superfamily")
+        assert [(r[0], r[3], r[4]) for r in a] == [(r[0], r[3], r[4]) for r in b], ("test 3", a, b)
 
 
 if __name__ == "__main__":
