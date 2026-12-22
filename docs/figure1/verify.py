@@ -320,6 +320,14 @@ def main():
         u50 = {a: float(wide[a]["UniRef50 (2026_04)"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
         target_u50 = 7 * u50["protein20"]
         first_u50 = {a: math.ceil(round(target_u50 / u50[a], 9)) for a in u50}
+        # Panel c's open square: HP at panel a's k = 17, drawn at its value and labelled with it.
+        bits_17 = 17 * u50["hp_lehninger2"]
+        squares = [e for e in xml.iter("{http://www.w3.org/2000/svg}rect") if (e.get("fill"), e.get("stroke")) == ("white", "#CC79A7")]
+        assert len(squares) == 2, len(squares)  # the key's and the plot's
+        centre = [float(squares[1].get(p)) + float(squares[1].get(w)) / 2 for p, w in (("x", "width"), ("y", "height"))]
+        assert abs(centre[0] - (70 + 15 * 17)) < 0.01 and abs(centre[1] - (560 - bits_17 / 40 * 316)) < 0.01, centre
+        labels_c = [e.text for e in xml.iter("{http://www.w3.org/2000/svg}text") if e.get("fill") == "#CC79A7"]
+        assert labels_c.count(f"{bits_17:.2f} bits") == 1 and bits_17 < target_u50, labels_c
         # The Results paragraph says Swiss-Prot and human frequencies give the same three lengths, and quotes cys2's.
         first_db = {c: {a: math.ceil(round(7 * float(wide["protein20"][c]) / float(wide[a][c]), 9)) for a in u50}
                     for c in ("Swiss-Prot (2026_03)", "Human (2026_03)")}
@@ -368,6 +376,7 @@ def main():
                 ", ".join(sorted(LEHNINGER_H))[:-3] + " and Y are hydrophobic": 1,
                 ", ".join(sorted(LEHNINGER_P))[:-3] + " and T are polar": 1,
                 "whose κ is above Lehninger HP's in all ten bins": 1,
+                f"carries {bits_17:.2f} bits, short of the {target_u50:.2f} bits": 1,
             },
             "results.md": {
                 f"{min(hp20):.3f} to {max(hp20):.3f}": 1, f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
