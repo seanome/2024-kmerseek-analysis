@@ -307,7 +307,7 @@ def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
     b.set_yticks([0, 0.1, 0.2, 0.3], ["0", "0.1", "0.2", "0.3"])
     b.set_ylabel(
         "Gain in class agreement beyond chance\n"
-        r"(Δ($κ_{\mathrm{alphabet}}$ − $κ_{\mathrm{protein20}}$))"
+        r"(Δκ = $κ_{\mathrm{alphabet}}$ − $κ_{\mathrm{protein20}}$)"
     )
     b.set_title(texts["title_gain"], loc="left")
     b.set_xlim(0, 100)
