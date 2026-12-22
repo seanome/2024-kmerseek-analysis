@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib as mpl
@@ -50,7 +51,9 @@ SIZE_GROUPS = [
     ("12–18 letters", 12, 18),
     ("4–8 letters", 4, 8),
     ("2–3 letters", 2, 3),
+    ("control", None, None),  # cys2 alone, last (2026-12-22)
 ]
+CONTROL = "cys2"
 
 # One meaning per colour, across the paper's figures: purple = a measured value of an
 # alphabet, grey = the log2(n) reference. Blues in a only separate neighbours. Panel c has
@@ -86,6 +89,8 @@ TOP_MM = 33.5  # panel titles and keys
 BOTTOM_MM = 9.0  # x axes
 BAR_MM = 3.0
 HUMAN_DY_MM = 1.2
+HUMAN = "#444444"  # the human proteome: a diamond in b and in c
+UNIREF50_BITS = REPO / "tables/kstar_swissprot_vs_uniref50.tsv"
 KEY_X_MM = {
     "a": 27.0,
     "b": 82.0,
@@ -98,6 +103,26 @@ KEY_GAP_MM = 0.45
 # a's key is short, so its title and key sit low, next to the bars they explain.
 A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
+# Two layouts. "abcde" is the five-column table as it was. "abc" is rows a-c of the new
+# Supplementary Fig. 1 (2026-12-22): 7.2 inches wide, shorter rows so the page holds three
+# rows of panels, and k* moved next to "k to test".
+LAYOUTS = {
+    "abcde": {
+        # top: 7 mm more than TOP_MM, for the UniRef50 entry added to b's key
+        "w": W_MM, "cols": COLS, "row": ROW_MM, "gap": GROUP_GAP_MM, "top": TOP_MM + 7.0,
+        "bar": BAR_MM, "db_dy": DB_DY_MM, "human_dy": HUMAN_DY_MM, "key_x": KEY_X_MM,
+        "key_top": KEY_TOP_MM, "a_title": A_TITLE_MM, "title_lines": 2,
+        "wrap": {"a": 99, "b": 17, "c": 34, "d": 13, "e": 21},
+    },
+    "abc": {
+        "w": 7.2 * 25.4, "cols": {"a": (27.0, 58.0), "b": (91.0, 27.0), "c": (125.0, 33.0)},
+        "row": 3.6, "gap": 2.6, "top": 31.6, "bar": 2.0, "db_dy": 1.8, "human_dy": 1.1,
+        "key_x": {"a": 27.0, "b": 91.0, "c": 125.0},
+        "key_top": {"a": 23.2, "b": 4.6, "c": 4.6}, "a_title": 17.6, "title_lines": 1,
+        "wrap": {"a": 99, "b": 26, "c": 56},
+    },
+}  # fmt: skip
+KSTAR_COL_MM = 8.0  # abc: the k* column, this far right of the "k to test" column
 
 
 def check(ok: bool, msg: str) -> None:
@@ -118,8 +143,13 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
 
 def order_rows(t: pl.DataFrame) -> pl.DataFrame:
     group = pl.lit(None, dtype=pl.Int64)
-    for i, (_, lo, hi) in enumerate(SIZE_GROUPS):
+    for i, (_, lo, hi) in enumerate(SIZE_GROUPS[:-1]):
         group = pl.when(pl.col("n_letters").is_between(lo, hi)).then(i).otherwise(group)
+    group = (
+        pl.when(pl.col("alphabet") == CONTROL)
+        .then(len(SIZE_GROUPS) - 1)
+        .otherwise(group)
+    )
     return t.with_columns(group.alias("size_group")).sort(
         ["size_group", "n_letters", "alphabet"], descending=[False, True, False]
     )
@@ -129,25 +159,38 @@ def order_rows(t: pl.DataFrame) -> pl.DataFrame:
 # Figure
 # ---------------------------------------------------------------------------
 def row_positions(
-    t: pl.DataFrame,
+    t: pl.DataFrame, row_mm: float = ROW_MM, gap_mm: float = GROUP_GAP_MM
 ) -> tuple[list[float], list[tuple[str, float]], float]:
     """y (mm from the top of the row block) of each row's centre, and of each group label."""
     ys, labels, y, prev = [], [], 0.0, None
     for g in t["size_group"].to_list():
         if g != prev:
-            y += GROUP_GAP_MM
-            labels.append((SIZE_GROUPS[g][0], y - GROUP_GAP_MM / 2))
+            y += gap_mm
+            labels.append((SIZE_GROUPS[g][0], y - gap_mm / 2))
             prev = g
-        ys.append(y + ROW_MM / 2)
-        y += ROW_MM
+        ys.append(y + row_mm / 2)
+        y += row_mm
     return ys, labels, y
 
 
-def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
+def draw(
+    t: pl.DataFrame, meta: dict, ds: str, stem: Path, panels: str = "abcde"
+) -> None:
     # The header text, the cys2 count and the 5 added rows are Pfam-only.
     check(ds == "pfam", f"draw() is only wired for Pfam, not {ds!r}")
+    # The layout's sizes, under the names the drawing code below already uses.
+    lay = LAYOUTS[panels]
+    W_MM, COLS, ROW_MM, GROUP_GAP_MM, TOP_MM = (
+        lay[k] for k in ("w", "cols", "row", "gap", "top")
+    )  # noqa: N806
+    BAR_MM, DB_DY_MM, HUMAN_DY_MM = (
+        lay[k] for k in ("bar", "db_dy", "human_dy")
+    )  # noqa: N806
+    KEY_X_MM, KEY_TOP_MM, A_TITLE_MM = (
+        lay[k] for k in ("key_x", "key_top", "a_title")
+    )  # noqa: N806
     pf.use_style()
-    ys, group_labels, block_mm = row_positions(t)
+    ys, group_labels, block_mm = row_positions(t, ROW_MM, GROUP_GAP_MM)
     h_mm = TOP_MM + block_mm + BOTTOM_MM
     fig = plt.figure(figsize=(W_MM * pf.MM, h_mm * pf.MM))
     fig.set_layout_engine(None)
@@ -191,7 +234,7 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         )
 
     # Row guides from each row across b, d, e (7c): every mark reads back to its label.
-    for k in "bde":
+    for k in set("bde") & set(panels):
         for y in ys:
             axes[k].axhline(y, color=GUIDE, lw=0.3, zorder=0)
 
@@ -251,6 +294,28 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     # The human-proteome value sits HUMAN_DY_MM under the row line: in the 2-letter rows the
     # three values lie within 0.3 bits and would otherwise cover one another.
     y_h = [y + HUMAN_DY_MM for y in ys]
+    # UniRef50 sits the same distance above the row line: it lies within 0.05 bits of the
+    # Swiss-Prot value in every row and would cover it. Read from a saved table, not computed.
+    uni = {
+        r["alphabet"]: r for r in pl.read_csv(UNIREF50_BITS, separator="\t").to_dicts()
+    }
+    check(set(uni) == set(names), "UniRef50 bits: alphabets differ from the table's")
+    check(
+        # the saved bits are rounded to 5-6 decimals, and so are the shares B was made from
+        all(
+            abs(uni[n]["B_swissprot"] - b) < 1e-5
+            for n, b in zip(names, t["bits_swissprot"])
+        ),
+        "UniRef50 bits table was made with other Swiss-Prot bits",
+    )
+    ax_b.scatter(
+        [uni[n]["B_uniref50"] for n in names],
+        [y - HUMAN_DY_MM for y in ys],
+        s=6,
+        color=DATABASES[1][2],
+        lw=0,
+        zorder=3,
+    )
     ax_b.hlines(ys, t["bits_swissprot"], t["bits_log2_n"], color=JOIN, lw=1.0, zorder=1)
     ax_b.hlines(
         y_h,
@@ -269,13 +334,13 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         lw=0.8,
         zorder=2,
     )
-    ax_b.scatter(t["bits_swissprot"], ys, s=6, color=PURPLE, lw=0, zorder=3)
+    ax_b.scatter(t["bits_swissprot"], ys, s=6, color=DATABASES[0][2], lw=0, zorder=3)
     ax_b.scatter(
         t["bits_human_seed_counts"],
         y_h,
         s=9,
         marker="D",
-        facecolor=PURPLE,
+        facecolor=HUMAN,
         edgecolor="white",
         lw=0.3,
         zorder=4,
@@ -329,6 +394,22 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
             va="center",
             fontsize=6,
         )
+        # Human is not drawn as a line: one diamond at the smallest k to test, level with
+        # the UniRef50 line, whose filled circle is the largest k to test.
+        ax_c.plot(
+            lo, y + DB_DY_MM / 2, "D", ms=2.3, mfc=HUMAN, mec="white", mew=0.3, zorder=4
+        )
+    if "e" not in panels:  # k*, next to "k to test"
+        for y, k in zip(ys, t["kstar"]):
+            ax_c.text(
+                1 + (COUNT_X_MM + KSTAR_COL_MM) / COLS["c"][1],
+                y,
+                str(k),
+                transform=ax_c.get_yaxis_transform(),
+                ha="right",
+                va="center",
+                fontsize=6,
+            )
     ax_c.set_xscale("log")
     ax_c.set_xlim(3.3, 42)
     ax_c.set_xticks([4, 6, 10, 20, 30], ["4", "6", "10", "20", "30"])
@@ -336,55 +417,57 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     ax_c.set_xlabel("k (residues per k-mer)")
 
     # d: kappa.
-    ax_d = axes["d"]
-    kap, klo, khi = (t[f"{ds}_kappa"], t[f"{ds}_kappa_lo"], t[f"{ds}_kappa_hi"])
-    ax_d.hlines(ys, klo, khi, color=PURPLE, lw=0.8, zorder=2)
-    ax_d.scatter(kap, ys, s=6, color=PURPLE, lw=0, zorder=3)
-    ax_d.set_xlim(0, 0.6)
-    ax_d.set_xticks([0, 0.2, 0.4, 0.6])
-    ax_d.set_xticklabels(["0", "0.2", "0.4", "0.6"])
-    ax_d.set_xlabel("Cohen's κ")
+    if "d" in panels:
+        ax_d = axes["d"]
+        kap, klo, khi = (t[f"{ds}_kappa"], t[f"{ds}_kappa_lo"], t[f"{ds}_kappa_hi"])
+        ax_d.hlines(ys, klo, khi, color=PURPLE, lw=0.8, zorder=2)
+        ax_d.scatter(kap, ys, s=6, color=PURPLE, lw=0, zorder=3)
+        ax_d.set_xlim(0, 0.6)
+        ax_d.set_xticks([0, 0.2, 0.4, 0.6])
+        ax_d.set_xticklabels(["0", "0.2", "0.4", "0.6"])
+        ax_d.set_xlabel("Cohen's κ")
 
     # e: share of pairs with a run >= k*.
-    ax_e = axes["e"]
-    sh = 100 * t[f"{ds}_share_reach_kstar"]
-    ax_e.hlines(
-        ys,
-        100 * t[f"{ds}_share_lo"],
-        100 * t[f"{ds}_share_hi"],
-        color=PURPLE,
-        lw=0.8,
-        zorder=2,
-    )
-    ax_e.scatter(sh, ys, s=6, color=PURPLE, lw=0, zorder=3)
-    e_max = 8
-    for y, k in zip(ys, t["kstar"]):
-        ax_e.text(
-            -KSTAR_X_MM / COLS["e"][1],
-            y,
-            str(k),
-            transform=ax_e.get_yaxis_transform(),
-            ha="right",
-            va="center",
-            fontsize=6,
+    if "e" in panels:
+        ax_e = axes["e"]
+        sh = 100 * t[f"{ds}_share_reach_kstar"]
+        ax_e.hlines(
+            ys,
+            100 * t[f"{ds}_share_lo"],
+            100 * t[f"{ds}_share_hi"],
+            color=PURPLE,
+            lw=0.8,
+            zorder=2,
         )
-    check(
-        float((100 * t[f"{ds}_share_hi"]).max()) < e_max - 1.6,
-        "panel e axis too short for its intervals and numbers",
-    )
-    for y, v, hi in zip(ys, sh, 100 * t[f"{ds}_share_hi"]):
-        ax_e.text(
-            hi + 0.25,
-            y,
-            f"{v:.1f}",
-            va="center",
-            ha="left",
-            fontsize=5.5,
-            color="black",
+        ax_e.scatter(sh, ys, s=6, color=PURPLE, lw=0, zorder=3)
+        e_max = 8
+        for y, k in zip(ys, t["kstar"]):
+            ax_e.text(
+                -KSTAR_X_MM / COLS["e"][1],
+                y,
+                str(k),
+                transform=ax_e.get_yaxis_transform(),
+                ha="right",
+                va="center",
+                fontsize=6,
+            )
+        check(
+            float((100 * t[f"{ds}_share_hi"]).max()) < e_max - 1.6,
+            "panel e axis too short for its intervals and numbers",
         )
-    ax_e.set_xlim(0, e_max)
-    ax_e.set_xticks([0, 2, 4, 6, 8])
-    ax_e.set_xlabel("Pairs (%)")
+        for y, v, hi in zip(ys, sh, 100 * t[f"{ds}_share_hi"]):
+            ax_e.text(
+                hi + 0.25,
+                y,
+                f"{v:.1f}",
+                va="center",
+                ha="left",
+                fontsize=5.5,
+                color="black",
+            )
+        ax_e.set_xlim(0, e_max)
+        ax_e.set_xticks([0, 2, 4, 6, 8])
+        ax_e.set_xlabel("Pairs (%)")
 
     # Column headers, panel letters.
     n_pairs = t[f"{ds}_n_pairs"][0]
@@ -398,6 +481,9 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         "d": "Class agreement\nabove chance",
         "e": "Pairs with a\nrun ≥ k*",
     }
+    if lay["title_lines"] == 1:  # wider columns: b and c titles on one line
+        titles = {k: v if k == "a" else v.replace("\n", " ") for k, v in titles.items()}
+    kstar_text = "k*: expect one chance match in Swiss-Prot"
     dot = {"marker": "o", "ms": 2.6, "color": PURPLE}
     interval = {"color": PURPLE, "lw": 0.8}
     keys = {  # panel: (mark or None, text), in reading order
@@ -408,44 +494,51 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
             )
         ],
         "b": [
-            (dot, "in Swiss-Prot"),
+            ({"marker": "o", "ms": 2.6, "color": DATABASES[0][2]}, "in Swiss-Prot"),
             (
-                {"marker": "D", "ms": 3.2, "mfc": PURPLE, "mec": "white", "mew": 0.3},
-                "in human, below\nits row (— is\nunavailable)",
+                {"marker": "o", "ms": 2.6, "color": DATABASES[1][2]},
+                "in UniRef50, above its row",
+            ),
+            (
+                {"marker": "D", "ms": 3.2, "mfc": HUMAN, "mec": "white", "mew": 0.3},
+                "in human, below its row (— is unavailable)",
             ),
             (
                 {"marker": "o", "ms": 4, "mfc": "white", "mec": REF_GREY, "mew": 0.8},
-                "log2(n letters):\nall letters\nequally common",
+                "log2(n letters): all letters equally common",
             ),
-            ({"color": JOIN, "lw": 1.0}, "joins the values\nof one alphabet"),
+            ({"color": JOIN, "lw": 1.0}, "joins the values of one alphabet"),
         ],
         "c": [
             *[({"color": c, "lw": 1.2}, label) for _, label, c in DATABASES],
             (
                 {"marker": "o", "ms": 3, "mfc": "white", "mec": "black", "mew": 0.6},
-                "first k with a nullomer, a\npossible k-mer that never\nappears",
+                "first k with a nullomer, a possible k-mer that never appears",
             ),
             (
                 {"marker": "o", "ms": 3, "color": "black"},
-                "first k where under half of\nthe possible k-mers appear",
+                "first k where under half of the possible k-mers appear",
             ),
             (
-                None,
-                "k to test: first k with a nullomer\nin human (not drawn), to the\nUniRef50 filled circle",
+                {"marker": "D", "ms": 3.2, "mfc": HUMAN, "mec": "white", "mew": 0.3},
+                "smallest k tested: first k with a nullomer in human",
             ),
+            (None, "largest k tested: the UniRef50 filled circle"),
+            *([] if "e" in panels else [(None, kstar_text)]),
         ],
         "d": [
-            (dot, "mean over\npairs"),
-            (interval, "95% interval,\nbootstrap"),
-            (None, f"cys2: κ from\n{n_cys2:,} pairs"),
+            (dot, "mean over pairs"),
+            (interval, "95% interval, bootstrap"),
+            (None, f"cys2: κ from {n_cys2:,} pairs"),
         ],
         "e": [
             (dot, "share of pairs"),
-            (interval, "95% interval,\nWilson"),
-            (None, "run: same class in a\nrow, with no gap"),
-            (None, "k*: expect one chance\nmatch in Swiss-Prot"),
+            (interval, "95% interval, Wilson"),
+            (None, "run: same class in a row, with no gap"),
+            (None, kstar_text),
         ],
     }
+    keys = {k: v for k, v in keys.items() if k in panels}
     check(ds == "pfam", "the data line names Pfam")
 
     def text_mm(x, y, text, **kw):  # y from the top of the page
@@ -457,20 +550,8 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
         text_mm(1.0 if k == "a" else x0 - 2.5, 0.8, k, fontsize=8, fontweight="bold")
         text_mm(x0, A_TITLE_MM if k == "a" else 1.2, titles[k], fontsize=6)
     # Data source of d and e, under their titles, with a rule spanning both columns.
-    x_d, x_end = COLS["d"][0], COLS["e"][0] + COLS["e"][1]
-    fig.add_artist(
-        Line2D(
-            [x_d / W_MM, x_end / W_MM], [1 - 6.1 / h_mm] * 2, color=GROUP_INK, lw=0.4
-        )
-    )
-    text_mm(
-        x_d,
-        6.5,
-        f"Pfam-A 38.2 seed alignments, identity\n>20% to 30%, ≥{MIN_COLS} aligned positions:"
-        f"\nn = {n_pairs:,} pairs",
-        fontsize=5.5,
-        color=GROUP_INK,
-    )
+    if "d" in panels:
+        draw_pairs_header(fig, text_mm, COLS, W_MM, h_mm, n_pairs)
     for k, entries in keys.items():
         x, y = KEY_X_MM[k], KEY_TOP_MM[k]
         for mark, text in entries:
@@ -500,19 +581,25 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
                     )
                 )
             dx = 0 if mark is None else 4.5 if mark == "blues" else 3.4
+            if "\n" not in text:  # the blues entry keeps its own line break
+                text = textwrap.fill(text, lay["wrap"][k] - round(dx))
             text_mm(x + dx, y, text, fontsize=5.5)
             y += KEY_LINE_MM * (text.count("\n") + 1) + KEY_GAP_MM
         check(y <= head_bottom, f"panel {k}'s key runs into the plot ({y:.1f} mm)")
     text_mm(
         COLS["c"][0] + COLS["c"][1] + COUNT_X_MM,
         head_bottom,
-        "k to\ntest",
+        "k to\ntest" if "e" in panels else "k to test",
         ha="right",
         va="bottom",
         fontsize=6,
     )
     text_mm(
-        COLS["e"][0] - KSTAR_X_MM,
+        (
+            COLS["e"][0] - KSTAR_X_MM
+            if "e" in panels
+            else COLS["c"][0] + COLS["c"][1] + COUNT_X_MM + KSTAR_COL_MM
+        ),
         head_bottom,
         "k*",
         ha="right",
@@ -526,6 +613,24 @@ def draw(t: pl.DataFrame, meta: dict, ds: str, stem: Path) -> None:
     assert_no_text_collisions(fig)
     save(fig, stem)
     print(f"wrote {stem}.pdf/.png/.svg ({W_MM} x {h_mm:.0f} mm)")
+
+
+def draw_pairs_header(fig, text_mm, cols, w_mm, h_mm, n_pairs) -> None:
+    """Data source of d and e, under their titles, with a rule spanning both columns."""
+    x_d, x_end = cols["d"][0], cols["e"][0] + cols["e"][1]
+    fig.add_artist(
+        Line2D(
+            [x_d / w_mm, x_end / w_mm], [1 - 6.1 / h_mm] * 2, color=GROUP_INK, lw=0.4
+        )
+    )
+    text_mm(
+        x_d,
+        6.5,
+        f"Pfam-A 38.2 seed alignments, identity\n>20% to 30%, ≥{MIN_COLS} aligned positions:"
+        f"\nn = {n_pairs:,} pairs",
+        fontsize=5.5,
+        color=GROUP_INK,
+    )
 
 
 def save(fig, stem: Path) -> None:
@@ -757,5 +862,11 @@ def updated_table():
 
 
 if __name__ == "__main__":
-    t, meta = updated_table()
-    draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets")
+    if "--sf1" in sys.argv:
+        # Panels a-c of the new Supplementary Fig. 1, from the saved table: nothing is
+        # recomputed and the table is not rewritten.
+        saved = order_rows(pl.read_csv(REPO / "tables/suppfig1_24_values.csv"))
+        draw(saved, {}, "pfam", FIG / "suppfig1_abc", panels="abc")
+    else:
+        t, meta = updated_table()
+        draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets")

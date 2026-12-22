@@ -263,9 +263,17 @@ def bin_title(label: str) -> str:
     return f"identity >{lo_s}% to {hi_s}%" if lo != "-inf" else f"identity ≤{hi_s}%"
 
 
+# Supplementary Fig. 2 (2026-12-22): 7.2 inches wide, no panel letter.
+SF2 = {"GRID_W_MM": 7.2 * 25.4, "GRID_LABEL_MM": 26.88}
+# smaller than the table's gap: with the "control" group the page would pass 170 mm
+GRID_GROUP_GAP_MM = 3.3
+
+
 def draw_by_identity(
-    by_id: pl.DataFrame, main: pl.DataFrame, stem: Path, letter: str = "f"
+    by_id: pl.DataFrame, main: pl.DataFrame, stem: Path, letter: str | None = "f"
 ) -> None:
+    if letter is None:
+        globals().update(SF2)
     letters = main.select("alphabet", "n_letters")
     t_all = by_id.join(letters, on="alphabet", how="left")
     s1.check(t_all["n_letters"].null_count() == 0, "alphabet missing from main table")
@@ -282,7 +290,7 @@ def draw_by_identity(
 
     pf.use_style()
     ref = s1.order_rows(t_all.filter(pl.col("identity_bin") == "all"))
-    ys0, groups0, block0 = s1.row_positions(ref)
+    ys0, groups0, block0 = s1.row_positions(ref, s1.ROW_MM, GRID_GROUP_GAP_MM)
     ys = [y * GRID_SCALE for y in ys0]
     group_labels = [(g, y * GRID_SCALE) for g, y in groups0]
     block_mm = block0 * GRID_SCALE
@@ -411,15 +419,16 @@ def draw_by_identity(
         ncol=2,
         columnspacing=1.5,
     )
-    fig.text(
-        1.0 / GRID_W_MM,
-        1 - 0.4 / h_mm,
-        letter,
-        fontsize=8,
-        fontweight="bold",
-        ha="left",
-        va="top",
-    )
+    if letter is not None:
+        fig.text(
+            1.0 / GRID_W_MM,
+            1 - 0.4 / h_mm,
+            letter,
+            fontsize=8,
+            fontweight="bold",
+            ha="left",
+            va="top",
+        )
     fig.text(
         6.0 / GRID_W_MM,
         1 - 9.5 / h_mm,
@@ -433,3 +442,19 @@ def draw_by_identity(
     s1.assert_no_text_collisions(fig)
     s1.save(fig, stem)
     print(f"wrote {stem}.pdf/.png/.svg ({GRID_W_MM} x {h_mm:.0f} mm)")
+
+
+if __name__ == "__main__":
+    # Supplementary Fig. 2 from the saved tables: nothing is recomputed.
+    import sys
+
+    s1.check(
+        "--sf2" in sys.argv, "run with --sf2, or use sf1_pfam_class_agreement.py figure"
+    )
+    tables = s1.REPO / "tables"
+    draw_by_identity(
+        pl.read_csv(tables / "sf1_pfam_class_agreement_by_identity.csv"),
+        pl.read_csv(tables / "sf1_pfam_class_agreement.csv"),
+        s1.REPO / "figures/suppfig2_class_agreement_by_identity",
+        letter=None,
+    )

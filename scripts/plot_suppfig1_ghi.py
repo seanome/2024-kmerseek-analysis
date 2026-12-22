@@ -416,5 +416,69 @@ def main() -> None:
     print(f"step-adjusted closer to 1 than raw at E <= 1: {closer} of {N_SETTINGS} settings")
 
 
+def draw_evalue_only() -> None:
+    """Panel f of the new Supplementary Fig. 1 (2026-12-22): the E-value panel alone, across
+    a 7.2 inch page. Title, key and note on the left; the plot to their right."""
+    calib, _ = read_calibration()
+    highest = {name: max(v["median_R"] for v in calib[key]) for key, name, *_ in SCORES}
+    old_title = "Chance hits, observed / expected from the E-value"
+    over = {n: v for n, v in highest.items() if v >= 1}
+    print("highest plotted observed / expected:", {n: round(v, 4) for n, v in highest.items()})
+    pf.use_style()
+    w_mm, h_mm = 7.2 * 25.4, 36.0
+    fig = plt.figure(figsize=(w_mm / 25.4, h_mm / 25.4))
+
+    def text_mm(x, y, s, **kw):
+        fig.text(x / w_mm, 1 - y / h_mm, s, va="top", **kw)
+
+    text_mm(1.0, 0.8, "f", fontsize=8, fontweight="bold")
+    if over:  # a line reaches 1: keep the old title
+        print("title kept, a plotted value is 1.0 or above:", over)
+        text_mm(6, 1.1, old_title, fontsize=7)
+        y = 5.4
+    else:
+        text_mm(6, 1.1, "All three E-values give fewer chance hits than expected", fontsize=7)
+        text_mm(6, 5.2, old_title, fontsize=6)
+        y = 8.8
+    text_mm(6, y, "Shuffled SCOPe40 queries, Kmerseek 0.6.0, median of 22 settings",
+            fontsize=5.5, color=s1.GROUP_INK)  # fmt: skip
+    leg = [
+        (Line2D([], [], color=ink, marker=mk, ms=3, lw=1.0), name) for _, name, ink, mk in SCORES
+    ] + [
+        (Line2D([], [], color="black", lw=0.6, ls=":"), "observed = expected"),
+        (
+            Line2D([], [], color="none", marker="o", ms=3, mfc="white", mec="black", mew=0.7),
+            "open: under 20 hits expected",
+        ),
+        (Line2D([], [], color=RUN_INK, lw=0.5), "vertical line: 95% interval"),
+    ]
+    fig.legend(
+        [h for h, _ in leg], [t for _, t in leg], loc="upper left", ncol=2,
+        bbox_to_anchor=(6 / w_mm, 1 - (y + 4.0) / h_mm), frameon=False, fontsize=5.5,
+        handlelength=1.8, columnspacing=1.5, borderaxespad=0,
+    )  # fmt: skip
+    ax = fig.add_axes([92 / w_mm, 8.0 / h_mm, 86 / w_mm, 25.5 / h_mm])
+    for z, (key, _, ink, mk) in enumerate(SCORES):
+        d = calib[key]
+        x = [math.log10(v["cutoff"]) for v in d]
+        ax.vlines(x, [v["lo95"] for v in d], [v["hi95"] for v in d], color=ink, lw=0.5)
+        ax.plot(x, [v["median_R"] for v in d], color=ink, lw=1.0, zorder=3 + z)
+        for a, v in zip(x, d):
+            ax.plot(a, v["median_R"], marker=mk, ms=3, mec=ink, mew=0.7, zorder=6 + z,
+                    mfc="white" if v["sparse"] else ink, ls="none")  # fmt: skip
+    ax.axhline(1, color="black", lw=0.6, ls=":")
+    ax.set_xticks([-3, -2, -1, 0, 1])
+    ax.set_xticklabels(["0.001", "0.01", "0.1", "1", "10"])
+    ax.set_xlabel("E-value cutoff")
+    ax.set_ylabel("Observed / expected")
+    ax.set_ylim(0, 1.15)
+    s1.assert_no_text_collisions(fig)
+    s1.save(fig, REPO / "figures/suppfig1_evalue_full_width")
+    print(f"wrote figures/suppfig1_evalue_full_width.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm)")
+
+
 if __name__ == "__main__":
-    main()
+    if "--sf1" in sys.argv:
+        draw_evalue_only()
+    else:
+        main()

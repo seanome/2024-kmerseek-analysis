@@ -40,12 +40,21 @@ PITCH, SQ, GAP = 2.75, 2.42, 1.3
 LEGEND_Y, GROUP_Y, RES_Y, FIRST_ROW_Y, ROW = 5.0, 12.0, 15.6, 19.2, 3.1
 
 
+# Panel d of the new Supplementary Fig. 1 (2026-12-22): the same grid in half a 7.2 inch page.
+HALF = {"STEM": REPO / "figures/suppfig1_hp_residues_half", "W": 7.2 * 25.4 / 2, "LETTER": "d",
+        "NAME_RIGHT": 29.5, "X0": 31.0, "PITCH": 2.4, "SQ": 2.1}  # fmt: skip
+
+
 def col_x(j: int) -> float:
     group = (j >= len(sf1.ALWAYS_H)) + (j >= len(sf1.ALWAYS_H) + len(sf1.BORDERLINE))
     return X0 + j * PITCH + group * GAP
 
 
 def main() -> int:
+    letter = "m"
+    if "--sf1" in sys.argv:
+        letter = HALF["LETTER"]
+        globals().update({k: v for k, v in HALF.items() if k != "LETTER"})
     rows = sf1.read_values()
     sf1.add_shares(rows)
     rows = sf1.order_rows(rows)
@@ -65,7 +74,7 @@ def main() -> int:
     txt = lambda x, y, s, **kw: ax.text(x, y, s, fontsize=kw.pop("size", TEXT_PT), **kw)
 
     # ---- panel m ---------------------------------------------------------------------
-    txt(1.0, 3.0, "m", size=LETTER_PT, weight="bold", va="center")
+    txt(1.0, 3.0, letter, size=LETTER_PT, weight="bold", va="center")
     lx = X0
     for cls in ("h", "p", "c"):
         ax.add_patch(Rectangle((lx, LEGEND_Y - SQ / 2), SQ, SQ, facecolor=sf1.FILL[cls], edgecolor="none"))
@@ -81,7 +90,7 @@ def main() -> int:
         j += len(residues)
     for j, a in enumerate(order):
         txt(col_x(j) + SQ / 2, RES_Y, a, family=MONO, ha="center", va="center_baseline")
-    count_x = col_x(len(order) - 1) + SQ + 5.0
+    count_x = col_x(len(order) - 1) + SQ + 4.6
     txt(count_x, RES_Y + 0.8, "residues\nin h\n(of 20)", ha="center", va="baseline", linespacing=0.95)
     for i, n in enumerate(names):
         y = FIRST_ROW_Y + i * ROW
