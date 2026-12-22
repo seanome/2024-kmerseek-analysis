@@ -1,4 +1,4 @@
-"""Draw the colormap wall poster as a three-page 8.5 x 11 inch PDF plus PNG previews."""
+"""Draw the colormap wall poster as a two-page 8.5 x 11 inch PDF plus PNG previews."""
 
 import json
 from pathlib import Path
@@ -143,24 +143,6 @@ SECTIONS = {
             ("seaborn, 8 colors around the color wheel", seaborn_lists("hls husl", 8)),
         ],
     ),
-    "Miscellaneous": (
-        [
-            (
-                "matplotlib",
-                named(
-                    "flag prism ocean gist_earth terrain gist_stern gnuplot gnuplot2 CMRmap"
-                ),
-            )
-        ],
-        [
-            (
-                "matplotlib",
-                named(
-                    "cubehelix brg gist_rainbow rainbow jet turbo nipy_spectral gist_ncar"
-                ),
-            )
-        ],
-    ),
 }
 
 # Page -> (sections on it, footnote)
@@ -171,13 +153,9 @@ PAGES = [
         "Names starting ch:, light: or dark: go in sns.color_palette(name, as_cmap=True).",
     ),
     (
-        ["Diverging", "Cyclic"],
-        "Add _r to a matplotlib or seaborn name to reverse it, as in RdBu_r. icefire and vlag need import seaborn.",
-    ),
-    (
-        ["Categorical", "Miscellaneous"],
-        "seaborn lists: sns.color_palette(name), or sns.color_palette(name, 8) for hls and husl.\n"
-        "okabe_ito needs matplotlib 3.11 or newer.",
+        ["Diverging", "Cyclic", "Categorical"],
+        "Add _r to a matplotlib or seaborn name to reverse it, as in RdBu_r. icefire and vlag need import seaborn.\n"
+        "seaborn categorical lists: sns.color_palette(name), or sns.color_palette(name, 8) for hls and husl. okabe_ito needs matplotlib 3.11.",
     ),
 ]
 
