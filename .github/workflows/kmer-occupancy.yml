@@ -1,0 +1,43 @@
+# Tests the k-mer occupancy counter in tools/kmer_occupancy/ and the Python checks that
+# need its release binary. Without the binary every test in tests/test_kmer_occupancy.py
+# is skipped, so this job builds it first.
+
+name: kmer-occupancy
+
+on:
+  push:
+    paths:
+      - 'tools/kmer_occupancy/**'
+      - 'scripts/kmer_occupancy_*.py'
+      - 'tests/test_kmer_occupancy.py'
+      - '.github/workflows/kmer-occupancy.yml'
+  pull_request:
+    paths:
+      - 'tools/kmer_occupancy/**'
+      - 'scripts/kmer_occupancy_*.py'
+      - 'tests/test_kmer_occupancy.py'
+      - '.github/workflows/kmer-occupancy.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # 1.90.0 is the version tools/kmer_occupancy/sherlock/build.sbatch loads.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.90.0'
+          components: clippy
+      - run: cargo test --locked
+        working-directory: tools/kmer_occupancy
+      - run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: tools/kmer_occupancy
+      - run: cargo build --release --locked
+        working-directory: tools/kmer_occupancy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pytest
+      # The Swiss-Prot file is not on the runner, so check C2
+      # (test_c2_first_2000_swissprot_records) is skipped here.
+      - run: pytest -v tests/test_kmer_occupancy.py
