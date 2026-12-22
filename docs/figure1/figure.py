@@ -427,13 +427,13 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
         p = pair[x]
         print(x, 'CED-9 vs BCL2', p['seqid_ali'], 1, 1, int(float(p['kappa']) == 0), p['kappa'],
               f"{float(p['kappa']) - float(pair['protein20']['kappa']):.6f}",
-              p['observed_agreement'], p['chance_agreement'], 'not drawn: 0 by definition' if x == 'protein20' else 'star', sep='\t', file=out)
+              p['observed_agreement'], p['chance_agreement'], 'star', sep='\t', file=out)
 
 KAPPA_AT = len(s)  # Figure 1b, under panel a. Olga, 2026-12-22: the gain over protein20 (Δκ), not κ itself
 group(f'translate({CX} {PB})')
 title(0, 36, 'b', 'HP classes agree beyond chance more than amino acids do')
-t(0, 60, 'Pfam-A 38.2 seed alignments (hand-curated family alignments):', 15, muted)
-t(0, 80, f'{sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 15, muted)
+t(0, 58, 'Pfam-A 38.2 seed alignments (hand-curated family alignments):', 15, muted)
+t(0, 76, f'{sum(counts):,} pairs with at least 50 aligned positions, in 10-point identity bins', 15, muted)
 
 
 def key(x, y, c, label, marker=True, dash='', w=2.4):
@@ -443,20 +443,30 @@ def key(x, y, c, label, marker=True, dash='', w=2.4):
     t(x + 36, y, label, 15)
 
 
-key(0, 106, ink, 'protein20 (amino acids), at 0')
-key(276, 106, hpc, 'HP (hydrophobic or polar)')
-key(0, 130, teal, 'dayhoff6 (6 substitution groups)')
-key(276, 130, other, '14 other alphabets', False, w=1.6)
-r(0, 143, 28, 12, hpc_pale)
-t(36, 154, 'Range of the 8 HP alphabets (2 keep C apart)', 15)
-starred = [(x, c) for x, c in main if x != 'protein20']  # protein20's gain over itself is 0
-for k, (_, c) in enumerate(starred):  # the same filled stars as in the plot
-    star(7 + 14 * k, 173, c, 7)
-t(36, 178, 'CED-9 vs BCL2, Bcl-2 domain (99 positions)', 15)
-t(0, 202, 'κ (Cohen’s kappa): agreement in class beyond chance.', 15, muted)
-t(0, 220, 'Δκ: an alphabet’s mean κ minus protein20’s in the same bin.', 15, muted)
+key(0, 98, ink, 'protein20 (amino acids), at 0')
+key(276, 98, hpc, 'HP (hydrophobic or polar)')
+key(0, 118, teal, 'dayhoff6 (6 substitution groups)')
+key(276, 118, other, '14 other alphabets', False, w=1.6)
+r(0, 127, 28, 12, hpc_pale)
+t(36, 138, 'Range of the 8 HP alphabets (2 keep C apart)', 15)
+for k, (_, c) in enumerate(main):  # the same filled stars as in the plot, one per highlighted alphabet
+    star(6 + 13 * k, 153, c, 7)
+t(50, 158, 'CED-9 vs BCL2, Bcl-2 domain (99 positions)', 15)
+t(0, 180, 'κ (Cohen’s kappa): agreement in class beyond chance.', 15, muted)
+t(0, 198, 'Δκ: an alphabet’s mean κ minus protein20’s in the same bin.', 15, muted)
+# One κ and Δκ worked out under the plot (Olga, 2026-12-22), with a bracket on HP's point; the same bin as in
+# Supplementary Fig. S1k, whose bracket is the gap between observed and chance agreement.
+EXB = '(0.2, 0.3]'
+ex_v = val['hp_lehninger2', EXB]
+obs, chance, kap = (float(ex_v[c_]) for c_ in ('observed_agreement', 'chance_agreement', 'kappa'))
+gap = 100 * (obs - chance)
+assert abs(gap / (100 - 100 * chance) - kap) < 0.002, (gap, chance, kap)  # the example's arithmetic is κ
+kap20 = float(val['protein20', EXB]['kappa'])
+EXAMPLE = [f'Bracket: HP at >20% to 30% identity. Observed {100 * obs:.1f}%, chance {100 * chance:.1f}%,',
+           f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.2f}',
+           f'(mean κ over the {int(ex_v["n_pairs"]):,} pairs: {kap:.3f}). Δκ = {kap:.3f} − {kap20:.3f} = {kap - kap20:.2f}']
 
-top, bot, btop, bbot = 244, 470, 500, 560
+top, bot, btop, bbot = 218, 424, 446, 502
 X0, XS = 70, 4.6  # x of 0% identity, units per percentage point
 Yk = lambda v: bot - (v + 0.02) / 0.42 * (bot - top)  # Δκ from -0.02 to 0.4
 Yb = lambda c: bbot - c / 40000 * (bbot - btop)
@@ -492,13 +502,22 @@ for x, c in on_top_last:
     poly(pts, c, 2.4)
     for px_, py_ in pts:
         dot(px_, py_, c, 4)
-for x, c in starred[::-1]:
+bx = X(ident[bins.index(EXB)]) + 12
+s.append('<g id="gain-bracket">')
+l(bx, Yk(kap - kap20), bx, Yk(0), ink, 1.6)
+l(bx - 6, Yk(kap - kap20), bx + 6, Yk(kap - kap20), ink, 1.6)
+l(bx - 6, Yk(0), bx + 6, Yk(0), ink, 1.6)
+t(bx + 7, Yk(0.166) + 5, f'{kap - kap20:.2f}', 15, ink, 1)  # between HP's line and dayhoff6's
+end()
+for k, words in enumerate(EXAMPLE):
+    t(0, bbot + 60 + 18 * k, words, 15, ink)
+for x, c in on_top_last:
     star(X(pid), Yk(float(pair[x]['kappa']) - float(pair['protein20']['kappa'])), c)
 t(X(pid) + 14, Yk(float(pair['hp_lehninger2']['kappa']) - float(pair['protein20']['kappa'])) + 5, 'CED-9 vs BCL2', 15)
 end()  # panel b
 end()  # translate
 KAPPA_END = len(s)
-KAPPA_H = bbot + 46  # height of the κ panel
+KAPPA_H = bbot + 104  # height of the Δκ panel
 AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
 
 # ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
@@ -639,9 +658,7 @@ for x, c in on_top_last:
 for x, c in on_top_last:
     star(Xs_(pid), Ys_(float(pair[x]['observed_agreement']) * 100), c)
 # The worked example: HP in the 20-30% bin, a measuring bracket from the chance line to the observed point.
-EXB = '(0.2, 0.3]'
-ex_v = val['hp_lehninger2', EXB]
-obs, chance, kap = (float(ex_v[c_]) for c_ in ('observed_agreement', 'chance_agreement', 'kappa'))
+# Its numbers (EXB, obs, chance, gap, kap) are the ones printed in Figure 1b.
 bx = Xs_(ident[bins.index(EXB)]) + 12
 y_o, y_c = Ys_(obs * 100), Ys_(chance * 100)
 s.append(f'<g id="kappa-bracket">')
@@ -650,8 +667,6 @@ l(bx - 6, y_o, bx + 6, y_o, ink, 1.6)
 l(bx - 6, y_c, bx + 6, y_c, ink, 1.6)
 t(bx - 10, (y_o + y_c) / 2 + 5, f'{100 * (obs - chance):.1f}', 15, ink, 1, 'end')
 end()
-gap = 100 * (obs - chance)
-assert abs(gap / (100 - 100 * chance) - kap) < 0.002, (gap, chance, kap)  # the bracket arithmetic is κ
 t(18, SBOT + 74, f'Bracket: HP at >20% to 30% identity. Observed {100 * obs:.1f}%, chance {100 * chance:.1f}%,', 15)
 t(18, SBOT + 94, f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.2f}', 15)
 t(18, SBOT + 114, f'(mean κ over the {int(ex_v["n_pairs"]):,} pairs: {kap:.3f}).', 15, muted)

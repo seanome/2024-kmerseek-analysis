@@ -313,7 +313,7 @@ def main():
                  for e, dx, dy in placed(xml.getroot()) if e.tag.endswith("}polyline") and len(e.get("points").split()) == 10]
         gain = {(a, b): float(by_bin[a, b]["kappa"]) - float(by_bin["protein20", b]["kappa"]) for a in alphabets for b in bins}
         assert all(get[a, b]["kappa_minus_protein20"] == f"{gain[a, b]:.6f}" for a in alphabets for b in bins)
-        y_b = lambda v: 470 - (v + 0.02) / 0.42 * 226
+        y_b = lambda v: 424 - (v + 0.02) / 0.42 * 206
         gain_lines = {a: [(70 + p * 4.6, y_b(gain[a, b])) for p, b in zip(ident, bins)] for a in alphabets}
         close_line = lambda got, want: all(abs(u - w) < 0.006 and abs(v - z) < 0.006 for (u, v), (w, z) in zip(got, want))
         left_lines, right_lines = [x for x in lines if x[0][0] < 650], [x for x in lines if x[0][0] >= 650]
@@ -334,14 +334,27 @@ def main():
         # The stars: CED-9 vs BCL2, each alphabet's κ minus protein20's. A star's first point is 9 above its centre;
         # the key's stars are smaller and sit above the plot.
         one = {r["alphabet"]: r for r in rows(ROOT / "sf1_ced9_bcl2_pfam_pair.csv", ",")}
-        star_gain = {a: float(one[a]["kappa"]) - float(one["protein20"]["kappa"]) for a in ("dayhoff6", "hp_lehninger2")}
-        drawn_stars = [(colour[c], q[0]) for q, c in polygons if len(q) == 10 and q[0][1] > 244]
-        assert [a for a, _ in drawn_stars] == ["dayhoff6", "hp_lehninger2"], drawn_stars
+        star_gain = {a: float(one[a]["kappa"]) - float(one["protein20"]["kappa"]) for a in ("dayhoff6", "hp_lehninger2", "protein20")}
+        drawn_stars = [(colour[c], q[0]) for q, c in polygons if len(q) == 10 and q[0][1] > 200]
+        assert [a for a, _ in drawn_stars] == ["dayhoff6", "hp_lehninger2", "protein20"], drawn_stars
         for a, (x, y) in drawn_stars:
             assert abs(x - (70 + float(one[a]["seqid_ali"]) * 460)) < 0.006 and abs(y + 9 - y_b(star_gain[a])) < 0.006, (a, x, y)
         # The y axis numbers sit on their own values.
         ticks = {e.text: float(e.get("y")) for e in panel_b.iter("{http://www.w3.org/2000/svg}text") if re.fullmatch(r"0\.\d", e.text or "")}
         assert ticks.keys() == {"0.0", "0.1", "0.2", "0.3", "0.4"} and all(abs(y - 5 - y_b(float(v))) < 0.006 for v, y in ticks.items()), ticks
+        # The worked example under the plot: κ from the observed and chance agreement of one bin, and its Δκ bracket.
+        ex, ex20 = by_bin["hp_lehninger2", "(0.2, 0.3]"], by_bin["protein20", "(0.2, 0.3]"]
+        o, c = 100 * float(ex["observed_agreement"]), 100 * float(ex["chance_agreement"])
+        example = [f"Bracket: HP at >20% to 30% identity. Observed {o:.1f}%, chance {c:.1f}%,",
+                   f"gap {o - c:.1f} points. κ = gap / (100 − chance) = {o - c:.1f} / {100 - c:.1f} = {(o - c) / (100 - c):.2f}",
+                   f"(mean κ over the {int(ex['n_pairs']):,} pairs: {float(ex['kappa']):.3f}). Δκ = {float(ex['kappa']):.3f} − {float(ex20['kappa']):.3f} = {gain['hp_lehninger2', '(0.2, 0.3]']:.2f}"]
+        texts_b = [e.text for e in panel_b.iter("{http://www.w3.org/2000/svg}text")]
+        assert [x for x in texts_b if x in example] == example, example
+        rule = panel_b.find(".//*[@id='gain-bracket']")
+        upright = [e for e in rule if e.tag.endswith("}line") and e.get("x1") == e.get("x2")]
+        assert len(rule) == 4 and len(upright) == 1 and rule[3].text == f"{gain['hp_lehninger2', '(0.2, 0.3]']:.2f}"
+        ends = [float(upright[0].get(q)) for q in ("x1", "y1", "y2")]
+        assert close_line([ends[:2], (ends[0], ends[2])], [(82 + ident[2] * 4.6, y_b(gain["hp_lehninger2", "(0.2, 0.3]"])), (82 + ident[2] * 4.6, y_b(0))]), ends
         hp_line = {b: gain["hp_lehninger2", b] for b in bins}
         assert max(hp_line, key=hp_line.get) == "(0.2, 0.3]"  # the legend says where the gain is largest
         # Supplementary figure: observed (solid) and chance (dashed) share for the three main alphabets, and
@@ -497,7 +510,7 @@ def main():
                 "whose κ is above Lehninger HP's in all ten bins": 1,
                 f"gain is largest, {hp_line['(0.2, 0.3]']:.3f}, at more than 20% and at most 30% identity": 1, f"falls to {hp_line[bins[-1]]:.3f} above 90%": 1,
                 f"mean κ is {float(by_bin['hp_lehninger2', '(0.2, 0.3]']['kappa']):.3f} against {float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for protein20": 1,
-                f"for Lehninger HP ({star_gain['hp_lehninger2']:.3f}) and dayhoff6 ({star_gain['dayhoff6']:.3f})": 1,
+                f"for Lehninger HP ({star_gain['hp_lehninger2']:.3f}), dayhoff6 ({star_gain['dayhoff6']:.3f}) and protein20 (0, the reference)": 1,
                 f"[The open square marks k = {k_a}, the k-mer length in panel a: a {k_a}-residue HP k-mer carries {bits_a:.2f} bits, short of the {target_u50:.2f} bits of the dashed line": 1,
                 f"[The drawing is worked out on this one pair, not taken from a database search, from {WORDS[len(seed) - k_a + 1]} overlapping {k_a}-residue stretches (k-mers, k = {k_a}) that match in the hydrophobic–polar (HP) alphabet": 1,
                 # Typed here, from kmerseek v0.6.0: README.md (300 human proteins, k = 19), scripts/evalue_columns_ced9.sbatch (cut-offs off), src/rust/main.rs (defaults).
