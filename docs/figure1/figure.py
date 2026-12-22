@@ -10,13 +10,13 @@ if not __debug__:
 if set(sys.argv[1:]) - {'--svg-only'}:
     sys.exit(f'Unknown option: {" ".join(sys.argv[1:])}. The only option is --svg-only.')
 
-# One colour, one meaning, across both panels (Okabe-Ito, per the seanome-style skill). Pink is the
-# Lehninger HP alphabet in both: its match score in a, its lines in b.
+# One colour, one meaning, across the panels (Okabe-Ito, per the seanome-style skill). Pink is the
+# Lehninger HP alphabet in all three: its match score in a, its lines in b and c.
 ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
 hyd = '#E69F00'; pol = '#56B4E9'  # residue classes: hydrophobic, polar (panel a)
 hpc = '#CC79A7'; hpc_pale = '#E8BCD6'; teal = '#009E73'; cysc = '#0072B2'; other = '#c4c4c4'
 # alphabets: HP (Lehninger), the other HP alphabets, dayhoff6, cys2, the other 13; protein20 is ink
-bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill (panel c's white square marks k = 17), one width everywhere
+bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere (panel c's open square, panel a's k on the HP line, is filled white)
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
 barc = '#9aa5ad'  # pairs per bin (b)
 bandc, band = '#465d6e', 0.15  # pale grey band joining the kept regions in step 3 and its key; no other area is this grey
@@ -497,7 +497,7 @@ AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
 # ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
 # k × H with UniRef50 2026_04 Shannon bits per letter (bits_per_letter_wide.tsv, PR 257), residues treated as
 # independent; UniRef50 and no cys2 at Olga's request (2026-12-21). Dashed line: the bits of a 7-residue
-# amino-acid k-mer. Each point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
+# amino-acid k-mer. Each filled point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
 CDB = 'UniRef50 (2026_04)'
 H_c = {a_: float(bits_db[a_][CDB]) for a_ in ['protein20', 'dayhoff6', 'hp_lehninger2']}
 target_c = 7 * H_c['protein20']
@@ -506,9 +506,8 @@ assert first_k_c == {'protein20': 7, 'dayhoff6': 13, 'hp_lehninger2': 30}, first
 for db_ in ('Swiss-Prot (2026_03)', 'Human (2026_03)'):  # the legend and Results say these give the same three lengths
     first_k_db = {a_: math.ceil(round(7 * float(bits_db['protein20'][db_]) / float(bits_db[a_][db_]), 9)) for a_ in H_c}
     assert first_k_db == first_k_c, (db_, first_k_db)
-K_A = 17  # panel a's k-mer length, marked on the HP line
-bits_17 = K_A * H_c['hp_lehninger2']
-print(f'panel c: HP at k = {K_A} carries {bits_17:.2f} bits; the dashed line is {target_c:.2f} bits')
+bits_a = ksize * H_c['hp_lehninger2']  # panel a's k-mer length, marked on the HP line
+print(f'panel c: HP at k = {ksize} carries {bits_a:.2f} bits; the dashed line is {target_c:.2f} bits')
 C_AT = len(s)
 group(f'translate(618 {KMERSEEK_H})')
 title(0, 36, 'c', 'A 30-letter HP k-mer carries as many bits as 7 amino acids')
@@ -520,7 +519,7 @@ for k, (a_, c_, lab) in enumerate(lines_c):
     l(xx, 101, xx + 28, 101, c_, 2.4); t(xx + 36, 106, lab, 15)
 l(0, 130, 28, 130, muted, 1.6, '7 5'); t(36, 135, f'{target_c:.2f} bits: a 7-residue amino-acid k-mer', 15)
 dot(14, 159, muted, 5); t(36, 164, 'First whole k that reaches it', 15)
-box(9, 183, 10, 10, 'white', hpc); t(36, 193, f'k = {K_A}, the k-mer length in panel a', 15)
+box(9, 183, 10, 10, 'white', hpc); t(36, 193, f'k = {ksize}, the k-mer length in panel a', 15)
 ctop, cbot, CX0, CXS, KMAX, BMAX = 244, 560, 70, 15, 32, 40
 Xc = lambda k: CX0 + k * CXS
 Yc = lambda b: cbot - b / BMAX * (cbot - ctop)
@@ -538,9 +537,9 @@ for a_, c_, lab in lines_c[::-1]:
 for a_, c_, lab in lines_c:
     k_ = first_k_c[a_]
     dot(Xc(k_), Yc(k_ * H_c[a_]), c_, 5)
-    t(Xc(k_) + (-8 if a_ == 'protein20' else 0), Yc(k_ * H_c[a_]) - 12, k_, 15, c_, 1, 'end' if a_ == 'protein20' else 'middle')
-box(Xc(K_A) - 5, Yc(bits_17) - 5, 10, 10, 'white', hpc)
-t(Xc(K_A) + 10, Yc(bits_17) + 16, f'{bits_17:.2f} bits', 15, hpc, 1)  # the unit, since the other labels are lengths
+    t(Xc(k_) - 8, Yc(k_ * H_c[a_]) - 12, f'k = {k_}', 15, c_, 1, 'end')
+box(Xc(ksize) - 5, Yc(bits_a) - 5, 10, 10, 'white', hpc)  # the white fill hides the HP line behind it
+t(Xc(ksize) + 10, Yc(bits_a) + 16, f'{bits_a:.2f} bits', 15, hpc, 1)
 end()  # panel c
 end()  # translate
 # The figure's name in the upper right corner (Olga, 2026-12-22), on the line of panel a's title. It is a

@@ -611,11 +611,11 @@
 <line x1="70" y1="560" x2="335.93" y2="244" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
 <line x1="70" y1="560" x2="213.74" y2="244" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
 <circle cx="175" cy="329.16" r="5" fill="#152d40"/>
-<text x="167" y="317.16" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">7</text>
+<text x="167" y="317.16" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">k = 7</text>
 <circle cx="265" cy="328.28" r="5" fill="#009E73"/>
-<text x="265" y="316.28" font-family="Arial" font-size="15" font-weight="700" fill="#009E73" text-anchor="middle">13</text>
+<text x="257" y="316.28" font-family="Arial" font-size="15" font-weight="700" fill="#009E73" text-anchor="end">k = 13</text>
 <circle cx="520" cy="323.13" r="5" fill="#CC79A7"/>
-<text x="520" y="311.13" font-family="Arial" font-size="15" font-weight="700" fill="#CC79A7" text-anchor="middle">30</text>
+<text x="512" y="311.13" font-family="Arial" font-size="15" font-weight="700" fill="#CC79A7" text-anchor="end">k = 30</text>
 <rect x="320" y="420.77" width="10" height="10" fill="white" stroke="#CC79A7" stroke-width="2"/>
 <text x="335" y="441.77" font-family="Arial" font-size="15" font-weight="700" fill="#CC79A7" text-anchor="start">16.99 bits</text>
 </g>
