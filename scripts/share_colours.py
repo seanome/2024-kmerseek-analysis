@@ -16,6 +16,9 @@ SEANOME_TEALS = ["#D4E6E4", "#89C2BA", "#45B1A8", "#206E82", "#18495A"]
 # Ocean Teal, the darkest teal on which black letters read easily, sits at this many bits:
 # a share of 3.8%. In protein20 only C, H, M, W and Y are rarer.
 OCEAN_TEAL_BITS = 4.7
+# Deep Teal sits here, so that H and M (2.3% and 2.4%) are dark enough for white letters
+# at 4.5:1 and Y (2.9%) is light enough for black ones.
+DEEP_TEAL_BITS = 5.6
 BAR_W, BAR_H = 44.0, 2.0  # colour bar, mm
 
 
@@ -47,15 +50,13 @@ class ShareColours:
         self.max_bits = -math.log2(min(shares))  # the rarest class
         light = [lightness(c) for c in SEANOME_TEALS]
         middle = OCEAN_TEAL_BITS / self.max_bits
-        # Lightness falls evenly from Pale Aqua to Ocean Teal, then faster, but evenly,
-        # to Dark Marine.
+        # Lightness falls evenly from Pale Aqua to Ocean Teal, then faster to Dark Marine.
         stops = [
-            (
-                middle * (light[0] - v) / (light[0] - light[2])
-                if v >= light[2]
-                else middle + (1 - middle) * (light[2] - v) / (light[2] - light[4])
-            )
-            for v in light
+            0.0,
+            middle * (light[0] - light[1]) / (light[0] - light[2]),
+            middle,
+            DEEP_TEAL_BITS / self.max_bits,
+            1.0,
         ]
         self.cmap = LinearSegmentedColormap.from_list(
             "seanome_teal", list(zip(stops, SEANOME_TEALS)), N=512
