@@ -73,6 +73,12 @@ Spread over the five databases (`alphabet_ranges.tsv`):
   same in all five databases for Protein20 (7), Dayhoff6 (13) and H/P (29). For Cys2 it
   is 277, 275, 244, 276 and 185 (UniRef100, UniRef90, UniRef50, Swiss-Prot, human).
   All 24 alphabets: `bits_per_letter_all_alphabets.tsv`.
+- These are nearest k, which can fall short of the target: an H/P 29-mer carries 28.93
+  bits in Swiss-Prot. They are not the k of Supplementary Fig. S1h or SF3b. Both of
+  those mark the first whole k that reaches the target. S1h uses the same 29.18 bits
+  (Swiss-Prot) and gives 30 for H/P and 277 for Cys2
+  (`tables/suppfig1_ghi_values.csv`). SF3b uses 29.220 bits (UniRef50) and gives 30
+  and 245 (`tables/sf3b_kmer_length.tsv`).
 
 ## Files
 
