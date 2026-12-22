@@ -310,6 +310,13 @@ def main():
         u50 = {a: float(wide[a]["UniRef50 (2026_04)"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
         target_u50 = 7 * u50["protein20"]
         first_u50 = {a: math.ceil(round(target_u50 / u50[a], 9)) for a in u50}
+        # The Results paragraph says Swiss-Prot and human frequencies give the same three lengths, and quotes Cys2's.
+        first_db = {c: {a: math.ceil(round(7 * float(wide["protein20"][c]) / float(wide[a][c]), 9)) for a in u50}
+                    for c in ("Swiss-Prot (2026_03)", "Human (2026_03)")}
+        for c, got_k in first_db.items():
+            assert {a: got_k[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")} == {"protein20": 7, "dayhoff6": 13, "hp_lehninger2": 30}, (c, got_k)
+            assert all(got_k[a] == first_u50[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")), (c, got_k)
+        assert first_db["Swiss-Prot (2026_03)"] == first_k, first_db  # the same lengths as Supplementary Fig. S1h
         p_cys = 0.0  # the cysteine share whose Shannon entropy is Cys2's bits per letter
         lo, hi = 1e-6, 0.5
         for _ in range(60):
@@ -360,6 +367,8 @@ def main():
                 f"only {p_cys * 100:.2f}% of Swiss-Prot residues": 1, f"{target:.2f} bits": 1, f"{target_u50:.2f} bits": 1,  # the note on S1h (Swiss-Prot); the Results paragraph (UniRef50)
                 f"{first_u50['dayhoff6']} residues for Dayhoff6": 1,
                 f"{first_u50['hp_lehninger2']} for Lehninger H/P;": 1, f"needs {first_u50['cys2']}": 1,
+                f"(7, {first_u50['dayhoff6']} and {first_u50['hp_lehninger2']}) are the same with Swiss-Prot or human frequencies": 1,
+                f"Cys2 needs {first_db['Swiss-Prot (2026_03)']['cys2']} with Swiss-Prot and {first_db['Human (2026_03)']['cys2']} with human frequencies": 1,
                 f"A {first_k['hp_lehninger2']}-residue hydrophobic–polar k-mer": 2,
                 f"H/P carries {(first_u50['hp_lehninger2'] - 1) * u50['hp_lehninger2']:.2f} bits": 1,
                 f"{expected:.0f} are expected per alphabet: 25 × 10 × 480/500": 1,
