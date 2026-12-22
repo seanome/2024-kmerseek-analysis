@@ -377,7 +377,7 @@ def main():
                 f"ends {WORDS[kept_ends[1] - 179]} residues beyond": 1, f"at {pid:.1f}% identity": 1,
                 f"at {first_u50['hp_lehninger2'] - 1} residues": 1, "nearly tenfold": 2,
                 f"H/P {collision['hp_lehninger2']:.3f} and Cys2 {collision['cys2']:.3f} bits per letter": 1,
-                f"Cys2 length of {int(s24['cys2']['kstar'])} residues": 1,
+                f"k* for Cys2, {int(s24['cys2']['kstar'])} residues": 1,
             },
             "README.md": {
                 "163–181": 1, "X-drop stops at 155 and 194": 1, "CED-9 163–188 and BCL2 139–164": 1, "S = 20": 1,
