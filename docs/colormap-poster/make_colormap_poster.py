@@ -2,10 +2,12 @@
 
 Usage: python make_colormap_poster.py
 Needs seaborn and matplotlib 3.10 or later (berlin, managua and vanimo are new in 3.10).
+The committed files were drawn with matplotlib 3.10.8.
 """
 
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import matplotlib as mpl
 
@@ -21,12 +23,18 @@ from matplotlib.patches import Rectangle
 HERE = Path(__file__).parent
 TITLE_FONT, NAME_FONT, TEXT_FONT = "Cinzel Decorative", "Fira Mono", "Fira Sans"
 FONTS = {TITLE_FONT: "bold", NAME_FONT: "medium", TEXT_FONT: "normal"}  # -> weight
+# Use only the files in fonts/, not a copy installed on this computer.
+installed = font_manager.fontManager.ttflist
+installed[:] = [entry for entry in installed if entry.name not in FONTS]
 for font in (HERE / "fonts").glob("*.ttf"):
     font_manager.fontManager.addfont(font)
 # Stop if a font is missing, instead of drawing the poster in matplotlib's default font.
 for family, weight in FONTS.items():
     wanted = font_manager.FontProperties(family=family, weight=weight)
     font_manager.findfont(wanted, fallback_to_default=False)
+if mpl.rcParams["image.lut"] != 256:  # already used to build the maps on import
+    raise ValueError("remove image.lut from your matplotlibrc")
+mpl.rcdefaults()  # ignore a personal matplotlibrc, which can change the page size
 mpl.rcParams.update({"font.family": TEXT_FONT, "pdf.fonttype": 42})
 
 STATA = json.loads((HERE / "stata_palettes.json").read_text())
@@ -48,10 +56,10 @@ def named(names):
     return [(n, mpl.colormaps[n]) for n in names.split()]
 
 
-def stata(stem):
+def stata(stem, rows):
     lengths = {n: len(c) for n, c in STATA[stem].items()}
-    if set(lengths.values()) != {15}:  # the poster says "15 steps"
-        raise ValueError(f"{stem}: every row needs 15 colours, not {lengths}")
+    if list(lengths.values()) != [15] * rows:  # the poster says "15 steps"
+        raise ValueError(f"{stem}: expected {rows} rows of 15 colours, not {lengths}")
     return [(n, ListedColormap(c)) for n, c in STATA[stem].items()]
 
 
@@ -102,7 +110,7 @@ SECTIONS = {
                 "seaborn, light to color, color to dark",
                 seaborn_ramps("light:seagreen light:blue dark:#69d_r dark:salmon_r"),
             ),
-            ("Stata colorpalette, 15 steps", stata("hclseq")),
+            ("Stata colorpalette, 15 steps", stata("hclseq", 13)),
         ],
     ),
     "Diverging": (
@@ -114,7 +122,7 @@ SECTIONS = {
             ("matplotlib and seaborn, blue to red", named("coolwarm bwr seismic vlag")),
         ],
         [
-            ("Stata colorpalette, 15 steps", stata("hcldiv")),
+            ("Stata colorpalette, 15 steps", stata("hcldiv", 7)),
             (
                 "matplotlib and seaborn, dark middle",
                 named("berlin managua vanimo icefire"),
@@ -161,26 +169,26 @@ SECTIONS = {
 }
 
 HCL_NOTE = (
-    "HCL names work in Stata, not in Python. Their colors: "
-    "github.com/seanome/2024-kmerseek-analysis, docs/colormap-poster"
+    "HCL (hue, chroma, luminance) names work in Stata after ssc install palettes and ssc install colrspace, not in Python.\n"
+    "Their colors: github.com/seanome/2024-kmerseek-analysis, docs/colormap-poster/stata_palettes.json"
 )
 # Page -> (sections on it, footnote)
 PAGES = [
     (
         ["Sequential"],
-        "Reverse a matplotlib map by adding _r, as in viridis_r. This also works for rocket, mako, flare and crest, which need import seaborn.\n"
+        "Reverse a matplotlib map by adding _r, as in viridis_r. After import seaborn as sns, this works for rocket, mako, flare and crest too.\n"
         "Names starting ch:, light: or dark: go in sns.color_palette(name, as_cmap=True); those ending _r are already reversed.\n"
         "Perceptually uniform: equal steps in the data look like equal steps in color.\n"
-        f"Seanome teals is not in any library. Its colors: {' '.join(SEANOME_TEALS)}\n"
-        "HCL plasma really is green in Stata, unlike plasma in matplotlib.\n"
-        + HCL_NOTE,
+        f"Seanome teals: sns.blend_palette('{' '.join(SEANOME_TEALS)}'.split(), as_cmap=True)\n"
+        + HCL_NOTE
+        + "\nHCL plasma really is green in Stata, unlike plasma in matplotlib.",
     ),
     (
         ["Diverging", "Cyclic", "Categorical"],
-        "Reverse a matplotlib map by adding _r, as in RdBu_r. This also works for vlag and icefire, which need import seaborn.\n"
+        "Reverse a matplotlib map by adding _r, as in RdBu_r. After import seaborn as sns, this works for vlag and icefire too.\n"
         "seaborn categorical: sns.color_palette(name), or (name, 8) for hls and husl; no _r.\n"
         "diverging_palette: add as_cmap=True, as in sns.diverging_palette(220, 20, as_cmap=True).\n"
-        "berlin, managua and vanimo need matplotlib 3.10 or later; okabe_ito needs 3.11.\n"
+        'berlin, managua and vanimo need matplotlib 3.10; okabe_ito needs 3.11 (in seaborn, sns.color_palette("okabe_ito", 8)).\n'
         + HCL_NOTE,
     ),
 ]
@@ -245,12 +253,11 @@ def draw_page(sections, footnote):
                         bar - 0.09,
                         yy + 0.5 * row,
                         label(map_name),
-                        8.5 if "\n" in label(map_name) else 10.5,
+                        8 if "\n" in label(map_name) else 10.5,
                         ha="right",
                         va="center_baseline",
                         family=NAME_FONT,
                         fontweight=FONTS[NAME_FONT],
-                        linespacing=0.95,
                     )
                     top, h = yy + 0.07 * row, 0.86 * row
                     pixels = cmap(np.linspace(0, 1, 2400, endpoint=False))[None, :, :3]
@@ -271,9 +278,15 @@ def draw_page(sections, footnote):
     ax.set(xlim=(0, WIDTH), ylim=(HEIGHT, 0))
     words = [(t.get_text(), t.get_window_extent()) for t in ax.texts]
     bars = [("a colour bar", bar.get_window_extent()) for bar in ax.patches]
-    for i, (name, box) in enumerate(words):  # nothing may pass the margins or overlap
+    # No text may pass the margins or touch other text or a bar. Not checked: two lines of one label.
+    for i, (name, box) in enumerate(words):
         if box.x0 / fig.dpi < MARGIN - 0.03 or box.x1 / fig.dpi > WIDTH - MARGIN + 0.01:
             raise ValueError(f"{name!r} runs past the page margin")
+        if (
+            box.y0 / fig.dpi < MARGIN - 0.01
+            or box.y1 / fig.dpi > HEIGHT - MARGIN + 0.04
+        ):
+            raise ValueError(f"{name!r} runs past the top or bottom margin")
         for other, taken in words[i + 1 :] + bars:
             if box.overlaps(taken):
                 raise ValueError(f"{name!r} overlaps {other!r}")
@@ -282,14 +295,22 @@ def draw_page(sections, footnote):
 
 
 if __name__ == "__main__":
-    for map_name in "tab10 tab20 tab20b tab20c".split():  # SVG and library must agree
+    # The four rows that both the Stata SVG and matplotlib have must agree.
+    for map_name in "tab10 tab20 tab20b tab20c".split():
         svg = np.array([to_rgb(c) for c in STATA["tabold"][map_name]])
         library = np.array(mpl.colormaps[map_name].colors)
         if svg.shape != library.shape or not np.allclose(svg, library, atol=1 / 255):
             raise ValueError(f"{map_name}: the Stata SVG and matplotlib differ")
     figures = [draw_page(*page) for page in PAGES]  # draw all before replacing any file
-    # No creation time in the PDF, so that it changes only when the poster does.
-    with PdfPages(HERE / "colormap_poster.pdf", metadata={"CreationDate": None}) as pdf:
-        for number, fig in enumerate(figures, start=1):
-            pdf.savefig(fig, dpi=300)
-            fig.savefig(HERE / f"colormap_poster_page{number}.png", dpi=200)
+    # No creation time in the PDF, so that a rerun with the same versions changes nothing.
+    # Replace the old files only once all the new ones are whole.
+    with TemporaryDirectory(dir=HERE) as folder:
+        new = Path(folder)
+        with PdfPages(
+            new / "colormap_poster.pdf", metadata={"CreationDate": None}
+        ) as pdf:
+            for number, fig in enumerate(figures, start=1):
+                pdf.savefig(fig, dpi=300)
+                fig.savefig(new / f"colormap_poster_page{number}.png", dpi=300)
+        for done in new.iterdir():
+            done.replace(HERE / done.name)

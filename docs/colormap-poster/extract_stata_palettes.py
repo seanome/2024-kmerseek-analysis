@@ -4,10 +4,10 @@ Usage: python extract_stata_palettes.py tabold.svg hcldiv.svg hclseq.svg
 All three files are needed, under these names. Each swatch goes to the row label nearest to
 its middle in y; within a row, order is left to right.
 
-The SVGs were drawn in Stata 17 with `colorpalette` (Ben Jann's `palettes` package, on SSC)
-and are not in this repo. The HCL colours can be made again without them: each row is one
-palette of that package, such as `colorpalette HCL blues`, at its default of 15 colours.
-The settings behind them are in github.com/benjann/colrspace.
+The SVGs were drawn in Stata 17 with `colorpalette`, from Ben Jann's packages `palettes` and
+`colrspace` (on SSC), and are not in this repo. The HCL colours can be made again without
+them: each row is one palette, such as `colorpalette HCL blues`, at its default of 15
+colours. The settings behind them are in github.com/benjann/colrspace.
 """
 
 import json
@@ -27,6 +27,8 @@ def read_rows(svg):
             r'<text x="[\d.]+" y="([\d.]+)"[^>]*text-anchor="end">([^<]+)<', text
         )
     }
+    if not labels:
+        sys.exit(f"{svg}: no row labels found; nothing written")
     # Each swatch path is: M left top, L left top, L right top, L right bottom, ...
     boxes = {
         pid: tuple(map(float, xy))
