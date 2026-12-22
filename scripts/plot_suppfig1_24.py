@@ -178,9 +178,102 @@ def row_positions(
     return ys, labels, y
 
 
+def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, share_map=None) -> None:
+    """One box per class, in rows at ys on an x axis of 0 to 100 that is axis_mm wide.
+
+    A box is as wide as its class's share of residues. Without share_map the boxes
+    alternate between the two teals. A share_map (scripts/sf1_teal_heatmap.py) colours
+    each box by its share, and can ask for boxes of equal width.
+    """
+    mm_per_pct = axis_mm / 100
+    char_mm = 5.5 / 72 * 25.4 * 0.6  # Courier New advance is 0.6 em
+    out_char_mm = 5 / 72 * 25.4 * 0.6
+    for y, cls, shares in zip(ys, t["classes"].to_list(), t["class_shares"].to_list()):
+        x = 0.0
+        prev_right = -1.0  # right edge (in %) of the last label printed above this bar
+        classes, values = cls.split(), [float(v) for v in shares.split()]
+        check(len(classes) == len(values), f"classes and shares differ in row {y}")
+        for i, (c, q) in enumerate(zip(classes, values)):
+            w = 100 * q
+            fill, ink = (TEAL_LIGHT if i % 2 == 0 else TEAL_DARK), "black"
+            if share_map is not None:
+                fill, ink = share_map.fill_and_ink(q)
+                if share_map.equal_width:
+                    w = 100 / len(classes)
+            ax.add_patch(
+                Rectangle(
+                    (x, y - bar_mm / 2),
+                    w,
+                    bar_mm,
+                    facecolor=fill,
+                    edgecolor="white",
+                    lw=0.4,
+                )
+            )
+            if len(c) * char_mm + 0.3 <= w * mm_per_pct:
+                ax.text(
+                    x + w / 2,
+                    y,
+                    c,
+                    ha="center",
+                    va="center",
+                    family=MONO,
+                    fontsize=5.5,
+                    color=ink,
+                )
+            else:
+                # Too narrow: print the residues just above the segment, moved right only
+                # as far as needed to clear the previous label above this bar.
+                half = len(c) * out_char_mm / mm_per_pct / 2
+                cx = min(
+                    max(x + w / 2, prev_right + 0.25 / mm_per_pct + half), 100 - half
+                )
+                check(
+                    abs(cx - (x + w / 2)) * mm_per_pct <= 1.5,
+                    f"label {c} in row {y} would sit {abs(cx - (x + w / 2)) * mm_per_pct:.1f} mm from its segment",
+                )
+                ax.text(
+                    cx,
+                    y - bar_mm / 2 - 0.15,
+                    c,
+                    ha="center",
+                    va="bottom",
+                    family=MONO,
+                    fontsize=5,
+                )
+                prev_right = cx + half
+            x += w
+        check(abs(x - 100) < 1e-3, f"class boxes do not fill the row at {y}")
+
+
+def draw_k_ranges(ax, ys, names, test) -> None:
+    """One bar per alphabet, from the smallest to the largest k to test."""
+    for y, name in zip(ys, names):
+        lo, hi = test[name]["k_min"], test[name]["k_max"]
+        ax.plot([lo, hi], [y, y], color=HUMAN, lw=2.4, solid_capstyle="butt", zorder=2)
+        for k, dx, ha in ((lo, -1.6, "right"), (hi, 1.6, "left")):
+            ax.annotate(
+                str(k),
+                (k, y),
+                xytext=(dx, 0),
+                textcoords="offset points",
+                ha=ha,
+                va="center_baseline",
+                fontsize=5.5,
+            )
+
+
 def draw(
-    t: pl.DataFrame, meta: dict, ds: str, stem: Path, panels: str = "abcde"
+    t: pl.DataFrame,
+    meta: dict,
+    ds: str,
+    stem: Path,
+    panels: str = "abcde",
+    share_map=None,
+    k_range_only: bool = False,
 ) -> None:
+    """share_map colours panel a by class share. k_range_only (layout "asbc" only) shows
+    the range of k to test in panel d, with no databases."""
     # The header text, the cys2 count and the 5 added rows are Pfam-only.
     check(ds == "pfam", f"draw() is only wired for Pfam, not {ds!r}")
     # The layout's sizes, under the names the drawing code below already uses.
@@ -194,6 +287,13 @@ def draw(
     KEY_X_MM, KEY_TOP_MM, A_TITLE_MM = (
         lay[k] for k in ("key_x", "key_top", "a_title")
     )  # noqa: N806
+    if share_map is not None:  # room for the colour bar above the boxes
+        A_TITLE_MM, KEY_TOP_MM = 13.4, {**KEY_TOP_MM, "a": 19.0}  # noqa: N806
+    kstar_dx = COUNT_X_MM + KSTAR_COL_MM  # from the k axis to the k* column
+    if k_range_only:
+        check(panels == "asbc", "k_range_only is for the asbc layout")
+        # the "k to test" column goes, so the k axis takes its room; k* stays in place
+        COLS, kstar_dx = {**COLS, "c": (136.3, 38.0)}, kstar_dx - 8.3  # noqa: N806
     pf.use_style()
     ys, group_labels, block_mm = row_positions(t, ROW_MM, GROUP_GAP_MM)
     h_mm = TOP_MM + block_mm + BOTTOM_MM
@@ -248,51 +348,7 @@ def draw(
     ax_a.set_xticks([0, 25, 50, 75, 100])
     ax_a.set_xlabel("Share of Swiss-Prot residues (%)")
     fig.canvas.draw()
-    mm_per_pct = COLS["a"][1] / 100
-    char_mm = 5.5 / 72 * 25.4 * 0.6  # Courier New advance is 0.6 em
-    out_char_mm = 5 / 72 * 25.4 * 0.6
-    for y, cls, shares in zip(ys, t["classes"].to_list(), t["class_shares"].to_list()):
-        x = 0.0
-        prev_right = -1.0  # right edge (in %) of the last label printed above this bar
-        for i, (c, q) in enumerate(zip(cls.split(), map(float, shares.split()))):
-            w = 100 * q
-            ax_a.add_patch(
-                Rectangle(
-                    (x, y - BAR_MM / 2),
-                    w,
-                    BAR_MM,
-                    facecolor=TEAL_LIGHT if i % 2 == 0 else TEAL_DARK,
-                    edgecolor="white",
-                    lw=0.4,
-                )
-            )
-            if len(c) * char_mm + 0.3 <= w * mm_per_pct:
-                ax_a.text(
-                    x + w / 2, y, c, ha="center", va="center", family=MONO, fontsize=5.5
-                )
-            else:
-                # Too narrow: print the residues just above the segment, moved right only
-                # as far as needed to clear the previous label above this bar.
-                half = len(c) * out_char_mm / mm_per_pct / 2
-                cx = min(
-                    max(x + w / 2, prev_right + 0.25 / mm_per_pct + half), 100 - half
-                )
-                check(
-                    abs(cx - (x + w / 2)) * mm_per_pct <= 1.5,
-                    f"label {c} in row {y} would sit {abs(cx - (x + w / 2)) * mm_per_pct:.1f} mm from its segment",
-                )
-                ax_a.text(
-                    cx,
-                    y - BAR_MM / 2 - 0.15,
-                    c,
-                    ha="center",
-                    va="bottom",
-                    family=MONO,
-                    fontsize=5,
-                )
-                prev_right = cx + half
-            x += w
-        check(abs(x - 100) < 1e-3, f"class shares do not sum to 100% in row {y}")
+    draw_class_boxes(ax_a, t, ys, COLS["a"][1], BAR_MM, share_map)
 
     # s: same-class share expected by chance, mean over all Pfam pairs. Read from the table
     # of sf1_pfam_class_agreement_figure_by_identity.py, not computed here.
@@ -386,53 +442,69 @@ def draw(
     test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
     check(set(occ["alphabet"]) == set(test) == set(names), "panel c alphabets differ")
     first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
-    for a, b in zip(ys, ys[1:]):
-        if b - a < ROW_MM + 0.01:  # not across the gap between size groups
-            ax_c.axhline((a + b) / 2, color=GUIDE, lw=0.3, zorder=0)
-    for y, name in zip(ys, names):
-        for i, (db, _, colour) in enumerate(DATABASES):
-            r, yy = first[name, db], y + (i - (len(DATABASES) - 1) / 2) * DB_DY_MM
-            k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
-            ax_c.plot([k1, kh], [yy, yy], color=colour, lw=0.8, zorder=1)
-            ax_c.plot(k1, yy, "o", ms=2.6, mfc="white", mec=colour, mew=0.6, zorder=2)
-            ax_c.plot(kh, yy, "o", ms=2.6, mfc=colour, mec=colour, mew=0.6, zorder=3)
-            for k, dx, ha in ((k1, -2.4, "right"), (kh, 2.4, "left")):
-                ax_c.annotate(
-                    str(k),
-                    (k, yy),
-                    xytext=(dx, 0),
-                    textcoords="offset points",
-                    ha=ha,
-                    va="center_baseline",
-                    fontsize=5,
+    if k_range_only:
+        for y in ys:
+            ax_c.axhline(y, color=GUIDE, lw=0.3, zorder=0)
+        draw_k_ranges(ax_c, ys, names, test)
+    else:
+        for a, b in zip(ys, ys[1:]):
+            if b - a < ROW_MM + 0.01:  # not across the gap between size groups
+                ax_c.axhline((a + b) / 2, color=GUIDE, lw=0.3, zorder=0)
+        for y, name in zip(ys, names):
+            for i, (db, _, colour) in enumerate(DATABASES):
+                r, yy = first[name, db], y + (i - (len(DATABASES) - 1) / 2) * DB_DY_MM
+                k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
+                ax_c.plot([k1, kh], [yy, yy], color=colour, lw=0.8, zorder=1)
+                ax_c.plot(
+                    k1, yy, "o", ms=2.6, mfc="white", mec=colour, mew=0.6, zorder=2
                 )
-        # The k-sizes to test start at the human value, which is in the table, not drawn.
-        lo = first[name, "human"]["k_first_nullomer"]
-        hi = first[name, "uniref50"]["k_half_occupancy"]
-        saved = test[name]
-        check(
-            (saved["k_min"], saved["k_max"], saved["n_ksizes"])
-            == (lo, hi, hi - lo + 1),
-            f"{name}: k-sizes to test differ from the counts",
-        )
-        ax_c.text(
-            1 + COUNT_X_MM / COLS["c"][1],
-            y,
-            f"{lo}–{hi}",
-            transform=ax_c.get_yaxis_transform(),
-            ha="right",
-            va="center",
-            fontsize=6,
-        )
-        # Human is not drawn as a line: one diamond at the smallest k to test, level with
-        # the UniRef50 line, whose filled circle is the largest k to test.
-        ax_c.plot(
-            lo, y + DB_DY_MM / 2, "D", ms=2.3, mfc=HUMAN, mec="white", mew=0.3, zorder=4
-        )
+                ax_c.plot(
+                    kh, yy, "o", ms=2.6, mfc=colour, mec=colour, mew=0.6, zorder=3
+                )
+                for k, dx, ha in ((k1, -2.4, "right"), (kh, 2.4, "left")):
+                    ax_c.annotate(
+                        str(k),
+                        (k, yy),
+                        xytext=(dx, 0),
+                        textcoords="offset points",
+                        ha=ha,
+                        va="center_baseline",
+                        fontsize=5,
+                    )
+            # The k-sizes to test start at the human value, which is in the table, not drawn.
+            lo = first[name, "human"]["k_first_nullomer"]
+            hi = first[name, "uniref50"]["k_half_occupancy"]
+            saved = test[name]
+            check(
+                (saved["k_min"], saved["k_max"], saved["n_ksizes"])
+                == (lo, hi, hi - lo + 1),
+                f"{name}: k-sizes to test differ from the counts",
+            )
+            ax_c.text(
+                1 + COUNT_X_MM / COLS["c"][1],
+                y,
+                f"{lo}–{hi}",
+                transform=ax_c.get_yaxis_transform(),
+                ha="right",
+                va="center",
+                fontsize=6,
+            )
+            # Human is not drawn as a line: one diamond at the smallest k to test, level with
+            # the UniRef50 line, whose filled circle is the largest k to test.
+            ax_c.plot(
+                lo,
+                y + DB_DY_MM / 2,
+                "D",
+                ms=2.3,
+                mfc=HUMAN,
+                mec="white",
+                mew=0.3,
+                zorder=4,
+            )
     if "e" not in panels:  # k*, next to "k to test"
         for y, k in zip(ys, t["kstar"]):
             ax_c.text(
-                1 + (COUNT_X_MM + KSTAR_COL_MM) / COLS["c"][1],
+                1 + kstar_dx / COLS["c"][1],
                 y,
                 str(k),
                 transform=ax_c.get_yaxis_transform(),
@@ -440,9 +512,13 @@ def draw(
                 va="center",
                 fontsize=6,
             )
-    ax_c.set_xscale("log")
-    ax_c.set_xlim(*lay["k_lim"])
-    ax_c.set_xticks([4, 6, 10, 20, 30], ["4", "6", "10", "20", "30"])
+    if k_range_only:  # even spacing: a bar's length is how many k it spans
+        ax_c.set_xlim(1, 37)
+        ax_c.set_xticks(range(5, 36, 5))
+    else:
+        ax_c.set_xscale("log")
+        ax_c.set_xlim(*lay["k_lim"])
+        ax_c.set_xticks([4, 6, 10, 20, 30], ["4", "6", "10", "20", "30"])
     ax_c.xaxis.set_minor_locator(mpl.ticker.NullLocator())
     ax_c.set_xlabel("k (residues per k-mer)")
 
@@ -514,6 +590,10 @@ def draw(
     }
     if lay["title_lines"] == 1:  # wider columns: b and c titles on one line
         titles = {k: v if k == "a" else v.replace("\n", " ") for k, v in titles.items()}
+    if k_range_only:
+        titles["c"] = "k to test"
+    if share_map is not None:
+        titles["a"] = share_map.title
     kstar_text = "k*: expect one chance match in Swiss-Prot"
     dot = {"marker": "o", "ms": 2.6, "color": PURPLE}
     interval = {"color": PURPLE, "lw": 0.8}
@@ -580,6 +660,17 @@ def draw(
             (None, kstar_text),
         ],
     }
+    if k_range_only:
+        keys["c"] = [
+            (
+                {"color": HUMAN, "lw": 2.4, "solid_capstyle": "butt"},
+                "from the smallest to the largest k to test",
+            ),
+            (None, kstar_text),
+        ]
+    if share_map is not None:
+        del keys["a"]
+        share_map.draw_key(fig, KEY_X_MM["a"], KEY_TOP_MM["a"], W_MM, h_mm)
     keys = {k: v for k, v in keys.items() if k in panels}
     check(ds == "pfam", "the data line names Pfam")
 
@@ -631,19 +722,20 @@ def draw(
             text_mm(x + dx, y, text, fontsize=5.5)
             y += KEY_LINE_MM * (text.count("\n") + 1) + KEY_GAP_MM
         check(y <= head_bottom, f"panel {k}'s key runs into the plot ({y:.1f} mm)")
-    text_mm(
-        COLS["c"][0] + COLS["c"][1] + COUNT_X_MM,
-        head_bottom,
-        "k to\ntest" if "e" in panels else "k to test",
-        ha="right",
-        va="bottom",
-        fontsize=6,
-    )
+    if not k_range_only:
+        text_mm(
+            COLS["c"][0] + COLS["c"][1] + COUNT_X_MM,
+            head_bottom,
+            "k to\ntest" if "e" in panels else "k to test",
+            ha="right",
+            va="bottom",
+            fontsize=6,
+        )
     text_mm(
         (
             COLS["e"][0] - KSTAR_X_MM
             if "e" in panels
-            else COLS["c"][0] + COLS["c"][1] + COUNT_X_MM + KSTAR_COL_MM
+            else COLS["c"][0] + COLS["c"][1] + kstar_dx
         ),
         head_bottom,
         "k*",
