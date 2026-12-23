@@ -39,6 +39,7 @@ SOURCES = {
 PDF_FONTS = {b"ArialMT", b"Arial-BoldMT", b"CourierNewPSMT", b"CourierNewPS-BoldMT", b"CourierNewPS-ItalicMT", b"Arial-ItalicMT"}
 SANS = "Liberation Sans, Arial, Helvetica, sans-serif"
 MONO = "Liberation Mono, Courier New, monospace"
+GOLD, MID_TEAL = "#BFA065", "#2D7A8F"  # panel a's hydrophobic and polar squares
 WORDS = {1: "one", 2: "two", 3: "three", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
 
 
@@ -246,7 +247,9 @@ def main():
             tiles = "".join(e.text for e in xml.find(f".//*[@id='step1-{name}']").findall(".//{*}text"))
             assert tiles == "".join(map(hp, seq[:10])), (name, tiles)
             colours = [e.get("fill") for e in xml.find(f".//*[@id='step1-{name}']").findall(".//{*}rect")]
-            assert colours == [{"H": "#E69F00", "P": "#56B4E9"}[c] for c in tiles], (name, colours)
+            assert colours == [{"H": GOLD, "P": MID_TEAL}[c] for c in tiles], (name, colours)
+            letters = [e.get("fill") for e in xml.find(f".//*[@id='step1-{name}']").findall(".//{*}text")]
+            assert letters == [{"H": "#152d40", "P": "white"}[c] for c in tiles], (name, letters)
 
         trace = rows(work / "extension.tsv")
         # Read the drawing back: step 2 rows, ticks and crosses, the score line, and the step 3 labels.

@@ -14,7 +14,8 @@ if set(sys.argv[1:]) - {'--svg-only'}:
 # One colour, one meaning, across the panels (Okabe-Ito, per the seanome-style skill). Pink is the
 # Lehninger HP alphabet in all three: its match score in a, its lines in b and c.
 ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
-hyd = '#E69F00'; pol = '#56B4E9'  # residue classes: hydrophobic, polar (panel a)
+hyd = '#BFA065'; pol = '#2D7A8F'  # residue classes: hydrophobic (antique gold), polar (mid teal, white letters) (Olga, 2026-12-23)
+S1J_HYD, S1J_POL = '#E69F00', '#56B4E9'  # the same classes in Supplementary Fig. S1j, which PR 280 redraws
 hpc = '#CC79A7'; hpc_pale = '#F4DCE9'; teal = '#009E73'; other = '#808080'
 # alphabets: HP (Lehninger), the range of the 8 HP alphabets, dayhoff6, the other 14 (cys2 is one); protein20 is ink
 bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere (panel c's open square, panel a's k on the HP line, is filled white)
@@ -106,7 +107,7 @@ def end():
 def tiles(x, y, word, w=18):
     for j, c in enumerate(word):
         r(x + j * w, y - 19, w - 1, 25, hyd if c == 'H' else pol)
-        t(x + j * w + w / 2 - .5, y, c, min(TEXT, w * 1.28), ink, 1, 'middle', True)
+        t(x + j * w + w / 2 - .5, y, c, min(TEXT, w * 1.28), ink if c == 'H' else 'white', 1, 'middle', True)
 
 
 # ---------------------------------------------------------------- Figure 1: kmerseek's steps
@@ -335,7 +336,7 @@ for (a_, name, desc, c), y in zip(ex, RB):
     for g in classes[a_]:
         w = 14 if a_ == 'protein20' else 8.4 * len(g) + 8
         if a_ == 'hp_lehninger2':
-            fill = hyd if g == hp[0] else pol
+            fill = S1J_HYD if g == hp[0] else S1J_POL
         else:
             fill = line
         r(x, y - 17, w, 24, fill)
