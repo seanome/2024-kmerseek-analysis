@@ -6,7 +6,11 @@
 # low-complexity tables. No region CSV is written to disk.
 #
 # Submit from the clone's top folder, one array per setting so each gets its own memory and time:
-#   sbatch --array=1-8 --mem=16G --time=01:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch
+# Memory and time from the RC1 peaks in tasks_primary.tsv (rc1_max_peak_gb, rc1_max_realtime_h), plus margin:
+#   sbatch --array=1-8   --mem=40G  --time=02:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch   # hp_lehninger2.k15 (29.7 GB, 1.2 h)
+#   sbatch --array=9-16  --mem=16G  --time=01:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch   # gbmr4.k13 (11.1 GB, 0.4 h)
+#   sbatch --array=17-24 --mem=20G  --time=01:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch   # protein20.k4 (14.1 GB, 0.6 h)
+#   sbatch --array=25-32 --mem=110G --time=10:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch   # dayhoff6.k6 (84.3 GB, 6.9 h)
 # A PILOT=200 environment variable searches only the 200 pilot queries, into composition-rules/pilot.
 #SBATCH --job-name=fig1d-comp-search
 #SBATCH --partition=hns,normal

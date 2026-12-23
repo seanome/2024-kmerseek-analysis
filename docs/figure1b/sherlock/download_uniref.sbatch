@@ -3,7 +3,7 @@
 #
 #   sbatch download_uniref.sbatch uniref50     (or uniref90, uniref100)
 #
-# Writes to $GROUP_SCRATCH/uniprot/<release>/uniref/<level>/:
+# Writes to $SCRATCH/uniprot/<release>/uniref/<level>/:
 #   <level>.fasta.gz, RELEASE.metalink, <level>.release_note, relnotes.txt,
 #   download_record.tsv (url, bytes, Last-Modified, md5 expected/observed, dates).
 # Stops with an error if the metalink's release is not the one this run expects, if the
@@ -20,7 +20,7 @@ LEVEL="${1:?usage: download_uniref.sbatch uniref100|uniref90|uniref50}"
 RELEASE="${RELEASE:-2026_04}"
 BASE="https://ftp.uniprot.org/pub/databases/uniprot/current_release"
 URL="$BASE/uniref/$LEVEL/$LEVEL.fasta.gz"
-OUT="$GROUP_SCRATCH/uniprot/$RELEASE/uniref/$LEVEL"
+OUT="$SCRATCH/uniprot/$RELEASE/uniref/$LEVEL"
 mkdir -p "$OUT"
 cd "$OUT"
 

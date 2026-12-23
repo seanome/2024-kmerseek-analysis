@@ -1,5 +1,8 @@
 # Figure 1d: how often kmerseek's E-values come true on shuffled queries (v7, kmerseek 0.6.0)
 
+"Figure 1d" is this work's name from the Figure 1 v14 layout. Figure 1 v15 has no calibration panel, and
+where this panel goes in the paper is not decided yet (noted in the code review of PR 269, 2026-12-21).
+
 Panel: `analysis/figure1d-v7/figure/figure1d_calibration.{svg,pdf,png}` (89 × 62 mm).
 Supplement: `analysis/figure1d-v7/figure/figure1d_supplement_per_setting.{svg,pdf,png}`
 (183 × 120 mm). Tables: `analysis/figure1d-v7/results/tables/`. The plan, fixed before any
@@ -48,7 +51,7 @@ resample SCOP folds. Open markers, fewer than 20 chance hits expected per settin
 
 Supplementary figure: **a–c**, every one of the 22 settings (grey) with the median (colour) for
 each score. **d–f**, the median for regions where all three scores exist (solid line, filled
-markers) and for every region that has that score (dotted line, open markers). For the
+markers) and for every region that has that score (dotted line, no markers). For the
 Karlin–Altschul E-value the two coincide, because every region with a Karlin–Altschul E-value
 also has a run E-value.
 
@@ -149,7 +152,9 @@ aro_hyd_arg_chg_pol5.k8 step-adjusted at E = 0.0018 only (1.12 and 1.02). The Ka
 E-value is below 1 everywhere; for gbmr4.k13 it gives 0 chance hits up to E = 3.2 and R =
 0.0002 at E = 10. Queries with the most chance hits at E ≤ 1, three seeds pooled
 (`counterexamples_queries.tsv`): d2qxxa_ with 25 step-adjusted hits in gbmr7.k11; d4he7a_ with
-22 Karlin–Altschul hits in funcgroups8.k7.
+22 Karlin–Altschul hits in funcgroups8.k7. (The committed table predates the fixed tie order in
+`analyze.py`; a rebuild with `sbatch jobs/analyze.sbatch` may list a different query where two
+tie for fifth place. The two queries quoted here are not tied.)
 
 Robustness set, 8 other settings, reported apart (`ratios_median.tsv`, set = robustness), E ≤ 1:
 raw run 0.23 [0.22, 0.24], step-adjusted 0.61 [0.59, 0.62], Karlin–Altschul 0.31 [0.29, 0.32].

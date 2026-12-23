@@ -185,6 +185,15 @@ of those top queries is 0, as for all queries. The excess is not carried by a fe
 - One shuffle seed (seed 1) for the rule study; the main run has seeds 1 to 3.
 - The shuffle keeps composition but not the placement of low-complexity tracts. A control that
   shuffles only outside SEG tracts was not run.
+- The committed bins (`bins_a_by_seg.tsv`, `bins_long.tsv`, panel c) were reduced before
+  `reduce_regions_lc.py` left out each shuffled query's hits to its own source domain, so they
+  still count them as chance hits. Only protein20 k4 has many: 268–288 of its 4,981 chance-hit
+  regions at step E ≤ 1 under region-length-scaled (5.4–5.8%); dayhoff6 15–16 of 3,187, gbmr4
+  3–4 of 7,189, hp_lehninger2 none. Panel c's rates for protein20 are that much too high until
+  `jobs/composition_search.sbatch` is rerun (code review of PR 269, 2026-12-21).
+- `concentration_top_queries.tsv` and `examples.tsv` also predate the fixed tie order in
+  `analyze_composition.py`: where queries tie at the cut (in gbmr4 region `ka_o` all ten listed
+  have 0 hits) the rows listed were picked arbitrarily. The same rerun rewrites them.
 - Panel c shows region-scaled and region-length-scaled only. It shows an A / k bin only when at
   least 1,000 regions were searched in it; the tables keep every bin. Rates above 0 are on a log
   axis; bins with 0 chance hits are drawn in a separate strip below it, labelled "0 hits".
@@ -195,7 +204,10 @@ Each job's header has its `sbatch` line. In order:
 
 ```bash
 sbatch analysis/figure1d-v7/jobs/composition_indexes.sbatch
-sbatch --array=1-32 analysis/figure1d-v7/jobs/composition_search.sbatch   # resources per setting in the header
+sbatch --array=1-8   --mem=40G  --time=02:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch
+sbatch --array=9-16  --mem=16G  --time=01:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch
+sbatch --array=17-24 --mem=20G  --time=01:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch
+sbatch --array=25-32 --mem=110G --time=10:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch
 sbatch analysis/figure1d-v7/jobs/composition_analyze.sbatch
 python analysis/figure1d-v7/bin/plot_composition.py \
   --tables data/figure1d-v7/lowcomplexity/composition \

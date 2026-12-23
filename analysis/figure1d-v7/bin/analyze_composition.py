@@ -78,10 +78,11 @@ def files(base: Path, rule: str, qs: str, setting: str) -> dict[str, Path]:
 
 
 def complete(f: dict[str, Path]) -> bool:
-    """Both summaries written and both programs exited 0 (a failed kmerseek still leaves an
-    empty-stream summary behind)."""
+    """Both summaries written, both programs exited 0 (a failed kmerseek still leaves an
+    empty-stream summary behind), and the job got past its row-count check: fit.txt is written
+    only after kmerseek's row count matches the reducer's."""
     return (f["summary.json"].exists() and f["lc_summary.json"].exists() and f["status"].exists()
-            and f["status"].read_text().startswith("kmerseek=0 reducer=0"))
+            and f["status"].read_text().startswith("kmerseek=0 reducer=0") and f["fit.txt"].exists())
 
 
 def load_pairs(f: dict[str, Path]) -> pl.DataFrame:
@@ -439,7 +440,8 @@ def examples(base, domains, fastas, target_fasta, out, per_kind=3):
                 j = j.with_columns((a.log10() - b.log10()).alias("log10_rule_over_rls"))
                 for direction, flt, order in (("within E<=1 under rls only", (b <= 1) & (a > 1), True),
                                               (f"within E<=1 under {rule} only", (a <= 1) & (b > 1), False)):
-                    pick = j.filter(flt).sort("log10_rule_over_rls", descending=order).head(per_kind)
+                    pick = (j.filter(flt).sort(["log10_rule_over_rls", "query", "target"], descending=[order, False, False],
+                                              nulls_last=True).head(per_kind))  # ties broken by name
                     for r in pick.iter_rows(named=True):
                         row = {"query_set": qs, "setting": setting, "rule": rule, "direction": direction,
                                "relation": r["relation"], "query": r["query"], "target": r["target"],
@@ -477,7 +479,7 @@ def concentration(base, queries, labels_dir, out):
                 H = int(v.sum())
                 t = 10.0 ** x
                 half = int(np.searchsorted(np.cumsum(v), H / 2) + 1) if H else 0
-                top = g.sort("hits", descending=True).head(top1).join(seg, on="query", how="left")
+                top = g.sort(["hits", "query"], descending=[True, False]).head(top1).join(seg, on="query", how="left")
                 rows.append({"setting": setting, "rule": rule, "score_col": col, "cutoff": t, "hits": H,
                              "expected": nq * t, "R": H / (nq * t),
                              "share_top10": float(v[:10].sum() / H) if H else None,
@@ -488,12 +490,15 @@ def concentration(base, queries, labels_dir, out):
                              "top1pct_median_seg_fraction": top["seg_masked_fraction"].median(),
                              "all_median_seg_fraction": seg.filter(pl.col("query").is_in(queries))["seg_masked_fraction"].median()})
                 if col in ("step_o", "run_o", "ka_o") and x == 0.0:
-                    topq.append(g.sort("hits", descending=True).head(10).join(seg, on="query", how="left")
+                    topq.append(g.sort(["hits", "query"], descending=[True, False]).head(10).join(seg, on="query", how="left")
                                 .with_columns(pl.lit(setting).alias("setting"), pl.lit(rule).alias("rule")))
     pl.DataFrame(rows, infer_schema_length=None).sort(["setting", "rule", "score_col", "cutoff"]).write_csv(
         out / "concentration.tsv", separator="\t")
     if topq:
-        pl.concat(topq).write_csv(out / "concentration_top_queries.tsv", separator="\t")
+        # Ties broken by query name, and a fixed row order, so a rebuild writes the same file.
+        (pl.concat(topq).sort(["setting", "rule", "score_col", "hits", "query"],
+                              descending=[False, False, False, True, False])
+         .write_csv(out / "concentration_top_queries.tsv", separator="\t"))
 
 
 def main():

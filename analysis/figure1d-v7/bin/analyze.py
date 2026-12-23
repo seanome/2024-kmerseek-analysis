@@ -16,7 +16,7 @@ Writes (all TSV unless noted):
   real_proxy.tsv            real queries: different-fold hits per query / t
   sensitivity_fixed.tsv     real queries: family, superfamily, fold recovery at fixed cut-offs
   sensitivity_burden.tsv    held-out recovery at matched false-hit burden (5 fold groups)
-  counterexamples.tsv       the settings and queries farthest from nominal
+  counterexamples_queries.tsv  the settings and queries farthest from nominal
 """
 from __future__ import annotations
 
@@ -211,7 +211,9 @@ def main():
     ce = (hits.filter((pl.col("set") == "primary") & (pl.col("cutoff_log10") == 0.0)
                       & pl.col("score_col").is_in(MAIN))
           .group_by(["score_col", "setting", "query"]).agg(pl.col("hits_noself").sum().alias("hits_3seeds"))
-          .sort("hits_3seeds", descending=True).group_by("score_col", maintain_order=True).head(5))
+          # Ties at fifth place broken by setting and query name, so a rebuild picks the same five.
+          .sort(["score_col", "hits_3seeds", "setting", "query"], descending=[False, True, False, False])
+          .group_by("score_col", maintain_order=True).head(5))
     ce.write_csv(a.out / "counterexamples_queries.tsv", separator="\t")
 
     # ---- real queries ----------------------------------------------------------------------

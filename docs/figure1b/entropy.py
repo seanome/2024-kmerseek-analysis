@@ -167,8 +167,12 @@ def main(folder: Path) -> None:
             problems.append(f"records {checks['records']} != official {src['official_records']}")
         if src["sha256"] != "NA" and src["sha256"] != sha256:
             problems.append("sha256 differs from the recorded download")
+        # letters_outside_26 is written as other minus the non-letter count, so the sum always
+        # equals 'other'; the real check is that it is 0 (both routes saw the same symbols).
         if sum(other_symbols.values()) != counts["other"]:
             problems.append("other symbols do not add up to 'other'")
+        if other_symbols.get("letters_outside_26", 0) != 0:
+            problems.append(f"{other_symbols['letters_outside_26']} letters outside the 26")
         if problems:
             raise ValueError(f"{name}: " + "; ".join(problems))
 

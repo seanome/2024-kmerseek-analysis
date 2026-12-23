@@ -1,4 +1,4 @@
-"""Figure 1b: bits per letter of kmerseek alphabets in five protein databases.
+"""Bits per letter (docs/figure1b; Figure 1b before Figure 1 v15) of kmerseek alphabets in five protein databases.
 
 Covers the glue in docs/figure1b (entropy, mappings, tables, labels). The tests marked
 `seqkit` run docs/figure1b/sherlock/count_residues.sbatch with bash on small FASTA files;

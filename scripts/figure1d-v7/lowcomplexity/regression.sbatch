@@ -41,9 +41,12 @@ cat "$nb344"/dipeptide.chunk_*.fasta \
   | "$env/bin/seqkit" grep -r -p '^(Q9NZW4__dipeptide_r2|P15502__dipeptide_r2|A0A0G2JKW9__dipeptide_r4)$' \
   > decoys.fa
 grep -c '>' decoys.fa | grep -qx 3
-cmp <("$env/bin/seqkit" fx2tab -i decoys.fa | sort) \
-    <("$env/bin/seqkit" fx2tab -i "$repo/data/figure1d-v7/lowcomplexity/regression/decoys.fa" | sort) \
-  && echo "decoys equal the committed copy" | tee -a versions.txt
+# Files, not <(...): set -e cannot see a failure inside a process substitution, nor a failed cmp
+# on the left of &&. Either now stops the job before any search runs.
+"$env/bin/seqkit" fx2tab -i decoys.fa | sort > decoys.fresh.tsv
+"$env/bin/seqkit" fx2tab -i "$repo/data/figure1d-v7/lowcomplexity/regression/decoys.fa" | sort > decoys.committed.tsv
+cmp decoys.fresh.tsv decoys.committed.tsv || { echo "decoys differ from the committed copy" >&2; exit 1; }
+echo "decoys equal the committed copy" | tee -a versions.txt
 
 for rule in pair region region-scaled region-length-scaled; do
   db=human.hp_lehninger2.k19.$rule.db

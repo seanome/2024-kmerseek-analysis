@@ -73,6 +73,12 @@ Spread over the five databases (`alphabet_ranges.tsv`):
   same in all five databases for Protein20 (7), Dayhoff6 (13) and H/P (29). For Cys2 it
   is 277, 275, 244, 276 and 185 (UniRef100, UniRef90, UniRef50, Swiss-Prot, human).
   All 24 alphabets: `bits_per_letter_all_alphabets.tsv`.
+- These are nearest k, which can fall short of the target: an H/P 29-mer carries 28.93
+  bits in Swiss-Prot. They are not the k of Supplementary Fig. S1h or SF3b. Both of
+  those mark the first whole k that reaches the target. S1h uses the same 29.18 bits
+  (Swiss-Prot) and gives 30 for H/P and 277 for Cys2
+  (`tables/suppfig1_ghi_values.csv`). SF3b uses 29.220 bits (UniRef50) and gives 30
+  and 245 (`tables/sf3b_kmer_length.tsv`).
 
 ## Files
 
@@ -106,10 +112,13 @@ Counting from scratch, on Sherlock (`docs/figure1b/sherlock/`):
 
     sbatch setup_env.sbatch                       # seqkit, pigz, datamash in $GROUP_HOME
     sbatch download_uniref.sbatch uniref50        # and uniref90, uniref100
-    sbatch count_residues.sbatch UniRef50 $GROUP_SCRATCH/uniprot/2026_04/uniref/uniref50/uniref50.fasta.gz '^UniRef50_' $GROUP_SCRATCH/uniprot/fig1b-counts
+    sbatch count_residues.sbatch UniRef50 $SCRATCH/uniprot/2026_04/uniref/uniref50/uniref50.fasta.gz '^UniRef50_' $SCRATCH/uniprot/fig1b-counts
     sbatch run_count_tests.sbatch <repo copy>     # the seqkit tests
 
-then copy `$GROUP_SCRATCH/uniprot/fig1b-counts/<database>/` into `counts/`.
+then copy `$SCRATCH/uniprot/fig1b-counts/<database>/` into `counts/`.
+
+The 2026-12-19 downloads and counts were written to `$GROUP_SCRATCH/uniprot/` (see
+`provenance.md`); the scripts now write to your own `$SCRATCH`, so the group's space is not used.
 
 ## Putting panel b into Figure 1
 

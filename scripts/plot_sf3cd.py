@@ -46,8 +46,8 @@ PRED_GREY = "#595959"  # a seed length predicted from Swiss-Prot chance-match bi
 GROUP_INK = "#595959"
 
 # Layout, mm at printed size.
-W_MM = 136.0
-COLS = {"c": (30.0, 44.0), "d": (88.0, 44.0)}  # left edge, width
+W_MM = 183.0  # two-column width (Nature Biotechnology: 89 or 183 mm)
+COLS = {"c": (30.0, 62.0), "d": (112.0, 64.0)}  # left edge, width
 COUNT_X_MM = 4.0  # the "# k-sizes" column, this far right of panel c
 ROW_MM = 4.2
 GROUP_GAP_MM = 4.2
@@ -110,7 +110,8 @@ def assert_no_text_collisions(fig) -> None:
             and bb.y1 <= fb.y1 + 0.5,
             f"text leaves the canvas: {t.get_text()!r}",
         )
-        boxes.append((t.get_text(), bb.shrunk(0.97, 0.80)))
+        # Shrink about the centre (Bbox.shrunk keeps the lower-left corner fixed).
+        boxes.append((t.get_text(), bb.expanded(0.97, 0.80)))
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             if boxes[i][1].overlaps(boxes[j][1]):
@@ -293,7 +294,7 @@ def draw(t: pl.DataFrame) -> None:
         (
             Patch(facecolor=CELL_GREY),
             (
-                "one square per k-size to test, $k_\\mathrm{min}$ to $k_\\mathrm{max}$;"
+                "one square per k-size to test, $k_\\mathrm{min}$ (the lower diamond) to $k_\\mathrm{max}$;"
                 " # k-sizes counts them (c)"
             ),
         ),
@@ -340,7 +341,9 @@ def draw(t: pl.DataFrame) -> None:
     )
 
     assert_no_text_collisions(fig)
-    pf.save(fig, STEM, formats=("pdf", "svg", "png"))
+    # savefig.bbox "tight" in the style would crop the page below 183 mm; keep the laid-out size.
+    with mpl.rc_context({"savefig.bbox": None}):
+        pf.save(fig, STEM, formats=("pdf", "svg", "png"))
     print(f"wrote {STEM.relative_to(REPO)}.pdf/.png/.svg ({W_MM} x {h_mm:.0f} mm)")
 
 

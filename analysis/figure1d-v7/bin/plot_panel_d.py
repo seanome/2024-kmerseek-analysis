@@ -9,6 +9,9 @@ with 95% fold-bootstrap bands. Supplement: every setting's curve per score, and 
 operational regions.
 """
 import argparse
+import os
+
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # fixed dates in SVG/PDF, so a rebuild writes the same bytes
 import sys
 from pathlib import Path
 
@@ -19,7 +22,8 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "notebooks"))
 import pubfig as pf  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch  # noqa: E402
 
 SCORES = {  # column -> (label, colour, marker); colours fixed by the figure spec
     "run": ("Raw run E-value", "#7044A5", "o"),
@@ -59,6 +63,7 @@ def legend_handles(include_sparse=True):
     if include_sparse:
         h.append(Line2D([], [], color="0.3", marker="o", markersize=3.2, markerfacecolor="white", linestyle="none",
                         markeredgewidth=0.7, label="Fewer than 20 expected"))
+        h.append(Patch(facecolor="0.3", alpha=0.18, linewidth=0, label="95% interval, SCOP folds resampled"))
     return h
 
 
@@ -81,7 +86,8 @@ def main():
     ax.set_ylabel(f"Chance hits, observed / expected\n(median of {n_set} settings)")
     ax.legend(handles=legend_handles(), loc="upper left", frameon=False, borderaxespad=0.2,
               handlelength=1.8, labelspacing=0.3)
-    pf.save(fig, str(a.out / "figure1d_calibration"), formats=("svg", "pdf", "png"))
+    with plt.rc_context({"savefig.bbox": None, "svg.hashsalt": "figure1d-v7"}):  # page at the size asked for; fixed ids
+        pf.save(fig, str(a.out / "figure1d_calibration"), formats=("svg", "pdf", "png"))
     plt.close(fig)
 
     # ---- supplement: per-setting curves, matched regions ----
@@ -104,14 +110,19 @@ def main():
         ax = axs[1, j]
         for suffix, style in (("m", "-"), ("o", (0, (1.5, 1.5)))):
             d = med.filter(pl.col("score_col") == f"{key}_{suffix}").sort("cutoff_log10")
-            ax.plot(d["cutoff_log10"], d["median_R"], color=colour, linestyle=style, marker=marker, markersize=3,
-                    markerfacecolor=colour if suffix == "m" else "white")
+            # No open markers here: in Figure 1d an open marker means "fewer than 20 expected".
+            ax.plot(d["cutoff_log10"], d["median_R"], color=colour, linestyle=style,
+                    marker=marker if suffix == "m" else None, markersize=3)
         axes_common(ax, ymax)
         ax.set_ylabel(f"Observed / expected (median)")
-        ax.text(0.02, 0.98, f"{label}\nsolid, filled: regions with all three scores\ndotted, open: every region with this score",
-                transform=ax.transAxes, va="top")
+        ax.text(0.02, 0.98, label, transform=ax.transAxes, va="top")
+        if j == 0:  # one legend for d-f, in the first panel of the row
+            ax.legend(handles=[Line2D([], [], color=pf.GREY, marker="o", markersize=3, label="solid, with markers: regions with all three scores"),
+                               Line2D([], [], color=pf.GREY, linestyle=(0, (1.5, 1.5)), label="dotted, no markers: every region with this score")],
+                      loc="upper left", bbox_to_anchor=(0.0, 0.9), frameon=False)
         pf.panel_label(ax, "def"[j])
-    pf.save(fig, str(a.out / "figure1d_supplement_per_setting"), formats=("svg", "pdf", "png"))
+    with plt.rc_context({"savefig.bbox": None, "svg.hashsalt": "figure1d-v7"}):  # page at the size asked for; fixed ids
+        pf.save(fig, str(a.out / "figure1d_supplement_per_setting"), formats=("svg", "pdf", "png"))
     plt.close(fig)
 
 

@@ -82,6 +82,8 @@ def read_fasta(path: Path) -> dict[str, str]:
             line = line.strip()
             if line.startswith(">"):
                 name = line[1:].split()[0]
+                if name in out:
+                    raise ValueError(f"duplicate id {name} in {path}")
                 out[name] = ""
             elif name is not None:
                 out[name] += line

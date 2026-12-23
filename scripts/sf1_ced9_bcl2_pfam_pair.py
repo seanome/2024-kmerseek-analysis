@@ -1,4 +1,4 @@
-"""Score CED-9 vs BCL2 the way the Pfam seed pairs are scored, for Figure 1b (PR 255).
+"""Score CED-9 vs BCL2 the way the Pfam seed pairs are scored, for the κ-against-identity panel's stars (PR 255).
 
 Neither protein pair is in the Pfam seed sample: BCL2_HUMAN is in no Pfam-A 38.2 seed
 alignment, and CED9_CAEEL appears only in the BH4 seed (26 residues, below the

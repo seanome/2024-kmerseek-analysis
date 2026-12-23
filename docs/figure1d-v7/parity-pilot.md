@@ -11,7 +11,15 @@ Comparator: `bin/compare_parity.py`. Results: `analysis/figure1d-v7/results/pilo
 | protein20.k4.c_max | 491,313 / 491,313 | 0 | none (49 compared) | 0 (every region has a KA E-value) |
 
 Rows were matched by query, target, both sets of coordinates and chain count. Every value was compared as
-text, so "none" means byte-identical. RC1 also writes the three Poisson columns, which the release dropped.
+text first; a column counts as differing when a number changes by more than 1e-12 of its size, a value
+appears or disappears, or a number changes to or from inf or NaN. "none" means no such change.
+The committed `parity.json` files were written by an earlier version of `compare_parity.py`: its
+`n_exact_diff` of 586 for `region_ka_evalue` in hp_lehninger2 counts rows that are empty on both sides
+(the current code counts them as equal), and that version treated a number changing to inf or NaN as no
+difference. 586 is also the number of hp_lehninger2 regions without a KA E-value (table above), and the
+three examples it lists are empty on both sides, so the verdict most likely stands. That older code could
+not tell those rows from a change to inf or NaN, though: to be certain, rerun `compare_parity.py` on the
+pilot CSVs (`jobs/parity_pilot.sbatch`). RC1 also writes the three Poisson columns, which the release dropped.
 
 Release image: `olgabot/kmerseek@sha256:9f804041d62c3b5663b6b7fcb6b2ed62d21c0c18a53c1f186466028f9aecb8d6`.
 Its label gives revision `7adb89a` and version 0.6.0. `search --help` lists `--max-evalue` and none of the

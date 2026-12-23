@@ -163,7 +163,7 @@ def dot_legend(page: Page, x: float, y: float) -> None:
 
 
 def dot_panel(page: Page, bits, alphabet, name, limits, tick_fmt, left, bottom, axis_w,
-              row_step, show_values=True) -> list[str]:
+              row_step, show_values=True, name_size=None) -> list[str]:
     """One alphabet: a row per database, its dot on a thin guide, two end ticks."""
     lo, hi = limits
     values = [bits[ds, alphabet] for ds in DATASETS]
@@ -178,7 +178,8 @@ def dot_panel(page: Page, bits, alphabet, name, limits, tick_fmt, left, bottom, 
     ax.set_xticks([lo, hi])
     ax.set_xticklabels([tick_fmt.format(lo), tick_fmt.format(hi)])
     ax.patch.set_alpha(0)
-    page.text(left, top + 2.4, name, fontweight="bold", va="center")
+    page.text(left, top + 2.4, name, fontweight="bold", va="center",
+              **({"fontsize": name_size} if name_size else {}))
     printed = []
     for r, ds in enumerate(DATASETS):
         v = bits[ds, alphabet]
@@ -257,18 +258,20 @@ def draw_main(bits, release, classes) -> dict:
 
 
 def draw_all24(bits, release, n_classes, order) -> dict:
-    """All 24 alphabets in the same dot design, 4 per row, fewest letters first."""
+    """All 24 alphabets in the same dot design, 5 per row (fits 170 mm tall), fewest letters first."""
     alphabets = sorted(order, key=lambda a: (a == "protein20", n_classes[a], a))
-    ncol = 4
+    ncol = 5
     nrow = math.ceil(len(alphabets) / ncol)
-    row_step, block = 3.4, 29.0
+    row_step, block = 3.4, 29.0  # 12 + 5 x 29 + 9 = 166 mm, under the 170 mm limit
     head, foot = 12.0, 9.0
     page = Page(head + nrow * block + foot)
+    if page.h > pf.MAX_HEIGHT_MM:
+        raise SystemExit(f"STOP: all-24 figure is {page.h:.1f} mm tall, limit {pf.MAX_HEIGHT_MM}")
     page.text(1, page.h - 1, "a", fontsize=8, fontweight="bold", va="top")
     page.text(5, page.h - 1.2, "Information in one letter, all 24 kmerseek v0.6.0 alphabets,"
               " fewest letters first (residue classes: SF1a)", fontweight="bold", va="top")
     dot_legend(page, 27.0, page.h - 7.5)
-    label_w, col_w, axis_w = 27.0, 39.0, 24.0
+    label_w, col_w, axis_w = 27.0, 31.0, 19.0
     printed = {}
     for i, mol in enumerate(alphabets):
         r, c = divmod(i, ncol)
@@ -282,10 +285,10 @@ def draw_all24(bits, release, n_classes, order) -> dict:
             limits, fmt = auto_limits([bits[ds, mol] for ds in DATASETS])
         name = mol  # panels run from fewest letters to most
         printed[mol] = dot_panel(page, bits, mol, name, limits, fmt, left, bottom, axis_w,
-                                 row_step)
+                                 row_step, name_size=6)  # 6 pt: five long names fit side by side
         page.text(left, bottom - 6.0, spread_label(spread(bits, mol)["fraction"]),
                   va="center")
-    span_right = label_w + 3 * col_w + axis_w
+    span_right = label_w + (ncol - 1) * col_w + axis_w
     page.text((label_w + span_right) / 2, 5.5, "Shannon bits per letter", ha="center",
               va="center", fontsize=7)
     page.text(label_w, 1.8, "Each panel has its own scale. "
