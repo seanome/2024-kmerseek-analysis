@@ -679,7 +679,7 @@ def main():
         quoted = {
             "caption.md": {
                 "CED-9 163–181 and BCL2 139–157": 1, "CED-9 163–188 and BCL2 139–164": 1, "CED-9 160–179 and BCL2 136–155": 1,
-                "24 share their HP class": 1, "five share their amino acid": 1, "the extension adds seven more": 1, "5 of the 20 positions (25%) have the same amino acid in both proteins and 18 (90%) have the same HP class": 1,
+                "24 share their HP class": 1, "five share their amino acid": 1, "the extension adds seven more": 1, "In the kept region the HP letters are bold on their class colour, H dark on gold and P white on teal.": 1, "5 of the 20 positions (25%) have the same amino acid in both proteins and 18 (90%) have the same HP class": 1,
                 f"{int(by_bin['protein20', 'all']['n_pairs']):,} pairs": 1,
                 f"{int(by_bin['cys2', 'all']['n_kappa_defined']):,} pairs": 1, f"{int(by_bin['cys2', 'all']['n_kappa_zero']):,}": 1,
                 f"{float(p20['seqid_ali']) * 100:.1f}% identity": 1, f"{n_cols} aligned positions": 1,
@@ -757,7 +757,8 @@ def main():
             },
         }
         # Square brackets in the legend mark wording Olga has not accepted yet. They are left out here, so she can remove any pair of
-        # them; a bracket without its partner fails. A reference number such as [12] is left out whole.
+        # them; a bracket without its partner fails. A reference number such as [12] is left out whole,
+        # so brackets around provisional wording must hold at least one word, not only a whole number.
         caption = re.sub(r" ?\[\d+(?:[,–-] ?\d+)*\]", "", (ROOT / "caption.md").read_text(encoding="utf-8"))
         for at_line, words_ in enumerate(caption.splitlines(), 1):
             alone = re.search(r".{0,40}[\[\]].{0,40}", re.sub(r"\[([^\[\]]*)\]", r"\1", words_))

@@ -193,7 +193,7 @@ l(574, 98, 574, 116, ink, 2, '2 3'); t(584, 112, f'X-drop stop: more than {XDROP
 l(310, 132, 310, 142, hpc, 1.2); ring(310, 132, hpc, 5.8); t(322, 138, 'Best endpoint', 16)
 box(452, 128, 14, 11, seedc, seedline, 1.6); t(474, 138, f'Exact seed ({L} aa)', 16)
 box(626, 128, 14, 11, 'white', seedline, 1.6); t(648, 138, f'Extension (+{N - L} aa)', 16)
-# Two encodings each (Olga, 2026-12-21): kept residues black and bold, residues outside the kept region grey and italic.
+# Two encodings each (Olga, 2026-12-21): kept amino acids black and bold, kept HP letters on their class colour, residues outside the kept region grey and italic.
 t(800, 138, 'A', 16, ink, 1, 'middle', True); t(812, 138, 'Kept', 16)
 t(800, 162, 'A', 16, faint, 0, 'middle', True, True); t(812, 162, 'Not kept', 16, faint, 0, 'start', False, True)
 box(924, 101, 14, 11, 'none', bh1c, BH1W); t(946, 112, 'BH1 motif (20 aa)', 16)
