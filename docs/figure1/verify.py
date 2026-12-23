@@ -589,7 +589,7 @@ def main():
                 f"both κ are then close to 1 ({float(by_bin['hp_lehninger2', bins[-1]]['kappa']):.3f} against {float(by_bin['protein20', bins[-1]]['kappa']):.3f})": 1,
                 f"near 0 ({min(gain['cys2', b] for b in bins):.3f} to {max(gain['cys2', b] for b in bins):.3f})".replace("-", "−"): 1,
                 f"**c, A {first_u50['protein20']}-letter protein20 word is equivalent to a {first_u50['hp_lehninger2']}-letter HP word.**": 1,
-                f"Equivalent means that {first_u50['hp_lehninger2']} letters is the shortest HP word with at least as many bits as a {first_u50['protein20']}-letter protein20 word: {first_u50['hp_lehninger2'] * u50['hp_lehninger2']:.2f} against {target_u50:.2f}": 1,
+                f"Equivalent means that {first_u50['hp_lehninger2']} letters is the shortest HP word with at least as many bits as a {first_u50['protein20']}-letter protein20 word: {first_u50['hp_lehninger2'] * u50['hp_lehninger2']:.2f} against {target_u50:.2f}; {first_u50['hp_lehninger2'] - 1} letters carry {(first_u50['hp_lehninger2'] - 1) * u50['hp_lehninger2']:.2f}, just short": 1,
                 "uniprot18 and wass14, stay within 0.003 of protein20 in every bin, uniprot18 just below it, and are almost hidden by its line": 1,
                 "above 0 means more agreement beyond chance than the 20 amino acids and below 0 means less": 1,
                 f"Lehninger HP's gain is largest, {hp_line['(0.2, 0.3]']:.2f}, at more than 20% and at most 30% identity": 1, f"falls to {hp_line[bins[-1]]:.3f} above 90%": 1,
