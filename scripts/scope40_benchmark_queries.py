@@ -6,7 +6,8 @@ github.com/steineggerlab/foldseek-analysis, and domain_table() in scope40_curves
   superfamily  its superfamily has a domain in a different family
   fold         its fold has a domain in a different superfamily
 
-Reads  data/SCOPe/scope_domains_2.08_astral40.tsv, data/tea_scope40_rocx_files/foldseek.rocx
+Reads  data/SCOPe/scope_domains_2.08_astral40.tsv
+       data/tea_scope40_rocx_files/{foldseek,mmseqs,3Di_exact,3Di_sensitive,tea_all,eba}.rocx
 Writes tables/scope40_benchmark_queries_{counts,by_class,missing_from_rocx}.tsv
        figures/scope40_benchmark_queries_scope208.{svg,png}
 
@@ -26,6 +27,7 @@ import pubfig as pf  # noqa: E402
 DOMAINS = ROOT / "data/SCOPe/scope_domains_2.08_astral40.tsv"
 ROCX = ROOT / "data/tea_scope40_rocx_files/foldseek.rocx"
 LEVELS = ["family", "superfamily", "fold"]
+SCORE_FILES = ["foldseek", "mmseqs", "3Di_exact", "3Di_sensitive", "tea_all", "eba"]
 QUERY, NON_QUERY = "d1naza_", "d1ja9a_"  # sperm whale myoglobin; a Rossmann-fold reductase
 CLASS_NAMES = {"a": "all alpha", "b": "all beta", "c": "alpha/beta", "d": "alpha+beta",
                "e": "multi-domain", "f": "membrane, cell surface", "g": "small proteins"}
@@ -83,6 +85,17 @@ def count_table(d, rocx_names):
     t = pd.DataFrame(rows, columns=["group", "domains"])
     t["percent_of_all"] = (100 * t.domains / n).round(1)
     return t
+
+
+def print_note_numbers(d):
+    """Print the numbers in docs/scope40_benchmark_queries.md that are in none of the tables."""
+    # tea_all.rocx is comma-separated, the others tab-separated
+    scores = {f: pd.read_csv(ROCX.with_name(f"{f}.rocx"), sep="[,\t]", engine="python") for f in SCORE_FILES}
+    eligible = set(d.domain_id[d.is_query])
+    for f, r in scores.items():
+        same = [g for g in SCORE_FILES if set(scores[g].NAME) == set(r.NAME)]
+        print(f"{f}.rocx: {len(r):,} queries, {len(eligible - set(r.NAME))} eligible domains missing; "
+              f"same queries as {', '.join(same)}")
 
 
 def patterns(d):
@@ -270,6 +283,7 @@ def main():
     for name, t in [("counts", counts), ("by_class", by_class), ("missing_from_rocx", miss)]:
         t.to_csv(ROOT / f"tables/scope40_benchmark_queries_{name}.tsv", sep="\t", index=False)
         print(t.to_string(index=False), "\n")
+    print_note_numbers(d)
     draw(d, len(rocx), miss, ROOT / "figures/scope40_benchmark_queries_scope208")
 
 

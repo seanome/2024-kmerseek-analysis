@@ -49,8 +49,12 @@ class e are like this, so class e has no queries.
 
 ## From 5,737 to 5,713
 
-The benchmark's query list is `data/tea_scope40_rocx_files/foldseek.rocx`. It lacks 24 domains
-that pass all three tests:
+The score files in `data/tea_scope40_rocx_files/` use two query lists. `tea_all.rocx` and
+`eba.rocx` hold all 5,737 domains that pass the three tests. `foldseek.rocx`, `mmseqs.rocx`,
+`3Di_exact.rocx` and `3Di_sensitive.rocx` all hold the same 5,713. So a mean over one of the first
+two files and a mean over one of the other four are not over the same queries.
+
+The 5,713 lack 24 domains that pass all three tests:
 
 - 17 domains built from more than one chain (IDs starting with `g`; the file has none of them):
   g1apy.1, g1b35.1, g1f8v.1, g1gk9.1, g1k2x.1, g1ku8.1, g1o7d.1, g1o7d.2, g1o7d.3, g1or0.1,
