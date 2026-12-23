@@ -87,6 +87,12 @@ def count_table(d, rocx_names):
     return t
 
 
+def group_sizes(d):
+    """Domains in each domain's family, superfamily and fold, named as in the .rocx files."""
+    cols = {"FAMCNT": "scop_family", "SFAMCNT": "scop_superfamily", "FOLDCNT": "scop_fold"}
+    return pd.DataFrame({k: d.groupby(v).domain_id.transform("size") for k, v in cols.items()}).set_index(d.domain_id)
+
+
 def print_note_numbers(d):
     """Print the numbers in docs/scope40_benchmark_queries.md that are in none of the tables."""
     # tea_all.rocx is comma-separated, the others tab-separated
@@ -96,6 +102,15 @@ def print_note_numbers(d):
         same = [g for g in SCORE_FILES if set(scores[g].NAME) == set(r.NAME)]
         print(f"{f}.rocx: {len(r):,} queries, {len(eligible - set(r.NAME))} eligible domains missing; "
               f"same queries as {', '.join(same)}")
+    sizes = group_sizes(d)
+    multi = d[d.domain_id.str.startswith("g")]
+    query_folds = d.scop_fold[d.domain_id.isin(scores["foldseek"].NAME)]
+    print(f"multi-chain domains: {len(multi)}, {multi.scop_fold.isin(query_folds).sum()} of them in a fold with a foldseek.rocx query")
+    for f, r in scores.items():
+        r = r.set_index("NAME")
+        smaller = (r[sizes.columns] < sizes.loc[r.index]).any(axis=1).sum()
+        larger = (r[sizes.columns] > sizes.loc[r.index]).any(axis=1).sum()
+        print(f"{f}.rocx: {smaller:,} queries with a group smaller than in the domain list, {larger:,} with a larger one")
 
 
 def patterns(d):

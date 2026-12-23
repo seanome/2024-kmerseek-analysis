@@ -5,7 +5,7 @@
 SCOPe sorts protein domains into class > fold > superfamily > family. The benchmark gives each
 query one score per level: the share of its family, superfamily and fold matches that rank above
 its first false match. A domain with nothing to find at one of those levels has no score there,
-so it is not used as a query. It stays in the database as a target.
+so it is not used as a query. It can still be a target for other queries.
 
 ## The rule
 
@@ -63,6 +63,13 @@ The 5,713 lack 24 domains that pass all three tests:
   d2bbva_, d3bvxa1, d3bvxa2, d3bvxa3, d3cu7a6, d3ljqa_
 - d6a1ia1. The file counts one domain fewer in its family (a.102.4.0) than SCOPe 2.08 does, so
   d6a1ia1 was not in the domain list the file was made from.
+
+The four files with 5,713 queries were made from a domain list smaller than the 15,177 counted
+here. The stored group sizes show that 20 of the 48 multi-chain domains are not targets there
+either: the 17 that could be queries and 3 that could not. The other 28 are in folds with no query,
+so the files cannot show whether they were left out too. They probably were. For 1,131 of the 5,713 queries the file counts a smaller
+family, superfamily or fold than SCOPe 2.08 has. The counts in `tea_all.rocx` and `eba.rocx` match
+the 15,177 for every query.
 
 ## Two things to know when reading scores
 
