@@ -1202,7 +1202,10 @@ bins. This figure was panel e of the paper's Supplementary Fig. 1 until Olga mov
 the same class. The dashed line of the same colour is the share expected by chance from each
 pair's class make-up. κ is the gap between them, divided by the room above the dashed line. So
 κ is 0 on the dashed line and 1 at the top of the plot, and higher means more of the class
-pattern is kept.
+pattern is kept. The stars are one chosen pair, CED-9 and BCL2. They show observed agreement only,
+and the pair has its own chance level, so read its κ from the table printed above the figure and
+not from the dashed lines. For H/P its κ is 0.51, above the mean of 0.39 for pairs at 20-30%
+identity.
 
 **What it helps decide.** Compare alphabets by κ, not by the solid lines: H/P is highest partly
 because its chance line is highest. κ says how well the class is kept, not how much evidence it
