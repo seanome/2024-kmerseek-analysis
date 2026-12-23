@@ -28,7 +28,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "notebooks"))
 sys.path.insert(0, str(REPO / "scripts"))
 import pubfig as pf  # noqa: E402
-from kmer_occupancy_run import DATABASES  # noqa: E402
+from kmer_occupancy_run import COMPARE, DATABASES  # noqa: E402
 
 LABEL = {
     "human": "Human",
@@ -37,23 +37,30 @@ LABEL = {
     "uniref90": "UniRef90",
     "uniref100": "UniRef100",
 }
-# UniRef50 is dark marine, as in Supplementary Fig. 1. UniRef90 and UniRef100 have their own
-# hues, because shades of one blue could not be told apart in the pale dashed lines. Human is
-# brown and not pink, because pink is the Lehninger HP alphabet in Figure 1. All five stay
-# apart in simulated colour-blind vision.
+# UniRef50 is Seanome's Dark Marine. UniRef100 is dark and UniRef90 light, so that UniRef90's
+# lines can be seen on UniRef100's wide one, also in simulated colour-blind vision and in grey.
+# In grey, Human and UniRef50 look the same, and Swiss-Prot and UniRef90, and Human and
+# UniRef100, are hard to tell apart: the captions give the order of the lines. Pink, rose and muted purple are left out, because
+# they are the colours of alphabets in the paper's figures. PR 280's plot_suppfig1_24.py uses
+# the same Human, Swiss-Prot and UniRef50 colours: change a colour in both.
 COLOUR = {
     "human": "#6B4226",
     "swissprot": "#D55E00",
     "uniref50": "#18495A",
-    "uniref90": "#2F7FD6",
-    "uniref100": "#B79AD9",
+    "uniref90": "#4B96D2",
+    "uniref100": "#6A3FC4",
 }
-COMPARE = ["human", "swissprot", "uniref50"]  # the databases drawn together in one plot
 GUIDE = "#e3e3e3"
-# Curves figure: UniRef100 is a wide line under the others, because UniRef90 is usually about
-# 1 percentage point from it and would hide it, or be hidden by it, at the same width.
-WIDTH = {"uniref100": 2.4}
+# Curves figure: UniRef100 is a wide line under the others, because UniRef90 is the same or at
+# most 4.3 percentage points lower and would hide it, or be hidden by it, at the same width.
+# It is drawn under the other databases' lines. Made for one database: with two in WIDTH, the
+# later one covers the first.
+WIDTH = {"uniref100": 1.8}
 LINE = 0.9
+DASH = (0, (2.5, 1.5))  # the random-letters model
+# How much white is mixed into the dashed lines. UniRef100 gets less: with 0.35 its dashes have
+# the colour of UniRef90's solid line in red-green colour-blind vision and in grey.
+WHITE = {"uniref100": 0.15}
 HALF = "#b0b0b0"  # the 50% line of the curves figure
 FORMATS = ("pdf", "svg", "png")
 
@@ -289,6 +296,8 @@ def figure_compare(summary, out):
 def figure_curves(table, summary, out):
     order, n_letters = row_order(summary)
     dbs = [d for d in DATABASES if d in set(table["database"])]
+    # Without UniRef90 no line needs to be wide, and the caption does not explain one.
+    width = WIDTH if {"uniref90", "uniref100"} <= set(dbs) else {}
     ncols = 6
     nrows = int(np.ceil(len(order) / ncols))
     fig, axs = pf.figure(pf.TWO_COLUMN_MM, 165, nrows=nrows, ncols=ncols, squeeze=False)
@@ -301,16 +310,19 @@ def figure_curves(table, summary, out):
                 d["k"],
                 100 * d["occupancy"],
                 color=COLOUR[db],
-                lw=WIDTH.get(db, LINE),
-                zorder=2 if db in WIDTH else 3,
+                lw=width.get(db, LINE),
+                zorder=2 if db in width else 3,
+                # The panel edge would cut the end of a wide line to a wedge.
+                clip_on=db not in width,
+                solid_capstyle="butt" if db in width else "projecting",
             )
             e = d.dropna(subset=["expected_occupancy_random"])
             ax.plot(
                 e["k"],
                 100 * e["expected_occupancy_random"],
-                color=pale(COLOUR[db]),
+                color=pale(COLOUR[db], WHITE.get(db, 0.35)),
                 lw=0.8,
-                ls=(0, (2.5, 1.5)),
+                ls=DASH,
                 zorder=2.5,
             )
         kmax = int(t["k"].max())
@@ -330,20 +342,20 @@ def figure_curves(table, summary, out):
     for j in range(len(order), nrows * ncols):
         axs[j // ncols][j % ncols].set_visible(False)
     handles = [
-        Line2D([], [], color="black", lw=0.9, label="solid: measured"),
+        Line2D([], [], color="black", lw=LINE, label="solid: measured"),
         Line2D(
             [],
             [],
             color=pale("black"),
             lw=0.8,
-            ls=(0, (2.5, 1.5)),
+            ls=DASH,
             label="dashed, paler: random-letters model, not measured",
         ),
         Line2D([], [], color=HALF, lw=0.5, label="grey: half of the possible k-mers"),
         Line2D([], [], ls="none", label=" "),  # so the databases start a new column
     ]
     handles += [
-        Line2D([], [], color=COLOUR[d], lw=WIDTH.get(d, LINE), label=LABEL[d])
+        Line2D([], [], color=COLOUR[d], lw=width.get(d, LINE), label=LABEL[d])
         for d in dbs
     ]
     fig.legend(handles=handles, loc="outside upper center", ncol=5, frameon=False)
@@ -357,7 +369,7 @@ def main(argv=None):
     p.add_argument("--figures", type=Path, default=REPO / "figures")
     args = p.parse_args(argv)
     pf.use_style()
-    # Same bytes on every run: fixed SVG ids and a fixed creation date (1970-01-01).
+    # Same bytes on every run with the same matplotlib backend: fixed SVG ids and a fixed creation date (1970-01-01).
     plt.rcParams["svg.hashsalt"] = "kmer_occupancy"
     os.environ["SOURCE_DATE_EPOCH"] = "0"
     na = ["NA"]

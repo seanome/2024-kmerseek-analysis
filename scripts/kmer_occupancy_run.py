@@ -42,6 +42,8 @@ DEFAULT_ALPHABETS = REPO / "tools/kmer_occupancy/alphabets_24.tsv"
 DEFAULT_OUT = REPO / "results/kmer_occupancy/raw"
 STOP_REASONS = ["windows_below_half_of_possible", "memory_limit"]  # as in lib.rs
 DATABASES = ["human", "swissprot", "uniref50", "uniref90", "uniref100"]
+# The databases drawn together in one plot, from top to bottom.
+COMPARE = ["human", "swissprot", "uniref50"]
 
 
 def read_alphabets(path):
