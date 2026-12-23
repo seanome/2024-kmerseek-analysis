@@ -37,23 +37,26 @@ LABEL = {
     "uniref90": "UniRef90",
     "uniref100": "UniRef100",
 }
-# UniRef50 is dark marine, as in Supplementary Fig. 1. UniRef90 and UniRef100 have their own
-# hues, because shades of one blue could not be told apart in the pale dashed lines. Human is
-# brown and not pink, because pink is the Lehninger HP alphabet in Figure 1. All five stay
-# apart in simulated colour-blind vision.
+# UniRef50 is Seanome's Dark Marine. UniRef100 is dark and UniRef90 light, so that UniRef90's
+# lines can be seen on UniRef100's wide one, also in simulated colour-blind vision and in grey.
+# In grey, Human and UniRef50 look the same. Pink, rose and muted purple are left out, because
+# they are the colours of alphabets in the paper's figures. PR 280's plot_suppfig1_24.py uses
+# the same Human, Swiss-Prot and UniRef50 colours: change a colour in both.
 COLOUR = {
     "human": "#6B4226",
     "swissprot": "#D55E00",
     "uniref50": "#18495A",
-    "uniref90": "#2F7FD6",
-    "uniref100": "#B79AD9",
+    "uniref90": "#4B96D2",
+    "uniref100": "#6A3FC4",
 }
 COMPARE = ["human", "swissprot", "uniref50"]  # the databases drawn together in one plot
 GUIDE = "#e3e3e3"
-# Curves figure: UniRef100 is a wide line under the others, because UniRef90 is usually about
-# 1 percentage point from it and would hide it, or be hidden by it, at the same width.
-WIDTH = {"uniref100": 2.4}
+# Curves figure: UniRef100 is a wide line under the others, because UniRef90 is the same or at
+# most 4.3 percentage points lower and would hide it, or be hidden by it, at the same width.
+# A database in WIDTH is drawn first, under all the other lines.
+WIDTH = {"uniref100": 1.8}
 LINE = 0.9
+DASH = (0, (2.5, 1.5))  # the random-letters model
 HALF = "#b0b0b0"  # the 50% line of the curves figure
 FORMATS = ("pdf", "svg", "png")
 
@@ -289,6 +292,8 @@ def figure_compare(summary, out):
 def figure_curves(table, summary, out):
     order, n_letters = row_order(summary)
     dbs = [d for d in DATABASES if d in set(table["database"])]
+    # Without UniRef90 no line needs to be wide, and the caption does not explain one.
+    width = WIDTH if {"uniref90", "uniref100"} <= set(dbs) else {}
     ncols = 6
     nrows = int(np.ceil(len(order) / ncols))
     fig, axs = pf.figure(pf.TWO_COLUMN_MM, 165, nrows=nrows, ncols=ncols, squeeze=False)
@@ -301,8 +306,8 @@ def figure_curves(table, summary, out):
                 d["k"],
                 100 * d["occupancy"],
                 color=COLOUR[db],
-                lw=WIDTH.get(db, LINE),
-                zorder=2 if db in WIDTH else 3,
+                lw=width.get(db, LINE),
+                zorder=2 if db in width else 3,
             )
             e = d.dropna(subset=["expected_occupancy_random"])
             ax.plot(
@@ -310,7 +315,7 @@ def figure_curves(table, summary, out):
                 100 * e["expected_occupancy_random"],
                 color=pale(COLOUR[db]),
                 lw=0.8,
-                ls=(0, (2.5, 1.5)),
+                ls=DASH,
                 zorder=2.5,
             )
         kmax = int(t["k"].max())
@@ -330,20 +335,20 @@ def figure_curves(table, summary, out):
     for j in range(len(order), nrows * ncols):
         axs[j // ncols][j % ncols].set_visible(False)
     handles = [
-        Line2D([], [], color="black", lw=0.9, label="solid: measured"),
+        Line2D([], [], color="black", lw=LINE, label="solid: measured"),
         Line2D(
             [],
             [],
             color=pale("black"),
             lw=0.8,
-            ls=(0, (2.5, 1.5)),
+            ls=DASH,
             label="dashed, paler: random-letters model, not measured",
         ),
         Line2D([], [], color=HALF, lw=0.5, label="grey: half of the possible k-mers"),
         Line2D([], [], ls="none", label=" "),  # so the databases start a new column
     ]
     handles += [
-        Line2D([], [], color=COLOUR[d], lw=WIDTH.get(d, LINE), label=LABEL[d])
+        Line2D([], [], color=COLOUR[d], lw=width.get(d, LINE), label=LABEL[d])
         for d in dbs
     ]
     fig.legend(handles=handles, loc="outside upper center", ncol=5, frameon=False)

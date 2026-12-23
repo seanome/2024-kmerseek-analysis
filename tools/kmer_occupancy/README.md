@@ -48,5 +48,6 @@ cargo build --release --locked --manifest-path tools/kmer_occupancy/Cargo.toml &
 pixi exec rsync -av --delete --exclude '*.partial' 'sherlock-dtn:/home/users/olgabot/kmer_occupancy/raw/uniref*' results/kmer_occupancy/raw/ &&
 python scripts/kmer_occupancy_merge.py &&
 python scripts/kmer_occupancy_figures.py &&
+python scripts/shrink_png.py figures/kmer_occupancy_*.png &&
 python scripts/kmer_occupancy_report.py
 ```

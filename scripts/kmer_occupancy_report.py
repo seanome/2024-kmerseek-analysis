@@ -665,10 +665,15 @@ def main(argv=None):
         f"{reached(hp.loc[d, 'k_half_occupancy'])}"
         for d in cmp_dbs
     )
+    top_to_bottom = ""
+    if len(cmp_dbs) > 1:
+        top_to_bottom = ", from top to bottom " + and_list(
+            label[d].split(" (")[0] for d in cmp_dbs
+        )
     cap3 = (
         f"**Supplementary Fig. (k-mer occupancy across databases).** Rows are kmerseek's {n_alphabets} alphabets, "
         "with the number of letters in parentheses. Each row has one line per database, in the colour "
-        "of that database. Open circle: the first k with a nullomer (nullomers: possible k-mers that "
+        f"of that database{top_to_bottom}. Open circle: the first k with a nullomer (nullomers: possible k-mers that "
         "never appear in the database). Filled circle: the first k where occupancy (the share of "
         "possible k-mers that appear in the database) is below half. The numbers are those k values. "
         "The k axis is spaced by ratio: the step from 5 to 10 is as wide as the step from 10 to 20. "
@@ -689,11 +694,6 @@ def main(argv=None):
         "Each database's lines stop at the first k where it has fewer windows than half of the "
         "possible k-mers; larger k were not counted. "
     )
-    if {"uniref90", "uniref100"} <= set(dbs):
-        cap2 += (
-            "UniRef100's solid line is drawn wider and underneath, because UniRef90's lies almost "
-            "on top of it. "
-        )
     limited = summ[summ["stop_reason"] == "memory_limit"]
     if len(limited):
         cap2 += "These stop earlier, at the memory limit of the count: "
@@ -703,10 +703,17 @@ def main(argv=None):
             if d in set(limited["database"])
         )
         cap2 += ". "
+    if {"uniref90", "uniref100"} <= set(dbs):
+        cap2 += (
+            "UniRef100's solid line is the widest, and the other lines are drawn over it, because "
+            "UniRef90's values are the same or only slightly lower. "
+        )
     cap2 += (
+        "Where a dashed line is hidden, another line lies almost on top of it. "
         "Where the solid line is above the dashed one, the proteins hold more distinct k-mers than "
-        "random letters would; where it is below, fewer. Where a database's two lines cross, the two "
-        f"counts are equal; the crossing marks no special k. Databases: {names}."
+        "random letters would; where it is below, fewer. Where a database's two lines cross, the "
+        "measured count goes from above the model's to below it, or the reverse, between one k and "
+        f"the next; the crossing marks no special k. Databases: {names}."
     )
     captions["kmer_occupancy_curves"] = cap2
 

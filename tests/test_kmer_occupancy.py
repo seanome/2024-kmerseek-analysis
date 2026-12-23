@@ -531,6 +531,7 @@ def test_c7_compares_the_residue_counts(tmp_path, monkeypatch):
         (["human"], []),
         (["swissprot", "uniref50"], []),
         (["uniref90", "uniref100"], []),
+        (["human", "uniref100"], []),
         (["uniref50", "uniref90", "uniref100"], []),
         # Every count stops early at the memory limit, so some k values are NA.
         (["human", "swissprot", "uniref50", "uniref90", "uniref100"], [1000]),
@@ -567,6 +568,19 @@ def test_figures_and_report_with_some_databases(tmp_path, databases, more, monke
     assert "is the same" not in report and "residue counts of" not in report
     curves = (figures / "kmer_occupancy_curves.caption.md").read_text()
     assert ("memory limit" in curves) == bool(more)
+    if more:  # "These" must follow the sentence about where the lines stop
+        assert "larger k were not counted. These stop earlier" in curves
+    # The caption explains UniRef100's wide line if, and only if, the figure has one.
+    colours, width = kmer_occupancy_figures.COLOUR, kmer_occupancy_figures.WIDTH
+    assert len(set(colours.values())) == len(colours)
+    svg = (figures / "kmer_occupancy_curves.svg").read_text().lower()
+    any_wide = f"stroke-width: {width['uniref100']}"
+    wide = f"stroke: {colours['uniref100']}; {any_wide}".lower()
+    both = {"uniref90", "uniref100"} <= set(databases)
+    # One wide line per panel and one in the key, all of them UniRef100's.
+    n_wide = len(ALPHABETS) + 1 if both else 0
+    assert svg.count(wide) == svg.count(any_wide) == n_wide
+    assert ("UniRef100's solid line is the widest" in curves) == both
     texts = [report] + [f.read_text() for f in figures.glob("*.caption.md")]
     for text in texts:
         assert "hydrophobic (AFGILMPVWY)" in text
