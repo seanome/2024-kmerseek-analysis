@@ -449,7 +449,7 @@
 <text x="312" y="118" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">14 other alphabets</text>
 <rect x="0" y="127" width="28" height="12" fill="#E7DBE1"/>
 <text x="36" y="138" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Range of HP and 7 other HP alphabets (2 keep C apart)</text>
-<text x="0" y="160" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">κ (Cohen’s kappa): 0 = agreement expected by chance, 1 = all in the same class.</text>
+<text x="0" y="160" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">κ (Cohen’s kappa): 0 = chance agreement, 1 = every position in the same class.</text>
 <text x="0" y="178" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Δκ: an alphabet’s mean κ minus protein20’s in the same bin.</text>
 <polygon points="6,188 4.27,192.62 -0.66,192.84 3.2,195.91 1.89,200.66 6,197.94 10.11,200.66 8.8,195.91 12.66,192.84 7.73,192.62" fill="#152d40" stroke="white" stroke-width="1"/>
 <polygon points="19,188 17.27,192.62 12.34,192.84 16.2,195.91 14.89,200.66 19,197.94 23.11,200.66 21.8,195.91 25.66,192.84 20.73,192.62" fill="#C4A5B5" stroke="white" stroke-width="1"/>

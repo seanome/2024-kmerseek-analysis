@@ -451,7 +451,7 @@ key(0, 118, purple, 'dayhoff6 (6 substitution groups)')
 key(276, 118, other, '14 other alphabets', False, w=1.6)
 r(0, 127, 28, 12, hpc_pale)
 t(36, 138, 'Range of HP and 7 other HP alphabets (2 keep C apart)', 15)
-t(0, 160, 'κ (Cohen’s kappa): 0 = agreement expected by chance, 1 = all in the same class.', 15, muted)
+t(0, 160, 'κ (Cohen’s kappa): 0 = chance agreement, 1 = every position in the same class.', 15, muted)
 t(0, 178, 'Δκ: an alphabet’s mean κ minus protein20’s in the same bin.', 15, muted)
 for k, (_, c) in enumerate(main):  # the same filled stars as in the plot, one per highlighted alphabet
     star(6 + 13 * k, 195, c, 7)
@@ -522,8 +522,8 @@ AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
 
 # ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
 # k × H with UniRef50 2026_04 Shannon bits per letter (bits_per_letter_wide.tsv, PR 257), residues treated as
-# independent; UniRef50 and no cys2 at Olga's request (2026-12-21). Dashed line: the bits of a 7-residue
-# amino-acid k-mer. Each filled point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
+# independent; UniRef50 and no cys2 at Olga's request (2026-12-21). Dashed line: the bits of a 7-letter
+# protein20 word. Each filled point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
 CDB = 'UniRef50 (2026_04)'
 H_c = {a_: float(bits_db[a_][CDB]) for a_ in ['protein20', 'dayhoff6', 'hp_lehninger2']}
 target_c = 7 * H_c['protein20']
@@ -603,7 +603,8 @@ def write(prefix, svg_text):
     # second into 1970) makes two exports of the same SVG identical. Inkscape 1.4.4 ignores 0 and
     # writes the current time instead.
     env = dict(os.environ, SOURCE_DATE_EPOCH='1')
-    for opt in [['--export-filename=' + prefix + '.pdf'], ['--export-filename=' + prefix + '-preview.png', '--export-width=2400']]:
+    for opt in [['--export-filename=' + prefix + '.pdf'], ['--export-filename=' + prefix + '-preview.png', '--export-width=2400',
+                 '--export-background=white', '--export-background-opacity=1']]:  # else a page height rounded to 0.01 mm leaves see-through edges, and shrink_png.py shifts the colours
         subprocess.run(['inkscape', prefix + '-illustrator.svg'] + opt, check=True, env=env)
     # The repository's pre-commit hook stores PNGs with 256 colours; do it here so the hash below
     # is the hash of the committed file.
