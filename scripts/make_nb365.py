@@ -197,8 +197,10 @@ md(r"""
 ## 1. What each tool returns
 
 kmerseek's own ranking is whichever key the reduce step wrote, and this notebook reads
-that key off each table rather than assuming it. The `ranking` column of the settings
-table below names it per setting, and every kmerseek number here is ranked on it:
+that key off each table rather than assuming it. The `ranking` column of the table
+below names it per phylum and method, and every kmerseek number here is ranked on it.
+Every kmerseek row of that table is the region Poisson score; the region E-value is
+what a rerun on kmerseek 0.6.0 or later would write:
 
 - `best_region_evalue`, smallest first: the region E-value, written by a search on
   kmerseek 0.6.0 or later, which falls back to the run E-value and so needs no
