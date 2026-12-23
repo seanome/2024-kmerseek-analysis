@@ -111,6 +111,12 @@ def print_note_numbers(d):
         smaller = (r[sizes.columns] < sizes.loc[r.index]).any(axis=1).sum()
         larger = (r[sizes.columns] > sizes.loc[r.index]).any(axis=1).sum()
         print(f"{f}.rocx: {smaller:,} queries with a group smaller than in the domain list, {larger:,} with a larger one")
+    r = scores["foldseek"].set_index("NAME")
+    rest = group_sizes(d[~d.domain_id.str.startswith("g") & (d.domain_id != "d6a1ia1")]).loc[r.index]
+    folds = pd.DataFrame({"fold": r.SCOP.str.split(".").str[:2].str.join("."), "foldseek_rocx": r.FOLDCNT,
+                          "domain_list": rest.FOLDCNT})[(r[rest.columns] != rest).any(axis=1)]
+    print(f"without the multi-chain domains and d6a1ia1, {len(folds)} queries still have a different group size:")
+    print(folds.drop_duplicates().sort_values("fold").to_string(index=False))
 
 
 def patterns(d):

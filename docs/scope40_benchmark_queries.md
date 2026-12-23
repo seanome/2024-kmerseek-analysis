@@ -71,6 +71,10 @@ so the files cannot show whether they were left out too. They probably were. For
 family, superfamily or fold than SCOPe 2.08 has. The counts in `tea_all.rocx` and `eba.rocx` match
 the 15,177 for every query.
 
+At least three more single-chain domains are missing. Without the multi-chain domains and
+d6a1ia1, three folds are still one domain smaller in `foldseek.rocx`: a.5 (48, not 49), a.24 (80,
+not 81) and a.60 (90, not 91). The file does not name these three. They cannot be queries, because every domain that can be one is accounted for above.
+
 ## Two things to know when reading scores
 
 - Foldseek's script divides by one more than the number of superfamily or fold matches there are
