@@ -35,7 +35,7 @@ import sys
 # SF4-evalue-calibration-provisional.svg, with 'HP' for 'H/P' and 'provisional' in the heading.
 # The code is copied from figure.py at fe176b4 (Figure 1 v14). Without the flag it would redraw
 # v14 and overwrite v15's extension.tsv in this folder, so it refuses; figure.py draws Figure 1.
-PANEL_D=sys.argv[sys.argv.index('--panel')+1]=='d' if '--panel' in sys.argv else False
+PANEL_D=sys.argv[1:]==['--panel','d']
 if not PANEL_D:
  raise SystemExit('figure_sf4.py draws only SF4: run it with --panel d. Figure 1 is drawn by figure.py.')
 if PANEL_D:
@@ -273,11 +273,3 @@ if PANEL_D:
  svg+=s[s.index('<g>')-1:]  # the white background, then panel d
  # Arial and Courier New by name, so a rebuild on a machine without them does not embed Liberation fonts.
  open('SF4-evalue-calibration-provisional.svg','w').write('\n'.join(svg+['</svg>']).replace('Liberation Sans','Arial').replace('Liberation Mono','Courier New'))
- sys.exit(0)
-open(prefix+'.svg','w').write('\n'.join(s+['</svg>']))
-# Copy for Adobe Illustrator: same artwork with the fonts installed on macOS.
-# Liberation Sans/Mono have the same letter widths as Arial/Courier New, so nothing moves.
-open(prefix+'-illustrator.svg','w').write('\n'.join(s+['</svg>']).replace('Liberation Sans','Arial').replace('Liberation Mono','Courier New'))
-if '--svg-only' not in sys.argv:
- for opt in [['--export-filename='+prefix+'.pdf'],['--export-filename='+prefix+'.png','--export-width=4320']]:
-  subprocess.run(['inkscape',prefix+'.svg']+opt,check=True)

@@ -169,7 +169,8 @@ def threshold_for_burden(values: np.ndarray, n_queries: int, burden: float, cap:
     `values` are the false-hit pair minima (exact up to `cap`). Ties are respected: t is one of
     the observed values (or just below the smallest value when that value alone exceeds the
     burden), so the achieved burden can be below the target. Returns (t, achieved, status) where status is
-    "ok", "unreachable" (no positive cut-off keeps the burden) or "censored" (the burden is not
+    "ok", "unreachable" (the smallest value alone exceeds the burden, so t is just below it and
+    lets no hit through) or "censored" (the burden is not
     reached below the cap, so the cut-off is the cap).
     """
     allowed = burden * n_queries

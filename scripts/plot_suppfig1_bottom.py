@@ -27,6 +27,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "notebooks"))
 sys.path.insert(0, str(REPO / "scripts"))
 import plot_sf1 as sf1  # noqa: E402
+import plot_suppfig1_24 as s1  # noqa: E402
 import pubfig as pf  # noqa: E402
 
 STEM = REPO / "figures/suppfig1_24_alphabets_m"
@@ -46,10 +47,10 @@ LEGEND_Y, GROUP_Y, RES_Y, FIRST_ROW_Y, ROW = 5.0, 12.0, 15.6, 19.2, 3.1
 HALF = {"STEM": REPO / "figures/suppfig1_hp_residues_half", "W": 7.2 * 25.4 / 2, "LETTER": "b",
         "NAME_RIGHT": 29.5, "X0": 31.0, "PITCH": 2.4, "SQ": 2.1}  # fmt: skip
 # Its colours (Olga, 2026-12-23): Seanome's Antique Gold for hydrophobic, Mid Teal for polar.
-# White letters on Mid Teal have a contrast of 4.9:1. Panel m of the older figure keeps
+# Letters need a contrast of 4.5:1: white on Mid Teal has 4.9, black on the grey 7.4. Panel m of the older figure keeps
 # plot_sf1.py's amber and light blue.
 HALF_FILL = {"h": "#BFA065", "p": "#2D7A8F"}
-HALF_INK = {"h": "black", "p": "white"}
+HALF_INK = {"h": "black", "p": "white", "c": "black"}
 
 
 def col_x(j: int) -> float:
@@ -58,6 +59,18 @@ def col_x(j: int) -> float:
 
 
 def main() -> int:
+    """Draw, then put back the sizes and colours that --sf1 changes, for a next call."""
+    sizes = {k: globals()[k] for k in HALF if k != "LETTER"}
+    fill, ink = dict(sf1.FILL), dict(sf1.INK)
+    try:
+        return draw()
+    finally:
+        globals().update(sizes)
+        sf1.FILL.update(fill)
+        sf1.INK.update(ink)
+
+
+def draw() -> int:
     letter = "m"
     if sys.argv[1:] not in ([], ["--sf1"]):
         raise SystemExit(f"STOP: unknown arguments {sys.argv[1:]}; use --sf1 or none")
@@ -112,6 +125,8 @@ def main() -> int:
             txt(col_x(j) + SQ / 2, y, cls, color=sf1.INK[cls], ha="center", va="center_baseline")
         txt(count_x, y, str(sum(v == "h" for v in hp[n].values())), ha="center", va="center_baseline")
 
+    s1.check_fonts()
+    s1.assert_no_text_collisions(fig)
     for ext in ("pdf", "svg", "png"):
         fig.savefig(STEM.parent / f"{STEM.name}.{ext}")
     import shrink_png

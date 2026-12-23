@@ -6,6 +6,8 @@ k* = ceil(log2(N) / B), N = the database's standard residues (database_manifest.
 
 Swiss-Prot shares: class_shares in tables/suppfig1_24_values.csv.
 UniRef50 shares: count / total count in docs/figure1b/class_frequencies.tsv.
+class_shares has 6 decimals, so the last digit of B_swissprot can be off by up to 3; no k*
+depends on it.
 Writes tables/kstar_swissprot_vs_uniref50.tsv. Only its B_uniref50 column is drawn, by
 scripts/plot_suppfig1_24.py without --sf1 (panel b).
 """

@@ -221,8 +221,10 @@ class LcReducer(rr.Reducer):
         c["rule_asked"] = self.args.rule
         c["alphabet"] = self.args.alphabet
         c["query_set"] = self.args.query_set
-        c["rule_matches"] = c["rules_seen"] in ([], [self.args.rule])
-        c["p_check_passes"] = c["n_p_bad"] == 0 and c["n_p_missing_rebuilt"] == 0
+        c["rule_matches"] = c["rules_seen"] == [self.args.rule] or c["n_rows"] == 0
+        # rows with nothing to compare (every region_pr_same blank) are a failure, not a pass
+        c["p_check_passes"] = (c["n_p_bad"] == 0 and c["n_p_missing_rebuilt"] == 0
+                               and (c["n_p_compared"] > 0 or c["n_rows"] == 0))
         c["spot_check_passes"] = c["spot_max_abs_diff"] <= 1e-12
         c["seconds_lc_write"] = round(time.time() - t0, 1)
         Path(f"{out}.lc_summary.json").write_text(json.dumps(c, indent=1) + "\n")

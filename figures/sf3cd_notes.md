@@ -8,7 +8,11 @@ alphabets have a predicted diamond). Nothing was recomputed.
 The k-sizes in panel c follow an earlier rule, from seed counts and k*. The current k-sizes to
 test come from which k-mers occur in human and UniRef50. They are in
 `tables/ksizes_to_test_24_alphabets.tsv` and are drawn in Supplementary Fig. 1d. The two agree
-for wass14 only.
+for wass14 only. `tables/274_ksizes_to_test_per_alphabet_human_swissprot.csv` (notebook 274,
+19 alphabets) also follows an earlier rule; `scripts/build_leaderboard_alphabets.py` and
+notebooks 230 and 275 use it.
+
+The k axis of panel c is spaced by ratio: 5 to 20 takes as much room as 20 to 80.
 
 ## k*
 

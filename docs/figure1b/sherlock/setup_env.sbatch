@@ -1,6 +1,7 @@
 #!/bin/bash
 # Build the small conda environment that counts residues for Figure 1b: seqkit (the
-# counter), pigz (gzip integrity test) and GNU datamash (column sums, second check).
+# counter) and pigz (gzip integrity test). GNU datamash is installed too, but no script
+# uses it.
 # It goes in $GROUP_HOME, next to the group's other environments, as Sherlock asks.
 #SBATCH --job-name=fig1b-env
 #SBATCH --partition=hns,normal

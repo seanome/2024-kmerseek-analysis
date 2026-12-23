@@ -103,7 +103,7 @@ def csv(rows):
 @pytest.mark.parametrize("alphabet", ["hp_lehninger2", "gbmr4", "protein20", "dayhoff6"])
 @pytest.mark.parametrize("rule", list(rf.RULES))
 def test_rebuild_matches_pure_python(setup, alphabet, rule):
-    tmp, rng, qseqs, tseqs, _, _ = setup
+    tmp, rng, qseqs, tseqs, _, tseg = setup
     rows, truth = kmerseek_like_rows(rng, qseqs, tseqs, alphabet, rule)
     lc.run(io.BytesIO(csv(rows)), args_for(tmp, alphabet, rule))
     s = json.loads((tmp / "out" / "x.lc_summary.json").read_text())
@@ -112,14 +112,16 @@ def test_rebuild_matches_pure_python(setup, alphabet, rule):
     assert s["rule_matches"] and s["spot_check_passes"]
     # every region's A, w and B against the pure-Python rebuild
     qt = rf.SequenceTable(qseqs, alphabet)
-    tt = rf.SequenceTable(tseqs, alphabet)
+    tt = rf.SequenceTable(tseqs, alphabet, {n: tseg.get(n, []) for n in tseqs})
     df = pl.DataFrame({"query_name": [t[0] for t in truth], "target_name": [t[1] for t in truth],
                        "region_start": [t[2] for t in truth], "region_end": [t[2] + 0 for t in truth],
                        "target_start": [t[3] for t in truth], "target_end": [t[3] for t in truth]})
     ends = [int(r.split(",")[HEADER.index("region_end")]) for r in rows]
-    df = df.with_columns(pl.Series("region_end", ends), pl.Series("target_end", ends))
+    target_ends = [t[3] + e - t[2] for t, e in zip(truth, ends)]
+    df = df.with_columns(pl.Series("region_end", ends), pl.Series("target_end", target_ends))
     f = rf.region_features(df, qt, tt)
-    for (q, t, qs, ts, parts), r in zip(truth, f.iter_rows(named=True)):
+    for (q, t, qs, ts, parts), te, r in zip(truth, target_ends, f.iter_rows(named=True)):
+        assert r["seg_t"] == sum(max(0, min(te, e) - max(ts, s)) for s, e in tseg.get(t, [])) / (te - ts)
         assert r["A"] == parts.n_agree
         assert r["w"] == pytest.approx(parts.w, abs=1e-15)
         assert r["B"] == pytest.approx(parts.overlap, abs=1e-14)
@@ -322,3 +324,67 @@ def test_main_fails_when_the_rule_is_not_the_one_asked_for(setup, asked, passes)
     else:
         with pytest.raises(SystemExit, match="rule_matches"):
             lc.main(argv)
+
+
+def test_main_fails_when_no_probability_was_compared(setup):
+    tmp, rng, qseqs, tseqs, _, _ = setup
+    rows, _ = kmerseek_like_rows(rng, qseqs, tseqs, "gbmr4", "pair")
+    i = HEADER.index("region_pr_same")
+    blank = [",".join("" if j == i else v for j, v in enumerate(r.split(","))) for r in rows]
+    (tmp / "in.csv").write_bytes(csv(blank))
+    a = args_for(tmp, "gbmr4", "pair")
+    argv = ["--input", str(tmp / "in.csv"), "--out-prefix", a.out_prefix, "--alphabet", "gbmr4", "--rule", "pair",
+            "--query-fasta", str(a.query_fasta), "--target-fasta", str(a.target_fasta),
+            "--query-set", a.query_set, "--labels-dir", str(a.labels_dir)]
+    with pytest.raises(SystemExit, match="p_check_passes"):
+        lc.main(argv)
+
+
+def test_overlapping_segmasker_intervals_count_each_residue_once():
+    from sequence_complexity import sequence_rows
+
+    row = sequence_rows("d1", "A" * 20, [(2, 8), (5, 12), (15, 16)], "real", None)
+    assert row["seg_masked_residues"] == 11  # 2 to 11, and 15
+    assert row["seg_masked_fraction"] == 11 / 20
+
+
+def test_analyze_names_missing_searches_and_writes_sparse_as_1_or_0(setup, monkeypatch):
+    import analyze
+
+    tmp, rng, qseqs, _, _, _ = setup
+    tseqs = random_seqs(rng, 15, "q")  # targets named like the queries, as in SCOPe40
+    base = tmp / "searches"
+    for qs in ("shuffled_seed1", "real"):
+        rows, _ = kmerseek_like_rows(rng, qseqs, tseqs, "gbmr4", "pair")
+        (base / qs).mkdir(parents=True)
+        a = args_for(tmp, "gbmr4", "pair")
+        a.out_prefix = str(base / qs / "gbmr4.k13.c_max")
+        rr.run(io.BytesIO(csv(rows)), a)
+    names = sorted(tseqs)
+    pl.DataFrame({
+        "domain_id": names,
+        "scop_class": ["a"] * 15,
+        "scop_family": [f"a.{i % 2}.{i % 4}.{i % 8}" for i in range(15)],
+        "scop_superfamily": [f"a.{i % 2}.{i % 4}" for i in range(15)],
+        "scop_fold": [f"a.{i % 2}" for i in range(15)],
+    }).write_csv(tmp / "domains.tsv", separator="\t")
+    (tmp / "queries.txt").write_text("\n".join(sorted(qseqs)) + "\n")
+    out = tmp / "tables"
+
+    def run(settings):
+        manifest = {"primary_settings": settings, "robustness_settings": []}
+        (tmp / "manifest.json").write_text(json.dumps(manifest))
+        monkeypatch.setattr(sys, "argv", [
+            "analyze.py", "--searches", str(base), "--domains", str(tmp / "domains.tsv"),
+            "--queries", str(tmp / "queries.txt"), "--manifest", str(tmp / "manifest.json"),
+            "--seeds", "1", "--out", str(out)])
+        analyze.main()
+
+    with pytest.raises(SystemExit, match="no setting has every shuffled search"):
+        run(["gbmr7.k11.c_max"])
+    run(["gbmr4.k13.c_max"])
+    for name in ("ratios_by_setting", "ratios_median"):
+        text = pl.read_csv(out / f"{name}.tsv", separator="\t", infer_schema=False)
+        assert set(text["sparse"]) <= {"1", "0"}
+    with pytest.raises(SystemExit, match="2 of 4 searches are missing: shuffled_seed1/gbmr7"):
+        run(["gbmr4.k13.c_max", "gbmr7.k11.c_max"])

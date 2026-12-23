@@ -1,4 +1,4 @@
-# Figure 1b provenance
+# Provenance of the former Figure 1b (bits per letter)
 
 Written 2026-12-19 by Claude Code at Olga's request. Sherlock work followed
 `/etc/agents/AGENTS.md`, `storage.md`, `slurm.md` and `software.md` as read that day.
@@ -28,13 +28,14 @@ notebook 363 (it does, residue for residue).
 - Alphabet classes: kmerseek v0.6.0, commit `defb2b072eace01bcb809e4dd525c0acf3de007e` (the tag
   `v0.6.0` is the merge `7adb89a`; `src/` is identical), `src/rust/alphabets.rs`, sha256
   `410ae0732ba92aa31cb586405e17768e47d996261fcfc7b42b0f77cdfe963332`, read with
-  `git show` (nothing checked out). Protein20 and Dayhoff6 are encoded by the sourmash
+  `git show` (nothing checked out). Protein20, Dayhoff6 and hp_lehninger2 are encoded by the sourmash
   crate kmerseek pins (0.20.0, from `Cargo.lock` at that commit); Dayhoff6 is read from its
   `src/encodings.rs` `DAYHOFFTABLE`, sha256
   `2ba9e3c845a5a7ab2d7a702727cb9ff75e1efde2c35faf845e8341f83c881bc0`.
-- Counting: seqkit v2.14.0, pigz 2.8, GNU awk 4.0.2, GNU sort 8.22, in the conda
-  environment `$GROUP_HOME/olgabot/envs/fig1b-seqkit` (explicit lock file:
-  `sherlock/fig1b-seqkit.lock.txt`).
+- Counting: seqkit v2.14.0 and pigz 2.8 from the conda environment
+  `$GROUP_HOME/olgabot/envs/fig1b-seqkit` (explicit lock file:
+  `sherlock/fig1b-seqkit.lock.txt`); GNU awk 4.0.2 and GNU sort 8.22 from Sherlock's
+  own system.
 - Tables and figure: Python 3 in `/Users/olga/anaconda3/envs/2025-kmerseek-analysis`,
   matplotlib 3.10.8, the repo's `notebooks/nature.mplstyle` and `notebooks/pubfig.py`.
 
@@ -58,8 +59,9 @@ Failed jobs and their causes, all fixed before resubmitting:
 - 56442494-56442496 (downloads): Sherlock's curl has no `--retry-all-errors`; replaced by
   a retry loop.
 - 56442914, 56442915 (Swiss-Prot and human counts): the job's own subset recount caught
-  `seqkit fx2tab -C '*'` and `-C '-'` returning millions of counts where the file has no
-  stop or gap. Those two were taken out of `-C` and counted by a second route.
+  millions of counts for `*` and `-` where the file has neither: the script's unquoted
+  loop had turned `*` into file names (decision_log.md, section 3). Those two were taken
+  out of the letter list and are counted by a second route.
 - 56443464 (tests): a test read a 17-residue file with the function that refuses files
   missing any standard residue; the test now reads it directly. 56443604 was cancelled
   before it ran, to fix the expected length in the same test.

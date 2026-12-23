@@ -265,9 +265,9 @@ def bin_title(label: str) -> str:
     return f"identity >{lo_s}% to {hi_s}%" if lo != "-inf" else f"identity ≤{hi_s}%"
 
 
-# One panel per alphabet, 7.2 inches wide, no panel letter (2026-12-22). It is not in
+# One panel per identity bin, 7.2 inches wide, no panel letter (2026-12-22). It is not in
 # Supplementary Fig. 2, which sf1_pfam_class_agreement_figure_by_identity.py draws.
-SF2 = {"GRID_W_MM": 7.2 * 25.4, "GRID_LABEL_MM": 26.88}
+NO_LETTER_W_MM, NO_LETTER_LABEL_MM = 7.2 * 25.4, 26.88
 # smaller than the table's gap: with the "control" group the page would pass 170 mm
 GRID_GROUP_GAP_MM = 3.3
 
@@ -275,8 +275,9 @@ GRID_GROUP_GAP_MM = 3.3
 def draw_by_identity(
     by_id: pl.DataFrame, main: pl.DataFrame, stem: Path, letter: str | None = "f"
 ) -> None:
+    grid_w, grid_label = GRID_W_MM, GRID_LABEL_MM
     if letter is None:
-        globals().update(SF2)
+        grid_w, grid_label = NO_LETTER_W_MM, NO_LETTER_LABEL_MM
     letters = main.select("alphabet", "n_letters")
     t_all = by_id.join(letters, on="alphabet", how="left")
     s1.check(t_all["n_letters"].null_count() == 0, "alphabet missing from main table")
@@ -302,17 +303,17 @@ def draw_by_identity(
     legend_mm = 11.0
     h_mm = legend_mm + 2 * cell_h
     s1.check(h_mm <= 170, f"figure {h_mm:.0f} mm tall, limit 170")
-    fig = plt.figure(figsize=(GRID_W_MM * pf.MM, h_mm * pf.MM))
+    fig = plt.figure(figsize=(grid_w * pf.MM, h_mm * pf.MM))
     fig.set_layout_engine(None)
 
     for i, b in enumerate(bins):
         row, col = divmod(i, GRID_COLS)
         t = s1.order_rows(t_all.filter(pl.col("identity_bin") == b))
         s1.check(t["alphabet"].to_list() == ref["alphabet"].to_list(), f"row order {b}")
-        x0 = GRID_LABEL_MM + col * GRID_PANEL_MM
+        x0 = grid_label + col * GRID_PANEL_MM
         y_bottom = h_mm - legend_mm - (row + 1) * cell_h + GRID_AXIS_MM
         ax = fig.add_axes(
-            [x0 / GRID_W_MM, y_bottom / h_mm, GRID_PLOT_MM / GRID_W_MM, block_mm / h_mm]
+            [x0 / grid_w, y_bottom / h_mm, GRID_PLOT_MM / grid_w, block_mm / h_mm]
         )
         ax.set_ylim(block_mm, 0)
         ax.set_yticks(ys)
@@ -349,16 +350,16 @@ def draw_by_identity(
         exp = 100 * t["chance_agreement"]
         ax.hlines(ys, exp, obs, color=s1.JOIN, lw=0.8, zorder=1)
         ax.scatter(exp, ys, s=12, marker="|", color=CHANCE_INK, lw=0.7, zorder=2)
-        ax.scatter(obs, ys, s=4, color=s1.PURPLE, lw=0, zorder=3)
+        ax.scatter(obs, ys, s=4, color=s1.PURPLE, lw=0, zorder=3, clip_on=False)
         ax.set_xlim(0, 100)
         ax.set_xticks([0, 50, 100])
         ax.tick_params(axis="x", labelsize=5)
         ax.set_xlabel("Same class (%)", fontsize=5, labelpad=1.5)
         kax = fig.add_axes(
             [
-                (x0 + GRID_KAPPA_X_MM) / GRID_W_MM,
+                (x0 + GRID_KAPPA_X_MM) / grid_w,
                 y_bottom / h_mm,
-                GRID_KAPPA_MM / GRID_W_MM,
+                GRID_KAPPA_MM / grid_w,
                 block_mm / h_mm,
             ]
         )
@@ -385,7 +386,7 @@ def draw_by_identity(
         top = (y_bottom + block_mm + 0.6) / h_mm
         n = int(t.filter(pl.col("alphabet") == "protein20")["n_pairs"][0])
         fig.text(
-            x0 / GRID_W_MM,
+            x0 / grid_w,
             top,
             f"{bin_title(b)}\nn = {n:,} pairs",
             ha="left",
@@ -414,7 +415,7 @@ def draw_by_identity(
         [h for h, _ in handles],
         [l for _, l in handles],
         loc="upper left",
-        bbox_to_anchor=(6.0 / GRID_W_MM, 1 - 0.6 / h_mm),
+        bbox_to_anchor=(6.0 / grid_w, 1 - 0.6 / h_mm),
         frameon=False,
         fontsize=6,
         handlelength=1.4,
@@ -424,7 +425,7 @@ def draw_by_identity(
     )
     if letter is not None:
         fig.text(
-            1.0 / GRID_W_MM,
+            1.0 / grid_w,
             1 - 0.4 / h_mm,
             letter,
             fontsize=8,
@@ -433,10 +434,15 @@ def draw_by_identity(
             va="top",
         )
     fig.text(
-        6.0 / GRID_W_MM,
+        6.0 / grid_w,
         1 - 9.5 / h_mm,
         "Pfam-A 38.2 seed-alignment pairs with at least 50 aligned positions, "
-        "split by sequence identity of the pair",
+        "split by sequence identity of the pair"
+        + (
+            ""
+            if letter
+            else ". cys2: only pairs with a cysteine at an aligned position"
+        ),
         ha="left",
         va="top",
         fontsize=6,
@@ -444,7 +450,7 @@ def draw_by_identity(
     )
     s1.assert_no_text_collisions(fig)
     s1.save(fig, stem)
-    print(f"wrote {stem}.pdf/.png/.svg ({GRID_W_MM} x {h_mm:.0f} mm)")
+    print(f"wrote {stem}.pdf/.png/.svg ({grid_w} x {h_mm:.0f} mm)")
 
 
 if __name__ == "__main__":
@@ -452,13 +458,13 @@ if __name__ == "__main__":
     import sys
 
     s1.check(
-        sys.argv[1:] == ["--sf2"],
-        "run with --sf2, or use sf1_pfam_class_agreement.py figure",
+        sys.argv[1:] == ["--no-letter"],
+        "run with --no-letter, or use sf1_pfam_class_agreement.py figure",
     )
     tables = s1.REPO / "tables"
     draw_by_identity(
         pl.read_csv(tables / "sf1_pfam_class_agreement_by_identity.csv"),
         pl.read_csv(tables / "sf1_pfam_class_agreement.csv"),
-        s1.REPO / "figures/suppfig2_class_agreement_by_identity",
+        s1.REPO / "figures/sf1_class_agreement_24_alphabets_by_identity",
         letter=None,
     )

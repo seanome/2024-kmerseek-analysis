@@ -398,7 +398,7 @@ def check_layout(fig) -> None:
             and bb.y0 >= fb.y0 - 0.5 and bb.y1 <= fb.y1 + 0.5,
             f"text leaves the page: {t.get_text()!r}",
         )  # fmt: skip
-        texts.append((t.get_text(), bb.shrunk(0.97, 0.80)))
+        texts.append((t.get_text(), bb.expanded(0.97, 0.80)))
     for i, (s1, b1) in enumerate(texts):
         for s2, b2 in texts[i + 1 :]:
             check(not b1.overlaps(b2), f"text {s1!r} overlaps text {s2!r}")

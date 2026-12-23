@@ -1,8 +1,11 @@
-"""The numbers in the legends of Supplementary Figs. 1 and 2 are those of the tables, the
-occupancy copy is the one in results/, and Supplementary Fig. 1's page holds its current panels.
+"""The measured numbers in the legends of Supplementary Figs. 1 and 2 are those of the tables
+(not commits, PR numbers or file names), the occupancy copy is the one in results/, and both
+pages hold what their panels and tables hold now.
 Standard library only; about a tenth of a second."""
 
 import csv
+import hashlib
+import json
 import math
 import os
 import sys
@@ -35,6 +38,71 @@ def test_occupancy_copy_is_the_result():
         if r["database"] in ("human", "swissprot", "uniref50")
     }
     assert len(copy) == 72 and copy == source
+
+
+def words(items):
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def test_suppfig1_legend_counts_and_residues():
+    classes = {
+        r["alphabet"]: r["classes"].split()
+        for r in rows(TABLES / "suppfig1_24_values.csv", ",")
+    }
+    hp = [a for a in classes if a.startswith("hp_")]
+    assert len(classes) == 24 and len(hp) == 8
+    # the hydrophobic class is the one with leucine; C can have a class of its own
+    h = {a: set(next(c for c in classes[a] if "L" in c)) for a in hp}
+    p = {
+        a: set("".join(c for c in classes[a] if "L" not in c and c != "C")) for a in hp
+    }
+    residues = "ACDEFGHIKLMNPQRSTVWY"
+    always_h = [x for x in residues if all(x in h[a] for a in hp)]
+    always_p = [x for x in residues if all(x in p[a] for a in hp)]
+    differ = [x for x in residues if x not in always_h + always_p]
+
+    pairs = sum(
+        int(r["n_pairs"])
+        for r in rows(FIG / "suppfig1_24_alphabets_f_by_identity_kappa.csv", ",")
+        if r["alphabet"] == "protein20"
+    )
+    release = {
+        db: rows(REPO / f"results/kmer_occupancy/raw/{db}/input.tsv")[0]["release"]
+        for db in ("human", "swissprot", "uniref50")
+    }
+    meta = json.loads(
+        (REPO / "analysis/figure1d-v7/results/tables/analysis_meta.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    manifest = json.loads(
+        (REPO / "docs/figure1d-v7/settings_manifest.json").read_text(encoding="utf-8")
+    )
+    n_domains = int(manifest["database"].split(", ")[1].split()[0])
+    assert len(meta["seeds"]) == 3 and meta["bootstrap"]["cluster"].startswith(
+        "SCOP fold"
+    )
+    assert not missing(
+        "SuppFig1_caption.md",
+        [
+            "The 24 amino-acid alphabets in Kmerseek",
+            f"{words(always_h)} are hydrophobic in all eight alphabets",
+            f"{words(always_p)} are polar in all eight",
+            f"differ only in {words(differ)}",
+            f"a mean over {pairs:,} Pfam-A",
+            f"(UP000005640, release {release['human']}), Swiss-Prot ({release['swissprot']}) "
+            f"and UniRef50 ({release['uniref50']})",
+            f"The queries are {meta['n_queries']:,} of these domains, each shuffled three times",
+            f"against all {n_domains:,} real ones",
+            f"the median over {len(meta['settings_used']['primary'])} Kmerseek settings",
+            f"from {meta['bootstrap']['draws']:,} bootstrap draws that resample the "
+            f"{meta['n_folds']['primary']} SCOP folds",
+            "six two-letter HP alphabets at k = 15 to 17 (ranges start at 18 to 20)",
+            "keep only pairs that share at least two *k*-mers",
+        ],
+    )
+    main_nf = (REPO / "analysis/figure1d-v7/main.nf").read_text(encoding="utf-8")
+    assert "--min-shared-kmers 2 " in main_nf
 
 
 def test_suppfig1_legend():
@@ -159,6 +227,38 @@ def test_suppfig2_legend():
         / both
     )
     cys_gain = [gain["cys2", b] for b in bins]
+    others = {a for a, _ in by} - set(hp) - {"protein20", "cys2"}
+
+    drawn = {
+        name: [
+            r
+            for r in rows(FIG / f"suppfig1_24_alphabets_f_by_identity_{name}.csv", ",")
+        ]
+        for name in ("kappa", "gap")
+    }
+    # the CSVs behind the drawing hold the table's values, bin by bin in the same order
+    for a in {a for a, _ in by}:
+        kappa = [r for r in drawn["kappa"] if r["alphabet"] == a]
+        gaps = [r for r in drawn["gap"] if r["alphabet"] == a]
+        assert [int(r["n_pairs"]) for r in kappa] == n
+        for b, r, g in zip(bins, kappa, gaps, strict=True):
+            assert abs(float(r["mean_kappa"]) - k[a, b]) < 1e-9
+            assert abs(float(g["gap"]) - gain[a, b]) < 1e-9
+    page = (F1 / "SuppFig2.svg").read_text(encoding="utf-8")
+    assert all(f">{x:,}<" in page for x in n), "SuppFig2.svg: other pair counts"
+
+    checks = rows(TABLES / "suppfig2_gap_checks.csv", ",")
+    td = [r for r in drawn["gap"] if r["alphabet"] == "hp_thomas_dill2"]
+    wider = [
+        (float(c["family_ci_high"]) - float(c["family_ci_low"]))
+        / (float(r["ci_high"]) - float(r["ci_low"]))
+        for c, r in zip(checks, td, strict=True)
+    ]
+    assert all(float(c["family_ci_low"]) > 0 for c in checks)
+    moved = max(
+        abs(float(c["gap_cys2_same_pairs"]) - float(c["gap_cys2_as_drawn"]))
+        for c in checks
+    )
     assert not missing(
         "SuppFig2_caption.md",
         [
@@ -173,9 +273,17 @@ def test_suppfig2_legend():
             f"against {k['cys2', bins[2]]:.2f} for all {int(cys[2]['n_kappa_defined']):,} pairs there)",
             f"{int(cys[2]['n_kappa_defined']):,} for cys2 and {n[2]:,} for protein20",
             f"from −{-min(cys_gain):.3f} to {max(cys_gain):.3f}",
+            f"the largest change in a bin is {moved:.4f}",
+            f"intervals {min(wider):.1f} to {max(wider):.1f} times as wide, and all ten stay above 0",
+            f"grey lines are the {len(others)} other reduced alphabets",
+            f"the pale rose band spans the {len(hp)} HP alphabets",
+            "All 8 HP alphabets are above protein20 in all 10 bins",
+            "is largest at 20% to 30% identity",
+            "above protein20's in all ten bins",
+            "uniprot18 and wass14, within 0.003 of 0 in every bin",
         ],
     )
-    # the lines hidden by protein20's: within half its width (1.5 pt) of 0
+    # the lines that protein20's 1.5 pt line covers in part
     hidden = {
         a
         for a, _ in by
@@ -199,3 +307,15 @@ def test_suppfig1_page_holds_the_current_panels():
         assert (
             body in drawn
         ), f"SuppFig1.svg holds an older {name}: run assemble_suppfig1_suppfig2.py"
+    # each PDF and PNG was exported from the SVG beside it
+    exports = dict(
+        line.split("  ")[::-1]
+        for line in (F1 / "SuppFig-pages.sha256").read_text().splitlines()
+    )
+    assert set(exports) == {
+        f"SuppFig{i}.{e}" for i in "12" for e in ("svg", "pdf", "png")
+    }
+    for name, digest in exports.items():
+        assert (
+            hashlib.sha256((F1 / name).read_bytes()).hexdigest() == digest
+        ), f"{name} is not the one that assemble_suppfig1_suppfig2.py wrote"

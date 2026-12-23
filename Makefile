@@ -93,5 +93,5 @@ leaderboard-alphabets:
 ## counting jobs are in docs/figure1b/sherlock/; see docs/figure1b/README.md). Takes seconds.
 FIGURE1B_PYTHON ?= $(LEADERBOARD_PYTHON)
 figure1b:
-	cd docs/figure1b && $(FIGURE1B_PYTHON) -I entropy.py && $(FIGURE1B_PYTHON) -I panel_b.py > /dev/null
+	$(FIGURE1B_PYTHON) -I docs/figure1b/entropy.py && $(FIGURE1B_PYTHON) -I docs/figure1b/panel_b.py > /dev/null
 	$(FIGURE1B_PYTHON) -m pytest -q tests/test_figure1b_entropy.py

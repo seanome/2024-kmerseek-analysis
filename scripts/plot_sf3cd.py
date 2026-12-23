@@ -220,13 +220,13 @@ def draw(t: pl.DataFrame) -> None:
     ax_c.set_xscale("log")
     ax_c.set_xlim(4, 1000)
     ax_c.set_xticks([5, 20, 100, 700], ["5", "20", "100", "700"])
-    ax_c.set_xlabel("Seed length k (residues, log scale)")
+    ax_c.set_xlabel("Seed length k (residues)")
 
     # d: share of pairs with a run >= k*.
     sh = 100 * t[f"{DS}_share_reach_kstar"]
     lo, hi = 100 * t[f"{DS}_share_lo"], 100 * t[f"{DS}_share_hi"]
     ax_d.hlines(ys, lo, hi, color=PURPLE, lw=0.8, zorder=2)
-    ax_d.scatter(sh, ys, s=6, color=PURPLE, lw=0, zorder=3)
+    ax_d.scatter(sh, ys, s=6, color=PURPLE, lw=0, zorder=3, clip_on=False)
     check(float(hi.max()) < E_MAX - 1.6, "panel d axis too short")
     for y, v, h in zip(ys, sh, hi):
         ax_d.text(

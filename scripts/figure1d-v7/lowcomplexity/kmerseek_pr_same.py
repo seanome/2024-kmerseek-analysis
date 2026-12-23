@@ -222,8 +222,9 @@ def region_parts(
     q_encoded: str, t_encoded: str, start: int, end: int, target_start: int, pair: PairClasses
 ) -> RegionParts | None:
     """A, alpha, w, B and p under every rule, for the region [start, end) on the query
-    that starts at target_start on the target (0-based). None when the region lies outside
-    either sequence (search.rs:536-537)."""
+    that starts at target_start on the target (0-based). A region that runs past the target's
+    end is cut there. None when it runs past the query's end or starts past the target's
+    (search.rs:536-537)."""
     if start > end or end > len(q_encoded) or target_start > len(t_encoded):
         return None
     counts = [0] * 256

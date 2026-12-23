@@ -342,7 +342,7 @@ def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
     for name, x_text in zip(texts["labelled"], (43, 57)):
         at = (MIDPOINTS[3], by_alphabet(gap, "gap")[name][3])
         b.plot(*at, "o", ms=3, color=grey, zorder=6)
-        b.annotate(name, xy=at, xytext=(x_text, 0.275), ha="left", va="center", color=grey,
+        b.annotate(name, xy=at, xytext=(x_text, 0.275), ha="left", va="center", color=s1.GROUP_INK,
                    arrowprops=dict(arrowstyle="-", color=grey, lw=0.5))  # fmt: skip
 
     # ---- legend and panel letters
@@ -369,6 +369,7 @@ def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
         ax.annotate(letter, xy=(0, 1), xycoords="axes fraction", xytext=(-26, 4),
                     textcoords="offset points", va="bottom", fontweight="bold",
                     fontsize=8)  # fmt: skip
+    s1.check_fonts()
     s1.assert_no_text_collisions(fig)
     return fig
 
@@ -398,7 +399,8 @@ class CappedBar(mpl.legend_handler.HandlerTuple):
         lo, hi = y0 - 0.5, y0 + height + 0.5
         segments = [([x, x], [lo, hi]), ([x - half, x + half], [lo] * 2), ([x - half, x + half], [hi] * 2)]  # fmt: skip
         return [
-            Line2D(u, v, color="black", lw=0.7, transform=trans) for u, v in segments
+            Line2D(u, v, color=COLOUR["2–3 letters"], lw=0.7, transform=trans)
+            for u, v in segments
         ]
 
 
@@ -412,7 +414,7 @@ def main() -> None:
     with pl.Config(tbl_rows=30, tbl_cols=20, tbl_width_chars=250, float_precision=2):
         print("Mean chance agreement (%) over every pair in the bin:")
         print(wide.drop("group"))
-    over = wide.filter((pl.col("alphabet") != "cys2") & (pl.col("range_7") > MAX_RANGE))
+    over = wide.filter(pl.col("range_7") > MAX_RANGE)
     check(
         [f"{r['alphabet']}: {r['range_7']:.2f}" for r in over.iter_rows(named=True)],
         f"chance changes by more than {MAX_RANGE:g} points across the 7 large bins",
@@ -426,7 +428,7 @@ def main() -> None:
             table.write_csv(f"{STEM}_{name}.csv")
         # the style's 'tight' would crop
         with mpl.rc_context({"savefig.bbox": "standard"}):
-            fig.savefig(f"{STEM}.pdf")
+            fig.savefig(f"{STEM}.pdf", metadata={"CreationDate": None})
             fig.savefig(f"{STEM}.png", dpi=300)
     png = Path(f"{STEM}.png")
     small = shrink_png.shrink_png_bytes(png.read_bytes())

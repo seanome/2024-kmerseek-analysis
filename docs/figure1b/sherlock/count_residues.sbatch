@@ -10,9 +10,9 @@
 # Writes to <out dir>/<name>/:
 #   letter_counts.tsv   symbol, count. The 20 standard letters and X B Z J U O (seqkit
 #                       -C), then "other" = total length minus those 26 letters, and
-#                       "total_length". seqkit -C cannot count '*' or '-' (on a 20,000-
-#                       record test, -C '*' and -C '-' returned millions where there were
-#                       none), so they are left to "other".
+#                       "total_length". '*' and '-' are not in LETTERS: the unquoted loop
+#                       below would turn '*' into the names of the files in the folder.
+#                       They are left to "other".
 #   other_symbols.tsv   what "other" is made of: every symbol that is not a letter A-Z,
 #                       counted by seqkit seq -s | tr -d 'A-Za-z' | fold -w1 | sort | uniq -c,
 #                       plus letters outside the 26 (none in UniProt; checked by the sum).
@@ -84,7 +84,7 @@ seqkit fx2tab -j "$THREADS" -t protein -n -l "${CFLAGS[@]}" "$FASTA" \
     printf "total_length\t%.0f\n", total > "'"$TMP"'/letters.tsv"
     printf "records\t%.0f\nempty_records\t%.0f\nheaders_not_matching\t%.0f\n", records, empty, bad > "'"$TMP"'/checks.tsv"
   }'
-dups=$(sort -S 8G --parallel="$THREADS" -T "$TMP" "$TMP/ids.txt" | uniq -d | wc -l)
+dups=$(sort -S 8G --parallel="$THREADS" -T "$TMP" "$TMP/ids.txt" | uniq -d | wc -l | tr -d ' ')
 printf 'duplicate_ids\t%s\n' "$dups" >> "$TMP/checks.tsv"
 command rm -f "$TMP/ids.txt"
 

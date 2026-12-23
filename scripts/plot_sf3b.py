@@ -9,8 +9,7 @@ docs/figure1b/bits_per_letter_all_alphabets.tsv and writes:
 A k-mer of independent letters carries k x (bits per letter) bits, so each alphabet is a
 straight line from the origin. The reference is 7 x (protein20 bits per letter in
 UniRef50), and k_equal = reference / (the alphabet's bits per letter). This redraws
-"panel c" of docs/figure1/figure.py (commit fe176b4, on branch
-olgabot/fig1a-ced9-bcl2-v15) in matplotlib with UniRef50 in place
+"panel c" of docs/figure1/figure.py (commit fe176b4) in matplotlib with UniRef50 in place
 of Swiss-Prot. No seed length (k*) is changed or drawn.
 
     /Users/olga/anaconda3/envs/2025-kmerseek-analysis/bin/python -I scripts/plot_sf3b.py
@@ -35,7 +34,6 @@ from plot_sf3a import check_against_long_table, read_all_alphabets
 DATABASE = "UniRef50"
 REFERENCE_LETTERS = 7
 # kmerseek name, display name, colour (docs/figure1/figure.py at fe176b4), printed decimals.
-# fe176b4 is on branch olgabot/fig1a-ced9-bcl2-v15, not on main.
 # Decimals: enough that (printed reference) / (printed bits) rounds to the printed k.
 ALPHABETS = [
     ("protein20", "protein20", "#152d40", 3),

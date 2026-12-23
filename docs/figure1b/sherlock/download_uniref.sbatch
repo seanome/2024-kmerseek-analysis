@@ -33,8 +33,8 @@ version=$(grep -o '<version>[^<]*' RELEASE.metalink | head -1 | sed 's/<version>
 [ "$version" = "$RELEASE" ] || { echo "metalink says $version, expected $RELEASE" >&2; exit 2; }
 # The <file> block for this FASTA holds its size and md5.
 block=$(awk -v f="$LEVEL.fasta.gz" '$0 ~ "name=\""f"\"" {p=1} p {print} p && /<\/file>/ {exit}' RELEASE.metalink)
-size=$(echo "$block" | grep -o '<size>[0-9]*' | sed 's/<size>//')
-md5_expected=$(echo "$block" | grep -o '<hash type="md5">[0-9a-f]*' | sed 's/.*>//')
+size=$(echo "$block" | grep -o '<size>[0-9]*' | sed 's/<size>//' || true)
+md5_expected=$(echo "$block" | grep -o '<hash type="md5">[0-9a-f]*' | sed 's/.*>//' || true)
 [ -n "$size" ] && [ -n "$md5_expected" ] || { echo "no size/md5 in metalink" >&2; exit 2; }
 last_modified=$(curl -fsSI "$URL" | tr -d '\r' | awk -F': ' 'tolower($1)=="last-modified"{print $2}')
 echo "release $version size $size md5 $md5_expected last-modified $last_modified"

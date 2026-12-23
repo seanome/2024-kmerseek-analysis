@@ -39,7 +39,8 @@ Outputs (OUT = --out-prefix):
   OUT.region_bins.parquet per setting: region counts by source, chain, A/k, L/k, span and p
                           bins, with counts at E <= 0.01, 1 and 10 for each score.
   OUT.regions_sample.parquet  every region with run, step or ka <= --sample-cap (default 10),
-                          plus a deterministic 1-in---sample-every sample of the rest, with
+                          plus a 1-in---sample-every sample of the rest (by polars' hash: the same rows
+                          every time in one polars version, other rows in another), with
                           coordinates, L, A-proxy, p and the scores.
   OUT.summary.json        rows read, queries, step-check result, timings. Written last. It
                           does not show that the search finished: a stream that is cut short also

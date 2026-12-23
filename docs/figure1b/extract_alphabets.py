@@ -1,9 +1,10 @@
 """Write every kmerseek v0.6.0 alphabet as residue classes, read from kmerseek's own source.
 
 kmerseek v0.6.0 (commit defb2b072eace01bcb809e4dd525c0acf3de007e) defines its alphabets in
-src/rust/alphabets.rs. Two of them, protein20 and dayhoff6, are encoded by the sourmash
-crate it depends on (sourmash 0.20.0, src/encodings.rs, DAYHOFFTABLE). This script parses
-those two files and writes one row per class:
+src/rust/alphabets.rs. Three of them, protein20, dayhoff6 and hp_lehninger2, are encoded by
+the sourmash crate it depends on (sourmash 0.20.0). hp_lehninger2's classes are also in
+alphabets.rs; dayhoff6's are only in sourmash (src/encodings.rs, DAYHOFFTABLE). This script
+parses those two files and writes one row per class:
 
     alphabet  class_index  residues
 

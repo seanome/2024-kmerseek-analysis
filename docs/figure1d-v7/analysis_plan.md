@@ -101,6 +101,12 @@ RC1, so the indexes and KA fits are reused after a parity check (step 1 below).
 
 ## Changes after this commit
 
+- 2026-12-23, corrections to the text above. The seed and extension filters are not in
+  `settings_manifest.json`: the seed filter (`--min-shared-kmers 2`, `--threshold 0.0`) is in
+  `analysis/figure1d-v7/main.nf` and each setting's mismatch penalty and x-drop are in
+  `settings_flags.tsv`. "At most 4/19 = 0.21" in the next entry holds for the 2-class HP
+  alphabets; for the two 3-class ones it is 6/21 = 0.29.
+
 - 2026-12-19, before any new search output was read. Bin edges the plan named but did not
   fix: w = alpha/(A+alpha) in [0, 0.05), [0.05, 0.1), [0.1, 0.25), [0.25, 0.5), [0.5, 1];
   region span on the query in residues <30, [30, 60), [60, 120), [120, 240), >= 240. The w

@@ -15,8 +15,8 @@ LENGTH_EDGES = [1.0, 1.25, 2.0, 4.0]
 LENGTH_LABELS = ["<1", "[1,1.25)", "[1.25,2)", "[2,4)", ">=4"]
 
 # w = alpha / (A + alpha). Not in the manifest; added 2026-12-19 before any result
-# (see the plan's "Changes after this commit"). Under the HP alphabets w is at most
-# 4 / (4 + 15) = 0.21; under protein20 with k = 4 it can reach 40 / 44 = 0.91.
+# (see the plan's "Changes after this commit"). With 2 classes and k = 15, w is at most
+# 4 / (4 + 15) = 0.21, with 3 classes 6 / (6 + 15) = 0.29; under protein20 with k = 4 it can reach 40 / 44 = 0.91.
 W_EDGES = [0.05, 0.1, 0.25, 0.5]
 W_LABELS = ["[0,0.05)", "[0.05,0.1)", "[0.1,0.25)", "[0.25,0.5)", "[0.5,1]"]
 

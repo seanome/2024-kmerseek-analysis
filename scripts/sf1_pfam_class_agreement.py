@@ -24,7 +24,9 @@ chance is 1 and kappa is undefined; n_pairs counts all pairs, n_kappa_defined th
 averaged. The kappa column is the mean of each pair's kappa, which is not the kappa of
 the mean observed and mean chance shares. The two agree within 0.004 for every alphabet
 but cys2: a cys2 pair with a cysteine in one sequence only has observed = chance, so
-kappa exactly 0 (n_kappa_zero), and pulls the mean down. kappa_nonzero is the mean over
+kappa exactly 0 (n_kappa_zero), and pulls the mean down. n_kappa_zero tests == 0 on
+floats: exact for cys2, but by rounding it misses one pair each for hp_lehninger2 (7, not 6)
+and hp_kyte_doolittle2 (5, not 4) over all pairs. kappa_nonzero is the mean over
 the other pairs; for cys2 those are the pairs where both sequences have a cysteine.
 
 Known limit, kept as notebook 230 has it: scripts/pfam_seed_pair_alignments.py scores a
@@ -40,8 +42,12 @@ Three steps:
     # 2. tables: the 20-30% identity claim, by identity, and the entropy comparison
     python scripts/sf1_pfam_class_agreement.py summarise --per-pair sf1_pfam_pair_class_agreement.parquet \
         --check-19 230_pfam_seed_pair_class_agreement.parquet
-    # 3. the figure, from the table written in step 2
-    python scripts/sf1_pfam_class_agreement.py figure
+    # 3. the figures, from the tables written in step 2, into a folder of your own
+    python scripts/sf1_pfam_class_agreement.py figure --stem /tmp/sf1/sf1_pfam_class_agreement
+
+The committed figures/sf1_pfam_class_agreement.* and figures/suppfig1_24_alphabets_f.* are
+older drawings, kept as they are: the same values, but with cys2 among the 2-3 letter
+alphabets. Step 3 now draws cys2 last, in a group named "control".
 
 The pairs parquet is made by scripts/pfam_seed_pair_alignments.py from Pfam-A 38.2
 Pfam-A.seed.gz (up to 6 random pairs per family, random seed 0).
@@ -74,7 +80,6 @@ SWISSPROT_COUNTS = REPO / "tables/swissprot_2026_03_residue_counts.csv"
 TABLE = REPO / "tables/sf1_pfam_class_agreement.csv"
 TABLE_BY_IDENTITY = REPO / "tables/sf1_pfam_class_agreement_by_identity.csv"
 TABLE_ENTROPY = REPO / "tables/sf1_alphabet_entropy_seed_length.csv"
-FIG_STEM = REPO / "figures/sf1_pfam_class_agreement"
 # Panel f of the older figures/SuppFig1.pdf: the per-identity panels, a second page after a-e
 SFIG1_F_STEM = REPO / "figures/suppfig1_24_alphabets_f"
 STANDARD = "ACDEFGHIKLMNPQRSTVWY"
@@ -506,10 +511,18 @@ def cmd_figure(a: argparse.Namespace) -> None:
     by_id = pl.read_csv(a.table_by_identity)
     fig.check_inputs(main, by_id)
     fig.check_captions(main, by_id)
+    frozen = (REPO / "figures").resolve()
+    for s in (a.stem, a.stem_by_identity):
+        if s and Path(s).resolve().parent == frozen:
+            raise SystemExit(
+                "STOP: figures/ holds the older drawings; use another folder"
+            )
     # The by-identity figure goes next to --stem unless named: a trial with a scratch
     # --stem must not redraw the committed figures from the trial's tables.
     stem = Path(a.stem)
     by_id_stem = Path(a.stem_by_identity or stem.parent / SFIG1_F_STEM.name)
+    by_id_stem.parent.mkdir(parents=True, exist_ok=True)
+    stem.parent.mkdir(parents=True, exist_ok=True)
     fig.draw(main, stem)
     fig.draw_by_identity(by_id, main, by_id_stem)
 
@@ -530,9 +543,10 @@ def main() -> None:
     s.set_defaults(func=cmd_summarise)
     f = sub.add_parser("figure")
     f.add_argument("--table", default=str(TABLE))
-    f.add_argument("--stem", default=str(FIG_STEM))
+    # no default: the committed figures are older drawings, kept as they are
+    f.add_argument("--stem", required=True, help="where to write, without a suffix")
     f.add_argument("--table-by-identity", default=str(TABLE_BY_IDENTITY))
-    # default: next to --stem, so figures/ when --stem is not given
+    # default: next to --stem
     f.add_argument("--stem-by-identity", default="")
     f.set_defaults(func=cmd_figure)
     a = ap.parse_args()

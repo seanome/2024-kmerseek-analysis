@@ -21,6 +21,12 @@ upper edge; the first bin starts at 0% and the last ends at 100%
 (polars cut, left_closed=False, as in sf1_pfam_class_agreement.py).
 
     python scripts/fig1bc_pfam_identity.py
+    # v4, with the band of random two-class alphabets
+    python scripts/fig1bc_pfam_identity.py --control tables/random_two_class_summary.tsv \
+        --stem figures/sf1_pfam_class_agreement_vs_identity_v4
+
+cys2 is averaged over the pairs with a cysteine at an aligned position (n_kappa_defined in
+the .tsv), which are fewer than the pair counts in the bars.
 
 Writes figures/sf1_pfam_class_agreement_vs_identity_v3.{pdf,svg,png}, a .tsv of every
 plotted bin value, and a _ced9_bcl2.tsv of the star values.
@@ -116,7 +122,11 @@ def load(by_id_path: Path, pair_path: Path, per_pair_path: Path):
     j = by_id.filter(pl.col("alphabet") == SPREAD).join(
         spread, on="identity_bin", how="full", coalesce=True
     )
-    s1.check(j.height == 10, f"bins differ between CSV and per-pair table: {j}")
+    # null counts and means are skipped by all() and max(), so count the bins first
+    s1.check(
+        spread.height == 10 and j.height == 10,
+        f"bins differ between CSV and per-pair table: {j}",
+    )
     s1.check((j["n"] == j["n_pairs"]).all(), "pair counts differ from the CSV")
     s1.check((j["n"] == j["n_kappa_defined"]).all(), "hp_lehninger2 kappa undefined")
     for a, b in (("kappa_mean", "kappa"), ("agree_mean", "observed_agreement")):
@@ -150,7 +160,7 @@ def _points(ax, x, y, n, colour, zorder):
     """Filled points, or open points for bins with fewer than THIN_BIN pairs."""
     thin = np.asarray(n) < THIN_BIN
     x, y = np.asarray(x), np.asarray(y)
-    ax.plot(x[~thin], y[~thin], ls="", marker="o", ms=MS, color=colour, zorder=zorder)
+    ax.plot(x[~thin], y[~thin], ls="", marker="o", ms=MS, color=colour, zorder=zorder, clip_on=False)
     ax.plot(
         x[thin],
         y[thin],
@@ -161,6 +171,7 @@ def _points(ax, x, y, n, colour, zorder):
         mec=colour,
         mew=0.8,
         zorder=zorder,
+        clip_on=False,
     )
     return set(np.asarray(n)[thin].tolist())
 

@@ -25,6 +25,7 @@ at 300 dpi. Needs inkscape. No input file is changed.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import re
@@ -109,7 +110,7 @@ def supp_fig_1() -> None:
         nest(b, 0, y_b, w_b, h_b, "b_"),
         nest(e, 0, y_e, w_e, h_e, "e_"),
     ]
-    write_page(parts, y_e + h_e, F1 / "SuppFig1.svg", "Supplementary Fig. 1")
+    write_page(parts, y_e + h_e, F1 / "SuppFig1.svg", "Supplementary Figure 1")
 
 
 def write_page(parts: list[str], height: float, out: Path, name: str) -> None:
@@ -148,6 +149,7 @@ def by_identity_svg() -> str:
         pl.read_csv(f"{by_id.STEM}_{name}.csv", infer_schema_length=None)
         for name in ("kappa", "gap")
     )
+    s1.check_fonts()
     buffer = io.StringIO()
     with by_id.five_point_subscripts():
         fig = by_id.draw(kappa, gap, by_id.choose_texts(kappa, gap))
@@ -173,10 +175,17 @@ def supp_fig_2() -> None:
         [nest(ab, 0, 0, w_ab, h_ab, "ab_")],
         h_ab,
         F1 / "SuppFig2.svg",
-        "Supplementary Fig. 2",
+        "Supplementary Figure 2",
     )
 
 
 if __name__ == "__main__":
     supp_fig_1()
     supp_fig_2()
+    # tests/test_suppfig_legends.py compares the six committed files with these
+    names = [f"SuppFig{i}.{ext}" for i in "12" for ext in ("svg", "pdf", "png")]
+    (F1 / "SuppFig-pages.sha256").write_text(
+        "".join(
+            f"{hashlib.sha256((F1 / n).read_bytes()).hexdigest()}  {n}\n" for n in names
+        )
+    )

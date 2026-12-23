@@ -18,7 +18,7 @@ params.image        = "${System.getenv('SCRATCH')}/apptainer-cache/docker.io-olg
 params.python       = "${System.getenv('SCRATCH')}/venvs/nb275/bin/python"
 params.code         = "${projectDir}"
 params.cpus         = 8
-params.max_forks    = 12
+params.max_forks    = 12     // the limit in practice; nextflow.config's queueSize = 50 is never reached
 
 def readTsv(path) {
     def lines = file(path).readLines().findAll { it.trim() && !it.startsWith('#') }
@@ -27,7 +27,8 @@ def readTsv(path) {
 }
 
 // -resume does not notice a changed bin/reduce_regions.py, because it is not a task input. After
-// changing it, delete the launch folder's work/ and .nextflow/ first, or old results come back.
+// changing it, first delete the launch folder's work/ and .nextflow/, and move ${params.outdir}
+// aside: a task that fails publishes nothing, and bin/analyze.py would read the old file there.
 process searchReduce {
     tag "${query_set}.${setting}"
     cpus params.cpus

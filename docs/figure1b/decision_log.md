@@ -49,10 +49,12 @@ it is not used, because Olga asked for the current UniRef release.
 
 Olga's choice: an established counter, not our own code. seqkit 2.14.0 (bioconda)
 `fx2tab -n -l -C <letter>` prints each record's length and its count of each letter (case
-ignored); awk adds the columns. One finding from testing: `seqkit fx2tab -C '*'` and
-`-C '-'` do not count those symbols (on 20,000 Swiss-Prot records they returned
-6,570,086 and 6,998,130 where the file has none). Those two were dropped from `-C`;
-anything that is not one of the 26 letters falls into "other" (total length minus the
+ignored); awk adds the columns. One mistake found in testing: `*` and `-` were
+first in the script's own letter list, and its unquoted shell loop turned `*` into the
+names of the files in the folder. The two columns then held 6,570,086 and 6,998,130 on
+20,000 Swiss-Prot records that have neither symbol. Those are the counts seqkit gives for
+the letters of `count_residues.sbatch` and `download_uniref.sbatch`. seqkit counts `*`
+and `-` correctly when they are quoted. The two were dropped from the list; anything that is not one of the 26 letters falls into "other" (total length minus the
 26), and a second pass, `seqkit seq -s | tr -d 'A-Za-z' | fold -w1 | sort | uniq -c`,
 lists what "other" is made of. A different route, `seqkit seq -s | fold -w1 | sort |
 uniq -c`, recounts the first 20,000 records of every file; it must agree letter by letter.

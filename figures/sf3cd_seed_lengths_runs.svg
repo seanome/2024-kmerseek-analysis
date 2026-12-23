@@ -222,7 +222,7 @@ L 0 1.5
      </g>
     </g>
     <g id="text_5">
-     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="172.913386" y="469.492418" transform="rotate(-0 172.913386 469.492418)">Seed length k (residues, log scale)</text>
+     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="172.913386" y="469.492418" transform="rotate(-0 172.913386 469.492418)">Seed length k (residues)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -2788,7 +2788,7 @@ C -0.636353 1.095698 -0.324806 1.224745 0 1.224745
 z
 "/>
     </defs>
-    <g clip-path="url(#p7f3542ee8d)">
+    <g>
      <use xlink:href="#m3397553d99" x="427.986142" y="136.913386" style="fill: #7b3294"/>
      <use xlink:href="#m3397553d99" x="392.632631" y="160.724409" style="fill: #7b3294"/>
      <use xlink:href="#m3397553d99" x="369.274961" y="172.629921" style="fill: #7b3294"/>

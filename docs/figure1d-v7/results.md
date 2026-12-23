@@ -24,7 +24,7 @@ the raw run E-value, only the 7-letter and 4-letter GBMR alphabets (gbmr7 and gb
 promised at small cut-offs. With the step adjustment, both still do: gbmr7 (4.4 times at E = 0.0018
 and 3.4 times at E = 0.01) and gbmr4 (2.5 times at E = 0.0018, 1.2 times at E = 1, and above 1 up
 to E = 5.6). So do polarity4.k9 (up to 1.35 times from E = 0.001 to 0.1),
-aro_hyd_arg_chg_pol5.k8 and hp_kyte_doolittle2.k17 (at E = 0.0018). The Karlin–Altschul E-value is never above 1 in any setting, but for
+aro_hyd_arg_chg_pol5.k8 (at E = 0.0018) and hp_kyte_doolittle2.k17 (at E = 0.001 and 0.0018). The Karlin–Altschul E-value is never above 1 in any setting, but for
 gbmr4 it finds no chance hit at all up to E = 3.2, so it is far too cautious there.
 
 The Karlin–Altschul E-value also ranks real relatives better. When each score's cut-off is set
@@ -65,7 +65,7 @@ hits was 0.61 for the step-adjusted run E-value at E ≤ 1 (95% fold-bootstrap i
 E-value (0.44–0.54). The step-adjusted value stayed between 0.60 and 0.63 from E = 0.01 to
 E = 10, while the Karlin–Altschul value rose from 0.30 to 0.59 over the same range. At every
 cut-off tested (0.01, 0.1, 1 and 10) the step-adjusted E-value was closer to 1 than the raw
-run E-value in all 1,000 bootstrap draws. At E ≤ 1, 19 of 22 settings gave a step-adjusted
+run E-value in all 1,000 bootstrap draws. On regions with all three E-values, at E ≤ 1, 19 of 22 settings gave a step-adjusted
 ratio between 0.5 and 2, against 4 of 22 for the raw run E-value and 9 of 22 for the
 Karlin–Altschul E-value. With the raw run E-value, only the two GBMR settings returned more
 chance hits than promised at small cut-offs; with the step-adjusted one, gbmr7.k11 (4.4 times at
@@ -83,7 +83,12 @@ shuffled three times (seeds 1, 2 and 3) keeping its dipeptide counts, and the re
 sets were searched against the 15,177 real domains with kmerseek 0.6.0 (Docker image
 `olgabot/kmerseek@sha256:9f804041…`), with `--pr-same-from region-length-scaled`, the PR 249
 extension settings (each setting's mismatch penalty and x-drop, listed in `settings_flags.tsv`)
-and `--max-evalue inf`, so that no E-value filter removed any region. Each
+`--max-evalue inf`, so that no E-value filter removed any region, and `--min-shared-kmers 2`,
+kmerseek's default, which drops every pair that shares only one k-mer. kmerseek fits the
+Karlin–Altschul K and r_database with one shared k-mer allowed (`calibration_filters`,
+`src/rust/search.rs:1765`, v0.6.0), and the run E-value formula has no term for the filter. The
+filter can therefore only lower the observed / expected ratios. How much of the Karlin–Altschul
+gap below 1 it explains was not measured with kmerseek. Each
 of the 22 alphabets was used at one k-mer size and one mismatch penalty, chosen earlier
 by superfamily ROC on the same 5,713 real queries: the highest superfamily sensitivity up to the
 first different-fold hit, ranked by the mixed `region_evalue` kmerseek reports
@@ -108,7 +113,8 @@ release's own `region_evalue` for every step-adjusted region (largest relative d
 ## Numbers
 
 All primary values below are matched regions (all three scores present), median over 22
-settings, 95% fold-bootstrap interval in brackets. Source: `results/tables/ratios_median.tsv`.
+settings, 95% fold-bootstrap interval in brackets. Source:
+`analysis/figure1d-v7/results/tables/ratios_median.tsv`.
 
 | E-value cut-off | Raw run | Step-adjusted run | Karlin–Altschul | Expected chance hits per setting |
 |---|---|---|---|---|
@@ -125,7 +131,10 @@ Settings with R between 0.5 and 2 (`within_band.tsv`), out of 22:
 | E ≤ 1 | 4 (18 below 0.5) | 19 (3 below) | 9 (13 below) |
 | E ≤ 10 | 6 (16 below) | 21 (1 below) | 17 (5 below) |
 
-No setting is above 2 at E ≤ 1 or E ≤ 10 for any score.
+No setting is above 2 at E ≤ 1 or E ≤ 10 for any score. These counts, and "19 of 22" above, are
+for regions with all three scores. Over every region with a step-adjusted E-value, 21 of 22
+settings are within 0.5 to 2 at E ≤ 1 and all 22 at E ≤ 10; the raw run and Karlin–Altschul
+counts do not change.
 
 Paired contrasts of distance from 1, |R − 1| (`contrasts.tsv`; negative = first score closer to 1):
 
@@ -139,7 +148,7 @@ Paired contrasts of distance from 1, |R − 1| (`contrasts.tsv`; negative = firs
 The same contrasts over every region that has a given score (not only regions with all three)
 are within 0.02 of these (`contrasts.tsv`, rows ending `_o`).
 
-Per seed, median R at E ≤ 1 (`ratios_by_seed.tsv`): raw run 0.379, 0.390, 0.389; step-adjusted
+Per seed, median R at E ≤ 1 (`ratios_by_seed.tsv`): raw run 0.379, 0.390, 0.388; step-adjusted
 0.612, 0.618, 0.608; Karlin–Altschul 0.483, 0.491, 0.491 for seeds 1, 2, 3.
 
 Other scores, E ≤ 1, median over 22: the E-value of a chain of regions (`ka_chain`, kept apart)
@@ -224,18 +233,32 @@ own share 11.7%.
   Compact tables copied to `analysis/figure1d-v7/results/tables/`.
 - Allocated CPU time (sacct): searches 138.9 CPU-hours, image pull, pilots, shuffles and
   Nextflow heads 6.1, analysis 14.4; about 159 CPU-hours in all.
-- Rebuild: run `analysis/figure1d-v7/sync_to_sherlock.sh`, then on Sherlock from
-  `$SCRATCH/fig1d-v7-code`:
+- The numbers were committed in 6f562a0e (2026-12-19). The commit of the code that ran on Sherlock
+  was not recorded: the folder was copied there with `rsync`. In git, the search code before the
+  run is a50a341b and the analysis code 7f538f72.
+- Rebuild: push the branch, then in a clone on Sherlock run `git pull --ff-only`, write down
+  `git rev-parse HEAD`, and from `analysis/figure1d-v7/`:
 
   ```bash
-  shuf=$(sbatch --parsable jobs/make_shuffles.sbatch)
+  cp ../../docs/figure1d-v7/settings_manifest.json .
+  mkdir -p logs   # the jobs write their logs here, and Slurm does not make the folder
+  img=$(sbatch --parsable jobs/pull_image.sbatch)
+  shuf=$(sbatch --parsable --dependency=afterok:$img jobs/make_shuffles.sbatch)
   main=$(sbatch --parsable --dependency=afterok:$shuf --export=ALL,TASKS=tasks_primary.tsv jobs/run_searches.sbatch)
   extra=$(sbatch --parsable --dependency=afterok:$shuf --export=ALL,TASKS=tasks_extra.tsv,RUN=extra jobs/run_searches.sbatch)
   sbatch --dependency=afterok:$main:$extra jobs/analyze.sbatch
   ```
 
-  A search that fails for good is left out, not fatal, so check that `coverage.tsv` has all 120
-  searches. Then on the laptop run `python analysis/figure1d-v7/bin/plot_panel_d.py --results
+  `make_shuffles.sbatch` and `run_searches.sbatch` read SCOPe40 and its seed-1 shuffle from the
+  folders of an earlier run on `$SCRATCH` (`IDS`, `OLD1`, `REAL_SRC` and `SHUF_SRC` in the two
+  scripts), and the shuffle runs in the image of kmerseek 0.6.0-rc1. The searches also need the
+  v0.6 indexes. If `$SCRATCH` was cleaned, put these back first.
+
+  A search that fails for good does not stop the others. `analyze.py` then writes the tables and
+  ends with an error that names each missing search. Copy the new tables from
+  `$SCRATCH/scope/results-scope40-v060-release-fig1d/analysis/` to
+  `analysis/figure1d-v7/results/tables/`, except `shuffled_hits_by_query.parquet`. Then on the
+  laptop run `python analysis/figure1d-v7/bin/plot_panel_d.py --results
   analysis/figure1d-v7/results/tables --out analysis/figure1d-v7/figure`.
 - The low-complexity tables and the composition-rule study in the plan are in this branch too
   (merged in commit 44feae15): write-up in `composition-rules.md` in this folder, tables in

@@ -84,7 +84,8 @@ def class_stats(encoded: str) -> dict:
 
 
 def sequence_rows(name: str, seq: str, intervals, kind: str, original: str | None) -> dict:
-    masked = sum(e - s for s, e in intervals)
+    # segmasker's intervals can overlap: count each residue once
+    masked = len(set().union(*(range(s, e) for s, e in intervals)))
     row = {
         "set": kind,
         "domain_id": name,

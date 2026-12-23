@@ -121,6 +121,8 @@ def run_shuffled(base, sets, seeds, queries, domains, query_fold, out):
         R = cal.ratios_from_arrays(F, n, CUTS)                     # (S, M, C)
         Rb = cal.bootstrap(F, n, CUTS, draws=1000, seed=SEED)      # (B, S, M, C)
         results[label] = dict(settings=settings_o, R=R, Rb=Rb, F=F, n=n, folds=folds)
+    if not hit_frames:
+        raise SystemExit(f"STOP: no setting has every shuffled search in {base}")
     hits = pl.concat(hit_frames)
     hits.write_parquet(out / "shuffled_hits_by_query.parquet", compression="zstd")
     return results, hits, n_q
@@ -168,11 +170,11 @@ def main():
                     H = r["F"][:, si, mi, ci].sum()
                     exp = r["n"].sum() * 10 ** x
                     by_setting.append({"set": label, "setting": s, "score_col": c, "cutoff_log10": x,
-                                       "hits": H, "expected": exp, "R": R[si, mi, ci], "sparse": exp < 20})
+                                       "hits": H, "expected": exp, "R": R[si, mi, ci], "sparse": int(exp < 20)})
         rows, bmed = summarize_boot(R, Rb, S, COLS, CUTS, label)
         for row in rows:
             row["expected_per_setting"] = r["n"].sum() * row["cutoff"]
-            row["sparse"] = row["expected_per_setting"] < 20
+            row["sparse"] = int(row["expected_per_setting"] < 20)
         med_rows += rows
         # paired contrasts of distance from 1, on the median over settings
         d = np.abs(np.median(R, axis=0) - 1)          # (M, C)
@@ -302,6 +304,10 @@ def main():
             "settings_used": {k: v["settings"] for k, v in res.items()},
             "n_folds": {k: len(v["folds"]) for k, v in res.items()}}
     (a.out / "analysis_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+    missing = [f"{r['query_set']}/{r['setting']}" for r in cov if r["rows_read"] is None]
+    if missing:
+        raise SystemExit(f"STOP: tables written, but {len(missing)} of {len(cov)} searches are missing: "
+                         + ", ".join(missing))
 
 
 if __name__ == "__main__":

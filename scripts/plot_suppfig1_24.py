@@ -936,11 +936,7 @@ def save(fig, stem: Path) -> None:
     """
     import shrink_png
 
-    for name in ("Arial", MONO):  # matplotlib falls back to another font without a word
-        try:
-            font_manager.findfont(name, fallback_to_default=False)
-        except ValueError:
-            raise SystemExit(f"STOP: the font {name} is not installed")
+    check_fonts()
     stem = Path(stem)
     stem.parent.mkdir(parents=True, exist_ok=True)
     # Same bytes from the same inputs: fixed ids and no date in the SVG and PDF.
@@ -955,6 +951,15 @@ def save(fig, stem: Path) -> None:
     small = shrink_png.shrink_png_bytes(png.read_bytes())
     if small is not None:
         png.write_bytes(small)
+
+
+def check_fonts() -> None:
+    """Stop if a font is missing: matplotlib falls back to another one without a word."""
+    for name in ("Arial", MONO):
+        try:
+            font_manager.findfont(name, fallback_to_default=False)
+        except ValueError:
+            raise SystemExit(f"STOP: the font {name} is not installed")
 
 
 def assert_no_text_collisions(fig) -> None:

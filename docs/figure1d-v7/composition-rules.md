@@ -162,15 +162,15 @@ masks in part on at least one side (`hits_lc.tsv`):
 |---|---|---|---|---|
 | hp_lehninger2 k15 | 0.578 | 0.493 | 0.071 | 0.013 |
 | gbmr4 k13 | 1.258 | 1.116 | 0.096 | 0.045 |
-| protein20 k4 | 0.822 | 0.734 | 0.023 | 0.064 |
+| protein20 k4 | 0.821 | 0.734 | 0.023 | 0.064 |
 | dayhoff6 k6 | 0.555 | 0.496 | 0.028 | 0.030 |
 
 (chance hits per shuffled query). Under region-length-scaled, regions that SEG misses but that are made mostly of one
 class after reduction (one class ≥ 80% of the compared positions) give at most 0.0007 chance
 hits per query.
 
-Per 1,000 regions searched, the chance-hit rate rises steeply with A / k, the number of
-agreeing positions over k (panel c; `bins_a_by_seg.tsv` and `bins_long.tsv` carry every bin with
+Per 1,000 regions searched, the chance-hit rate rises with A / k, the number of
+agreeing positions over k, except from the 2 to 4 bin to the last bin for SEG-masked regions in hp_lehninger2, which has 4 chance hits (panel c; `bins_a_by_seg.tsv` and `bins_long.tsv` carry every bin with
 its count of regions searched). In every bin panel c draws, regions with some SEG
 masking are not more often chance hits than regions without.
 
@@ -180,7 +180,7 @@ At step-adjusted E ≤ 1 (every region) the top 1% of queries (57 of 5,713) give
 chance hits (5 to 18% with the raw run E-value, 6 to 12% with Karlin–Altschul), and the top 10
 queries give 1 to 2% (`concentration.tsv`). Half of the chance hits come from 620 to 1,229
 queries. Removing the top 1% lowers chance hits per query by 3 to 8%. The median SEG-masked share
-of those top queries is 0, as for all queries. The excess is not carried by a few biased queries.
+of those top queries is 0, as for all queries. So a few biased queries do not carry the chance hits, in gbmr4 (the one setting above 1 here) or in the other three.
 
 ## Limits
 
@@ -193,8 +193,9 @@ of those top queries is 0, as for all queries. The excess is not carried by a fe
   `reduce_regions_lc.py` left out each shuffled query's hits to its own source domain, so they
   still count them as chance hits. Only protein20 k4 has many: 268–288 of its 4,981 chance-hit
   regions at step E ≤ 1 under region-length-scaled (5.4–5.8%); dayhoff6 15–16 of 3,187, gbmr4
-  3–4 of 7,189, hp_lehninger2 none. Panel c's rates for protein20 are that much too high until
-  `jobs/composition_search.sbatch` is rerun (code review of PR 269, 2026-12-21).
+  3–4 of 7,189, hp_lehninger2 none. Over all bins, protein20's rates are that much too high until
+  `jobs/composition_search.sbatch` is rerun (code review of PR 269, 2026-12-21); a single bin can be
+  off by more, such as A / k from 1 to 1.25, which has only 10 or 11 chance-hit regions.
 - `concentration_top_queries.tsv` and `examples.tsv` also predate the fixed tie order in
   `analyze_composition.py`: where queries tie at the cut (in gbmr4 region `ka_o` all ten listed
   have 0 hits) the rows listed were picked arbitrarily. The same rerun rewrites them.
@@ -204,8 +205,10 @@ of those top queries is 0, as for all queries. The excess is not carried by a fe
 
 ## Reproduce
 
-Each job's header has its `sbatch` line. On Sherlock, from the clone's top folder; each job waits
-for the ones it needs:
+Each job's header has its `sbatch` line. First, once: `scripts/figure1d-v7/lowcomplexity/setup.sbatch`
+makes the conda environment, and the main run (`results.md`, "Rebuild") writes the query files
+`$SCRATCH/scope/results-scope40-v060-release-fig1d/inputs/queries.{real,shuffled_seed1}.fa`. Then, on
+Sherlock from the clone's top folder; each job waits for the ones it needs:
 
 ```bash
 mkdir -p /scratch/users/olgabot/fig1d-v7-lowcomplexity/logs   # Slurm does not make this folder
@@ -219,7 +222,8 @@ sbatch --dependency=afterok:$hp:$gb:$aa:$da $job/composition_analyze.sbatch
 ```
 
 When it is done, copy
-`$SCRATCH/scope/results-scope40-v060-release-fig1d/composition-rules/tables/` to
+`$SCRATCH/scope/results-scope40-v060-release-fig1d/composition-rules/tables/` and, from
+`composition-rules/indexes/` beside it, `fits.tsv` and `rls_fit_vs_shared.txt` to
 `data/figure1d-v7/lowcomplexity/composition/` and draw the figure:
 
 ```bash
