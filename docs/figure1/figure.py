@@ -11,12 +11,13 @@ if not __debug__:
 if set(sys.argv[1:]) - {'--svg-only'}:
     sys.exit(f'Unknown option: {" ".join(sys.argv[1:])}. The only option is --svg-only.')
 
-# One colour, one meaning, across the panels (Okabe-Ito, per the seanome-style skill). Pink is the
+# One colour, one meaning, across the panels (Seanome colours, per the seanome-style skill). Dusty rose is the
 # Lehninger HP alphabet in all three: its match score in a, its lines in b and c.
 ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
 hyd = '#BFA065'; pol = '#2D7A8F'  # residue classes: hydrophobic (antique gold), polar (mid teal, white letters) (Olga, 2026-12-23)
 S1J_HYD, S1J_POL = '#E69F00', '#56B4E9'  # the same classes in Supplementary Fig. S1j, which PR 280 redraws
-hpc = '#CC79A7'; hpc_pale = '#F4DCE9'; teal = '#009E73'; other = '#808080'
+S1_HP, S1_DAYHOFF = '#CC79A7', '#009E73'  # HP and dayhoff6 in Supplementary Fig. S1j-k, also redrawn there
+hpc = '#C4A5B5'; hpc_pale = '#E7DBE1'; purple = '#8B7A9F'; other = '#808080'  # dusty rose, its tint, muted purple (Olga, 2026-12-23)
 # alphabets: HP (Lehninger), the range of the 8 HP alphabets, dayhoff6, the other 14 (cys2 is one); protein20 is ink
 bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere (panel c's open square, panel a's k on the HP line, is filled white)
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
@@ -313,8 +314,8 @@ with open('alphabets_v060.tsv', encoding='utf-8') as handle:
         classes.setdefault(r_['alphabet'], []).append(r_['residues'])
 with open('bits_per_letter_wide.tsv', encoding='utf-8') as handle:
     bits_db = {r_['kmerseek_moltype']: r_ for r_ in csv.DictReader(handle, delimiter='\t')}
-ex = [('protein20', 'protein20', 'Amino acids', ink), ('dayhoff6', 'dayhoff6', 'Substitution groups', teal),
-      ('hp_lehninger2', 'HP', 'Hydrophobic or polar', hpc)]  # cys2 left out of b (Olga, 2026-12-21)
+ex = [('protein20', 'protein20', 'Amino acids', ink), ('dayhoff6', 'dayhoff6', 'Substitution groups', S1_DAYHOFF),
+      ('hp_lehninger2', 'HP', 'Hydrophobic or polar', S1_HP)]  # cys2 left out of b (Olga, 2026-12-21)
 for a_, *_ in ex:  # every alphabet is a partition of the 20 amino acids
     assert sorted(''.join(classes[a_])) == sorted('ACDEFGHIKLMNPQRSTVWY'), a_
 assert classes['hp_lehninger2'] == hp
@@ -388,7 +389,7 @@ alph = list(dict.fromkeys(r_['alphabet'] for r_ in rows))
 assert len(alph) == 24
 hp_alph = [x for x in alph if x.startswith('hp_')]
 assert len(hp_alph) == 8 and 'hp_lehninger2' in hp_alph
-main = [('protein20', ink), ('hp_lehninger2', hpc), ('dayhoff6', teal)]  # cys2 is a grey line (Olga, 2026-12-21)
+main = [('protein20', ink), ('hp_lehninger2', hpc), ('dayhoff6', purple)]  # cys2 is a grey line (Olga, 2026-12-21)
 # Drawing order: protein20 last, because four grey lines lie close to it and the title compares
 # HP with protein20. The pale band goes first, so gbmr4's line shows inside it.
 on_top_last = main[::-1]
@@ -446,7 +447,7 @@ def key(x, y, c, label, marker=True, dash='', w=2.4):
 
 key(0, 98, ink, 'protein20 (amino acids), at 0')
 key(276, 98, hpc, 'HP (hydrophobic or polar)')
-key(0, 118, teal, 'dayhoff6 (6 substitution groups)')
+key(0, 118, purple, 'dayhoff6 (6 substitution groups)')
 key(276, 118, other, '14 other alphabets', False, w=1.6)
 r(0, 127, 28, 12, hpc_pale)
 t(36, 138, 'Range of HP and 7 other HP alphabets (2 keep C apart)', 15)
@@ -538,7 +539,7 @@ group(f'translate(618 {KMERSEEK_H})')
 title(0, 36, 'c', 'A 7-letter protein20 word is equivalent to a 30-letter HP word')
 t(0, 60, 'Bits per k-mer = k × bits per letter (UniRef50 2026_04 frequencies,', 15, muted)
 t(0, 80, 'letters treated as independent)', 15, muted)
-lines_c = [('protein20', ink, 'protein20'), ('dayhoff6', teal, 'dayhoff6'), ('hp_lehninger2', hpc, 'HP')]
+lines_c = [('protein20', ink, 'protein20'), ('dayhoff6', purple, 'dayhoff6'), ('hp_lehninger2', hpc, 'HP')]
 for k, (a_, c_, lab) in enumerate(lines_c):
     xx = [0, 160, 320][k]
     l(xx, 101, xx + 28, 101, c_, 2.4); t(xx + 36, 106, lab, 15)
@@ -562,9 +563,9 @@ for a_, c_, lab in lines_c[::-1]:
 for a_, c_, lab in lines_c:
     k_ = first_k_c[a_]
     dot(Xc(k_), Yc(k_ * H_c[a_]), c_, 5)
-    t(Xc(k_) - 8, Yc(k_ * H_c[a_]) - 12, f'k = {k_}', 15, c_, 1, 'end')
+    t(Xc(k_) - 8, Yc(k_ * H_c[a_]) - 12, f'k = {k_}', 15, ink, 1, 'end')  # dark: dusty rose is too pale for text
 box(Xc(ksize) - 5, Yc(bits_a) - 5, 10, 10, 'white', hpc)  # the white fill hides the HP line behind it
-t(Xc(ksize) + 10, Yc(bits_a) + 16, f'{bits_a:.2f} bits', 15, hpc, 1)
+t(Xc(ksize) + 10, Yc(bits_a) + 16, f'{bits_a:.2f} bits', 15, ink, 1)
 end()  # panel c
 end()  # translate
 # The figure's name in the upper right corner (Olga, 2026-12-22), on the line of panel a's title. It is a
@@ -627,6 +628,8 @@ write('SuppFig-alphabets', svg_doc(alphabet_part, AH))
 # Olga, 2026-12-21: the observed and chance shares move out of Figure 1c into the supplement, with one
 # worked example: the gap between observed and chance, divided by (100 - chance), is κ.
 s = []
+main = [('protein20', ink), ('hp_lehninger2', S1_HP), ('dayhoff6', S1_DAYHOFF)]
+on_top_last = main[::-1]
 SW_ = 584  # 89 mm, one column, at the same units per point as Figure 1
 s.append('<g id="panel-k">'); t(4, 30, 'k', LETTER, ink, 1); end()
 t(26, 30, f'Pfam-A 38.2 seed alignments: {sum(counts):,} pairs, 10-point identity bins', 15, muted)

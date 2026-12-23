@@ -24,8 +24,8 @@
 <text x="460" y="112" font-family="Arial" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Mismatch −2</text>
 <line x1="574" y1="98" x2="574" y2="116" stroke="#152d40" stroke-width="2" stroke-dasharray="2 3"/>
 <text x="584" y="112" font-family="Arial" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">X-drop stop: more than 8 below best</text>
-<line x1="310" y1="132" x2="310" y2="142" stroke="#CC79A7" stroke-width="1.2" stroke-dasharray="none"/>
-<circle cx="310" cy="132" r="5.8" fill="white" stroke="#CC79A7" stroke-width="2.4"/>
+<line x1="310" y1="132" x2="310" y2="142" stroke="#C4A5B5" stroke-width="1.2" stroke-dasharray="none"/>
+<circle cx="310" cy="132" r="5.8" fill="white" stroke="#C4A5B5" stroke-width="2.4"/>
 <text x="322" y="138" font-family="Arial" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Best endpoint</text>
 <rect x="452" y="128" width="14" height="11" fill="#F0E442" stroke="#b8ab00" stroke-width="1.6"/>
 <text x="474" y="138" font-family="Arial" font-size="16" font-weight="400" fill="#152d40" text-anchor="start">Exact seed (19 aa)</text>
@@ -135,12 +135,12 @@
 <text x="610.5" y="116" font-family="Arial" font-size="16" font-weight="700" fill="#152d40" text-anchor="middle">19 HP matches</text>
 <line x1="398" y1="130" x2="398" y2="275" stroke="#152d40" stroke-width="2" stroke-dasharray="2 3"/>
 <line x1="885.5" y1="130" x2="885.5" y2="275" stroke="#152d40" stroke-width="2" stroke-dasharray="2 3"/>
-<polyline points="398,251 410.5,231 423,211 435.5,221 448,201 460.5,181 473,191 485.5,171 498,151 510.5,151 523,151 535.5,151 548,151 560.5,151 573,151 585.5,151 598,151 610.5,151 623,151 635.5,151 648,151 660.5,151 673,151 685.5,151 698,151 710.5,151 723,151 735.5,171 748,161 760.5,151 773,171 785.5,161 798,151 810.5,141 823,161 835.5,181 848,201 860.5,221 873,211 885.5,231" fill="none" stroke="#CC79A7" stroke-width="3" stroke-linejoin="round" stroke-dasharray="none"/>
-<line x1="498" y1="151" x2="498" y2="276" stroke="#CC79A7" stroke-width="1.2" stroke-dasharray="none"/>
-<circle cx="498" cy="151" r="5.8" fill="white" stroke="#CC79A7" stroke-width="2.4"/>
+<polyline points="398,251 410.5,231 423,211 435.5,221 448,201 460.5,181 473,191 485.5,171 498,151 510.5,151 523,151 535.5,151 548,151 560.5,151 573,151 585.5,151 598,151 610.5,151 623,151 635.5,151 648,151 660.5,151 673,151 685.5,151 698,151 710.5,151 723,151 735.5,171 748,161 760.5,151 773,171 785.5,161 798,151 810.5,141 823,161 835.5,181 848,201 860.5,221 873,211 885.5,231" fill="none" stroke="#C4A5B5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="none"/>
+<line x1="498" y1="151" x2="498" y2="276" stroke="#C4A5B5" stroke-width="1.2" stroke-dasharray="none"/>
+<circle cx="498" cy="151" r="5.8" fill="white" stroke="#C4A5B5" stroke-width="2.4"/>
 <text x="498" y="139" font-family="Arial" font-size="16" font-weight="700" fill="#152d40" text-anchor="middle">19</text>
-<line x1="810.5" y1="141" x2="810.5" y2="276" stroke="#CC79A7" stroke-width="1.2" stroke-dasharray="none"/>
-<circle cx="810.5" cy="141" r="5.8" fill="white" stroke="#CC79A7" stroke-width="2.4"/>
+<line x1="810.5" y1="141" x2="810.5" y2="276" stroke="#C4A5B5" stroke-width="1.2" stroke-dasharray="none"/>
+<circle cx="810.5" cy="141" r="5.8" fill="white" stroke="#C4A5B5" stroke-width="2.4"/>
 <text x="810.5" y="129" font-family="Arial" font-size="16" font-weight="700" fill="#152d40" text-anchor="middle">20</text>
 <g id="bh1-alignment">
 <rect x="454.25" y="297" width="250" height="20" fill="none" stroke="#152d40" stroke-width="1.6"/>
@@ -439,23 +439,23 @@
 <line x1="0" y1="93" x2="28" y2="93" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
 <circle cx="14" cy="93" r="4" fill="#152d40"/>
 <text x="36" y="98" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">protein20 (amino acids), at 0</text>
-<line x1="276" y1="93" x2="304" y2="93" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
-<circle cx="290" cy="93" r="4" fill="#CC79A7"/>
+<line x1="276" y1="93" x2="304" y2="93" stroke="#C4A5B5" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="290" cy="93" r="4" fill="#C4A5B5"/>
 <text x="312" y="98" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">HP (hydrophobic or polar)</text>
-<line x1="0" y1="113" x2="28" y2="113" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
-<circle cx="14" cy="113" r="4" fill="#009E73"/>
+<line x1="0" y1="113" x2="28" y2="113" stroke="#8B7A9F" stroke-width="2.4" stroke-dasharray="none"/>
+<circle cx="14" cy="113" r="4" fill="#8B7A9F"/>
 <text x="36" y="118" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">dayhoff6 (6 substitution groups)</text>
 <line x1="276" y1="113" x2="304" y2="113" stroke="#808080" stroke-width="1.6" stroke-dasharray="none"/>
 <text x="312" y="118" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">14 other alphabets</text>
-<rect x="0" y="127" width="28" height="12" fill="#F4DCE9"/>
+<rect x="0" y="127" width="28" height="12" fill="#E7DBE1"/>
 <text x="36" y="138" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Range of HP and 7 other HP alphabets (2 keep C apart)</text>
 <text x="0" y="160" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">κ (Cohen’s kappa): 0 = agreement expected by chance, 1 = all in the same class.</text>
 <text x="0" y="178" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">Δκ: an alphabet’s mean κ minus protein20’s in the same bin.</text>
 <polygon points="6,188 4.27,192.62 -0.66,192.84 3.2,195.91 1.89,200.66 6,197.94 10.11,200.66 8.8,195.91 12.66,192.84 7.73,192.62" fill="#152d40" stroke="white" stroke-width="1"/>
-<polygon points="19,188 17.27,192.62 12.34,192.84 16.2,195.91 14.89,200.66 19,197.94 23.11,200.66 21.8,195.91 25.66,192.84 20.73,192.62" fill="#CC79A7" stroke="white" stroke-width="1"/>
-<polygon points="32,188 30.27,192.62 25.34,192.84 29.2,195.91 27.89,200.66 32,197.94 36.11,200.66 34.8,195.91 38.66,192.84 33.73,192.62" fill="#009E73" stroke="white" stroke-width="1"/>
+<polygon points="19,188 17.27,192.62 12.34,192.84 16.2,195.91 14.89,200.66 19,197.94 23.11,200.66 21.8,195.91 25.66,192.84 20.73,192.62" fill="#C4A5B5" stroke="white" stroke-width="1"/>
+<polygon points="32,188 30.27,192.62 25.34,192.84 29.2,195.91 27.89,200.66 32,197.94 36.11,200.66 34.8,195.91 38.66,192.84 33.73,192.62" fill="#8B7A9F" stroke="white" stroke-width="1"/>
 <text x="50" y="200" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">CED-9 vs BCL2, Bcl-2 domain (99 positions): this pair’s own Δκ</text>
-<polygon points="109.04,300.56 146.75,287.6 186.06,284.84 230.36,291.11 276.23,302.02 322.28,318.17 367.83,337.3 412.99,357.54 457.08,381 509.46,403.92 509.46,407.16 457.08,387.95 412.99,369.24 367.83,352.94 322.28,338.97 276.23,327.71 230.36,321.59 186.06,318.27 146.75,321.92 109.04,332.42" fill="#F4DCE9"/>
+<polygon points="109.04,300.56 146.75,287.6 186.06,284.84 230.36,291.11 276.23,302.02 322.28,318.17 367.83,337.3 412.99,357.54 457.08,381 509.46,403.92 509.46,407.16 457.08,387.95 412.99,369.24 367.83,352.94 322.28,338.97 276.23,327.71 230.36,321.59 186.06,318.27 146.75,321.92 109.04,332.42" fill="#E7DBE1"/>
 <line x1="70" y1="414.19" x2="530" y2="414.19" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
 <text x="60" y="419.19" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0.0</text>
 <line x1="70" y1="365.14" x2="530" y2="365.14" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
@@ -522,28 +522,28 @@
 <polyline points="109.04,360.69 146.75,355.34 186.06,351.72 230.36,352.16 276.23,354.77 322.28,360.82 367.83,369.14 412.99,379.47 457.08,392.49 509.46,407.76" fill="none" stroke="#808080" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="none"/>
 <line x1="322.28" y1="321.96" x2="346.28" y2="285.96" stroke="#465d6e" stroke-width="1.2" stroke-dasharray="none"/>
 <text x="350.28" y="283.96" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">gbmr4</text>
-<polyline points="109.04,369.23 146.75,358.94 186.06,349.64 230.36,343.85 276.23,341.59 322.28,345.13 367.83,353.29 412.99,365.24 457.08,382.71 509.46,405.83" fill="none" stroke="#009E73" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="109.04" cy="369.23" r="4" fill="#009E73"/>
-<circle cx="146.75" cy="358.94" r="4" fill="#009E73"/>
-<circle cx="186.06" cy="349.64" r="4" fill="#009E73"/>
-<circle cx="230.36" cy="343.85" r="4" fill="#009E73"/>
-<circle cx="276.23" cy="341.59" r="4" fill="#009E73"/>
-<circle cx="322.28" cy="345.13" r="4" fill="#009E73"/>
-<circle cx="367.83" cy="353.29" r="4" fill="#009E73"/>
-<circle cx="412.99" cy="365.24" r="4" fill="#009E73"/>
-<circle cx="457.08" cy="382.71" r="4" fill="#009E73"/>
-<circle cx="509.46" cy="405.83" r="4" fill="#009E73"/>
-<polyline points="109.04,332.42 146.75,321.92 186.06,318.27 230.36,321.59 276.23,327.71 322.28,338.97 367.83,352.91 412.99,368.74 457.08,387.54 509.46,407.16" fill="none" stroke="#CC79A7" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
-<circle cx="109.04" cy="332.42" r="4" fill="#CC79A7"/>
-<circle cx="146.75" cy="321.92" r="4" fill="#CC79A7"/>
-<circle cx="186.06" cy="318.27" r="4" fill="#CC79A7"/>
-<circle cx="230.36" cy="321.59" r="4" fill="#CC79A7"/>
-<circle cx="276.23" cy="327.71" r="4" fill="#CC79A7"/>
-<circle cx="322.28" cy="338.97" r="4" fill="#CC79A7"/>
-<circle cx="367.83" cy="352.91" r="4" fill="#CC79A7"/>
-<circle cx="412.99" cy="368.74" r="4" fill="#CC79A7"/>
-<circle cx="457.08" cy="387.54" r="4" fill="#CC79A7"/>
-<circle cx="509.46" cy="407.16" r="4" fill="#CC79A7"/>
+<polyline points="109.04,369.23 146.75,358.94 186.06,349.64 230.36,343.85 276.23,341.59 322.28,345.13 367.83,353.29 412.99,365.24 457.08,382.71 509.46,405.83" fill="none" stroke="#8B7A9F" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="109.04" cy="369.23" r="4" fill="#8B7A9F"/>
+<circle cx="146.75" cy="358.94" r="4" fill="#8B7A9F"/>
+<circle cx="186.06" cy="349.64" r="4" fill="#8B7A9F"/>
+<circle cx="230.36" cy="343.85" r="4" fill="#8B7A9F"/>
+<circle cx="276.23" cy="341.59" r="4" fill="#8B7A9F"/>
+<circle cx="322.28" cy="345.13" r="4" fill="#8B7A9F"/>
+<circle cx="367.83" cy="353.29" r="4" fill="#8B7A9F"/>
+<circle cx="412.99" cy="365.24" r="4" fill="#8B7A9F"/>
+<circle cx="457.08" cy="382.71" r="4" fill="#8B7A9F"/>
+<circle cx="509.46" cy="405.83" r="4" fill="#8B7A9F"/>
+<polyline points="109.04,332.42 146.75,321.92 186.06,318.27 230.36,321.59 276.23,327.71 322.28,338.97 367.83,352.91 412.99,368.74 457.08,387.54 509.46,407.16" fill="none" stroke="#C4A5B5" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="109.04" cy="332.42" r="4" fill="#C4A5B5"/>
+<circle cx="146.75" cy="321.92" r="4" fill="#C4A5B5"/>
+<circle cx="186.06" cy="318.27" r="4" fill="#C4A5B5"/>
+<circle cx="230.36" cy="321.59" r="4" fill="#C4A5B5"/>
+<circle cx="276.23" cy="327.71" r="4" fill="#C4A5B5"/>
+<circle cx="322.28" cy="338.97" r="4" fill="#C4A5B5"/>
+<circle cx="367.83" cy="352.91" r="4" fill="#C4A5B5"/>
+<circle cx="412.99" cy="368.74" r="4" fill="#C4A5B5"/>
+<circle cx="457.08" cy="387.54" r="4" fill="#C4A5B5"/>
+<circle cx="509.46" cy="407.16" r="4" fill="#C4A5B5"/>
 <polyline points="109.04,414.19 146.75,414.19 186.06,414.19 230.36,414.19 276.23,414.19 322.28,414.19 367.83,414.19 412.99,414.19 457.08,414.19 509.46,414.19" fill="none" stroke="#152d40" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
 <circle cx="109.04" cy="414.19" r="4" fill="#152d40"/>
 <circle cx="146.75" cy="414.19" r="4" fill="#152d40"/>
@@ -564,8 +564,8 @@
 <text x="0" y="562" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Bracket: HP at &gt;20% to 30% identity. Observed 70.4%, chance 51.1%,</text>
 <text x="0" y="580" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">gap 19.3 points. κ = gap / (100 − chance) = 19.3 / 48.9 = 0.39</text>
 <text x="0" y="598" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">(mean κ over the 37,085 pairs: 0.394). Δκ = 0.394 − 0.199 (protein20) = 0.20</text>
-<polygon points="167.58,313.15 165.35,319.09 159.02,319.37 163.98,323.32 162.29,329.43 167.58,325.93 172.87,329.43 171.17,323.32 176.14,319.37 169.8,319.09" fill="#009E73" stroke="white" stroke-width="1"/>
-<polygon points="167.58,232.59 165.35,238.53 159.02,238.81 163.98,242.76 162.29,248.87 167.58,245.37 172.87,248.87 171.17,242.76 176.14,238.81 169.8,238.53" fill="#CC79A7" stroke="white" stroke-width="1"/>
+<polygon points="167.58,313.15 165.35,319.09 159.02,319.37 163.98,323.32 162.29,329.43 167.58,325.93 172.87,329.43 171.17,323.32 176.14,319.37 169.8,319.09" fill="#8B7A9F" stroke="white" stroke-width="1"/>
+<polygon points="167.58,232.59 165.35,238.53 159.02,238.81 163.98,242.76 162.29,248.87 167.58,245.37 172.87,248.87 171.17,242.76 176.14,238.81 169.8,238.53" fill="#C4A5B5" stroke="white" stroke-width="1"/>
 <polygon points="167.58,405.19 165.35,411.13 159.02,411.41 163.98,415.36 162.29,421.47 167.58,417.97 172.87,421.47 171.17,415.36 176.14,411.41 169.8,411.13" fill="#152d40" stroke="white" stroke-width="1"/>
 <text x="181.58" y="246.59" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">CED-9 vs BCL2</text>
 </g>
@@ -579,15 +579,15 @@
 <text x="0" y="80" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">letters treated as independent)</text>
 <line x1="0" y1="101" x2="28" y2="101" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
 <text x="36" y="106" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">protein20</text>
-<line x1="160" y1="101" x2="188" y2="101" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
+<line x1="160" y1="101" x2="188" y2="101" stroke="#8B7A9F" stroke-width="2.4" stroke-dasharray="none"/>
 <text x="196" y="106" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">dayhoff6</text>
-<line x1="320" y1="101" x2="348" y2="101" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
+<line x1="320" y1="101" x2="348" y2="101" stroke="#C4A5B5" stroke-width="2.4" stroke-dasharray="none"/>
 <text x="356" y="106" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">HP</text>
 <line x1="0" y1="130" x2="28" y2="130" stroke="#465d6e" stroke-width="1.6" stroke-dasharray="7 5"/>
 <text x="36" y="135" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">29.22 bits: a 7-letter protein20 word (k-mer)</text>
 <circle cx="14" cy="159" r="5" fill="#465d6e"/>
 <text x="36" y="164" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">First whole k that reaches it</text>
-<rect x="9" y="183" width="10" height="10" fill="white" stroke="#CC79A7" stroke-width="2"/>
+<rect x="9" y="183" width="10" height="10" fill="white" stroke="#C4A5B5" stroke-width="2"/>
 <text x="36" y="193" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">k = 17, the k-mer length in panel a</text>
 <line x1="70" y1="560" x2="550" y2="560" stroke="#d1dce2" stroke-width="1" stroke-dasharray="none"/>
 <text x="60" y="565" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="end">0</text>
@@ -609,17 +609,17 @@
 <text x="0" y="0" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="middle">Mean bits per k-mer</text>
 </g>
 <line x1="70" y1="329.16" x2="550" y2="329.16" stroke="#465d6e" stroke-width="1.6" stroke-dasharray="7 5"/>
-<line x1="70" y1="560" x2="550" y2="307.34" stroke="#CC79A7" stroke-width="2.4" stroke-dasharray="none"/>
-<line x1="70" y1="560" x2="335.93" y2="244" stroke="#009E73" stroke-width="2.4" stroke-dasharray="none"/>
+<line x1="70" y1="560" x2="550" y2="307.34" stroke="#C4A5B5" stroke-width="2.4" stroke-dasharray="none"/>
+<line x1="70" y1="560" x2="335.93" y2="244" stroke="#8B7A9F" stroke-width="2.4" stroke-dasharray="none"/>
 <line x1="70" y1="560" x2="213.74" y2="244" stroke="#152d40" stroke-width="2.4" stroke-dasharray="none"/>
 <circle cx="175" cy="329.16" r="5" fill="#152d40"/>
 <text x="167" y="317.16" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">k = 7</text>
-<circle cx="265" cy="328.28" r="5" fill="#009E73"/>
-<text x="257" y="316.28" font-family="Arial" font-size="15" font-weight="700" fill="#009E73" text-anchor="end">k = 13</text>
-<circle cx="520" cy="323.13" r="5" fill="#CC79A7"/>
-<text x="512" y="311.13" font-family="Arial" font-size="15" font-weight="700" fill="#CC79A7" text-anchor="end">k = 30</text>
-<rect x="320" y="420.77" width="10" height="10" fill="white" stroke="#CC79A7" stroke-width="2"/>
-<text x="335" y="441.77" font-family="Arial" font-size="15" font-weight="700" fill="#CC79A7" text-anchor="start">16.99 bits</text>
+<circle cx="265" cy="328.28" r="5" fill="#8B7A9F"/>
+<text x="257" y="316.28" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">k = 13</text>
+<circle cx="520" cy="323.13" r="5" fill="#C4A5B5"/>
+<text x="512" y="311.13" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">k = 30</text>
+<rect x="320" y="420.77" width="10" height="10" fill="white" stroke="#C4A5B5" stroke-width="2"/>
+<text x="335" y="441.77" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="start">16.99 bits</text>
 </g>
 </g>
 <g id="figure-name">
