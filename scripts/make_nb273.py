@@ -1218,7 +1218,7 @@ Figure 1; the figures of sections 1-5 use `hp_thomas_dill2`. That is why H/P agr
 70 of 100 positions at 20-30% identity here and at 74 in section 2. Pairs are grouped by their own identity, so this
 figure carries the picking effect of section 3. It is largest at 20% identity or less. It is
 still visible at 20-30%, where κ for H/P is 1.98 times that of the 20 amino acids here and 1.83
-times in section 5, which groups on one half of each pair and measures on the other. By 30-40%
+times in section 5's table (`hp_lehninger2` row), which groups on one half of each pair and measures on the other. By 30-40%
 it is gone (1.63 against 1.62 times).
 """, id="md-5a")
 
