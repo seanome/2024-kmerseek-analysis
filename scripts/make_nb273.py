@@ -1205,7 +1205,9 @@ pair's class make-up. κ is the gap between them, divided by the room above the 
 pattern is kept.
 
 **What it helps decide.** Compare alphabets by κ, not by the solid lines: H/P is highest partly
-because its chance line is highest. Above 70% identity dayhoff6 has the higher κ, although its
+because its chance line is highest. κ says how well the class is kept, not how much evidence it
+gives: in section 5 H/P has the higher κ but fewer bits per aligned position than the 20 amino
+acids. Above 70% identity dayhoff6 has the higher κ, although its
 solid line is still below the H/P one. H/P here is `hp_lehninger2`, the alphabet of the paper's
 Figure 1; the figures of sections 1-5 use `hp_thomas_dill2`. Pairs are grouped by their own identity, so at 20%
 identity or less this figure carries the picking effect of section 3.
