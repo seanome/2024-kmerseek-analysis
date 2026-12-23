@@ -45,6 +45,11 @@ LEGEND_Y, GROUP_Y, RES_Y, FIRST_ROW_Y, ROW = 5.0, 12.0, 15.6, 19.2, 3.1
 # Panel b of the new Supplementary Fig. 1 (2026-12-22): the same grid in half a 7.2 inch page.
 HALF = {"STEM": REPO / "figures/suppfig1_hp_residues_half", "W": 7.2 * 25.4 / 2, "LETTER": "b",
         "NAME_RIGHT": 29.5, "X0": 31.0, "PITCH": 2.4, "SQ": 2.1}  # fmt: skip
+# Its colours (Olga, 2026-12-23): Seanome's Antique Gold for hydrophobic, Mid Teal for polar.
+# White letters on Mid Teal have a contrast of 4.9:1. Panel m of the older figure keeps
+# plot_sf1.py's amber and light blue.
+HALF_FILL = {"h": "#BFA065", "p": "#2D7A8F"}
+HALF_INK = {"h": "black", "p": "white"}
 
 
 def col_x(j: int) -> float:
@@ -59,6 +64,8 @@ def main() -> int:
     if sys.argv[1:]:
         letter = HALF["LETTER"]
         globals().update({k: v for k, v in HALF.items() if k != "LETTER"})
+        sf1.FILL.update(HALF_FILL)
+        sf1.INK.update(HALF_INK)
     rows = sf1.read_values()
     sf1.add_shares(rows)
     rows = sf1.order_rows(rows)

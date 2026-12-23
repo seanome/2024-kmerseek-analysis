@@ -59,9 +59,9 @@ SIZE_GROUPS = [
 ]
 CONTROL = "cys2"
 
-# One meaning per colour within a panel. Both: one colour per database. UniRef50 is a dark
-# blue (Okabe-Ito blue; Olga, 2026-12-23), so that it differs from the light blue of the
-# polar class in panel b (plot_suppfig1_bottom.py). Older five-panel figure: purple = a measured value of an alphabet, light
+# One meaning per colour within a panel. Both: one colour per database. UniRef50 is
+# Seanome's Dark Marine (Olga, 2026-12-23). Human is the brown of PR 271's figures: the dark
+# grey it had is as dark as Dark Marine, and the two lines looked alike. Older five-panel figure: purple = a measured value of an alphabet, light
 # grey = the log2(n) reference, the two teals in a only separate neighbours. New figure:
 # teal in a = the class's share of residues (share_colours.py).
 PURPLE = "#7B3294"
@@ -77,7 +77,7 @@ MONO = "Courier New"
 K = r"$\mathit{k}$"
 DATABASES = [  # top to bottom within a row of c, smallest database first
     ("swissprot", "Swiss-Prot", "#D55E00"),
-    ("uniref50", "UniRef50", "#0072B2"),
+    ("uniref50", "UniRef50", "#18495A"),
 ]
 DB_DY_MM = 1.8  # between the database lines of one row in c
 DB3_DY_MM = 1.6  # the same with three databases (draw_databases)
@@ -102,7 +102,7 @@ BOTTOM_MM = 9.0  # x axes
 BAR_MM = 3.0
 HUMAN_DY_MM = 1.2
 # the human proteome: a line in the new figure, a diamond in b and c of the older one
-HUMAN = "#444444"
+HUMAN = "#6B4226"
 UNIREF50_BITS = REPO / "tables/kstar_swissprot_vs_uniref50.tsv"
 KEY_X_MM = {
     "a": 27.0,
