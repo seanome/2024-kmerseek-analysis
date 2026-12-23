@@ -1209,8 +1209,11 @@ because its chance line is highest. κ says how well the class is kept, not how 
 gives: in section 5 H/P has the higher κ but fewer bits per aligned position than the 20 amino
 acids. Above 70% identity dayhoff6 has the higher κ, although its
 solid line is still below the H/P one. H/P here is `hp_lehninger2`, the alphabet of the paper's
-Figure 1; the figures of sections 1-5 use `hp_thomas_dill2`. Pairs are grouped by their own identity, so at 20%
-identity or less this figure carries the picking effect of section 3.
+Figure 1; the figures of sections 1-5 use `hp_thomas_dill2`. Pairs are grouped by their own identity, so this
+figure carries the picking effect of section 3. It is largest at 20% identity or less. It is
+still visible at 20-30%, where κ for H/P is 1.98 times that of the 20 amino acids here and 1.83
+times in section 5, which groups on one half of each pair and measures on the other. By 30-40%
+it is gone (1.63 against 1.62 times).
 """, id="md-5a")
 
 code(r"""
