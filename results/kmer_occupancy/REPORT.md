@@ -1,6 +1,6 @@
 # k-mer occupancy and nullomers for kmerseek's 24 alphabets
 
-Occupancy: the share of possible k-mers that appear in the database. Nullomers: possible k-mers that never appear in the database. The literature uses "nullomers" for DNA and "nullpeptides" for proteins; here the word is used for k-mers in any alphabet. An alphabet sorts the 20 standard amino acids into groups and writes every residue as the letter of its group. hp_lehninger2, for example, has two letters: hydrophobic (AFGILMPVWY) and polar (CDEHKNQRST). The groups of every alphabet are in `tools/kmer_occupancy/alphabets_24.tsv`. An alphabet with `a` letters has `a^k` possible k-mers. A window is k residues in a row inside one protein, all among the 20 standard amino acids; windows never cross two proteins, and any window holding B, J, O, U, X, Z, `*` or another non-standard character is skipped, so it adds nothing to n_windows or to the observed k-mers.
+A k-mer is a run of k letters. Occupancy: the share of possible k-mers that appear in the database. Nullomers: possible k-mers that never appear in the database. The literature uses "nullomers" for DNA and "nullpeptides" for proteins; here the word is used for k-mers in any alphabet. An alphabet sorts the 20 standard amino acids into groups and writes every residue as the letter of its group. hp_lehninger2, for example, has two letters: hydrophobic (AFGILMPVWY) and polar (CDEHKNQRST). The groups of every alphabet are in `tools/kmer_occupancy/alphabets_24.tsv`. An alphabet with `a` letters has `a^k` possible k-mers. A window is k residues in a row inside one protein, all among the 20 standard amino acids; windows never cross two proteins, and any window holding B, J, O, U, X, Z, `*` or another non-standard character is skipped, so it adds nothing to n_windows or to the observed k-mers.
 
 `n_windows` is the number of windows in the database at one k. `n_observed` is the number of different k-mers seen in them. `k_max` is the largest k counted: the first k where the database has fewer windows than half of the possible k-mers, so that occupancy must be below half there, or an earlier k if the memory limit was reached.
 
@@ -14,10 +14,10 @@ Figures: [Human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupan
 |---|---|
 | Counter crate `tools/kmer_occupancy` (windows, count, expected); cargo test and clippy clean | done; run by hand, status not read from a file |
 | Brute-force checks: C1, C2 and random proteins with 2, 20 letters (cargo + pytest) | done; run by hand, status not read from a file |
-| Stage A: Swiss-Prot and human, all 24 alphabets, on Sherlock | done |
-| Merge tables, checks C3 to C9 | done |
+| Counts of Swiss-Prot and human, all 24 alphabets | done |
+| Merge tables, checks C3 to C10 | done |
 | Figures | drawn; this script does not check that they are newer than the tables |
-| Stage B: UniRef50, UniRef90, UniRef100 on Sherlock | done |
+| Counts of UniRef50, UniRef90 and UniRef100, all 24 alphabets | done |
 
 ## 2. Summary table
 
@@ -156,7 +156,7 @@ Measured values first, model values (`_random`) after. NA: not reached within th
 
 ## 4. Measured minus model occupancy at the measured k_half_occupancy
 
-Negative: fewer k-mers appear than random letters would give at the same number of windows.
+Negative: fewer k-mers appear than random letters would give at the same number of windows. The difference is taken before rounding, so it can differ by 0.0001 from the two values printed beside it.
 
 | Database | Alphabet | k | Measured occupancy | Model occupancy | Measured minus model |
 |---|---|---|---|---|---|
@@ -303,7 +303,7 @@ n_observed(UniRef50) <= n_observed(UniRef90) <= n_observed(UniRef100) at every k
 | Check | What | Status | Detail |
 |---|---|---|---|
 | C1 | Hand example MKVLA + MKVXLA, hp_lehninger2, k = 2: 7 windows, 3 observed, 1 nullomer | pass when run by hand | cargo test `c1_hand_example` |
-| C2 | First 2,000 Swiss-Prot records: Python set count equals Rust count (protein20 k 1-3, hp_lehninger2 k 5, 10, 15, dayhoff6 k 3, 5, 7) | pass when run by hand | pytest `test_c2_first_2000_swissprot_records` |
+| C2 | First 2,000 records of Swiss-Prot 2026_04: Python set count equals Rust count (protein20 k 1-3, hp_lehninger2 k 5, 10, 15, dayhoff6 k 3, 5, 7) | pass when run by hand | pytest `test_c2_first_2000_swissprot_records` |
 | C3 | n_observed is at most the number of possible k-mers and at most n_windows, in every row (all databases) | pass | 0 of 2235 rows break it |
 | C4 | As k grows, occupancy never rises, and n_observed never grows by more than a factor of the number of letters (all databases) | pass | 0 rises: [] |
 | C5 | Each count run found the same n_windows as `windows.tsv`, at every k (all databases) | pass | 0 of 2235 rows differ from windows.tsv |
@@ -311,11 +311,14 @@ n_observed(UniRef50) <= n_observed(UniRef90) <= n_observed(UniRef100) at every k
 | C7 | The 20 residue counts equal a table made separately with seqkit (Swiss-Prot (2026_04)) | pass | 20 counts vs results/kmer_occupancy/reference/swissprot_2026_04_residue_counts.csv; differences: none |
 | C8 | Every merged database has a finished count, with its log, for every alphabet (all databases) | pass | 120 of 120 counts found |
 | C9 | Every count was made with the residue groups used here, under the counter's present counting rules (all databases) | pass | 0 differ |
+| C10 | All merged databases are from one UniProt release (all databases) | pass | 2026_04 |
 | M1-M5 | Random-letters model tests in cargo; also a Python sum over every one of the a^k k-mers matches | pass when run by hand | cargo tests `m1`-`m4_m5`; pytest `test_expected_matches_sum_over_every_kmer` |
 
 Also tested: random proteins with lower case and non-standard residues, 2- and 20-letter alphabets, every counted k, against a plain set count (cargo and pytest); an X-rich protein where n_observed must stay at or below 2^k; a mutated counter (no reset at a non-standard residue) fails the tests.
 
-C3 to C9 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the tests in the paragraph above were run by hand; this report does not re-run them or read their result from a file. C2 needs the Swiss-Prot file (`~/data/uniprot/uniprot_sprot.2026_03.fasta.gz`) and is skipped on a machine without it.
+C3 to C10 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the tests in the paragraph above were run by hand; this report does not re-run them or read their result from a file. C2 needs the Swiss-Prot file (`~/data/uniprot/2026_04/uniprot_sprot.fasta.gz`) and is skipped on a machine without it, which includes GitHub's.
+
+A second count, made with numpy from the same FASTA files, covers human and swissprot, each alphabet at its first k with a nullomer. The number of windows and the number of nullomers equal the tables in 48 of 48 cases (`nullomers_numpy_check.tsv`, from `scripts/kmer_occupancy_check_nullomers.py`).
 
 ## 7. The old "negative space" figure
 
@@ -337,13 +340,15 @@ The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" i
 
 ## Run details
 
-- Cargo.lock is committed in `tools/kmer_occupancy/`. The Sherlock build job, whose binary made the UniRef counts, loads `rust/1.90.0`. The human and Swiss-Prot counts (release 2026_04, Sherlock job 56836062, 2026-12-23) come from the program built in that job from commit b3e744fa, also with `rust/1.90.0`.
+- Cargo.lock is committed in `tools/kmer_occupancy/`. The bitmaps below are the counter's memory: one bit per possible k-mer, saying whether it was seen.
+- The counts of uniref50, uniref90 and uniref100 were made on Sherlock, Stanford's computing cluster, by the program from the build job, which loads `rust/1.90.0`.
+- The counts of human and swissprot were made in job 56836062 on Sherlock on 2026-12-23, by the program built in that job from commit b3e744fa with `rust/1.90.0`.
 - human: 24 count runs, 14 s in total on 16 threads; median 1.39e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 0.02 GiB.
 - swissprot: 24 count runs, 162 s in total on 16 threads; median 2.19e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 0.86 GiB.
 - uniref50: 24 count runs, 8361 s in total on 16 threads; median 2.45e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 36.26 GiB.
 - uniref90: 24 count runs, 38227 s in total on 16 threads; median 2.1e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 94.36 GiB.
 - uniref100: 24 count runs, 85958 s in total on 16 threads; median 1.83e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 249.36 GiB.
 - Inputs: `input.tsv` in each database's raw folder has the release, path and size, and the sha256 for human and swissprot. No sha256 was computed for uniref50, uniref90 and uniref100.
-- Compared by hand on 2026-12-23 with the files of PR 286 (commit 46d9287d): the sha256 of human and swissprot is the same, and the 20 residue counts of human, swissprot, uniref50, uniref90 and uniref100 are the same.
+- Compared by hand on 2026-12-23 with the files of PR 286 (commit 46d9287d), which were counted with seqkit: the 20 residue counts of human, swissprot, uniref50, uniref90 and uniref100 are the same. Both PRs read the same downloaded files of human and swissprot, so this checks the counting, not the download. PR 286 was not merged on that date: `docs/figure1b/counts/` on main still held release 2026_03 for them. The md5 of the Swiss-Prot file is the one in UniProt's `RELEASE.metalink`; for the human file no published md5 was compared.
 - UniRef: the download job stops unless the md5 of the .gz is the one PR 257 recorded. The record of that was not copied here for uniref50, uniref90 and uniref100.
 - The groups of the 24 alphabets are in `tools/kmer_occupancy/alphabets_24.tsv`, copied from PR 248's `tables/suppfig1_24_values.csv`.

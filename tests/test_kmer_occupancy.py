@@ -34,7 +34,7 @@ from kmer_occupancy_run import (  # noqa: E402
     read_tsv,
 )
 
-SWISSPROT = Path("~/data/uniprot/uniprot_sprot.2026_03.fasta.gz").expanduser()
+SWISSPROT = Path("~/data/uniprot/2026_04/uniprot_sprot.fasta.gz").expanduser()
 STANDARD = set("ACDEFGHIKLMNPQRSTVWY")
 ALPHABETS = {name: classes for name, _n, classes in read_alphabets(DEFAULT_ALPHABETS)}
 
@@ -156,7 +156,7 @@ def read_first_records(path, n):
 
 
 @pytest.mark.skipif(
-    not SWISSPROT.exists(), reason="Swiss-Prot 2026_03 FASTA not on this machine"
+    not SWISSPROT.exists(), reason="Swiss-Prot 2026_04 FASTA not on this machine"
 )
 @needs_binary
 def test_c2_first_2000_swissprot_records(tmp_path):
@@ -455,7 +455,7 @@ def test_merge_writes_nothing_when_something_is_wrong(tmp_path):
     assert len(summary) == 2 * len(ALPHABETS)
     status = {c["check"]: c["status"] for c in read_tsv(out / "checks.tsv")}
     assert status == {
-        **dict.fromkeys(["C3", "C4", "C5", "C8", "C9"], "pass"),
+        **dict.fromkeys(["C3", "C4", "C5", "C8", "C9", "C10"], "pass"),
         **dict.fromkeys(["C6", "C7"], "not run"),
     }
     seqs = random_proteins(20, 100)
@@ -549,6 +549,63 @@ def test_c7_compares_the_residue_counts(tmp_path, monkeypatch):
         assert (tmp_path / "out/checks.tsv").exists() == (code == 0)
 
 
+def test_c7_reference_is_the_committed_release():
+    """The committed reference table, label and Swiss-Prot counts belong together."""
+    source = REPO / kmer_occupancy_merge.C7_SOURCE
+    release = kmer_occupancy_merge.C7_RELEASE
+    assert release in source.name
+    results = REPO / "results/kmer_occupancy"
+    assert read_tsv(results / "raw/swissprot/input.tsv")[0]["release"] == release
+    lines = source.read_text().split()
+    assert lines[0] == "residue,count"
+    reference = dict(x.split(",") for x in lines[1:])
+    rows = read_tsv(results / "residue_counts_swissprot.tsv")
+    assert reference == {r["residue"]: r["count"] for r in rows}
+    assert set(reference) == STANDARD
+
+
+@needs_binary
+def test_merge_refuses_mixed_releases(tmp_path):
+    for db, release in [("human", "R1"), ("uniref50", "R2")]:
+        write_fasta(tmp_path / f"{db}.fasta", random_proteins(20, 100))
+        run_db(tmp_path, db, release)
+    assert merge(tmp_path) == 1
+    assert not (tmp_path / "out/kmer_occupancy.tsv").exists()
+    assert merge(tmp_path, "--allow-mixed-releases") == 0
+    c10 = [c for c in read_tsv(tmp_path / "out/checks.tsv") if c["check"] == "C10"]
+    assert (c10[0]["status"], c10[0]["detail"]) == (
+        "mixed, allowed",
+        "human R1, uniref50 R2",
+    )
+
+
+@needs_binary
+def test_numpy_check_of_the_nullomers(tmp_path, capsys):
+    import kmer_occupancy_check_nullomers as check
+
+    count_all(tmp_path, ["human"])
+    assert merge(tmp_path) == 0
+    fasta = tmp_path / "human.fasta"
+    args = ["--fasta", f"human={fasta}", "--results", str(tmp_path / "out")]
+    assert check.main(args) == 0
+    rows = read_tsv(tmp_path / "out/nullomers_numpy_check.tsv")
+    assert len(rows) == len(ALPHABETS)
+    seqs = [s.upper() for s in random_proteins(20, 100)]
+    for r in rows:
+        assert int(r["n_nullomers"]) > 0
+        groups, k = ALPHABETS[r["alphabet"]].split(), int(r["k"])
+        n_windows, n_observed = brute(seqs, ALPHABETS[r["alphabet"]], k)
+        assert int(r["n_windows"]) == n_windows
+        assert int(r["n_nullomers"]) == len(groups) ** k - n_observed
+        to_first = {aa: g[0] for g in groups for aa in g}
+        spelled = {"".join(to_first.get(c, "*") for c in s) for s in seqs}
+        for word in r["first_nullomers"].split():
+            assert len(word) == k and not any(word in s for s in spelled)
+    # One protein fewer: the counts no longer equal the tables.
+    write_fasta(fasta, random_proteins(20, 100)[1:])
+    assert check.main(args) == 1
+
+
 @pytest.mark.parametrize(
     "databases, more",
     [
@@ -585,7 +642,10 @@ def test_figures_and_report_with_some_databases(tmp_path, databases, more, monke
     report = (tmp_path / "out/REPORT.md").read_text()
     for db in databases:
         assert f"- {db}: {len(ALPHABETS)} count runs" in report
-    assert "2026_03)" not in report  # releases come from the tables, here R1
+    # Releases come from the tables, here R1, and these counts are from no known job.
+    assert not re.search(r"\d{4}_\d\d\)", report)
+    assert "56836062" not in report and "Stanford" not in report
+    assert f"counted {databases[0]}" in report
     assert "| Figures | drawn" in report
     has_compare = bool({"human", "swissprot", "uniref50"} & set(databases))
     assert ("kmer_occupancy_compare_databases.png" in report) == has_compare

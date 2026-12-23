@@ -20,12 +20,13 @@ alphabets.tsv yet is added to it and counted. A count file that was cut short, o
 made under other counting rules (COUNTING_VERSION in lib.rs), is counted again. windows.tsv
 is also made again when its counting version differs.
 
-The same script runs on the laptop (Swiss-Prot, human) and inside the Sherlock jobs
-(UniRef50/90/100, one alphabet per job via --alphabets).
+The committed counts were made in Sherlock jobs (Sherlock is Stanford's computing cluster):
+UniRef50/90/100 with one alphabet per job (--alphabets), Swiss-Prot and human in one job. For
+Swiss-Prot and human the script also runs on a laptop.
 
-Example:
-    python scripts/kmer_occupancy_run.py --database swissprot --release 2026_03 \
-        --fasta ~/data/uniprot/uniprot_sprot.2026_03.fasta.gz --max-bits 34359738368
+Example, which reuses the committed counts when they are finished:
+    python scripts/kmer_occupancy_run.py --database swissprot --release 2026_04 \
+        --fasta ~/data/uniprot/2026_04/uniprot_sprot.fasta.gz --max-bits 34359738368
 """
 
 import argparse
@@ -190,7 +191,7 @@ def main(argv=None):
     p.add_argument(
         "--release",
         required=True,
-        help="release label written to the tables, e.g. 2026_03",
+        help="release label written to the tables, e.g. 2026_04",
     )
     p.add_argument("--fasta", required=True, type=Path)
     p.add_argument("--outdir", type=Path, default=DEFAULT_OUT)

@@ -6,7 +6,7 @@ scripts/kmer_occupancy_run.py, and writes to <out>/ (--raw can name several fold
     kmer_occupancy.tsv           one row per (database, alphabet, k)
     kmer_occupancy_summary.tsv   one row per (database, alphabet)
     residue_counts_<db>.tsv      the 20 standard residue counts of each database
-    checks.tsv                   checks C3 to C9, described in CHECKS below
+    checks.tsv                   checks C3 to C10, described in CHECKS below
 
 Nothing is written when a check fails, when no database is found, or when the tables in <out>
 would lose a database, an alphabet, or k values because of a smaller memory limit (pass
@@ -48,6 +48,7 @@ CHECKS = {
     "C8": "Every merged database has a finished count, with its log, for every alphabet",
     "C9": "Every count was made with the residue groups used here, under the counter's present "
     "counting rules",
+    "C10": "All merged databases are from one UniProt release",
 }
 # Swiss-Prot 2026_04 residue counts made with seqkit 2.8.2 on 2026-12-23:
 # `seqkit fx2tab -n -i -C A -C C ... -C Y uniprot_sprot.fasta.gz`, each column summed.
@@ -196,6 +197,11 @@ def main(argv=None):
         action="store_true",
         help="allow the new tables to lack databases, alphabets or k values that the tables in "
         "--out have",
+    )
+    p.add_argument(
+        "--allow-mixed-releases",
+        action="store_true",
+        help="write the tables even when the databases are from different releases",
     )
     args = p.parse_args(argv)
 
@@ -419,6 +425,18 @@ def main(argv=None):
             f"{len(other)} differ" + (f": {'; '.join(other[:5])}" if other else ""),
         )
     )
+
+    # C10: one release for all databases.
+    releases = sorted(set(release_by_db.values()))
+    detail = ", ".join(f"{db} {r}" for db, r in release_by_db.items())
+    if len(releases) == 1:
+        status, detail = "pass", releases[0]
+    elif args.allow_mixed_releases:
+        status = "mixed, allowed"
+    else:
+        status = "FAIL"
+        detail += "; --allow-mixed-releases writes the tables anyway"
+    checks.append(("C10", "all", status, detail))
 
     for c in checks:
         print("\t".join(c))

@@ -12,11 +12,12 @@ cargo test --release
 ./target/release/kmer_occupancy windows --fasta db.fasta.gz --out windows.tsv
 ./target/release/kmer_occupancy count --fasta db.fasta.gz --alphabet-name hp_lehninger2 \
     --classes "AFGILMPVWY CDEHKNQRST" --windows windows.tsv --out count.tsv
-./target/release/kmer_occupancy expected --shares "0.53 0.47" --k 20 --n-windows 198037169
+./target/release/kmer_occupancy expected --shares "0.53 0.47" --k 20 --n-windows 198215765
 ```
 
-The last line is the random-letters model for Swiss-Prot at k = 20: the share of residues in each
-of the two letters, and n_windows at that same k, which is in `windows.tsv`.
+The last line is the random-letters model for Swiss-Prot 2026_04 at k = 20: the share of residues in each
+of the two letters, and n_windows at that same k, which is in
+`results/kmer_occupancy/raw/swissprot/windows.tsv`.
 
 If a change to the counter can alter a count, raise `COUNTING_VERSION` in `src/lib.rs`. The
 driver then makes `windows.tsv` and the counts again, and the merge refuses counts made under the old rules.
@@ -24,14 +25,34 @@ driver then makes `windows.tsv` and the counts again, and the merge refuses coun
 - Driver for one database, all 24 alphabets (`alphabets_24.tsv`): `scripts/kmer_occupancy_run.py`
 - Tables and checks: `scripts/kmer_occupancy_merge.py`; figures: `scripts/kmer_occupancy_figures.py`;
   report and captions: `scripts/kmer_occupancy_report.py`
-- UniRef on Sherlock: `scripts/kmer_occupancy_sherlock.py plan|submit` with the jobs in `sherlock/`
+- A second count of the missing k-mers, with numpy: `scripts/kmer_occupancy_check_nullomers.py`
+- UniRef on Sherlock (Stanford's computing cluster): `scripts/kmer_occupancy_sherlock.py plan|submit` with the jobs in `sherlock/`
 - Results: `results/kmer_occupancy/REPORT.md`
+
+## Counting a new release of Human and Swiss-Prot
+
+Download the two files from https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/:
+`complete/uniprot_sprot.fasta.gz`, whose md5 is in `complete/RELEASE.metalink`, and
+`reference_proteomes/Eukaryota/UP000005640/UP000005640_9606.fasta.gz`. Then, for each of them:
+
+```bash
+python scripts/kmer_occupancy_run.py --database human --release 2026_04 --fasta UP000005640_9606.fasta.gz --outdir new_raw --threads 16
+python scripts/kmer_occupancy_run.py --database swissprot --release 2026_04 --fasta uniprot_sprot.fasta.gz --outdir new_raw --threads 16
+```
+
+Sherlock job 56836062 ran these two commands for the committed 2026_04 counts, on 16 cores with 32 GB.
+Copy `new_raw/human` and `new_raw/swissprot` over the folders in `results/kmer_occupancy/raw/`, make a new
+Swiss-Prot reference table (the seqkit command is in `scripts/kmer_occupancy_merge.py`), and run the
+merge, the numpy check, the figures and the report.
+
+## Counting a new release of UniRef
 
 The Sherlock jobs write to `~/kmer_occupancy/`, and the report reads only this repository. To
 bring new UniRef counts back, wait until the `occ-merge` job has finished, then run this from the
 repository root on the laptop. It is one command: a step that fails stops the ones after it.
 `--delete` removes files from the copied `uniref*` folders that Sherlock does not have, so old and
-new counts are never mixed. `sherlock-dtn` is an alias in `~/.ssh/config`.
+new counts are never mixed. The merge stops when the databases are from different releases, so
+count Human and Swiss-Prot of the same release first. `sherlock-dtn` is an alias in `~/.ssh/config`.
 
 The three UniRef folders counted on Sherlock in December 2026 have no `alphabets.tsv`, the record of
 the residue groups. Without it `submit` stops, and so does the merge after this copy. Before either,
