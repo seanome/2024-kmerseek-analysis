@@ -1,0 +1,2 @@
+file	format	type	num_seqs	sum_len	min_len	avg_len	max_len	Q1	Q2	Q3	sum_gap	N50	N50_num	Q20(%)	Q30(%)	AvgQual	GC(%)	sum_n
+/scratch/groups/ayeletv/uniprot/2026_03/knowledgebase/human_UP000005640_9606.fasta.gz	FASTA	Protein	20652	11456418	2	554.7	34350	245	411	667	0	736	4369	0	0	0.00	0.00	66

@@ -1,0 +1,40 @@
+{
+ "rows_read": 958347,
+ "queries_with_rows": 200,
+ "pairs_total": 570810,
+ "pair_cap": 1000.0,
+ "sample_cap": 10.0,
+ "sample_every": 1000,
+ "cutoffs_log10": [
+  -3.0,
+  -2.75,
+  -2.5,
+  -2.25,
+  -2.0,
+  -1.75,
+  -1.5,
+  -1.25,
+  -1.0,
+  -0.75,
+  -0.5,
+  -0.25,
+  0.0,
+  0.25,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "step_check": {
+  "n_run_step": 586,
+  "n_bad": 0,
+  "max_rel_diff": 2.4865695817992073e-16,
+  "n_no_step": 0
+ },
+ "mixed_check": {
+  "n_ka_rows": 957761,
+  "n_ka_mismatch": 0,
+  "n_chain_label_mismatch": 0
+ },
+ "seconds": 11.1,
+ "empty_stream": false
+}

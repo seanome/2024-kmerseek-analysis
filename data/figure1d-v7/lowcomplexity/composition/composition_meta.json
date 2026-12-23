@@ -1,0 +1,24 @@
+{
+ "n_queries": 5713,
+ "total_true_pairs": {
+  "family": 123785,
+  "superfamily": 272720,
+  "fold": 894648
+ },
+ "fold_groups": 5,
+ "seed": 20261219,
+ "pair_cap": 1000.0,
+ "reference_rule": "region-length-scaled",
+ "settings": [
+  "hp_lehninger2.k15.c2",
+  "gbmr4.k13.c_max",
+  "protein20.k4.c_max",
+  "dayhoff6.k6.c_max"
+ ],
+ "rules": [
+  "pair",
+  "region",
+  "region-scaled",
+  "region-length-scaled"
+ ]
+}

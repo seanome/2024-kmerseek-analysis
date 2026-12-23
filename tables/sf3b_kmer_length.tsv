@@ -1,0 +1,5 @@
+alphabet	display_name	database	release	bits_per_letter	reference_bits	k_equal	k_first	printed_bits	printed_reference	printed_reference_over_printed_bits	source
+protein20	protein20	UniRef50	2026_04	4.1742772122147755	29.21994048550343	7.0	7	4.174	29.220	7.0005	docs/figure1b/bits_per_letter_all_alphabets.tsv
+dayhoff6	dayhoff6	UniRef50	2026_04	2.2562549428662813	29.21994048550343	12.950637771626667	13	2.256	29.220	12.9521	docs/figure1b/bits_per_letter_all_alphabets.tsv
+hp_lehninger2	HP	UniRef50	2026_04	0.9994570432251578	29.21994048550343	29.23581426892877	30	0.999	29.220	29.2492	docs/figure1b/bits_per_letter_all_alphabets.tsv
+cys2	cys2	UniRef50	2026_04	0.11965081438853525	29.21994048550343	244.2101262313116	245	0.1197	29.220	244.1103	docs/figure1b/bits_per_letter_all_alphabets.tsv
