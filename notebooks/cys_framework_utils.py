@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import math
 import random
 import re
 import sys
@@ -517,23 +518,143 @@ SETTINGS = [
     for k in (9, 11, 13, 15)
 ]
 
+# ---------------------------------------------------------------------------------------
+# Other alphabets at the same bits per k-mer
+# ---------------------------------------------------------------------------------------
 
-def settings_table(queries: pl.DataFrame) -> pl.DataFrame:
-    """`SETTINGS` as a table, with how many queries each setting can search.
+#: How many letters each alphabet reduces the 20 amino acids to, and whether cysteine gets
+#: a letter to itself. Transcribed from kmerseek's own encoding tables
+#: (`kmerseek/src/rust/hp_alphabets.rs` and sourmash's `encodings.rs`); the groups are
+#: hard-coded here rather than imported because the pipeline's container runs this module
+#: and does not ship the notebook library that holds them.
+#: `scripts/cys_matched_bits_settings.py` checks these against
+#: `ortholog_analysis_utils.KMERSEEK_ALPHABET_CLUSTERS` and fails if the two disagree.
+ALPHABET_LETTERS = {
+    "cys2": (2, True),
+    "hp_thomas_dill2": (2, False),
+    "hp_thomas_dill_no_c2": (2, False),
+    "hp_pbotc_1st_ed_hpc3": (3, True),
+    "gbmr4": (4, False),
+    "dayhoff6": (6, True),
+    "protein20": (20, True),
+}
 
-    A query shorter than k has no k-mer, so it is dropped for that setting and counted
-    here rather than silently missing from the results.
+
+def bits_per_kmer(moltype: str, ksize: int) -> float:
+    """Bits a k-mer of this alphabet can hold, if every letter were equally common.
+
+    `ksize * log2(letters)`. This is the axis the cys2 and cys_hp3 k-sizes were already
+    chosen on, and the only one that gives a workable k for every alphabet: measured
+    against Swiss-Prot's real residue frequencies cys2 carries 0.11 bits a residue, not 1,
+    because cysteine is 1.4% of Swiss-Prot, and matching that in any alphabet of 4 or more
+    letters needs k=1. The query peptides are 19.4% cysteine, so the same k-mer carries
+    0.71 bits on the query side: the two sides of a cys2 search are not the same alphabet
+    in information terms, which is itself a reason to read these numbers as a design
+    convention and not as a measurement.
+    """
+    letters, _ = ALPHABET_LETTERS[moltype]
+    return ksize * math.log2(letters)
+
+
+def ksize_for_bits(moltype: str, bits: float) -> int:
+    """The k whose k-mer comes closest to `bits` in this alphabet, at least 1."""
+    letters, _ = ALPHABET_LETTERS[moltype]
+    return max(1, round(bits / math.log2(letters)))
+
+
+def matched_settings(
+    moltypes: list[str],
+    cys2_ksizes: tuple[int, ...] = (16, 20, 24, 28),
+    skip_already_searched: bool = False,
+) -> list[dict]:
+    """One setting per alphabet and per cys2 k-size, at the same bits per k-mer.
+
+    `skip_already_searched` leaves out the settings run-phylum has already searched against
+    these references, for a run that would otherwise repeat them. It is off by default, so
+    the bits-per-k-mer ladder figure still draws every alphabet and k-size the arithmetic
+    gives, whether or not a run has covered it.
+
+    The mask follows the alphabet, as it does in `SETTINGS`: the low-complexity mask is on
+    only for `cys2`, where the one-letter k-mer is the no-cysteine k-mer and dropping it
+    is what makes the fit finish. In an alphabet with no rare letter the same mask would
+    drop almost nothing, and in `hp_thomas_dill2` it would drop runs of hydrophobic
+    residues, which is a different thing to drop.
+    """
+    rows = []
+    for moltype in moltypes:
+        for cys2_k in cys2_ksizes:
+            k = ksize_for_bits(moltype, bits_per_kmer("cys2", cys2_k))
+            rows.append(
+                {
+                    "alphabet": moltype,
+                    "ksize": k,
+                    "scaled": 1,
+                    "extend": False,
+                    "mask": moltype == "cys2",
+                    "matched_to_cys2_ksize": cys2_k,
+                    "bits_per_kmer": round(bits_per_kmer(moltype, k), 2),
+                }
+            )
+    # Two cys2 k-sizes can land on the same k in a coarse alphabet (protein20 k6 matches
+    # both cys2 k24 and k28); keep the first and say which cys2 k-sizes it stands for.
+    unique = {}
+    for row in rows:
+        key = (row["alphabet"], row["ksize"])
+        if key in unique:
+            unique[key][
+                "matched_to_cys2_ksize"
+            ] = f"{unique[key]['matched_to_cys2_ksize']},{row['matched_to_cys2_ksize']}"
+        else:
+            unique[key] = row
+    if not skip_already_searched:
+        return list(unique.values())
+    # A setting already searched against these references is left out, for the reason cys2
+    # itself is: the index and the search exist. `cys_hp3` IS kmerseek's
+    # `hp_pbotc_1st_ed_hpc3` with no mask, so `hp_pbotc_1st_ed_hpc3` k13 and k15 here would
+    # repeat the k13 and k15 of run-phylum exactly, moltype, k-size, scaled and mask alike.
+    done = {
+        (moltype_of(s["alphabet"]), s["ksize"])
+        for s in SETTINGS
+        if not s["mask"] and not s["extend"] and s["scaled"] == 1
+    }
+    return [row for key, row in unique.items() if key not in done]
+
+
+#: The kmerseek `--moltype` each setting's `alphabet` name means. `cys_hp3` is this
+#: experiment's short name for kmerseek's `hp_pbotc_1st_ed_hpc3`; every other alphabet is
+#: named by its moltype already.
+def moltype_of(alphabet: str) -> str:
+    return "hp_pbotc_1st_ed_hpc3" if alphabet == "cys_hp3" else alphabet
+
+
+def settings_table(
+    queries: pl.DataFrame, settings: list[dict] | None = None
+) -> pl.DataFrame:
+    """Settings as a table, with how many queries each one can search.
+
+    Defaults to `SETTINGS`. A query shorter than k has no k-mer, so it is dropped for that
+    setting and counted here rather than silently missing from the results. Only the
+    columns the pipeline reads are kept, so a settings list carrying extra provenance
+    columns (as `matched_settings` does) still produces a file main.nf can take.
     """
     rows = []
     lengths = queries["peptide_length"].to_list()
-    for setting in SETTINGS:
+    for setting in SETTINGS if settings is None else settings:
         searchable = sum(1 for length in lengths if length >= setting["ksize"])
         rows.append(
             {
-                **setting,
-                "moltype": (
-                    "cys2" if setting["alphabet"] == "cys2" else "hp_pbotc_1st_ed_hpc3"
-                ),
+                "alphabet": setting["alphabet"],
+                "ksize": setting["ksize"],
+                "scaled": setting["scaled"],
+                "extend": setting["extend"],
+                "mask": setting["mask"],
+                "moltype": moltype_of(setting["alphabet"]),
+                # First-attempt index memory in GB, measured, not guessed. Empty here: a
+                # pilot fills it (scripts/set_index_memory_from_trace.py), and main.nf
+                # refuses a full run whose settings have none, because what an index holds
+                # follows how many reference positions share each possible k-mer, which
+                # depends on the alphabet's letter count as much as on k.
+                "index_memory_gb": setting.get("index_memory_gb"),
                 "n_queries_searchable": searchable,
                 "n_queries_dropped": len(lengths) - searchable,
             }
