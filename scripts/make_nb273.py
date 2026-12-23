@@ -1195,8 +1195,8 @@ md(r"""
 
 Panel a above shows κ for one group of pairs. Here is the same idea for all 148,482 Pfam seed
 pairs with at least 50 aligned positions, grouped by their own sequence identity in 10-point
-bins. This figure was panel e of the paper's Supplementary Fig. 1 until Olga moved it here on
-2026-12-22, because it explains the measurement and is not a result.
+bins. This figure was Supplementary Fig. S1k of the paper, then panel e of Supplementary Fig. 1
+in the drafts of PR 280. Olga moved it here on 2026-12-22, and PR 280 takes it out of the paper, because it explains the measurement and is not a result.
 
 **How to read it.** A solid line is the share of aligned positions where the two residues are in
 the same class. The dashed line of the same colour is the share expected by chance from each
