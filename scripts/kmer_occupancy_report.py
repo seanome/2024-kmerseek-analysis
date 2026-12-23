@@ -22,6 +22,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from kmer_occupancy_merge import CHECKS, find_folder, read_tsv  # noqa: E402
 from kmer_occupancy_run import (  # noqa: E402
+    COMPARE,
     DATABASES,
     DEFAULT_ALPHABETS,
     count_problem,
@@ -267,7 +268,7 @@ def main(argv=None):
         logs[db] = pd.concat(
             [pd.read_csv(folder / f"log_{a}.tsv", sep="\t") for a in names_here]
         )
-    cmp_dbs = [d for d in ["human", "swissprot", "uniref50"] if d in dbs]
+    cmp_dbs = [d for d in COMPARE if d in dbs]
     figures = {
         "kmer_occupancy_compare_databases": f"{and_list(label[d].split(' (')[0] for d in cmp_dbs)} in one plot",
         "kmer_occupancy_first_nullomer_and_half": "first nullomer and half occupancy",
@@ -665,10 +666,15 @@ def main(argv=None):
         f"{reached(hp.loc[d, 'k_half_occupancy'])}"
         for d in cmp_dbs
     )
+    top_to_bottom = ""
+    if len(cmp_dbs) > 1:
+        top_to_bottom = ", from top to bottom " + and_list(
+            label[d].split(" (")[0] for d in cmp_dbs
+        )
     cap3 = (
         f"**Supplementary Fig. (k-mer occupancy across databases).** Rows are kmerseek's {n_alphabets} alphabets, "
         "with the number of letters in parentheses. Each row has one line per database, in the colour "
-        "of that database. Open circle: the first k with a nullomer (nullomers: possible k-mers that "
+        f"of that database{top_to_bottom}. Open circle: the first k with a nullomer (nullomers: possible k-mers that "
         "never appear in the database). Filled circle: the first k where occupancy (the share of "
         "possible k-mers that appear in the database) is below half. The numbers are those k values. "
         "The k axis is spaced by ratio: the step from 5 to 10 is as wide as the step from 10 to 20. "
@@ -698,10 +704,50 @@ def main(argv=None):
             if d in set(limited["database"])
         )
         cap2 += ". "
+    if {"uniref90", "uniref100"} <= set(dbs):
+        cap2 += "UniRef100's solid line is the widest, and the other databases' lines are drawn over it"
+        both = table.pivot(
+            index=["alphabet", "k"], columns="database", values="occupancy"
+        )
+        gap = (100 * (both["uniref100"] - both["uniref90"])).dropna()
+        if gap.min() >= 0 and gap.max() <= 5:
+            cap2 += (
+                ", because UniRef90's measured values are the same or at most "
+                f"{gap.max():.1f} percentage points lower"
+            )
+        cap2 += ". "
+    order = [
+        table.pivot(index=["alphabet", "k"], columns="database", values=v)
+        for v in ["occupancy", "expected_occupancy_random"]
+    ]
+    if len(dbs) > 1 and all(
+        (o[b] - o[a]).dropna().min() >= 0 for o in order for a, b in zip(dbs, dbs[1:])
+    ):
+        cap2 += (
+            "At every k, occupancy is the same or larger in each larger database, for the solid "
+            "lines and for the dashed ones, so the lines are, from left to right, "
+            f"{and_list(label[d].split(' (')[0] for d in dbs)}. "
+        )
+    close = table[(table["database"] == "uniref100") & (table["alphabet"] == "gbmr7")]
+    apart = 100 * (close["expected_occupancy_random"] - close["occupancy"])
+    if "uniref90" in dbs and 0 < apart.max() <= 5:
+        worst = close.loc[apart.idxmax()]
+        cap2 += (
+            "In gbmr7, UniRef100's two lines are too close to compare by eye: they are furthest "
+            f"apart at k = {worst['k']}, {100 * worst['occupancy']:.1f}% measured and "
+            f"{100 * worst['expected_occupancy_random']:.1f}% in the model. "
+        )
+    if {"uniref50", "uniref90", "uniref100"} <= set(dbs):
+        cap2 += (
+            "UniRef50 and UniRef90 are UniRef100 with similar sequences merged at 50% and 90% "
+            "identity. "
+        )
     cap2 += (
+        "Where a line is hidden, another line lies almost on top of it. "
         "Where the solid line is above the dashed one, the proteins hold more distinct k-mers than "
-        "random letters would; where it is below, fewer. Where a database's two lines cross, the two "
-        f"counts are equal; the crossing marks no special k. Databases: {names}."
+        "random letters would; where it is below, fewer. Where a database's two lines cross, the "
+        "measured count goes from above the model's to below it, or the reverse, between one k and "
+        f"the next; the crossing marks no special k. Databases: {names}."
     )
     captions["kmer_occupancy_curves"] = cap2
 
