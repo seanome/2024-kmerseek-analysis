@@ -320,8 +320,8 @@ assert classes['hp_lehninger2'] == hp
 uniform = {a_: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in classes[a_]) for a_, *_ in ex}
 # v14 printed these uniform values; they follow from the class sizes alone.
 assert [f'{uniform[a_]:.3f}' for a_, *_ in ex] == ['4.322', '2.466', '1.000']
-dbs = [('UniRef50', 'UniRef50 (2026_04)'), ('Swiss-Prot', 'Swiss-Prot (2026_03)'),
-       ('Human proteome', 'Human (2026_03)'), ('Uniform', None)]
+dbs = [('UniRef50', 'UniRef50 (2026_04)'), ('Swiss-Prot', 'Swiss-Prot (2026_04)'),
+       ('Human proteome', 'Human (2026_04)'), ('Uniform', None)]
 bits_of = lambda a_, col: uniform[a_] if col is None else float(bits_db[a_][col])
 
 group(f'translate(0 {PB})')
@@ -504,7 +504,7 @@ H_c = {a_: float(bits_db[a_][CDB]) for a_ in ['protein20', 'dayhoff6', 'hp_lehni
 target_c = 7 * H_c['protein20']
 first_k_c = {a_: math.ceil(round(target_c / h_, 9)) for a_, h_ in H_c.items()}
 assert first_k_c == {'protein20': 7, 'dayhoff6': 13, 'hp_lehninger2': 30}, first_k_c  # as quoted in the legend
-for db_ in ('Swiss-Prot (2026_03)', 'Human (2026_03)'):  # the legend and Results say these give the same three lengths
+for db_ in ('Swiss-Prot (2026_04)', 'Human (2026_04)'):  # the legend and Results say these give the same three lengths
     first_k_db = {a_: math.ceil(round(7 * float(bits_db['protein20'][db_]) / float(bits_db[a_][db_]), 9)) for a_ in H_c}
     assert first_k_db == first_k_c, (db_, first_k_db)
 bits_a = ksize * H_c['hp_lehninger2']  # panel a's k-mer length, marked on the HP line

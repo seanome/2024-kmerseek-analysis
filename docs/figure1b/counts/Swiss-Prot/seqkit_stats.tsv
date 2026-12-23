@@ -1,2 +1,2 @@
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len	Q1	Q2	Q3	sum_gap	N50	N50_num	Q20(%)	Q30(%)	AvgQual	GC(%)	sum_n
-/scratch/groups/ayeletv/uniprot/2026_03/knowledgebase/uniprot_sprot.fasta.gz	FASTA	Protein	575748	209017843	2	363.0	35213	169	296	451	0	460	137580	0	0	0.00	0.00	8181
+/scratch/users/olgabot/uniprot/2026_04/knowledgebase/uniprot_sprot.fasta.gz	FASTA	Protein	576073	209202719	2	363.2	35213	169	296	451	0	460	137622	0	0	0.00	0.00	8176

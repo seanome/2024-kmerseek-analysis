@@ -144,11 +144,11 @@ def counts_by_dataset():
     return out
 
 
-def test_swissprot_reproduces_notebook_363():
+def test_swissprot_reproduces_the_second_count():
     sp = counts_by_dataset()["Swiss-Prot"]
-    assert sum(sp.values()) == 209_008_777
+    assert sum(sp.values()) == 209_193_658
     manifest = {r["dataset"]: r for r in rows("database_manifest.tsv")}
-    assert int(manifest["Swiss-Prot"]["records"]) == 575_748
+    assert int(manifest["Swiss-Prot"]["records"]) == 576_073
     bits = {(r["dataset"], r["alphabet"]): float(r["bits_per_letter"])
             for r in rows("bits_per_letter.tsv")}
     for mol, ref in e.SWISSPROT_REFERENCE["bits"].items():
