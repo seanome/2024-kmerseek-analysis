@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Figure 1d v7: observed / expected chance hits against the E-value cut-off, three scores.
 
-    plot_panel_d.py --results results/ --out figure/
+    plot_panel_d.py --results results/tables --out figure/
 
 Main panel (89 x 62 mm, for the right of Figure 1, SVG viewBox x 600-1190, y 590-1000):
 median over the 22 primary settings of R = chance hits / (queries x cut-off), matched regions,
@@ -21,6 +21,9 @@ import polars as pl
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "notebooks"))
 import pubfig as pf  # noqa: E402
+import matplotlib as mpl  # noqa: E402
+
+mpl.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch  # noqa: E402

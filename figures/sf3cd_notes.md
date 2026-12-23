@@ -5,6 +5,11 @@ Every drawn value is in `figures/sf3cd_seed_lengths_runs_values.tsv`, read from
 `tables/suppfig1_24_values.csv` as merged in PR 269 (PR 248's final table, in which all 24
 alphabets have a predicted diamond). Nothing was recomputed.
 
+The k-sizes in panel c follow an earlier rule, from seed counts and k*. The current k-sizes to
+test come from which k-mers occur in human and UniRef50. They are in
+`tables/ksizes_to_test_24_alphabets.tsv` and are drawn in Supplementary Fig. 1d. The two agree
+for wass14 only.
+
 ## k*
 
 - k* = ceil(log2(N) / B).

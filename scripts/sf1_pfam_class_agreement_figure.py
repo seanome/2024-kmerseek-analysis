@@ -25,8 +25,10 @@ W_MM = pf.ONE_COLUMN_MM
 X0_MM, PLOT_W_MM = 36.0, 33.0  # plot area left edge and width
 KAPPA_X0_MM, KAPPA_W_MM = 72.0, 11.0  # kappa bars: left edge, width of kappa = 1
 TOP_MM, BOTTOM_MM = 27.0, 9.0  # top: 4-entry legend, then a 4-line header
-KAPPA_INK = s1.PURPLE  # kappa bars: measured on aligned pairs, as in SFig1 d
-CHANCE_INK = "#4D4D4D"  # chance: a vertical tick, a mark SFig1 and Figure 1 do not use
+KAPPA_INK = (
+    s1.PURPLE
+)  # kappa bars: measured on aligned pairs, as in panel d of the older figures/SuppFig1.pdf
+CHANCE_INK = "#4D4D4D"  # chance: a vertical tick
 
 
 def check_inputs(main: pl.DataFrame, by_id: pl.DataFrame) -> None:
@@ -450,7 +452,8 @@ if __name__ == "__main__":
     import sys
 
     s1.check(
-        "--sf2" in sys.argv, "run with --sf2, or use sf1_pfam_class_agreement.py figure"
+        sys.argv[1:] == ["--sf2"],
+        "run with --sf2, or use sf1_pfam_class_agreement.py figure",
     )
     tables = s1.REPO / "tables"
     draw_by_identity(

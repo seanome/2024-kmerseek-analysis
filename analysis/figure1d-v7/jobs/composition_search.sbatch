@@ -35,9 +35,11 @@ if [ -n "${PILOT:-}" ]; then
     QUERY=$OUT/$setting.queries.fa
 fi
 case $query_set in real) labels=real ;; shuffled_seed1) labels=shuffled ;; *) echo "no SEG labels for $query_set" >&2; exit 1 ;; esac
-test -e "$IDX.done"
 mkdir -p "$OUT"
 cd "$OUT"
+# An older good run must not pass for this one if this task is killed or fails its checks.
+command rm -f "$setting.status" "$setting.fit.txt" "$setting.summary.json" "$setting.lc_summary.json"
+test -e "$IDX.done"
 export RAYON_NUM_THREADS=$SLURM_CPUS_PER_TASK POLARS_MAX_THREADS=4
 echo "task $SLURM_ARRAY_TASK_ID: $query_set $setting $rule on $(hostname), commit $(cd "$repo" && git rev-parse HEAD)" > "$setting.task.txt"
 t0=$(date +%s)

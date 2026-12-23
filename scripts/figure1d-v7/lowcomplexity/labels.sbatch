@@ -42,7 +42,8 @@ done
 if "$env/bin/seqkit" fx2tab -i "$src/scope40.ids.fa" | sort | cmp -s - astral.tsv; then
   echo "scope40.ids.fa sequences equal ASTRAL 2.08 40%" | tee -a versions.txt
 else
-  echo "WARNING: scope40.ids.fa sequences differ from ASTRAL 2.08 40%" | tee -a versions.txt
+  echo "scope40.ids.fa sequences differ from ASTRAL 2.08 40%" | tee -a versions.txt >&2
+  exit 1
 fi
 
 cd "$repo/scripts/figure1d-v7/lowcomplexity"

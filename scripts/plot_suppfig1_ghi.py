@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Supplementary Fig. 1 g-i: the old Figure 1 panels b-d, moved here (PR 248).
+"""Older figures/SuppFig1.pdf, panels g-i: the old Figure 1 panels b-d (PR 248).
+
+With --sf1 it draws panel e of the new Supplementary Fig. 1 instead.
 
 Olga chose to move them as they were (2026-12-20). The drawing code is a matplotlib port
 of docs/figure1/panel_b.py and figure.py at 2024-kmerseek-analysis commit c14d78f6

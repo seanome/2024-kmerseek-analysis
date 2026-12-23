@@ -3,7 +3,7 @@
 
 Panel c of that figure draws Swiss-Prot and UniRef50 only. This panel adds the human proteome, whose first
 k with a nullomer is the smallest k to test, and shades the k-sizes to test (Olga,
-2026-12-21). Rows, row order and database colours come from scripts/plot_suppfig1_24.py.
+2026-12-21). Rows and row order come from scripts/plot_suppfig1_24.py.
 
 Inputs (tables/): suppfig1_kmer_occupancy.tsv, exact counts from tools/kmer_occupancy
 (PR 271), and ksizes_to_test_24_alphabets.tsv.
@@ -31,7 +31,12 @@ import plot_suppfig1_24 as s1  # noqa: E402
 import pubfig as pf  # noqa: E402
 
 STEM = REPO / "figures/suppfig1_24_alphabets_l"
-DATABASES = [("human", "Human", "black"), *s1.DATABASES]  # smallest database first
+# This older panel keeps the colours it was drawn with; the new Supplementary Fig. 1 has others.
+DATABASES = [  # smallest database first
+    ("human", "Human", "black"),
+    ("swissprot", "Swiss-Prot", "#D55E00"),
+    ("uniref50", "UniRef50", "#4FA3D1"),
+]
 ROW, GROUP_GAP = 5.2, 3.8  # mm
 LEFT, AXIS_W, TOP, BOTTOM = 32.0, 132.0, 17.0, 9.0  # mm
 

@@ -26,11 +26,13 @@ def readTsv(path) {
     lines.drop(1).collect { [h, it.split('\t', -1) as List].transpose().collectEntries { it } }
 }
 
+// -resume does not notice a changed bin/reduce_regions.py, because it is not a task input. After
+// changing it, delete the launch folder's work/ and .nextflow/ first, or old results come back.
 process searchReduce {
     tag "${query_set}.${setting}"
     cpus params.cpus
     maxForks params.max_forks
-    // First ask from the pilot measurement (jobs/parity_pilot.sbatch, scaled to 5,713 queries);
+    // First ask from the RC1 run's peaks, scaled to 5,713 of 15,177 queries (docs/figure1d-v7/parity-pilot.md);
     // a memory or time kill doubles both once. A scheduler kill reports Integer.MAX_VALUE or
     // null, not 128..143, so those count too. Anything else is not retried: it needs a look.
     memory { "${(mem_gb as double) * Math.pow(2, task.attempt - 1)} GB" }

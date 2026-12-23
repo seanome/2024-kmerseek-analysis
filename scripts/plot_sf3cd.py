@@ -7,16 +7,21 @@ order (cys2 first in "2–3 letters"); the legend holds only the marks drawn her
 
 Reads tables/suppfig1_24_values.csv only and recomputes nothing. k* is the csv's
 Swiss-Prot value (decision D7, 2026-12-19: keep Swiss-Prot).
+The k-sizes to test in panel c follow an earlier rule. The current ones are in
+tables/ksizes_to_test_24_alphabets.tsv and are drawn in Supplementary Fig. 1d.
 Writes figures/sf3cd_seed_lengths_runs.{pdf,png,svg} and
 figures/sf3cd_seed_lengths_runs_values.tsv.
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import matplotlib as mpl
+
+mpl.use("Agg")
 import matplotlib.pyplot as plt
 import polars as pl
 from matplotlib.lines import Line2D
@@ -235,7 +240,7 @@ def draw(t: pl.DataFrame) -> None:
     n_pairs = t[f"{DS}_n_pairs"].unique().to_list()
     check(len(n_pairs) == 1, "pair counts differ between alphabets")
     headers = {
-        "c": "Seed lengths to test,\n$k_\\mathrm{min}$ to $k_\\mathrm{max}$",
+        "c": "Seed lengths to test, earlier rule:\nk min to k max",
         "d": "Pairs with a run ≥ k*\nrun length threshold k* differs by row",
     }
     y_head = (BOTTOM_MM + block_mm + 1.2) / h_mm
@@ -294,7 +299,7 @@ def draw(t: pl.DataFrame) -> None:
         (
             Patch(facecolor=CELL_GREY),
             (
-                "one square per k-size to test, $k_\\mathrm{min}$ (the lower diamond) to $k_\\mathrm{max}$;"
+                "one square per k-size to test, k min (the lower diamond) to k max;"
                 " # k-sizes counts them (c)"
             ),
         ),
@@ -316,7 +321,7 @@ def draw(t: pl.DataFrame) -> None:
         (
             mark(marker="o", ms=3.6, mfc="white", mec=CORAL, mew=0.9),
             (
-                "$k_\\mathrm{max}$: the same, with chance-match bits measured in the"
+                "k max: the same, with chance-match bits measured in the"
                 " human proteome (c)"
             ),
         ),
@@ -342,7 +347,8 @@ def draw(t: pl.DataFrame) -> None:
 
     assert_no_text_collisions(fig)
     # savefig.bbox "tight" in the style would crop the page below 183 mm; keep the laid-out size.
-    with mpl.rc_context({"savefig.bbox": None}):
+    os.environ["SOURCE_DATE_EPOCH"] = "0"  # no date in the files
+    with mpl.rc_context({"savefig.bbox": None, "svg.hashsalt": STEM.name}):
         pf.save(fig, STEM, formats=("pdf", "svg", "png"))
     print(f"wrote {STEM.relative_to(REPO)}.pdf/.png/.svg ({W_MM} x {h_mm:.0f} mm)")
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draw the 24 amino-acid alphabets: panels a, c and d of the new Supplementary Fig. 1 with
---sf1 (from the saved table), or the older five-panel figure without it.
+--sf1 (from the saved table), or the older five-panel figure without it (not as committed; see LAYOUTS).
 
 Layout adapted from plot_suppfig1_alphabets.py at 79a38a65.
 Panel c (k-mer occupancy) replaced the notebook 274 seed lengths on 2026-12-21; that panel is
@@ -29,6 +29,7 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np
 import polars as pl
+from matplotlib import font_manager
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 
@@ -116,7 +117,8 @@ KEY_GAP_MM = 0.45
 # a's key is short, so its title and key sit low, next to the bars they explain.
 A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
-# Two layouts. "abcde" is the five-column table as it was. "asc" is the top row of the new
+# Two layouts. "abcde" is the older five-column table, with later colours, row order and
+# marks; the committed figure is from commit dadfd970. "asc" is the top row of the new
 # Supplementary Fig. 1 (2026-12-22): 7.2 inches wide. "a" is coloured by class share
 # (share_colours.py). "s" is the same-class share expected by chance, which only this layout
 # has. "c" has human, Swiss-Prot and UniRef50 (draw_databases), with the number of k-mer
@@ -934,6 +936,11 @@ def save(fig, stem: Path) -> None:
     """
     import shrink_png
 
+    for name in ("Arial", MONO):  # matplotlib falls back to another font without a word
+        try:
+            font_manager.findfont(name, fallback_to_default=False)
+        except ValueError:
+            raise SystemExit(f"STOP: the font {name} is not installed")
     stem = Path(stem)
     stem.parent.mkdir(parents=True, exist_ok=True)
     # Same bytes from the same inputs: fixed ids and no date in the SVG and PDF.

@@ -319,3 +319,54 @@ def test_fold_groups_fixed_seed():
     g1 = cal.fold_groups([f"f{i}" for i in range(20)])
     g2 = cal.fold_groups([f"f{i}" for i in range(20)])
     assert g1 == g2 and set(g1.values()) == {0, 1, 2, 3, 4}
+
+
+def test_ratio_sums_hits_and_divides_by_queries_times_cutoff():
+    h = pl.DataFrame({"query": ["a", "b", "a", "b"], "score_col": ["run_o"] * 4,
+                      "cutoff_log10": [-1.0, -1.0, 1.0, 1.0], "hits": [1, 2, 30, 40]})
+    r = cal.ratio(h, n_queries=5)
+    assert r["H"].to_list() == [3, 70]
+    assert r["expected"].to_list() == pytest.approx([0.5, 50])
+    assert r["R"].to_list() == pytest.approx([6.0, 1.4])
+
+
+def test_fold_arrays_put_hits_and_queries_in_their_fold():
+    h = pl.DataFrame({"query": ["q1", "q2", "q3"], "score_col": ["run_o"] * 3,
+                      "cutoff_log10": [0.0] * 3, "hits": [1, 2, 4]})
+    folds, settings, F, n = cal.fold_arrays({"s": h}, {"q1": "a.1", "q2": "b.1", "q3": "b.1"}, ["run_o"], [0.0])
+    assert folds == ["a.1", "b.1"] and settings == ["s"]
+    assert F[:, 0, 0, 0].tolist() == [1, 6] and n.tolist() == [1, 2]
+
+
+def test_ratio_divides_by_the_queries_of_the_folds_drawn():
+    F = np.array([[[[1.0]]], [[[6.0]]]])  # fold 0: 1 hit, 10 queries; fold 1: 6 hits, 20 queries
+    R = cal.ratios_from_arrays(F, np.array([10.0, 20.0]), [0.0], np.array([[2.0, 0.0], [0.0, 2.0]]))
+    assert R[:, 0, 0, 0].tolist() == pytest.approx([2 / 20, 12 / 40])
+
+
+def test_region_bins_and_sample(tmp_path):
+    # k = 15. a: 16 of 20 positions agree, A/k = 1.07, E = 0.5. b: 55 of 70 agree, A/k = 3.67, E = 500.
+    rows = [row("q1", "a", run=0.5, length=20, mism=4, L=15), row("q1", "b", run=500.0, length=70, mism=15, L=70)]
+    out = reduce(rows, tmp_path)
+    got = out["region_bins"].sort("n_run_le10", descending=True).select(
+        "a_over_k", "l_over_k", "span", "n_regions", "n_run_le0.01", "n_run_le1", "n_run_le10").rows()
+    assert got == [("[1,1.25)", "[1,1.25)", "[20,50)", 1, 0, 1, 1), ("[2,4)", ">=4", "[50,100)", 1, 0, 0, 0)]
+    s = out["regions_sample"]
+    assert s.filter(pl.col("low_e"))["target"].to_list() == ["a"]
+    assert (s["low_e"] | s["sampled"]).all()
+
+
+def test_mixed_check_and_mixed_minimum(tmp_path):
+    rows = [row("q1", "t1", run=0.5, ka=2.0, region_evalue=3.0),           # not its KA E-value
+            row("q1", "t1", run=0.5, ka=4.0, chained=2, source="ka", start=60)]  # a chain called a single region
+    out = reduce(rows, tmp_path)
+    m = out["summary"]["mixed_check"]
+    assert m == {"n_ka_rows": 2, "n_ka_mismatch": 1, "n_chain_label_mismatch": 1}
+    assert out["pairs"]["mixed_o"].to_list() == [3.0]
+
+
+def test_last_line_without_a_newline_is_read(tmp_path):
+    a = Namespace(out_prefix=str(tmp_path / "x"), pair_cap=1000.0, sample_cap=10.0, sample_every=1000,
+                  block_bytes=1 << 20, cutoffs_log10=rr.DEFAULT_CUTOFFS)
+    rr.run(io.BytesIO(csv_bytes([row("q1", "t1", run=0.1), row("q2", "t1", run=0.1)]).rstrip(b"\n")), a)
+    assert json.loads((tmp_path / "x.summary.json").read_text())["rows_read"] == 2

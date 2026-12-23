@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble Supplementary Fig. S1 into one PDF, one preview PNG and one legend file.
+"""Assemble the older supplementary figure, figures/SuppFig1, into one PDF, one preview PNG and one legend file.
 
 Pages, each drawn by its own script (this script draws nothing):
   1. panels a-e (plot_suppfig1_24.py) with panel m under them (plot_suppfig1_bottom.py)
@@ -13,9 +13,10 @@ Page 1 is joined as SVG and exported with Inkscape; the pages are joined with pd
 docs/figure1/caption.md and docs/figure1/SuppFig-same-class_caption.md (panel k), copied, so
 each text keeps one source.
 
-This is the older figure. Its panels a-f and m are kept as committed: their scripts were
-changed later and now draw them with other colours, another row order and more marks than
-their legends describe. Redrawing them needs new legends too.
+This is the older figure. Its panels a-f are kept as committed: their scripts were changed
+later and now draw them with other colours, another row order or more marks than their legends
+describe. They match the scripts at commit dadfd970. Panel m redraws the same but for a 0.4 mm
+shift of its count column.
 """
 from __future__ import annotations
 
@@ -84,7 +85,9 @@ def legend() -> str:
     panel_k = (F1 / "SuppFig-same-class_caption.md").read_text(encoding="utf-8").strip()
     panel_l = (FIG / "suppfig1_24_alphabets_l_caption.md").read_text(encoding="utf-8").strip()
     return ("<!-- Written by scripts/assemble_suppfig1.py; edit the source files it names. -->\n\n"
-            f"# Supplementary Fig. S1\n\n{a_i}\n\n{bottom}\n\n{panel_j}\n\n{panel_k}\n\n{panel_l}\n")  # fmt: skip
+            f"# Older supplementary figure (figures/SuppFig1.pdf)\n\n"
+            "The paper's Supplementary Fig. 1 is docs/figure1/SuppFig1.pdf. This older figure is kept for its other "
+            f"panels.\n\n{a_i}\n\n{bottom}\n\n{panel_j}\n\n{panel_k}\n\n{panel_l}\n")  # fmt: skip
 
 
 def main() -> None:

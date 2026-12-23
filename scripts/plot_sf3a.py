@@ -23,6 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "notebooks"))
 
+import matplotlib as mpl
+
+mpl.use("Agg")
 import matplotlib.pyplot as plt
 import pubfig as pf
 from matplotlib.lines import Line2D
@@ -144,9 +147,9 @@ class Page:
 
     def save(self, stem: Path) -> None:
         # "standard" keeps the page at its set size; "tight" would crop or grow it.
-        with plt.rc_context({"savefig.bbox": "standard"}):
-            for ext in ("svg", "pdf"):
-                self.fig.savefig(stem.with_suffix(f".{ext}"))
+        with plt.rc_context({"savefig.bbox": "standard", "svg.hashsalt": stem.name}):
+            for ext, date in (("svg", "Date"), ("pdf", "CreationDate")):
+                self.fig.savefig(stem.with_suffix(f".{ext}"), metadata={date: None})
             self.fig.savefig(stem.with_suffix(".png"), dpi=600)
         pf.to_256_colours(stem.with_suffix(".png"))
         plt.close(self.fig)

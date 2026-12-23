@@ -287,3 +287,38 @@ def test_threshold_sorted_matches_calibration():
         t_ref, _, st_ref = cal.threshold_for_burden(v, nq, b, 1000.0)
         t, st = threshold_sorted(np.sort(v[v <= 1000.0]), nq, b, 1000.0)
         assert (t, st) == (t_ref, st_ref)
+
+
+@pytest.mark.parametrize("query_set, self_rows_counted", [("shuffled", False), ("real", True)])
+def test_a_shuffled_query_against_its_own_source_is_left_out_of_the_bins(setup, query_set, self_rows_counted):
+    tmp, rng, qseqs, tseqs, _, _ = setup
+    # Give one target the name and sequence of query q1, as SCOPe40 has for every query.
+    tseqs = {"q1": qseqs["q1"], **tseqs}
+    (tmp / "t.fa").write_text("".join(f">{n}\n{s}\n" for n, s in tseqs.items()))
+    labels = tmp / "labels" / "scope40_seg_by_sequence.parquet"
+    rows_ = [{"set": k, "domain_id": n, "seg_intervals": ""} for k in ("real", "shuffled") for n in {**qseqs, **tseqs}]
+    pl.DataFrame(rows_).write_parquet(labels)
+    rows, truth = kmerseek_like_rows(rng, {"q1": qseqs["q1"]}, {k: tseqs[k] for k in ("q1", "t1", "t2")}, "gbmr4", "pair")
+    n_self = sum(q == t for q, t, *_ in truth)
+    assert 0 < n_self < len(rows)
+    a = args_for(tmp, "gbmr4", "pair")
+    a.query_set = query_set
+    lc.run(io.BytesIO(csv(rows)), a)
+    n = pl.read_parquet(tmp / "out" / "x.lc_bins.parquet")["n_regions"].sum()
+    assert n == len(rows) - (0 if self_rows_counted else n_self)
+
+
+@pytest.mark.parametrize("asked, passes", [("pair", True), ("region", False)])
+def test_main_fails_when_the_rule_is_not_the_one_asked_for(setup, asked, passes):
+    tmp, rng, qseqs, tseqs, _, _ = setup
+    rows, _ = kmerseek_like_rows(rng, qseqs, tseqs, "gbmr4", "pair")
+    (tmp / "in.csv").write_bytes(csv(rows))
+    a = args_for(tmp, "gbmr4", asked)
+    argv = ["--input", str(tmp / "in.csv"), "--out-prefix", a.out_prefix, "--alphabet", "gbmr4", "--rule", asked,
+            "--query-fasta", str(a.query_fasta), "--target-fasta", str(a.target_fasta),
+            "--query-set", a.query_set, "--labels-dir", str(a.labels_dir)]
+    if passes:
+        lc.main(argv)
+    else:
+        with pytest.raises(SystemExit, match="rule_matches"):
+            lc.main(argv)

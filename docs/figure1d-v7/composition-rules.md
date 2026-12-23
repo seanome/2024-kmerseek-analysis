@@ -15,9 +15,11 @@ once the cut-off is set to give the same number of chance hits.
 
 - At a fixed nominal cut-off (step-adjusted E ≤ 1), region-length-scaled gives 8 to 20% fewer
   chance hits per shuffled query than region-scaled, and finds 2 to 4% fewer relatives. This
-  trade follows from the formulas: for the same region, the four rules give region ≥
-  region-length-scaled ≥ region-scaled for Pr(same), so at a fixed cut-off each rule's hits
-  contain the next one's (apart from the few regions chaining changes).
+  trade follows from the formulas. For the same region, Pr(same) is highest under region, then
+  region-length-scaled, then region-scaled, and a higher Pr(same) gives a higher E-value. So at a
+  fixed cut-off region-scaled finds every hit that region-length-scaled finds, and
+  region-length-scaled finds every hit that region finds (apart from the few regions chaining
+  changes). The pair rule has no fixed place in this order.
 - At a matched burden, where each rule gets the cut-off that gives 0.1 chance hits per query on
   held-out shuffled queries, region-length-scaled finds as many relatives as region-scaled or
   more (0 to 4% more), in all four settings.
@@ -69,7 +71,7 @@ Pr(same) enters the chaining, so the rule changes the number of regions a little
 query-target pairs is the same under every rule. Counts relative to region-length-scaled, real
 queries (`coverage_by_rule.tsv`):
 
-| setting | rows, rls | pair | region | region-scaled |
+| setting | rows, region-length-scaled | pair | region | region-scaled |
 |---|---|---|---|---|
 | hp_lehninger2 k15 | 29,507,561 | +16,335 | −3,438 | +6,821 |
 | gbmr4 k13 | 8,886,213 | +4,770 | −17 | +5,556 |
@@ -117,25 +119,27 @@ the KA E-value at 0.1 (gbmr4 left out, as its region and region-length-scaled KA
 `relatives_gained_lost.tsv` lists, for each rule against region-length-scaled, the hits only
 one rule calls. At E ≤ 1 the rules nest: region-scaled adds hits and region removes hits. The
 only exceptions come from chaining (2 dayhoff6 relatives that region-scaled misses). For hp_lehninger2, region-scaled adds 5 relatives and 377 chance hits. For
-dayhoff6, it adds 71 relatives and 790 chance hits. At matched burden 0.1 the two lists are
-short and close to even (dayhoff6: region-scaled alone finds 7 relatives, region-length-scaled
-alone 49).
+dayhoff6, it adds 71 relatives and 790 chance hits. At matched burden 0.1 the chance hits
+that only one of the two rules calls are few and even (25 to 36 on each side). The relatives are
+not even: region-length-scaled alone finds more in all four settings (3 against 1 in
+hp_lehninger2, 43 against 13 in gbmr4, 21 against 18 in protein20, 49 against 7 in dayhoff6).
 
-Two paired examples (`examples.tsv`). A real gbmr4 family pair that only region-length-scaled
-calls at E ≤ 1, d3t6ka_ against d3n53a1. Under the pair rule its best region is a 114-residue
-chain with E = 4.6. Under region-length-scaled it is this 20-residue region, E = 0.93:
+Two paired examples (`examples.tsv`), both dayhoff6. The first is a real family pair, d3t6ka_
+against d3n53a1, that region-length-scaled calls at E ≤ 1 and region-scaled does not. Under
+region-scaled its best region is a 114-residue chain with E = 4.6. Under region-length-scaled it
+is this 20-residue region, E = 0.93:
 
 ```text
 d3t6ka_   AGANDYLAKPFEPQELVYRV
            || ||| |||    |  |      10 of 20 amino acids identical
 d3n53a1   SGADDYLTKPFNRNDLLSRI
 
-gbmr4     agaaayyaapyapaayyyay
+dayhoff6  bbbccfebdbfcbcceefde
           |||||||||||| |||| ||     18 of 20 classes agree
-          agaaayyaapyaaaayyaay
+          bbbccfebdbfcdcceebde
 ```
 
-A shuffled dayhoff6 query that only region-scaled calls, d4gqph_ against d1a32a_: E = 0.96
+The second is a shuffled query that only region-scaled calls, d4gqph_ against d1a32a_: E = 0.96
 under region-scaled, 5.3 under region-length-scaled. All 12 positions agree after reduction,
 though only 4 amino acids are identical:
 
@@ -167,8 +171,8 @@ hits per query.
 
 Per 1,000 regions searched, the chance-hit rate rises steeply with A / k, the number of
 agreeing positions over k (panel c; `bins_a_by_seg.tsv` and `bins_long.tsv` carry every bin with
-its count of regions searched). At the same A / k, regions with some SEG masking are not more
-often chance hits than regions without.
+its count of regions searched). In every bin panel c draws, regions with some SEG
+masking are not more often chance hits than regions without.
 
 ### Chance hits are spread over many queries
 
@@ -200,15 +204,25 @@ of those top queries is 0, as for all queries. The excess is not carried by a fe
 
 ## Reproduce
 
-Each job's header has its `sbatch` line. In order:
+Each job's header has its `sbatch` line. On Sherlock, from the clone's top folder; each job waits
+for the ones it needs:
 
 ```bash
-sbatch analysis/figure1d-v7/jobs/composition_indexes.sbatch
-sbatch --array=1-8   --mem=40G  --time=02:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch
-sbatch --array=9-16  --mem=16G  --time=01:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch
-sbatch --array=17-24 --mem=20G  --time=01:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch
-sbatch --array=25-32 --mem=110G --time=10:00:00 analysis/figure1d-v7/jobs/composition_search.sbatch
-sbatch analysis/figure1d-v7/jobs/composition_analyze.sbatch
+mkdir -p /scratch/users/olgabot/fig1d-v7-lowcomplexity/logs   # Slurm does not make this folder
+job=analysis/figure1d-v7/jobs
+idx=$(sbatch --parsable $job/composition_indexes.sbatch)
+hp=$(sbatch --parsable --dependency=afterok:$idx --array=1-8   --mem=40G  --time=02:00:00 $job/composition_search.sbatch)
+gb=$(sbatch --parsable --dependency=afterok:$idx --array=9-16  --mem=16G  --time=01:00:00 $job/composition_search.sbatch)
+aa=$(sbatch --parsable --dependency=afterok:$idx --array=17-24 --mem=20G  --time=01:00:00 $job/composition_search.sbatch)
+da=$(sbatch --parsable --dependency=afterok:$idx --array=25-32 --mem=110G --time=10:00:00 $job/composition_search.sbatch)
+sbatch --dependency=afterok:$hp:$gb:$aa:$da $job/composition_analyze.sbatch
+```
+
+When it is done, copy
+`$SCRATCH/scope/results-scope40-v060-release-fig1d/composition-rules/tables/` to
+`data/figure1d-v7/lowcomplexity/composition/` and draw the figure:
+
+```bash
 python analysis/figure1d-v7/bin/plot_composition.py \
   --tables data/figure1d-v7/lowcomplexity/composition \
   --regression data/figure1d-v7/lowcomplexity/regression/regression_cases.tsv \

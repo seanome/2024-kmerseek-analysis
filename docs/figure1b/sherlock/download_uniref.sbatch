@@ -53,13 +53,13 @@ seconds=$(( $(date +%s) - start ))
 
 # The release must not have changed while the file was coming down.
 curl -fsS --retry 5 -o RELEASE.metalink.after "$BASE/uniref/$LEVEL/RELEASE.metalink"
-cmp -s RELEASE.metalink RELEASE.metalink.after || { echo "metalink changed during download" >&2; exit 3; }
+cmp -s RELEASE.metalink RELEASE.metalink.after || { echo "metalink changed during download; removed the file" >&2; rm -f "$LEVEL.fasta.gz"; exit 3; }
 rm -f RELEASE.metalink.after
 
 bytes=$(stat -c %s "$LEVEL.fasta.gz")
-[ "$bytes" = "$size" ] || { echo "size $bytes != metalink $size" >&2; exit 4; }
+[ "$bytes" = "$size" ] || { echo "size $bytes != metalink $size; removed the file" >&2; rm -f "$LEVEL.fasta.gz"; exit 4; }
 md5_observed=$(md5sum "$LEVEL.fasta.gz" | cut -d' ' -f1)
-[ "$md5_observed" = "$md5_expected" ] || { echo "md5 $md5_observed != metalink $md5_expected" >&2; exit 5; }
+[ "$md5_observed" = "$md5_expected" ] || { echo "md5 $md5_observed != metalink $md5_expected; removed the file" >&2; rm -f "$LEVEL.fasta.gz"; exit 5; }
 
 {
   printf 'file\turl\trelease\tbytes\tlast_modified\tmd5_metalink\tmd5_observed\tdownload_seconds\tdate_downloaded\n'

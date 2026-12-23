@@ -16,7 +16,6 @@ import polars as pl
 
 KEY = ["query_name", "target_name", "region_start", "region_end", "target_start", "target_end",
        "region_n_chained"]
-RC1_ONLY = {"query_poisson_pvalue", "region_poisson_score", "region_tail_probability"}
 REL_TOL = 1e-12
 
 

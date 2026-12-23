@@ -205,7 +205,10 @@ def choose_texts(kappa: pl.DataFrame, gap: pl.DataFrame) -> dict:
     check([] if (g > 0).all() else [str(g)], "the hp_thomas_dill2 gap is not above 0")
 
     spread = g[:5].max() - g[:5].min()
-    title_gain = TITLE_GAIN if spread <= 0.05 and g[-1] < 0.05 else TITLE_GAIN_ELSE
+    # The title is about the HP alphabets, so all eight must pass, not only hp_thomas_dill2.
+    gains = [k[a] - k["protein20"] for a in HP]
+    flat = all(np.ptp(x[:5]) <= 0.05 and x[-1] < 0.05 for x in gains)
+    title_gain = TITLE_GAIN if flat else TITLE_GAIN_ELSE
     print("hp_thomas_dill2 gaps:", g.round(4))
     print(f"  spread of the first 5: {spread:.4f}; last: {g[-1]:.4f} -> {title_gain!r}")
 

@@ -39,6 +39,7 @@ t rel.time apptainer exec "$REL" kmerseek "${COMMON[@]}" --max-evalue inf > rel.
 # Search piped into the reducer, as the full runs will do.
 /usr/bin/time -f "%e	%M" -o pipe.time bash -c "apptainer exec '$REL' kmerseek ${COMMON[*]} --max-evalue inf 2> pipe.log \
   | '$PY' '$CODE/bin/reduce_regions.py' --out-prefix '$OUT/release_reduced'; echo \${PIPESTATUS[@]} > pipe_status.txt"
+[ "$(cat pipe_status.txt)" = "0 0" ] || { echo "search or reducer failed: $(cat pipe_status.txt)" >&2; exit 1; }
 /usr/bin/time -f "%e	%M" -o reduce_only.time "$PY" "$CODE/bin/reduce_regions.py" --input rel.csv --out-prefix reduce_only
 "$PY" "$CODE/bin/compare_parity.py" --rc1 rc1.csv --release rel.csv --setting "$SETTING" --out "$OUT/parity.json"
 {

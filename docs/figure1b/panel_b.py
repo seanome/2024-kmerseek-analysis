@@ -1,4 +1,4 @@
-"""Draw Figure 1b: bits per letter of four kmerseek alphabets in five protein databases.
+"""Draw the former Figure 1b: bits per letter of four kmerseek alphabets in five protein databases.
 
 Reads bits_per_letter.tsv, alphabet_ranges.tsv and alphabets_v060.tsv (written by
 entropy.py and extract_alphabets.py) and writes, in this folder:
@@ -28,6 +28,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "notebooks"))
 
+import matplotlib as mpl  # noqa: E402
+
+mpl.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
@@ -42,7 +45,7 @@ HIGHLIGHT = "Swiss-Prot"
 ALPHABETS = [
     ("Protein20", "protein20", "Residue identity", (4.155, 4.180), "{:.3f}"),
     ("Dayhoff6", "dayhoff6", "Substitution groups", (2.235, 2.285), "{:.3f}"),
-    ("H/P", "hp_lehninger2", "Hydrophobic vs. polar", (0.9965, 1.0005), "{:.4f}"),
+    ("HP", "hp_lehninger2", "Hydrophobic vs. polar", (0.9965, 1.0005), "{:.4f}"),
     ("Cys2", "cys2", "Cysteine vs. other", (0.100, 0.160), "{:.3f}"),
 ]
 GOLD, BLUE = "#f6b846", "#1672a0"  # hydrophobic, polar: the v5 class key
@@ -106,8 +109,7 @@ def draw(folder: Path = HERE) -> list[list[str]]:
     canvas.set_ylim(0, HEIGHT_MM)
     canvas.axis("off")
 
-    canvas.text(1, HEIGHT_MM - 1, "b", fontsize=8, fontweight="bold", va="top")
-    canvas.text(5, HEIGHT_MM - 1.2, "Amino acid alphabets and the information in one letter",
+    canvas.text(1, HEIGHT_MM - 1.2, "Amino acid alphabets and the information in one letter",
                 fontweight="bold", va="top")
 
     # Class key: one row per alphabet.
@@ -136,8 +138,8 @@ def draw(folder: Path = HERE) -> list[list[str]]:
     lx = 27.0
     canvas.add_line(Line2D([lx + 1], [legend_y], marker="o", ms=4.5, color=SWISSPROT_COLOUR,
                            mec=SWISSPROT_COLOUR, lw=0))
-    canvas.text(lx + 3, legend_y, "Swiss-Prot (proposed for the main figure)", va="center")
-    lx2 = lx + 56
+    canvas.text(lx + 3, legend_y, "Swiss-Prot", va="center")
+    lx2 = lx + 22
     canvas.add_line(Line2D([lx2 + 1], [legend_y], marker="o", ms=4.5, mfc="white",
                            mec=OTHER_EDGE, mew=0.7, lw=0))
     canvas.text(lx2 + 3, legend_y, "other databases", va="center")

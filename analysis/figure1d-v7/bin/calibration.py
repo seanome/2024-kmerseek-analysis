@@ -167,8 +167,8 @@ def threshold_for_burden(values: np.ndarray, n_queries: int, burden: float, cap:
     """Largest cut-off t with (false hits <= t) / n_queries <= burden.
 
     `values` are the false-hit pair minima (exact up to `cap`). Ties are respected: t is one of
-    the observed values (or 0 when even the smallest value would exceed the burden), so the
-    achieved burden can be below the target. Returns (t, achieved, status) where status is
+    the observed values (or just below the smallest value when that value alone exceeds the
+    burden), so the achieved burden can be below the target. Returns (t, achieved, status) where status is
     "ok", "unreachable" (no positive cut-off keeps the burden) or "censored" (the burden is not
     reached below the cap, so the cut-off is the cap).
     """
@@ -182,6 +182,6 @@ def threshold_for_burden(values: np.ndarray, n_queries: int, burden: float, cap:
     cum = np.cumsum(counts)
     ok = np.nonzero(cum <= allowed)[0]
     if ok.size == 0:
-        return 0.0, 0.0, "unreachable"
+        return float(np.nextafter(uniq[0], -np.inf)), 0.0, "unreachable"
     i = ok[-1]
     return float(uniq[i]), float(cum[i]) / n_queries, "ok"

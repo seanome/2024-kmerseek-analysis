@@ -4,7 +4,8 @@
 
 ![SF3b](../../figures/sf3b_kmer_length.png)
 
-Panels c and d are built separately.
+Panels c and d are drawn by `scripts/plot_sf3cd.py` into `figures/sf3cd_seed_lengths_runs.*`;
+facts are in `figures/sf3cd_notes.md`.
 
 | File | What it holds |
 |---|---|
@@ -12,7 +13,7 @@ Panels c and d are built separately.
 | `figures/sf3a_bits_per_letter_all24.{pdf,png,svg}` | the same design for all 24 kmerseek v0.6.0 alphabets |
 | `tables/sf3a_bits_per_letter.tsv` | every SF3a value, all 24 alphabets x 5 databases, unrounded, with the spread over the UniRef50 value |
 | `figures/sf3b_kmer_length.{pdf,png,svg}` | SF3b: the k-mer length at which each alphabet carries as many bits as 7 protein20 letters |
-| `tables/sf3b_kmer_length.tsv` | SF3b: bits per letter, reference, k_equal and the printed values |
+| `tables/sf3b_kmer_length.tsv` | SF3b: bits per letter, reference, k_equal, the first whole k (k_first) and the printed values |
 
 Both scripts read `docs/figure1b/bits_per_letter_all_alphabets.tsv` from PR 257
 (commit 7056544). Rebuild from the repo root, on the laptop (seconds):

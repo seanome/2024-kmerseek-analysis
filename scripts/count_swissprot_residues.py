@@ -12,8 +12,8 @@ columns. Letters other than the 20 (X, U, B, Z, O) are left out, as in the figur
         --fasta /Users/olga/data/uniprot/uniprot_sprot.2026_03.fasta.gz \
         --seqkit /Users/olga/anaconda3/envs/seqkit/bin/seqkit
 
-With --check (the default) it stops if the counts differ from the committed table
-instead of overwriting it; --write replaces the table.
+By default it stops if the counts differ from the committed table and writes nothing;
+--write replaces the table.
 """
 
 from __future__ import annotations

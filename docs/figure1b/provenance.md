@@ -23,9 +23,10 @@ notebook 363 (it does, residue for residue).
 
 - Repo scripts: `docs/figure1b/` on branch `olgabot/figure1b-entropy-v7` (cut from
   `origin/main` at `a15cf894`). The Sherlock jobs ran the copies of
-  `sherlock/*.sbatch` in this commit.
-- Alphabet classes: kmerseek v0.6.0, commit `defb2b072eace01bcb809e4dd525c0acf3de007e`
-  (tag `v0.6.0`), `src/rust/alphabets.rs`, sha256
+  `sherlock/*.sbatch` at commit 7056544. Later commits changed the output folder of
+  `download_uniref.sbatch` and the error checks of both job scripts, not how residues are counted.
+- Alphabet classes: kmerseek v0.6.0, commit `defb2b072eace01bcb809e4dd525c0acf3de007e` (the tag
+  `v0.6.0` is the merge `7adb89a`; `src/` is identical), `src/rust/alphabets.rs`, sha256
   `410ae0732ba92aa31cb586405e17768e47d996261fcfc7b42b0f77cdfe963332`, read with
   `git show` (nothing checked out). Protein20 and Dayhoff6 are encoded by the sourmash
   crate kmerseek pins (0.20.0, from `Cargo.lock` at that commit); Dayhoff6 is read from its
@@ -63,7 +64,7 @@ Failed jobs and their causes, all fixed before resubmitting:
   missing any standard residue; the test now reads it directly. 56443604 was cancelled
   before it ran, to fix the expected length in the same test.
 
-Logs of every job are in `sherlock/logs/`.
+Logs of the ten completed jobs are in `sherlock/logs/`; the failed jobs' logs were not kept in the repo.
 
 ## Checks every count passed
 

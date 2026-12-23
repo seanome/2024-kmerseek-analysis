@@ -21,8 +21,9 @@ sequences (scripts/figure1d-v7/lowcomplexity/region_features.py):
 and writes:
 
   OUT.lc_bins.parquet     region counts by chained, A/k, L/k, w, span and SEG bin. n_regions is
-                          the at-risk denominator (every region kmerseek wrote; the search
-                          runs with --max-evalue inf); n_pairs and n_queries count pairs and
+                          the at-risk denominator (every region kmerseek wrote, except,
+                          for shuffled queries, those against the query's own source domain; the
+                          search runs with --max-evalue inf); n_pairs and n_queries count pairs and
                           queries with at least one region in the bin. For run, step and ka:
                           regions where the score exists and regions with E <= 0.01, 0.1, 1, 10.
   OUT.lc_pairs.parquet    per pair with run_o, step_o or ka_o <= --pair-cap: for each of the
@@ -266,6 +267,10 @@ def main(argv=None):
     else:
         with open(args.input, "rb") as fh:
             run(fh, args)
+    c = json.loads(Path(f"{args.out_prefix}.lc_summary.json").read_text())
+    failed = [k for k in ("rule_matches", "p_check_passes", "spot_check_passes") if not c[k]]
+    if failed:  # the tables are written, so they can be looked at, but the job must not count as done
+        raise SystemExit(f"reduce_regions_lc.py: {', '.join(failed)} is false; see {args.out_prefix}.lc_summary.json")
 
 
 if __name__ == "__main__":

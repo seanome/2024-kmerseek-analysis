@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Write the FASTA records whose IDs are listed, in the FASTA's order; stop if any is missing."""
 import argparse
+import os
 import sys
 
 
@@ -30,7 +31,8 @@ def main():
         sys.exit("subset_fasta.py: duplicate IDs in the list")
     want = set(want)
     seen = set()
-    with open(a.out, "w") as out:
+    part = f"{a.out}.{os.getpid()}.part"  # renamed at the end, so a.out is always whole and checked
+    with open(part, "w") as out:
         for name, seq in records(a.fasta):
             if name in want:
                 if name in seen:
@@ -40,6 +42,7 @@ def main():
     missing = want - seen
     if missing:
         sys.exit(f"subset_fasta.py: {len(missing)} IDs not in the FASTA, e.g. {sorted(missing)[0]}")
+    os.replace(part, a.out)
     print(f"wrote {len(seen)} records", file=sys.stderr)
 
 

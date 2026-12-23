@@ -70,11 +70,15 @@ def nest(svg: str, x: float, y: float, w: float, h: float, prefix: str) -> str:
 def inkscape(svg: Path, out: Path, *options: str) -> None:
     # A fixed date, so that two exports are the same file. Inkscape ignores "0".
     env = dict(os.environ, SOURCE_DATE_EPOCH="1")
+    # Inkscape can fail and still exit 0, so an older file must not be left to pass as new.
+    out.unlink(missing_ok=True)
     subprocess.run(
         ["inkscape", str(svg), *options, f"--export-filename={out}"],
         check=True,
         env=env,
     )
+    if not out.exists():
+        raise SystemExit(f"STOP: Inkscape wrote no {out}")
 
 
 def shrink(png: Path) -> None:
@@ -105,11 +109,11 @@ def supp_fig_1() -> None:
         nest(b, 0, y_b, w_b, h_b, "b_"),
         nest(e, 0, y_e, w_e, h_e, "e_"),
     ]
-    write_page(parts, y_e + h_e, F1 / "SuppFig1.svg")
+    write_page(parts, y_e + h_e, F1 / "SuppFig1.svg", "Supplementary Fig. 1")
 
 
-def write_page(parts: list[str], height: float, out: Path) -> None:
-    """One 7.2 inch wide page as .svg, .pdf and .png (300 dpi)."""
+def write_page(parts: list[str], height: float, out: Path, name: str) -> None:
+    """One 7.2 inch wide page as .svg, .pdf and .png (300 dpi), its name at the lower left."""
     if height > MAX_H:
         raise SystemExit(
             f"STOP: {out.name} is {height / 72:.2f} inches tall, the limit is 9.7"
@@ -119,7 +123,13 @@ def write_page(parts: list[str], height: float, out: Path) -> None:
         f'width="{PAGE_W:.3f}pt" height="{height:.3f}pt" viewBox="0 0 {PAGE_W:.3f} {height:.3f}">'
     )
     white = '<rect width="100%" height="100%" fill="white"/>'
-    out.write_text("\n".join([head, white, *parts, "</svg>\n"]), encoding="utf-8")
+    label = (
+        f'<text x="2" y="{height - 3:.3f}" font-family="Arial" font-size="7px" '
+        f'font-weight="bold">{name}</text>'
+    )
+    out.write_text(
+        "\n".join([head, white, *parts, label, "</svg>\n"]), encoding="utf-8"
+    )
     inkscape(out, out.with_suffix(".pdf"), "--export-type=pdf")
     inkscape(out, out.with_suffix(".png"), "--export-type=png", "--export-dpi=300")
     shrink(out.with_suffix(".png"))
@@ -159,7 +169,12 @@ def supp_fig_2() -> None:
         raise SystemExit(
             f"STOP: panels a-b are {w_ab:.2f} pt wide, the page is {PAGE_W} pt"
         )
-    write_page([nest(ab, 0, 0, w_ab, h_ab, "ab_")], h_ab, F1 / "SuppFig2.svg")
+    write_page(
+        [nest(ab, 0, 0, w_ab, h_ab, "ab_")],
+        h_ab,
+        F1 / "SuppFig2.svg",
+        "Supplementary Fig. 2",
+    )
 
 
 if __name__ == "__main__":

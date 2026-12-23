@@ -1,0 +1,50 @@
+# Checks Figure 1's drawing and tables, the bits-per-letter tables, and the code behind the
+# E-value calibration in Supplementary Fig. 1e.
+
+name: paper-figures
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/figure1/**'
+      - 'docs/figure1b/**'
+      - 'analysis/figure1d-v7/**'
+      - 'tables/**'
+      - 'figures/suppfig1_*'
+      - 'results/kmer_occupancy/**'
+      - 'scripts/assemble_suppfig1_suppfig2.py'
+      - 'tests/test_figure1b_entropy.py'
+      - 'tests/test_figure1d_v7_pr_same.py'
+      - 'tests/test_compare_parity.py'
+      - 'tests/test_suppfig_legends.py'
+      - '.github/workflows/paper-figures.yml'
+  pull_request:
+    paths:
+      - 'docs/figure1/**'
+      - 'docs/figure1b/**'
+      - 'analysis/figure1d-v7/**'
+      - 'tables/**'
+      - 'figures/suppfig1_*'
+      - 'results/kmer_occupancy/**'
+      - 'scripts/assemble_suppfig1_suppfig2.py'
+      - 'tests/test_figure1b_entropy.py'
+      - 'tests/test_figure1d_v7_pr_same.py'
+      - 'tests/test_compare_parity.py'
+      - 'tests/test_suppfig_legends.py'
+      - '.github/workflows/paper-figures.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pytest polars numpy
+      - run: python docs/figure1/verify.py
+      - run: >-
+          pytest -q tests/test_figure1b_entropy.py tests/test_figure1d_v7_pr_same.py
+          tests/test_compare_parity.py tests/test_suppfig_legends.py
+      - run: pytest -q analysis/figure1d-v7/tests

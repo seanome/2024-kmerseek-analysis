@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "notebooks"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import matplotlib as mpl
+
+mpl.use("Agg")
 import matplotlib.pyplot as plt
 import pubfig as pf
 from matplotlib.lines import Line2D
@@ -51,8 +54,8 @@ TABLES = ROOT / "tables"
 def first_whole_k(x: float) -> int:
     """The smallest whole k with k * bits >= the reference: the first k that reaches the line.
 
-    Rounded to 9 decimals first so that protein20's 7.000000000000001 stays 7. Supplementary
-    Fig. S1h and Figure 1c use the same rule (HP 30, not the nearest 29, which falls short).
+    Rounded to 9 decimals first so that protein20's 7.000000000000001 stays 7. Panel h of the
+    older figures/SuppFig1.pdf and Figure 1c use the same rule (HP 30, not the nearest 29, which falls short).
     """
     return math.ceil(round(x, 9))
 
@@ -133,9 +136,9 @@ def draw(reference: float, rows: list[dict]) -> None:
         ax.plot([0, x_end], [0, x_end * r["bits"]], color=r["colour"], lw=1.0, zorder=2,
                 solid_capstyle="butt")
         if r["k_equal"] <= X_MAX:
-            ax.plot([r["k_equal"]], [reference], "o", ms=3.5, color=r["colour"], zorder=3,
+            ax.plot([r["k"]], [r["k"] * r["bits"]], "o", ms=3.5, color=r["colour"], zorder=3,
                     mec="white", mew=0.4)
-            ax.text(r["k_equal"] - 0.7, reference + 1.2, str(r["k"]), ha="right",
+            ax.text(r["k"] - 0.7, r["k"] * r["bits"] + 1.2, str(r["k"]), ha="right",
                     va="bottom", fontsize=6)
         else:
             ax.annotate(f"{r['name']} k = {r['k']}", xy=(X_MAX, 6.5), xytext=(X_MAX - 4.2, 6.5),
@@ -144,9 +147,9 @@ def draw(reference: float, rows: list[dict]) -> None:
                                     "shrinkA": 1, "shrinkB": 0})
 
     stem = FIGURES / "sf3b_kmer_length"
-    with plt.rc_context({"savefig.bbox": "standard"}):
-        fig.savefig(stem.with_suffix(".svg"))
-        fig.savefig(stem.with_suffix(".pdf"))
+    with plt.rc_context({"savefig.bbox": "standard", "svg.hashsalt": stem.name}):
+        fig.savefig(stem.with_suffix(".svg"), metadata={"Date": None})
+        fig.savefig(stem.with_suffix(".pdf"), metadata={"CreationDate": None})
         fig.savefig(stem.with_suffix(".png"), dpi=600)
     pf.to_256_colours(stem.with_suffix(".png"))
     plt.close(fig)

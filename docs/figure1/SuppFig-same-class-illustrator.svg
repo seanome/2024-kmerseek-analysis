@@ -87,6 +87,6 @@
 <text x="195.63" y="220.92" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">19.3</text>
 </g>
 <text x="18" y="454" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Bracket: HP at &gt;20% to 30% identity. Observed 70.4%, chance 51.1%,</text>
-<text x="18" y="474" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">gap 19.3 points. κ = gap / (100 − chance) = 19.3 / 48.9 = 0.39</text>
+<text x="18" y="474" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">gap 19.3 points. κ = gap / (100 − chance) = 19.3 / 48.9 = 0.395</text>
 <text x="18" y="494" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">(mean κ over the 37,085 pairs: 0.394).</text>
 </svg>

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Supplementary Figure 2 (SF2): the Pfam lookup, one small plot per identity bin.
+"""Pfam lookup, one small plot per identity bin.
+
+This is figures/sf2_pfam_lookup, not the paper's Supplementary Fig. 2 (docs/figure1/SuppFig2).
 
 For every alphabet and every 10-point identity bin of Pfam-A 38.2 seed-alignment pairs:
 the share of aligned positions whose two residues fall in the same class (observed, and
@@ -11,7 +13,7 @@ cut(..., left_closed=False) there: each bin leaves out its lower edge and includ
 upper edge. Observed, chance and kappa are means over the pairs where kappa is defined
 (chance < 1); only cys2 has pairs where it is not.
 
-    python scripts/sf2_pfam_lookup.py            # table, notes and figure
+    python scripts/sf2_pfam_lookup.py --overwrite   # table, notes and figure
     python scripts/sf2_pfam_lookup.py --recount-cys2 \
         /Users/olga/data/pfam/230_pfam_seed_pair_alignments.parquet
 
@@ -205,7 +207,8 @@ def draw(t: pl.DataFrame) -> list[str]:
         ),
         (
             blank,
-            "cys2: kappa uses only the pairs where it is defined (number in brackets)",
+            "cys2: tick, dot and kappa use only the pairs with a cysteine at an "
+            "aligned position (number in brackets)",
         ),
     ]
     fig.legend(
@@ -249,7 +252,7 @@ def draw(t: pl.DataFrame) -> list[str]:
         obs = 100 * tb["observed_agreement"]
         exp = 100 * tb["chance_agreement"]
         ax.scatter(exp, ys, s=12, marker="|", color=CHANCE_INK, lw=0.7, zorder=2)
-        ax.scatter(obs, ys, s=4, color=DOT_INK, lw=0, zorder=3)
+        ax.scatter(obs, ys, s=4, color=DOT_INK, lw=0, zorder=3, clip_on=False)
         ax.set_xlim(0, 100)
         ax.set_xticks([0, 50, 100])
         ax.tick_params(axis="x", labelsize=SMALL_PT, length=2, pad=1)
@@ -286,11 +289,6 @@ def draw(t: pl.DataFrame) -> list[str]:
     check(min(sizes) >= SMALL_PT, f"type under {SMALL_PT} pt: {min(sizes)}")
     n_plots = sum(1 for a in fig.axes if a.get_xlabel() == "Same class (%)")
     check(n_plots == 10, f"{n_plots} small plots, expected 10")
-    for stem_ext in ("pdf", "svg", "png"):
-        check(
-            not (STEM.parent / f"{STEM.name}.{stem_ext}").exists() or ARGS.overwrite,
-            f"{STEM.name}.{stem_ext} exists; pass --overwrite to redraw",
-        )
     s1.save(fig, STEM)
     print(f"wrote {STEM.relative_to(REPO)}.pdf/.png/.svg ({W_MM} x {h_mm:.0f} mm)")
     print(f"smallest type {min(sizes)} pt; {n_plots} small plots")
@@ -385,6 +383,11 @@ def main() -> None:
     if ARGS.recount_cys2:
         recount_cys2(ARGS.recount_cys2, t)
         return
+    for stem_ext in ("pdf", "svg", "png"):
+        check(
+            not (STEM.parent / f"{STEM.name}.{stem_ext}").exists() or ARGS.overwrite,
+            f"{STEM.name}.{stem_ext} exists; pass --overwrite to redraw",
+        )
     write_table(t)
     names = draw(t)
     print("row order:", ", ".join(names))

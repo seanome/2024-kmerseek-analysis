@@ -7,8 +7,8 @@ Comparator: `bin/compare_parity.py`. Results: `analysis/figure1d-v7/results/pilo
 
 | setting | region rows RC1 / release | rows on one side only | shared columns that differ | run_step rows, rebuilt step vs region_evalue |
 |---|---|---|---|---|
-| hp_lehninger2.k15.c2 | 958,347 / 958,347 | 0 | none (49 compared) | 586, max relative difference 2.5e-16 |
-| protein20.k4.c_max | 491,313 / 491,313 | 0 | none (49 compared) | 0 (every region has a KA E-value) |
+| hp_lehninger2.k15.c2 | 958,347 / 958,347 | 0 | none (45 compared) | 586, max relative difference 2.5e-16 |
+| protein20.k4.c_max | 491,313 / 491,313 | 0 | none (45 compared) | 0 (every region has a KA E-value) |
 
 Rows were matched by query, target, both sets of coordinates and chain count. Every value was compared as
 text first; a column counts as differing when a number changes by more than 1e-12 of its size, a value
@@ -31,7 +31,7 @@ the reducer on all 30 pair counts and all 30 region counts per setting (3 scores
 regions, 5 cut-offs).
 
 Cost per 200 queries, with 8 threads: hp_lehninger2 took 11.9 s and 1.6 GB peak (search alone) and 12.5 s
-piped into the reducer. protein20 took 5.4 s and 1.2 GB. The CSV would be 654 MB and 309 MB; the stream is
+piped into the reducer. protein20 took 7.3 s and 1.2 GB (7.5 s piped into the reducer). The CSV would be 654 MB and 309 MB; the stream is
 never written to disk in the full runs. Asks for the full runs (`tasks_primary.tsv`) come from the RC1
 traces, which include the old scorer and so give an upper bound, scaled to 5,713 of 15,177 queries:
 time × 2, memory × 1.2, with floors of 1 h and 16 GB.

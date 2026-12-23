@@ -29,16 +29,14 @@ md5sum "$SHUF_PY" "$IDS" "$OLD1" scope40.shuffled_k2_seed*.fa > md5.txt
 cat md5.txt
 [ "$(md5sum < "$OLD1")" = "$(md5sum < scope40.shuffled_k2_seed1.fa)" ] || { echo "seed 1 not reproduced" >&2; exit 1; }
 for seed in 2 3; do
-  "$PY" "$CODE/bin/subset_fasta.py" --fasta scope40.shuffled_k2_seed$seed.fa --ids "$CODE/queries_5713.txt" --out "$IN/queries.shuffled_seed$seed.fa"
+  "$PY" "$CODE/bin/subset_fasta.py" --fasta scope40.shuffled_k2_seed$seed.fa --ids "$CODE/queries_5713.txt" --out queries.shuffled_seed$seed.fa
   cd "$CODE/bin" && "$PY" check_shuffle.py --real "$IDS" --shuffled "$IN/shuffles/scope40.shuffled_k2_seed$seed.fa" \
       --queries "$CODE/queries_5713.txt" --out-tsv "$IN/shuffle_seed${seed}_check.tsv" --out-json "$IN/shuffle_seed${seed}_check.json"
   cd "$IN/shuffles"
+  # run_searches.sbatch reads any file with this name, so it gets it only after the check.
+  mv -f queries.shuffled_seed$seed.fa "$IN/"
 done
 # Do two seeds give the same shuffle for any query?
-"$PY" - <<'PY'
-import sys
-sys.path.insert(0, ".")
-PY
 "$PY" -c "
 import sys; sys.path.insert(0, '$CODE/bin')
 from subset_fasta import records

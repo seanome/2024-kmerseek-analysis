@@ -1,7 +1,7 @@
 # Figure 1d: how often kmerseek's E-values come true on shuffled queries (v7, kmerseek 0.6.0)
 
-"Figure 1d" is this work's name from the Figure 1 v14 layout. Figure 1 v15 has no calibration panel, and
-where this panel goes in the paper is not decided yet (noted in the code review of PR 269, 2026-12-21).
+"Figure 1d" is this work's name from the Figure 1 v14 layout. Figure 1 v15 has no calibration panel;
+the medians are now Supplementary Fig. 1e (`docs/figure1/SuppFig1_caption.md`).
 
 Panel: `analysis/figure1d-v7/figure/figure1d_calibration.{svg,pdf,png}` (89 × 62 mm).
 Supplement: `analysis/figure1d-v7/figure/figure1d_supplement_per_setting.{svg,pdf,png}`
@@ -20,7 +20,7 @@ looks.
 All three E-values are cautious in the middle of the 22 settings. The step-adjusted run E-value
 is the closest to 1 and the flattest: 0.60 to 0.63 at every cut-off from 0.01 to 10. The raw run
 E-value sits near 0.38. The Karlin–Altschul E-value rises from 0.30 at 0.01 to 0.59 at 10. With
-the raw run E-value, only the 7-letter and 4-letter GBMR alphabets give more chance hits than
+the raw run E-value, only the 7-letter and 4-letter GBMR alphabets (gbmr7 and gbmr4) give more chance hits than
 promised at small cut-offs. With the step adjustment, both still do: gbmr7 (4.4 times at E = 0.0018
 and 3.4 times at E = 0.01) and gbmr4 (2.5 times at E = 0.0018, 1.2 times at E = 1, and above 1 up
 to E = 5.6). So do polarity4.k9 (up to 1.35 times from E = 0.001 to 0.1),
@@ -28,8 +28,8 @@ aro_hyd_arg_chg_pol5.k8 and hp_kyte_doolittle2.k17 (at E = 0.0018). The Karlin�
 gbmr4 it finds no chance hit at all up to E = 3.2, so it is far too cautious there.
 
 The Karlin–Altschul E-value also ranks real relatives better. When each score's cut-off is set
-so that every score gives the same number of chance hits per query, the Karlin–Altschul
-E-value finds more same-superfamily relatives than the step-adjusted run E-value in all 22
+so that every score gives the same number of chance hits per query, on regions with all three
+E-values, the Karlin–Altschul E-value finds more same-superfamily relatives than the step-adjusted run E-value in all 22
 settings: a median 5.2 times as many at 1 chance hit per query (range 2.7 to 7.9), 8.6 times at
 0.1 and 13 times at 0.01. The step adjustment changes how many chance hits a cut-off lets
 through, but hardly changes which relatives are found at a fixed chance-hit rate.
@@ -71,8 +71,8 @@ Karlin–Altschul E-value. With the raw run E-value, only the two GBMR settings 
 chance hits than promised at small cut-offs; with the step-adjusted one, gbmr7.k11 (4.4 times at
 E ≤ 0.0018, 1.5 times at E ≤ 1), gbmr4.k13 (2.53 times at E ≤ 0.0018, 1.24 times at E ≤ 1,
 above 1 up to E ≤ 5.6), polarity4.k9, aro_hyd_arg_chg_pol5.k8 and
-hp_kyte_doolittle2.k17 did. At the same number of chance hits per query, the
-Karlin–Altschul E-value found a median 5.2 times as many same-superfamily relatives among real
+hp_kyte_doolittle2.k17 did. At the same number of chance hits per query, on regions with
+all three E-values, the Karlin–Altschul E-value found a median 5.2 times as many same-superfamily relatives among real
 queries as the step-adjusted run E-value at 1 chance hit per query (range 2.7–7.9 times; higher
 in all 22 settings at every rate tested).
 
@@ -82,8 +82,9 @@ Queries were the 5,713 SCOPe 2.08 ASTRAL 40% domains of the Foldseek benchmark l
 shuffled three times (seeds 1, 2 and 3) keeping its dipeptide counts, and the real and shuffled
 sets were searched against the 15,177 real domains with kmerseek 0.6.0 (Docker image
 `olgabot/kmerseek@sha256:9f804041…`), with `--pr-same-from region-length-scaled`, the PR 249
-extension settings and `--max-evalue inf`, so that no E-value filter removed any region. Each
-of the 22 alphabets was used at one alphabet size, k-mer size and score setting, chosen earlier
+extension settings (each setting's mismatch penalty and x-drop, listed in `settings_flags.tsv`)
+and `--max-evalue inf`, so that no E-value filter removed any region. Each
+of the 22 alphabets was used at one k-mer size and one mismatch penalty, chosen earlier
 by superfamily ROC on the same 5,713 real queries: the highest superfamily sensitivity up to the
 first different-fold hit, ranked by the mixed `region_evalue` kmerseek reports
 (`inventory-scope40-v060.md`). Three E-values were read for each region: the raw run
@@ -161,7 +162,7 @@ raw run 0.23 [0.22, 0.24], step-adjusted 0.61 [0.59, 0.62], Karlin–Altschul 0.
 Step-adjusted within 0.5–2: 6 of 8 at E ≤ 1, 8 of 8 at E ≤ 10.
 
 Coverage (`coverage.tsv`): the median setting has all three scores on 99.5% of its pairs. The
-lowest are the c_min settings: funcgroups8.k7 48%, gbmr7.k11 60%, aro_hyd_arg_chg_pol5.k8 70%,
+lowest are the four settings whose name has c_min, the label for their mismatch penalty: funcgroups8.k7 48%, gbmr7.k11 60%, aro_hyd_arg_chg_pol5.k8 70%,
 aro_hyd_chg_pol4.k8 83% (shuffled seed 1; the other seeds and the real queries are within 2
 points). Every search's row count equals the rows the reducer read, every step-adjusted region
 matches `region_evalue` (0 mismatches; up to 95.5 million such regions in one search,
@@ -190,7 +191,9 @@ same-superfamily pairs, pooled over queries; median over 22 settings):
 
 Same-superfamily pairs found by the Karlin–Altschul E-value divided by those found by the
 step-adjusted E-value, at the same rate: median 13.0 (range 5.3–30.5) at 0.01, 8.6 (3.7–12.4)
-at 0.1, 5.2 (2.7–7.9) at 1 chance hit per query; higher in 22 of 22 settings at each rate. All
+at 0.1, 5.2 (2.7–7.9) at 1 chance hit per query; higher in 22 of 22 settings at each rate. These
+use only regions with all three E-values. Over every region that has each score, the medians are
+10.6, 6.8 and 4.4; in the 8 robustness settings they are 5.4, 4.2 and 2.7. All
 held-out cut-offs of the 22 settings could be reached (1,056 rows, each with one cut-off per
 fold group, 5 per row; none blocked by ties). Using real different-fold hits
 instead of shuffled hits to set the cut-off gives the same order (medians within 0.1
@@ -209,6 +212,9 @@ own share 11.7%.
 - Reused, after the parity check in `parity-pilot.md` (jobs 56443606, 56443609, 56443879:
   0 differing values on 958,347 and 491,313 rows): the v0.6 SCOPe40 indexes and their stored
   Karlin–Altschul fits, and the seed-1 shuffled FASTA (remade byte-identically in job 56444163).
+  The check of the seed-1 shuffles is in `analysis/figure1d-v7/results/shuffle_seed1_check.json` (all
+  5,713 keep their dipeptide counts). `make_shuffles.sbatch` writes the checks for seeds 2 and 3 on
+  Sherlock, and stops if one fails.
 - Made new: shuffles for seeds 2 and 3 (job 56444163; commands in
   `$SCRATCH/scope/results-scope40-v060-release-fig1d/inputs/shuffles/commands.txt`); all
   120 searches (22 primary + 8 robustness settings × 3 shuffled seeds + real), Nextflow head
@@ -218,11 +224,18 @@ own share 11.7%.
   Compact tables copied to `analysis/figure1d-v7/results/tables/`.
 - Allocated CPU time (sacct): searches 138.9 CPU-hours, image pull, pilots, shuffles and
   Nextflow heads 6.1, analysis 14.4; about 159 CPU-hours in all.
-- Rebuild: `analysis/figure1d-v7/sync_to_sherlock.sh`, then on Sherlock from
-  `$SCRATCH/fig1d-v7-code`: `sbatch jobs/make_shuffles.sbatch`,
-  `TASKS=tasks_primary.tsv sbatch jobs/run_searches.sbatch`,
-  `TASKS=tasks_extra.tsv RUN=extra sbatch jobs/run_searches.sbatch`, `sbatch jobs/analyze.sbatch`;
-  then on the laptop `python analysis/figure1d-v7/bin/plot_panel_d.py --results
+- Rebuild: run `analysis/figure1d-v7/sync_to_sherlock.sh`, then on Sherlock from
+  `$SCRATCH/fig1d-v7-code`:
+
+  ```bash
+  shuf=$(sbatch --parsable jobs/make_shuffles.sbatch)
+  main=$(sbatch --parsable --dependency=afterok:$shuf --export=ALL,TASKS=tasks_primary.tsv jobs/run_searches.sbatch)
+  extra=$(sbatch --parsable --dependency=afterok:$shuf --export=ALL,TASKS=tasks_extra.tsv,RUN=extra jobs/run_searches.sbatch)
+  sbatch --dependency=afterok:$main:$extra jobs/analyze.sbatch
+  ```
+
+  A search that fails for good is left out, not fatal, so check that `coverage.tsv` has all 120
+  searches. Then on the laptop run `python analysis/figure1d-v7/bin/plot_panel_d.py --results
   analysis/figure1d-v7/results/tables --out analysis/figure1d-v7/figure`.
 - The low-complexity tables and the composition-rule study in the plan are in this branch too
   (merged in commit 44feae15): write-up in `composition-rules.md` in this folder, tables in

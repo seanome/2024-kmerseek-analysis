@@ -302,3 +302,7 @@ def test_wrong_headers_and_duplicates_are_reported(tmp_path):
     checks = dict(line.split("\t") for line in (out / "record_checks.tsv").read_text().split("\n") if line)
     assert checks["headers_not_matching"] == "1"
     assert checks["duplicate_ids"] == "1"
+
+
+def test_nearest_k_rounds_a_tie_to_the_even_k_and_is_at_least_1():
+    assert [e.nearest_k(29.2, 1.0), e.nearest_k(7, 2.0), e.nearest_k(5, 2.0), e.nearest_k(0.1, 4.0)] == [29, 4, 2, 1]

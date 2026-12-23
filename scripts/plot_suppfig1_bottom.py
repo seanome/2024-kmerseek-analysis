@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Supplementary Fig. S1, bottom of page 1: panel m, the eight HP alphabets residue by residue.
+"""Older figures/SuppFig1.pdf, panel m: the eight HP alphabets residue by residue.
 
 Reads the classes with scripts/plot_sf1.py's checks (tables/suppfig1_24_values.csv and
 kmerseek's alphabets.rs snapshot). Panel n, a placeholder for k-mer occupancy, was removed at

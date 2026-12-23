@@ -211,7 +211,8 @@ def _chunk(rows: list[tuple[int, int, str, str]]) -> tuple:
     hp_rows = []
     for pair_id, b, q, t in rows:
         if b is None:  # numpy reads arr[i, None] as every bin, so a missing identity would count everywhere
-            raise SystemExit(f"pair {pair_id} has no identity bin (seqid_ali missing)")
+            # not SystemExit: in a pool worker that would leave the pool waiting for ever
+            raise ValueError(f"pair {pair_id} has no identity bin (seqid_ali missing)")
         stats = hc.pair_stats(q, t, alphabets=_NAMES, n_shuffle=0)
         if not stats or stats[0]["n_cols"] < MIN_COLS:
             continue
@@ -237,6 +238,10 @@ def _chunk(rows: list[tuple[int, int, str, str]]) -> tuple:
 
 
 def cmd_score(a: argparse.Namespace) -> None:
+    check(
+        not a.limit or Path(a.out).resolve() != BY_ID.resolve(),
+        "--limit needs its own --out, or it would replace the full table",
+    )
     names, _ = register()  # check the alphabets here, before the pool starts
     labels = bin_labels()
     pairs = pl.read_parquet(a.pairs).with_row_index("pair_id")

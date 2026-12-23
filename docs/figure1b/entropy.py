@@ -1,4 +1,4 @@
-"""Bits per letter of every kmerseek v0.6.0 alphabet in five protein databases (Figure 1b).
+"""Bits per letter of every kmerseek v0.6.0 alphabet in five protein databases (the former Figure 1b).
 
 Reads, for each database, the letter counts that seqkit wrote on Sherlock
 (counts/<dataset>/letter_counts.tsv and its checks), and the alphabet classes read from
@@ -10,7 +10,7 @@ kmerseek v0.6.0's source (alphabets_v060.tsv). Writes, in this folder:
     excluded_symbols.tsv      every other symbol and its count (left out of frequencies)
     class_frequencies.tsv     each class of each alphabet: residues, count, probability
     bits_per_letter.tsv       long format, full precision, every alphabet x database
-    bits_per_letter_wide.tsv  the four Figure 1b alphabets x five databases
+    bits_per_letter_wide.tsv  the four alphabets of the former Figure 1b x five databases
     bits_per_letter_all_alphabets.tsv  all 24 alphabets x five databases, with the k whose
                               k-mer is nearest to 7 x H(Protein20, Swiss-Prot) bits
     alphabet_ranges.tsv       min, max and range over the five databases, per alphabet, and
@@ -31,7 +31,7 @@ from pathlib import Path
 STANDARD = "ACDEFGHIKLMNPQRSTVWY"
 COUNTED_OTHER_LETTERS = "XBZJUO"  # counted one by one with seqkit -C
 DATASETS = ["UniRef100", "UniRef90", "UniRef50", "Swiss-Prot", "Human"]
-# Figure 1b's four alphabets: display name -> kmerseek moltype.
+# The former Figure 1b's four alphabets: display name -> kmerseek moltype.
 FIGURE_ALPHABETS = {
     "Protein20": "protein20",
     "Dayhoff6": "dayhoff6",
@@ -46,7 +46,7 @@ SWISSPROT_REFERENCE = {
     "bits": {"protein20": 4.168080165, "dayhoff6": 2.257671856,
              "hp_lehninger2": 0.997739770, "cys2": 0.105635619},
 }
-TARGET_KMER = 7  # panel c's reference: a Protein20 7-mer in Swiss-Prot
+TARGET_KMER = 7  # the reference: a Protein20 7-mer in Swiss-Prot
 
 
 def entropy(counts: list[float]) -> float:
@@ -56,7 +56,8 @@ def entropy(counts: list[float]) -> float:
     total = sum(counts)
     if total <= 0:
         raise ValueError("no residues")
-    return -sum((c / total) * math.log2(c / total) for c in counts if c > 0)
+    # fsum, because sum() of floats gives another last digit before Python 3.12
+    return -math.fsum((c / total) * math.log2(c / total) for c in counts if c > 0)
 
 
 def binary_entropy(p: float) -> float:

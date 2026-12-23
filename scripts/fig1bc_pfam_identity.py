@@ -500,6 +500,20 @@ def main() -> None:
 
     by_id, pair, spread = load(a.by_identity, a.ced9_bcl2, a.per_pair)
     t = value_table(by_id, spread)
+
+    # checked before any file is written
+    mid = t.filter(pl.col("n_pairs") == 37085)
+    k = {r["alphabet"]: r for r in mid.iter_rows(named=True)}
+    print(
+        "CHECK F11: 37,085-pair bin:",
+        f"protein20 kappa {k['protein20']['mean_kappa']:.4f},",
+        f"hp_lehninger2 kappa {k['hp_lehninger2']['mean_kappa']:.4f},",
+        f"cys2 kappa defined in {k['cys2']['n_kappa_defined']:,} pairs",
+    )
+    s1.check(abs(k["protein20"]["mean_kappa"] - 0.199) <= 0.001, "F11 protein20")
+    s1.check(abs(k["hp_lehninger2"]["mean_kappa"] - 0.394) <= 0.001, "F11 hp")
+    s1.check(k["cys2"]["n_kappa_defined"] == 30373, "F11 cys2")
+
     tsv = a.stem.parent / f"{a.stem.name}.tsv"
     t.write_csv(tsv, separator="\t")
     star = pair.filter(pl.col("alphabet").is_in(HIGHLIGHT)).select(
@@ -549,18 +563,6 @@ def main() -> None:
         print(f"wrote {band_tsv}")
     checks = draw(t, pair, a.stem, band)
 
-    # checks the prompt asks for, printed for the report
-    mid = t.filter(pl.col("n_pairs") == 37085)
-    k = {r["alphabet"]: r for r in mid.iter_rows(named=True)}
-    print(
-        "CHECK F11: 37,085-pair bin:",
-        f"protein20 kappa {k['protein20']['mean_kappa']:.4f},",
-        f"hp_lehninger2 kappa {k['hp_lehninger2']['mean_kappa']:.4f},",
-        f"cys2 kappa defined in {k['cys2']['n_kappa_defined']:,} pairs",
-    )
-    s1.check(abs(k["protein20"]["mean_kappa"] - 0.199) <= 0.001, "F11 protein20")
-    s1.check(abs(k["hp_lehninger2"]["mean_kappa"] - 0.394) <= 0.001, "F11 hp")
-    s1.check(k["cys2"]["n_kappa_defined"] == 30373, "F11 cys2")
     print(
         "CHECK F3: largest |protein20 observed - mean identity| over bins:",
         f"{checks['protein20_minus_identity_max']:.6f} (share)",

@@ -30,6 +30,9 @@ def frame(values):
     (["1.0"], [None], 1),
     (["inf", "NaN", None], ["inf", "NaN", None], 0),
     (["2.0"], ["2.0000000000000004"], 0),
+    (["1.0"], ["1.00000000001"], 1),  # 1e-11 of its size: over the 1e-12 tolerance
+    (["1.0"], ["1.0000000000005"], 0),  # 5e-13: under it
+    (["1e-300"], ["1.00000000001e-300"], 1),  # relative, not absolute
 ])
 def test_beyond_float_noise(rc1, release, beyond):
     out = cp.compare(frame(rc1), frame(release))

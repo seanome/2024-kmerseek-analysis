@@ -5,7 +5,8 @@ spec section 5), from the reduce_regions_lc.py outputs of composition_search.sba
     analyze_composition.py --searches $BASE/composition-rules/searches \
         --domains scope_domains.tsv --queries queries_5713.txt \
         --query-fastas real=queries.real.fa shuffled_seed1=queries.shuffled_seed1.fa \
-        --target-fasta scope40.ids.fa --out data/figure1d-v7/lowcomplexity/composition
+        --target-fasta scope40.ids.fa --labels-dir data/figure1d-v7/lowcomplexity/labels \
+        --out data/figure1d-v7/lowcomplexity/composition
 
 Writes (TSV):
   coverage_by_rule.tsv      rows, pairs, queries, KA coverage, fit line and the Pr(same) rebuild
@@ -148,12 +149,12 @@ def coverage(base, out):
                 if not complete(f):
                     continue
                 d = pl.read_parquet(f["regions_sample.parquet"]).filter(pl.col("sampled")).select(key).unique()
-                if ref is None:
+                if rule == REF_RULE:  # comes first; without it the two counts stay empty
                     ref = d
                 samp.append({"setting": setting, "query_set": qs, "rule": rule, "n_sampled": d.height,
-                             "only_here": d.join(ref, on=key, how="anti").height,
-                             "only_in_rls": ref.join(d, on=key, how="anti").height})
-    pl.DataFrame(samp).write_csv(out / "sampled_regions_by_rule.tsv", separator="\t")
+                             "only_here": None if ref is None else d.join(ref, on=key, how="anti").height,
+                             "only_in_rls": None if ref is None else ref.join(d, on=key, how="anti").height})
+    pl.DataFrame(samp, infer_schema_length=None).write_csv(out / "sampled_regions_by_rule.tsv", separator="\t")
     return cov
 
 
@@ -278,7 +279,7 @@ def threshold_sorted(v: np.ndarray, n_queries: int, burden: float, cap: float):
     first_over = v[int(math.floor(allowed))]  # the (floor(allowed) + 1)-th smallest value
     i = int(np.searchsorted(v, first_over, side="left")) - 1
     if i < 0:
-        return 0.0, "unreachable"
+        return float(np.nextafter(v[0], -np.inf)), "unreachable"
     return float(v[i]), "ok"
 
 

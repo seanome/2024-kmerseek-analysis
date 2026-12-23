@@ -58,7 +58,9 @@ def find_accession(hmm: Path) -> str:
     """The versioned accession of FAMILY in an uncompressed Pfam-A.hmm."""
     if not hmm.exists():
         raise SystemExit(f"STOP: {hmm} does not exist")
-    if hmm.read_bytes()[:2] == b"\x1f\x8b":
+    with open(hmm, "rb") as fh:
+        gzipped = fh.read(2) == b"\x1f\x8b"
+    if gzipped:
         raise SystemExit(f"STOP: {hmm} is gzipped; gunzip it first (hmmfetch needs it)")
     with open(hmm) as fh:
         for line in fh:

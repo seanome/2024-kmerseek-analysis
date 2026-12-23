@@ -4,7 +4,9 @@
 #   2. the kmerseek 0.6.0 release image, pinned by digest, in $SCRATCH/apptainer-cache
 #      under the name Nextflow gives a digest-pinned image, so the main calibration
 #      searches find it too. Skipped when the file is already there.
-# Submit from the clone:  sbatch scripts/figure1d-v7/lowcomplexity/setup.sbatch
+# Submit from the clone, after making the log folder (Slurm does not make it):
+#   mkdir -p /scratch/users/olgabot/fig1d-v7-lowcomplexity/logs
+#   sbatch scripts/figure1d-v7/lowcomplexity/setup.sbatch
 #SBATCH --job-name=fig1d-lc-setup
 #SBATCH --partition=hns,normal
 #SBATCH --time=01:30:00

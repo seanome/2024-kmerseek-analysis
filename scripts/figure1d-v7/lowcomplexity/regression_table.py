@@ -22,6 +22,7 @@ from pathlib import Path
 import polars as pl
 
 import kmerseek_pr_same as kp
+from region_features import read_fasta
 
 ALPHABET = "hp_lehninger2"
 K = 19
@@ -72,22 +73,6 @@ HISTORICAL = [
     ("A0A0G2JKW9 decoy x SRSF11", "fixedK", "pair", "region_ka_evalue", 0.011456155443064364, "notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))"),
     ("A0A0G2JKW9 decoy x SRSF11", "fixedK", "pair", "region_pr_same", 0.424, "notebook 344 (kmerseek 0.3.1, whole-protein Pr(same))"),
 ]
-
-
-def read_fasta(path: Path) -> dict[str, str]:
-    out: dict[str, str] = {}
-    name = None
-    with open(path) as fh:
-        for line in fh:
-            line = line.strip()
-            if line.startswith(">"):
-                name = line[1:].split()[0]
-                if name in out:
-                    raise ValueError(f"duplicate id {name} in {path}")
-                out[name] = ""
-            elif name is not None:
-                out[name] += line
-    return out
 
 
 def read_regions(path: Path) -> pl.DataFrame:

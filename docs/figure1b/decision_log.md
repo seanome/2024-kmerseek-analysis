@@ -1,4 +1,4 @@
-# Figure 1b decision log: where each database's amino acid counts come from
+# Decision log of the former Figure 1b: where each database's amino acid counts come from
 
 Written 2026-12-19 by Claude Code at Olga's request.
 
@@ -29,8 +29,8 @@ Olga's choice (2026-12-19):
   cluster. Each was checked against the byte count and md5 in that release's
   `RELEASE.metalink`. The cluster counts in the release notes (227,086,028; 125,724,408;
   41,243,524) are checked against the number of records counted.
-- **Swiss-Prot: release 2026_03**, the file notebook 300 downloaded, whose counts are identical to those panel c and notebook 363 use, so panel b
-  and panel c share their Swiss-Prot numbers. The count must reproduce 575,748 records,
+- **Swiss-Prot: release 2026_03**, the file notebook 300 downloaded, whose counts are identical to those
+  notebook 363 uses. The count must reproduce 575,748 records,
   209,008,777 standard residues and the four entropies of notebook 363 before anything is
   plotted; it does, exactly.
 - **Human: `UP000005640_9606.fasta.gz`, release 2026_03.** This is the copy notebook 300

@@ -1,4 +1,6 @@
-"""Supplementary Figure 1 (SF1): the 24 amino-acid alphabets and the HP alphabet table.
+"""Older one-page figure of the 24 amino-acid alphabets and the HP alphabet table.
+
+This is figures/sf1_alphabets, not the paper's Supplementary Fig. 1 (docs/figure1/SuppFig1).
 
 a  The residues in each class of all 24 alphabets. Box width = the class's share of
    residues in UniRef50 2026_04.
@@ -31,6 +33,8 @@ import sys
 from pathlib import Path
 
 import matplotlib as mpl
+
+mpl.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 

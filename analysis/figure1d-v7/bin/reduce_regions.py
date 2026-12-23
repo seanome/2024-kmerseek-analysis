@@ -41,8 +41,10 @@ Outputs (OUT = --out-prefix):
   OUT.regions_sample.parquet  every region with run, step or ka <= --sample-cap (default 10),
                           plus a deterministic 1-in---sample-every sample of the rest, with
                           coordinates, L, A-proxy, p and the scores.
-  OUT.summary.json        rows read, queries, step-check result, timings. Written last; its
-                          presence means the stream ended cleanly.
+  OUT.summary.json        rows read, queries, step-check result, timings. Written last. It
+                          does not show that the search finished: a stream that is cut short also
+                          gets a summary. The job scripts check kmerseek's exit status and its
+                          row count.
 """
 
 from __future__ import annotations
