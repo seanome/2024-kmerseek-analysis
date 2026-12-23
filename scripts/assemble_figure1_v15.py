@@ -24,7 +24,9 @@ PAGE_W_MM = 183.0
 MM_PER_PT = 25.4 / 72
 
 # (commit, path) of each finished panel file. The file is read from the working tree
-# when it is there; the commit is where it was made, and is used only as a fallback.
+# when it is there. The commit is where it was made: read_panel compares the
+# working-tree file with the copy at that commit and warns if they differ, and reads
+# the file from that commit when it is not in the working tree. Keep the commit current.
 PANELS = [
     ("a", "38d46e4a", "docs/figure1/Figure1a-v15.svg"),
     ("bc", "43a2c656", "figures/sf1_pfam_class_agreement_vs_identity_v4.svg"),
