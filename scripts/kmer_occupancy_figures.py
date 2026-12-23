@@ -28,7 +28,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "notebooks"))
 sys.path.insert(0, str(REPO / "scripts"))
 import pubfig as pf  # noqa: E402
-from kmer_occupancy_run import DATABASES  # noqa: E402
+from kmer_occupancy_run import COMPARE, DATABASES  # noqa: E402
 
 LABEL = {
     "human": "Human",
@@ -39,7 +39,8 @@ LABEL = {
 }
 # UniRef50 is Seanome's Dark Marine. UniRef100 is dark and UniRef90 light, so that UniRef90's
 # lines can be seen on UniRef100's wide one, also in simulated colour-blind vision and in grey.
-# In grey, Human and UniRef50 look the same. Pink, rose and muted purple are left out, because
+# In grey, Human and UniRef50 look the same, and Swiss-Prot and UniRef90, and Human and
+# UniRef100, are hard to tell apart: the captions give the order of the lines. Pink, rose and muted purple are left out, because
 # they are the colours of alphabets in the paper's figures. PR 280's plot_suppfig1_24.py uses
 # the same Human, Swiss-Prot and UniRef50 colours: change a colour in both.
 COLOUR = {
@@ -49,14 +50,17 @@ COLOUR = {
     "uniref90": "#4B96D2",
     "uniref100": "#6A3FC4",
 }
-COMPARE = ["human", "swissprot", "uniref50"]  # the databases drawn together in one plot
 GUIDE = "#e3e3e3"
 # Curves figure: UniRef100 is a wide line under the others, because UniRef90 is the same or at
 # most 4.3 percentage points lower and would hide it, or be hidden by it, at the same width.
-# A database in WIDTH is drawn first, under all the other lines.
+# It is drawn under the other databases' lines. Made for one database: with two in WIDTH, the
+# later one covers the first.
 WIDTH = {"uniref100": 1.8}
 LINE = 0.9
 DASH = (0, (2.5, 1.5))  # the random-letters model
+# How much white is mixed into the dashed lines. UniRef100 gets less: with 0.35 its dashes have
+# the colour of UniRef90's solid line in red-green colour-blind vision and in grey.
+WHITE = {"uniref100": 0.15}
 HALF = "#b0b0b0"  # the 50% line of the curves figure
 FORMATS = ("pdf", "svg", "png")
 
@@ -308,12 +312,15 @@ def figure_curves(table, summary, out):
                 color=COLOUR[db],
                 lw=width.get(db, LINE),
                 zorder=2 if db in width else 3,
+                # The panel edge would cut the end of a wide line to a wedge.
+                clip_on=db not in width,
+                solid_capstyle="butt" if db in width else "projecting",
             )
             e = d.dropna(subset=["expected_occupancy_random"])
             ax.plot(
                 e["k"],
                 100 * e["expected_occupancy_random"],
-                color=pale(COLOUR[db]),
+                color=pale(COLOUR[db], WHITE.get(db, 0.35)),
                 lw=0.8,
                 ls=DASH,
                 zorder=2.5,
@@ -362,7 +369,7 @@ def main(argv=None):
     p.add_argument("--figures", type=Path, default=REPO / "figures")
     args = p.parse_args(argv)
     pf.use_style()
-    # Same bytes on every run: fixed SVG ids and a fixed creation date (1970-01-01).
+    # Same bytes on every run with the same matplotlib backend: fixed SVG ids and a fixed creation date (1970-01-01).
     plt.rcParams["svg.hashsalt"] = "kmer_occupancy"
     os.environ["SOURCE_DATE_EPOCH"] = "0"
     na = ["NA"]

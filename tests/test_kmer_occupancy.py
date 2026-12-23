@@ -11,8 +11,10 @@ Needs the release binary: cargo build --release --manifest-path tools/kmer_occup
 
 import hashlib
 import itertools
+import math
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -41,6 +43,28 @@ needs_binary = pytest.mark.skipif(
     not DEFAULT_BIN.exists() and not os.environ.get("CI"),
     reason="kmer_occupancy binary not built",
 )
+
+
+def lab(colour):
+    """The colour in CIELAB: lightness (0 to 100), green to red, blue to yellow."""
+    import numpy as np
+    from matplotlib.colors import to_rgb
+
+    c = np.array(to_rgb(colour))
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    to_xyz = [
+        [0.4124, 0.3576, 0.1805],
+        [0.2126, 0.7152, 0.0722],
+        [0.0193, 0.1192, 0.9505],
+    ]
+    t = to_xyz @ c / [0.95047, 1.0, 1.08883]
+    f = np.where(t > 0.008856, np.cbrt(t), 7.787 * t + 16 / 116)
+    return np.array([116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])])
+
+
+def colour_difference(a, b):
+    """CIE76: the distance between two colours in CIELAB. About 2 can just be seen."""
+    return math.dist(lab(a), lab(b))
 
 
 def letter_map(classes):
@@ -572,15 +596,57 @@ def test_figures_and_report_with_some_databases(tmp_path, databases, more, monke
         assert "larger k were not counted. These stop earlier" in curves
     # The caption explains UniRef100's wide line if, and only if, the figure has one.
     colours, width = kmer_occupancy_figures.COLOUR, kmer_occupancy_figures.WIDTH
-    assert len(set(colours.values())) == len(colours)
+    # The random-letters lines are the palest, so they are the hardest to tell apart. The
+    # three blues used before were 9 apart here; the present colours are at least 24 apart.
+    dashed = {
+        d: kmer_occupancy_figures.pale(c, kmer_occupancy_figures.WHITE.get(d, 0.35))
+        for d, c in colours.items()
+    }
+    for a, b in itertools.combinations(colours, 2):
+        assert colour_difference(dashed[a], dashed[b]) > 20, (a, b)
+        assert colour_difference(colours[a], colours[b]) > 30, (a, b)
+    # Red-green colour-blind readers tell these two apart by lightness only.
+    assert abs(lab(dashed["uniref100"])[0] - lab(colours["uniref90"])[0]) > 10
     svg = (figures / "kmer_occupancy_curves.svg").read_text().lower()
-    any_wide = f"stroke-width: {width['uniref100']}"
+    any_wide = rf"stroke-width: {width['uniref100']:g}(?![\d.])"
     wide = f"stroke: {colours['uniref100']}; {any_wide}".lower()
     both = {"uniref90", "uniref100"} <= set(databases)
     # One wide line per panel and one in the key, all of them UniRef100's.
     n_wide = len(ALPHABETS) + 1 if both else 0
-    assert svg.count(wide) == svg.count(any_wide) == n_wide
+    assert len(re.findall(wide, svg)) == len(re.findall(any_wide, svg)) == n_wide
     assert ("UniRef100's solid line is the widest" in curves) == both
+    # In each panel, UniRef100's line comes before, so under, the other databases' lines.
+    if both:
+        others = [
+            f"stroke: {colours[d]};".lower() for d in databases if d != "uniref100"
+        ]
+        panels = [p for p in svg.split('<g id="axes_')[1:] if re.search(wide, p)]
+        assert len(panels) == len(ALPHABETS)
+        for panel in panels:
+            assert all(re.search(wide, panel).start() < panel.index(o) for o in others)
+        table = read_tsv(tmp_path / "out/kmer_occupancy.tsv")
+        y = {
+            (r["database"], r["alphabet"], r["k"]): float(r["occupancy"]) for r in table
+        }
+        gaps = [
+            100 * (v - y["uniref90", a, k])
+            for (d, a, k), v in y.items()
+            if d == "uniref100" and ("uniref90", a, k) in y
+        ]
+        close = min(gaps) >= 0 and max(gaps) <= 5
+        assert ("percentage points lower" in curves) == close
+    compared = [d for d in kmer_occupancy_run.COMPARE if d in databases]
+    if len(compared) > 1:  # the caption names the databases in the order they are drawn
+        svg = (figures / "kmer_occupancy_compare_databases.svg").read_text().lower()
+
+        def first_y(db):  # y grows downwards in an SVG
+            line = rf'd="m [\d.]+ ([\d.]+) [^"]*"[^>]*stroke: {colours[db].lower()};'
+            return float(re.search(line, svg)[1])
+
+        names = [kmer_occupancy_figures.LABEL[d] for d in sorted(compared, key=first_y)]
+        caption = (figures / "kmer_occupancy_compare_databases.caption.md").read_text()
+        order = caption.split("from top to bottom ")[1].split(". Open circle")[0]
+        assert re.split(", and |, | and ", order) == names
     texts = [report] + [f.read_text() for f in figures.glob("*.caption.md")]
     for text in texts:
         assert "hydrophobic (AFGILMPVWY)" in text
