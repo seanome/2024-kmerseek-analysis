@@ -94,7 +94,7 @@ def group_sizes(d):
 
 
 def print_note_numbers(d):
-    """Print the numbers in docs/scope40_benchmark_queries.md that are in none of the tables."""
+    """Print the checks on the score files that docs/scope40_benchmark_queries.md quotes."""
     # tea_all.rocx is comma-separated, the others tab-separated
     scores = {f: pd.read_csv(ROCX.with_name(f"{f}.rocx"), sep="[,\t]", engine="python") for f in SCORE_FILES}
     eligible = set(d.domain_id[d.is_query])
