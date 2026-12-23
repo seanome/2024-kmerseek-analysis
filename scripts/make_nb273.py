@@ -51,9 +51,12 @@ Swiss-Prot residue shares. Here they are counted directly.
   (`~/data/scope/230_scope40_pair_alignments.parquet`, built by
   `scripts/scope_pair_structural_alignments.py`). Pairs with at least 50 aligned positions
   and TM-score at least 0.5 on one of the two domains.
+* Section 5a only: two tables of the paper, `docs/figure1/sf1_pfam_class_agreement_by_identity.csv`
+  (a check) and `docs/figure1/sf1_ced9_bcl2_pfam_pair.csv` (CED-9 and BCL2).
 
 **Alphabets.** `hp_thomas_dill2`: hydrophobic `ACFILMVWY`, polar `DEGHKNPQRST`.
-`protein20`: the 20 amino acids, so "same class" means identical residue.
+`protein20`: the 20 amino acids, so "same class" means identical residue. Section 5 adds
+`hp_lehninger2`, and section 5a adds `dayhoff6`; section 5a lists the classes of both.
 
 **Per pair** (an aligned position is a column where neither sequence has a gap):
 
@@ -1010,8 +1013,8 @@ hc.finish_figure(
 md(r"""
 ## 5. Kept, worth, evidence, seeds: four questions asked of the same pairs
 
-Figure 1b of the paper draft reports that, at 20% identity or less, the H/P class is kept 2.8
-times as well as the residue (Cohen's κ, `hp_lehninger2`). Section 4 found that in the same
+Figure 1b of the October draft (`figures/fig1_caption.md`) reported that, at 20% identity or less,
+the H/P class is kept 2.8 times as well as the residue (Cohen's κ, `hp_lehninger2`). Section 4 found that in the same
 Pfam pairs H/P gives less evidence per aligned position than identity. Both can be true,
 because they answer different questions. This section asks four of them of the same pairs:
 
@@ -1204,20 +1207,23 @@ md(r"""
 Panel a above shows κ for one group of pairs. This figure shows the same idea for all 148,482
 Pfam seed pairs with at least 50 aligned positions, grouped by their own sequence identity in
 10-point bins. It explains the measurement and is not a result, so on 2026-12-22 Olga chose to
-keep it in this notebook and not in the paper
-([PR 280](https://github.com/seanome/2024-kmerseek-analysis/pull/280)).
+keep it in this notebook. [PR 280](https://github.com/seanome/2024-kmerseek-analysis/pull/280)
+removes it from the paper's Supplementary Fig. 1 (panel k).
 
 **How to read it.**
 
 * Each point is a mean over the pairs in one bin, from 421 pairs (above 90%) to 37,085 (20-30%).
-  The shaded band holds the middle half of the pairs.
+  The shaded band runs from the 25th to the 75th percentile of the pairs.
 * A solid line is the share of aligned positions where the two residues are in the same class.
   The dashed line of the same colour is the share expected by chance from each pair's class
   make-up.
 * κ is the gap between the two lines, divided by the room between the dashed line and 100. So κ
   is 0 on the dashed line and 1 at 100. Higher means more of the class pattern is kept.
-* For the 20 amino acids the observed share is the sequence identity itself. Their solid line is
-  the diagonal by construction and is not a finding.
+* Compare each solid line only with the dashed line of its own colour. Lines of different colours
+  cross, for example near 28% identity. The crossings mean nothing.
+* For the 20 amino acids the observed share is the sequence identity (equal for 99.7% of pairs). Their
+  solid line follows the diagonal by construction and is not a finding, and their band only shows
+  how identities spread within each bin.
 * The stars are CED-9 and BCL2, which are not one of the seed pairs. Both were aligned to the Pfam
   Bcl-2 model (PF00452) with hmmalign. The pair has its own chance level, so read its κ from the
   table printed above the figure and not from the dashed lines.
@@ -1231,26 +1237,32 @@ into six classes: C, AGPST, DENQ, FWY, HKR and ILMV.
 **What it helps decide.** To ask how well an alphabet keeps its classes, compare κ and not the
 solid lines. H/P has the highest solid line partly because its chance line is highest. κ does not
 say how much evidence a position gives: in section 5 H/P has the higher κ but fewer bits per
-aligned position than the 20 amino acids. Above 60% identity `dayhoff6` and `hp_lehninger2` differ
-in κ by 0.01 or less, too little to rank them.
+aligned position than the 20 amino acids. Above 60% identity `dayhoff6` and `hp_lehninger2`
+differ in mean κ by 0.01 or less. `dayhoff6` is slightly ahead above 70%, but a gap that small is
+no reason to choose one over the other.
 
-**Grouping.** At 20-30% identity κ for H/P is 1.98 times that of the 20 amino acids here, and 1.83
-times in section 5, where pairs are grouped on one half and measured on the other. Most of that
-difference is identity. The pairs here average 25% identity and section 5's measured halves average
-28%. Read off the lines of this figure at 28%, the ratio is 1.85. So grouping pairs by their own
-identity changes which pairs land in a bin more than it moves the lines.
+**Grouping.** At 20-30% identity κ for H/P is 1.98 times that of the 20 amino acids here. In
+section 5's `hp_lehninger2` row it is 1.83 times, because pairs there are grouped on one half and
+measured on the other. Most of that difference is identity. The pairs here average 25% identity
+and section 5's measured halves average 28%. Read off the lines of this figure at 28%, the ratio
+is 1.85. So grouping pairs by their own identity changes which pairs land in a bin more than it
+moves the lines.
 """, id="md-5a")
 
 code(r"""
 # ---- 5a. observed and chance agreement by identity, and the gap that kappa measures ----
 import matplotlib as mpl
 import pubfig as pf
+from matplotlib.font_manager import FontProperties
+from matplotlib.legend_handler import HandlerErrorbar, HandlerTuple
 
 LEH = "hp_lehninger2"
-# protein20 as in this notebook's other figures; the other two as in the paper's Figure 1
+# protein20 as in this notebook's other figures. The other two are the pink and green that the paper's
+# Figure 1 used until 2026-12-23. Its new rose and purple are too alike for these pale bands.
 COLOR5A = {LEH: "#CC79A7", "dayhoff6": "#009E73", P20: COLOR[P20]}
 NAME5A = {LEH: "H/P", "dayhoff6": "6 classes", P20: "20 amino acids"}
 EDGES5A = [i / 10 for i in range(1, 10)]
+BAND_ALPHA = 0.18
 EXAMPLE_BIN, EXAMPLE_LABEL = "(0.2, 0.3]", "20-30%"
 t5a = (
     pl.read_parquet(PFAM_230)
@@ -1269,15 +1281,16 @@ t5a = (
     .sort("alphabet", "mean_identity_pct")
 )
 print(
-    "Means over the pairs in each identity bin (q25 and q75 hold the middle half of the pairs); "
+    "Means over the pairs in each identity bin (q25 and q75 are the 25th and 75th percentiles); "
     "kappa is averaged pair by pair"
 )
 print(t5a.with_columns(pl.col(pl.Float64).round(3)))
 
-# The paper's table was binned by scripts/sf1_pfam_class_agreement.py (commit 106cf24d, PR 248)
-# from the same per-pair function, hc.pair_stats. This checks the binning and the averaging, not
-# kappa itself.
-paper = pl.read_csv("../docs/figure1/sf1_pfam_class_agreement_by_identity.csv")
+# The paper's table was binned by scripts/sf1_pfam_class_agreement.py (commit 106cf24d, on PR 248's
+# branch and not on main) from the same per-pair function, hc.pair_stats. This checks the binning
+# and the averaging, not kappa itself.
+PAPER_TABLE = "docs/figure1/sf1_pfam_class_agreement_by_identity.csv"
+paper = pl.read_csv(f"../{PAPER_TABLE}")
 both5a = t5a.join(paper, on=["alphabet", "identity_bin"])
 assert both5a.height == t5a.height == 30, "bins missing from the paper's table"
 assert both5a["pairs"].to_list() == both5a["n_pairs"].to_list()
@@ -1287,7 +1300,7 @@ diff5a = np.abs(
     * [100, 100, 1]
 )
 assert (diff5a < 1e-6).all(), "differs from the paper's table, or a value is missing"
-print(f"largest difference from the paper's table: {diff5a.max():.1e}")
+print(f"largest difference from the paper's table ({PAPER_TABLE}): {diff5a.max():.1e}")
 
 
 def row5a(alphabet):
@@ -1333,8 +1346,8 @@ print(
 )
 
 # CED-9 and BCL2, each aligned to the PF00452 model with hmmalign. Copied from
-# tables/sf1_ced9_bcl2_PF00452.sto (PR 248). Lower case and dots are residues and gaps outside
-# the model's columns.
+# tables/sf1_ced9_bcl2_PF00452.sto (commit 106cf24d, on PR 248's branch and not on main). Lower case
+# and dots are residues and gaps outside the model's columns.
 CED9_ALN = "MRVMGTIFEKKHAENFETFCEQLLAVPRISFSLYQDVVRTVGNaqtDQcPMSYGRLIGLISFGGFVAAKMMESvELQGQVRNLFVYTSLFIKTRiRNNWKEHNRSW"
 BCL2_ALN = "LRQAGDDFSRRYRRDFAEMSSQLHLTPFTARGRFATVVEELFR...DG.-VNWGRIVAFFEFGGVMCVESVNR.EMSPLVDNIALWMTEYLNRH.LHTWIQDNGGW"
 ced9 = pl.read_csv("../docs/figure1/sf1_ced9_bcl2_pfam_pair.csv").filter(
@@ -1367,126 +1380,149 @@ hc.print_alignment(
     ]
 )
 
-# The paper's style for this figure only. The settings go back at the end of the cell, so the later
-# figures do not change. The font is named because "sans-serif" is looked up again when the
-# notebook shows the figure, after the settings are back.
-before_5a = {
-    k: v
-    for k, v in mpl.rcParams.items()
-    if k not in ("backend", "backend_fallback", "interactive")
-}
-pf.use_style()
-mpl.rcParams["font.family"] = ["Arial", "DejaVu Sans"]
-mpl.rcParams["savefig.pad_inches"] = 1 / 25.4  # room for the footer box outline
-NEUTRAL = "#999999"  # legend marks that stand for all three alphabets
+# The paper's style for this figure only: rc_context puts every setting back when the block ends,
+# also after an error or an interrupt, so the later figures do not change. Two things need care.
+# If no figure was drawn in this kernel yet, the first one switches on the display of figures;
+# inside the block that would be undone, and no later figure would be shown. So plt.ion() switches
+# it on first. And "sans-serif" would be looked up again when the notebook shows the figure, after
+# the block; so the font found now is named.
+plt.ion()
+with mpl.rc_context():
+    pf.use_style()
+    mpl.rcParams["font.family"] = [FontProperties().get_name(), "DejaVu Sans"]
+    mpl.rcParams["savefig.pad_inches"] = 1 / 25.4  # room for the footer box outline
 
-fig, ax = plt.subplots(figsize=(183 * pf.MM, 95 * pf.MM))
-for a, color in COLOR5A.items():
-    d = curve[a]
-    ident = d["mean_identity_pct"]
-    ax.fill_between(
-        ident, d["observed_q25"], d["observed_q75"], color=color, alpha=0.18, lw=0
+    fig, ax = plt.subplots(figsize=(183 * pf.MM, 95 * pf.MM))
+    for a, color in COLOR5A.items():
+        d = curve[a]
+        ident = d["mean_identity_pct"]
+        ax.fill_between(
+            ident,
+            d["observed_q25"],
+            d["observed_q75"],
+            color=color,
+            alpha=BAND_ALPHA,
+            lw=0,
+        )
+        # just under the bracket, which is just under the observed lines (zorder 2)
+        ax.plot(ident, d["chance_per_100"], color=color, ls="--", zorder=1.8)
+        ax.plot(ident, d["observed_per_100"], color=color, marker="o")
+        ax.text(
+            ident[0] - 1.2,
+            d["observed_per_100"][0],
+            NAME5A[a].replace("amino ", "amino\n"),
+            ha="right",
+            va="center",
+        )
+        ax.text(
+            ident[-1],
+            d["chance_per_100"][-2:].max() + 1,
+            f"chance, {NAME5A[a]}",
+            ha="right",
+            va="bottom",
+            fontsize=6,
+        )
+        star = ced9.filter(pl.col("alphabet") == a).row(0, named=True)
+        ax.plot(
+            100 * star["seqid_ali"],
+            100 * star["observed_agreement"],
+            color=color,
+            marker="*",
+            ms=8,
+            mec="white",
+            mew=0.5,
+            ls="",
+            zorder=5,
+        )
+    x5a = ex5a["mean_identity_pct"]
+    middle5a = ex5a["chance_per_100"] + gap5a / 2
+    bracket = ax.errorbar(
+        x5a,
+        middle5a,
+        yerr=gap5a / 2,
+        fmt="none",
+        ecolor="black",
+        elinewidth=0.8,
+        capsize=3,
+        capthick=0.8,
+        zorder=1.9,
     )
-    ax.plot(ident, d["chance_per_100"], color=color, ls="--")
-    ax.plot(ident, d["observed_per_100"], color=color, marker="o")
     ax.text(
-        ident[0] - 1.2,
-        d["observed_per_100"][0],
-        NAME5A[a].replace("amino ", "amino\n"),
-        ha="right",
+        x5a - 0.8, middle5a, f"{gap5a:.1f}", ha="right", va="center", fontweight="bold"
+    )
+    ax.text(
+        57,
+        37,
+        f"Example: H/P at {EXAMPLE_LABEL} identity\n"
+        f"κ = {gap5a:.1f} ÷ (100 − {ex5a['chance_per_100']:.1f}) = {gap5a / room5a:.2f}",
         va="center",
     )
-    star = ced9.filter(pl.col("alphabet") == a).row(0, named=True)
-    ax.plot(
-        100 * star["seqid_ali"],
-        100 * star["observed_agreement"],
-        color=color,
-        marker="*",
-        ms=8,
-        mec="white",
-        mew=0.5,
-        ls="",
-        zorder=5,
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 101)
+    ax.set_xlabel(
+        "sequence identity of the pair (%), mean of the pairs in each 10-point bin "
+        f"({t5a['pairs'].min():,} to {t5a['pairs'].max():,} pairs per bin)"
     )
-x5a = ex5a["mean_identity_pct"]
-ax.annotate(
-    "",
-    (x5a, ex5a["observed_per_100"]),
-    (x5a, ex5a["chance_per_100"]),
-    arrowprops=dict(arrowstyle="|-|", mutation_scale=3, lw=0.8, shrinkA=0, shrinkB=0),
-    zorder=1.5,  # under the markers
-)
-ax.text(
-    x5a - 0.8,
-    ex5a["chance_per_100"] + gap5a / 2,
-    f"{gap5a:.1f}",
-    ha="right",
-    va="center",
-    fontweight="bold",
-)
-ax.text(
-    57,
-    36,
-    f"Bracket: H/P ({LEH}) at {EXAMPLE_LABEL} identity,\nobserved minus chance = {gap5a:.1f}\n"
-    f"κ = {gap5a:.1f} ÷ (100 − {ex5a['chance_per_100']:.1f}) = {gap5a / room5a:.2f}",
-    va="center",
-)
-ax.set_xlim(0, 100)
-ax.set_ylim(0, 101)
-ax.set_xlabel("sequence identity of the pair (%), mean of the pairs in each 10-point bin")
-ax.set_ylabel("aligned positions in the same class\n(per 100, mean over pairs)")
-key = [
-    Line2D(
-        [],
-        [],
-        color=color,
-        lw=4,
-        solid_capstyle="butt",
-        label=f"{NAME5A[a]} ({a})"
-        + ("" if a == P20 else ": " + " | ".join(hc.ALPHABET_CLUSTERS[a])),
+    ax.set_ylabel("aligned positions in the same class\n(per 100, mean over pairs)")
+
+    hydrophobic, polar = hc.ALPHABET_CLUSTERS[LEH]
+    classes = {
+        LEH: f": hydrophobic {hydrophobic} | polar {polar}",
+        "dayhoff6": ": " + " | ".join(hc.ALPHABET_CLUSTERS["dayhoff6"]),
+        P20: "",
+    }
+    colors = COLOR5A.values()
+    star_mark = dict(marker="*", ms=7, mec="white", mew=0.5, ls="")
+    key = {
+        f"{NAME5A[a]} ({a}){classes[a]}": Line2D(
+            [], [], color=color, lw=4, solid_capstyle="butt"
+        )
+        for a, color in COLOR5A.items()
+    }
+    key[f"observed minus chance, H/P at {EXAMPLE_LABEL} identity"] = bracket
+    # the marks shared by the alphabets, each drawn once in every alphabet's colour
+    key["observed, mean over pairs"] = tuple(
+        Line2D([], [], color=c, marker="o") for c in colors
     )
-    for a, color in COLOR5A.items()
-]
-key += [
-    Line2D([], [], ls="", label=" "),  # empty, so the line styles start the second column
-    Line2D([], [], color=NEUTRAL, marker="o", label="observed, mean over pairs"),
-    Patch(color=NEUTRAL, alpha=0.35, lw=0, label="observed, middle half of the pairs"),
-    Line2D([], [], color=NEUTRAL, ls="--", label="expected by chance, mean over pairs"),
-    Line2D(
-        [],
-        [],
-        color=NEUTRAL,
-        marker="*",
-        ms=7,
-        ls="",
-        label="CED-9 vs BCL2, observed (not a seed pair)",
-    ),
-]
-ax.legend(
-    handles=key,
-    loc="lower left",
-    bbox_to_anchor=(0, 1.0),
-    ncol=2,
-    borderaxespad=0,
-    handlelength=2.4,
-)
-hc.finish_figure(
-    fig,
-    FIG / "273_observed_vs_chance_class_agreement_by_identity_pfam_seed.png",
-    tools="no kmerseek; Pfam-A 38.2 seed pairs from notebook 230; CED-9 and BCL2 aligned to Pfam PF00452 with hmmalign",
-    title="κ is the gap between observed and chance agreement, divided by the room above chance",
-    hypothesis="None: this figure explains how κ is measured.",
-    conclusion=(
-        f"At {EXAMPLE_LABEL} identity H/P ({LEH}) agrees at {ex5a['observed_per_100']:.1f} of 100 positions, "
-        f"and {ex5a['chance_per_100']:.1f} are expected by chance. Mean κ there (0 = chance, 1 = every position "
-        f"kept; higher = more of the class pattern is kept, not more evidence): H/P {ex5a['mean_kappa']:.2f}, "
-        f"dayhoff6 {row5a('dayhoff6')['mean_kappa']:.2f}, 20\u00a0amino\u00a0acids {row5a(P20)['mean_kappa']:.2f}."
-    ),
-    font_scale=0.56,  # title 7 pt, tools line 5.3 pt, footer 5 pt
-    wrap=185,
-    footer_y=-0.02,
-)
-mpl.rcParams.update(before_5a)
+    key["observed, 25th to 75th percentile of the pairs"] = tuple(
+        Patch(color=c, alpha=BAND_ALPHA, lw=0) for c in colors
+    )
+    key["expected by chance, mean over pairs"] = tuple(
+        Line2D([], [], color=c, ls="--") for c in colors
+    )
+    key["CED-9 vs BCL2: not a seed pair, own chance not drawn"] = tuple(
+        Line2D([], [], color=c, **star_mark) for c in colors
+    )
+    ax.legend(
+        key.values(),
+        key.keys(),
+        loc="lower left",
+        bbox_to_anchor=(0, 1.0),
+        ncol=2,
+        borderaxespad=0,
+        handlelength=4,
+        handler_map={
+            tuple: HandlerTuple(ndivide=None, pad=0.3),
+            type(bracket): HandlerErrorbar(yerr_size=0.4),
+        },
+    )
+    hc.finish_figure(
+        fig,
+        FIG / "273_observed_vs_chance_class_agreement_by_identity_pfam_seed.png",
+        tools="no kmerseek; Pfam-A 38.2 seed pairs from notebook 230; CED-9 and BCL2 aligned to Pfam PF00452 with hmmalign",
+        title="κ is the gap between observed and chance agreement, divided by the room above chance",
+        hypothesis="None: this figure explains how κ is measured.",
+        conclusion=(
+            f"At {EXAMPLE_LABEL} identity H/P ({LEH}) agrees at {ex5a['observed_per_100']:.1f} of 100 positions, "
+            f"and {ex5a['chance_per_100']:.1f} are expected by chance. Mean κ there (0 = chance, 1 = every position "
+            f"kept; higher = more of the class pattern is kept, not more evidence): H/P {ex5a['mean_kappa']:.2f}, "
+            f"dayhoff6 {row5a('dayhoff6')['mean_kappa']:.2f}, 20\u00a0amino\u00a0acids {row5a(P20)['mean_kappa']:.2f}. "
+            "Compare each solid line with the dashed line of its own colour; crossings mean nothing."
+        ),
+        font_scale=0.56,  # title 7 pt, tools line 5.3 pt, footer 5 pt
+        wrap=185,
+        footer_y=-0.02,
+    )
 """, id="code-5a")
 
 md(r"""
@@ -1821,126 +1857,178 @@ for r in aln_ex.sort("identity_bin").iter_rows(named=True):
 """)
 
 code(r"""
+import matplotlib as mpl
 import pubfig as pf
+from matplotlib.font_manager import FontProperties
 from matplotlib.patches import Rectangle
 
 # Drawn at its printed width (180 mm with padding), in the Nature style; the notebook copy is the same
-# figure at 200 dpi, the print copy at 300 dpi. This is the notebook's last figure, so the
-# style is left on.
-pf.use_style()
-GAP_COLOR = "#e4e4e4"  # gap in either sequence; the only grey in the figure
-order = list(reversed(hc.IDENTITY_LABELS))  # >=60% at the top, identity falling down the page
-x_max = max(len(ex_lines[b][1]["query"]) for b in order)
-WIDTH_MM = 179  # plus 1 mm of save padding each side = 180 mm printed
-plt.rcParams["savefig.pad_inches"] = 1 / 25.4  # room for the footer box outline
+# figure at 200 dpi, the print copy at 300 dpi. The style is for this figure only, as in section 5a:
+# plt.ion() keeps later figures showing, and the font found now is named because the
+# notebook looks it up after the settings are back.
+plt.ion()
+with mpl.rc_context():
+    pf.use_style()
+    mpl.rcParams["font.family"] = [FontProperties().get_name(), "DejaVu Sans"]
+    GAP_COLOR = "#e4e4e4"  # gap in either sequence; the only grey in the figure
+    order = list(
+        reversed(hc.IDENTITY_LABELS)
+    )  # >=60% at the top, identity falling down the page
+    x_max = max(len(ex_lines[b][1]["query"]) for b in order)
+    WIDTH_MM = 179  # plus 1 mm of save padding each side = 180 mm printed
+    plt.rcParams["savefig.pad_inches"] = 1 / 25.4  # room for the footer box outline
 
-fig = plt.figure(figsize=(WIDTH_MM * pf.MM, 112 * pf.MM))
-gs = fig.add_gridspec(
-    len(order) + 1, 1, height_ratios=[2.3] + [1] * len(order), hspace=1.0,
-    left=0.085, right=0.995, top=0.995, bottom=0.06,
-)
-leg = fig.add_subplot(gs[0])
-axes = [fig.add_subplot(gs[i + 1]) for i in range(len(order))]
-for ax in axes[1:]:
-    ax.sharex(axes[0])
-
-drawn = {}
-for ax, b in zip(axes, order):
-    r, L = ex_lines[b]
-    c = hc.draw_hp_pair(ax, L, H_COLOR, P_COLOR, GAP_COLOR, x_max=x_max)
-    drawn[b] = c
-    n = c["gap_free"]
-    ax.set_title(
-        f"{b.replace('>=', '≥')} identity. {r['family_id']} ({r['family']}), "
-        f"{r['query']} against {r['target']}\n"
-        f"{c['identical']} of {n} gap-free columns identical ({100 * c['identical'] / n:.0f} per 100), "
-        f"{c['same_class']} of {n} both H or both P ({100 * c['same_class'] / n:.0f} per 100)",
-        loc="left", pad=2, linespacing=1.3,
+    fig = plt.figure(figsize=(WIDTH_MM * pf.MM, 112 * pf.MM))
+    gs = fig.add_gridspec(
+        len(order) + 1,
+        1,
+        height_ratios=[2.3] + [1] * len(order),
+        hspace=1.0,
+        left=0.085,
+        right=0.995,
+        top=0.995,
+        bottom=0.06,
     )
-    if ax is not axes[-1]:
-        ax.tick_params(axis="x", labelbottom=False)
-axes[-1].set_xlabel("alignment column (gap columns included)")
+    leg = fig.add_subplot(gs[0])
+    axes = [fig.add_subplot(gs[i + 1]) for i in range(len(order))]
+    for ax in axes[1:]:
+        ax.sharex(axes[0])
 
-# Legend above the first pair: a sample of each mark at the same size as in the pairs (same
-# column scale, same row height), three columns of two entries.
-leg.set_xlim(0.5, x_max + 0.5)
-leg.set_ylim(6.9, -0.5)
-leg.axis("off")
-def sample(x0, y0, top, bottom, tick=None, gap=False):
-    # one alignment column of a pair: query row at y0, match line at y0+1, target at y0+2
-    if gap:
-        leg.add_patch(Rectangle((x0 - 0.5, y0 - 0.5), 1, 3, lw=0, color=GAP_COLOR, zorder=0))
-    for dy, col in ((0, top), (2, bottom)):
-        if col:
-            leg.add_patch(Rectangle((x0 - 0.5, y0 + dy - 0.35), 1, 0.7, lw=0, color=col, zorder=1))
-    if tick:
-        height = hc.TICK_TALL if tick == "tall" else hc.TICK_SHORT
-        leg.add_patch(Rectangle((x0 - hc.TICK_WIDTH / 2, y0 + hc.TICK_BASE - height), hc.TICK_WIDTH, height,
-                                lw=0, color="black", zorder=2))
-entries = [
-    (dict(top=H_COLOR, bottom=None, single=True),
-     f"H residue, hydrophobic: {h_res}.\nCounted unless its column is a gap"),
-    (dict(top=P_COLOR, bottom=None, single=True),
-     f"P residue, polar: {p_res}.\nCounted unless its column is a gap"),
-    (dict(top=H_COLOR, bottom=H_COLOR, tick="tall"),
-     "Tall tick: identical residues. Counted\nas identical and as both H or both P"),
-    (dict(top=P_COLOR, bottom=P_COLOR, tick="short"),
-     "Short tick: different residues, both H or\nboth P. Counted as both H or both P"),
-    (dict(top=H_COLOR, bottom=P_COLOR),
-     "No tick: one H, one P.\nCounted in the total only"),
-    (dict(top=H_COLOR, bottom=None, gap=True),
-     "Grey band: gap in either sequence.\nNot counted"),
-]
-col_x = [2, 2 + x_max / 3, 2 + 2 * x_max / 3]
-for k, (kw, text) in enumerate(entries):
-    x0, y0 = col_x[k // 2], (k % 2) * 3.7
-    if kw.get("single"):
-        leg.add_patch(Rectangle((x0 - 0.5, y0 + 1 - 0.35), 1, 0.7, lw=0, color=kw["top"]))
-    else:
-        sample(x0, y0, kw["top"], kw["bottom"], kw.get("tick"), kw.get("gap", False))
-    leg.text(x0 + 2, y0 + 1, text, va="center", ha="left", linespacing=1.15)
+    drawn = {}
+    for ax, b in zip(axes, order):
+        r, L = ex_lines[b]
+        c = hc.draw_hp_pair(ax, L, H_COLOR, P_COLOR, GAP_COLOR, x_max=x_max)
+        drawn[b] = c
+        n = c["gap_free"]
+        ax.set_title(
+            f"{b.replace('>=', '≥')} identity. {r['family_id']} ({r['family']}), "
+            f"{r['query']} against {r['target']}\n"
+            f"{c['identical']} of {n} gap-free columns identical ({100 * c['identical'] / n:.0f} per 100), "
+            f"{c['same_class']} of {n} both H or both P ({100 * c['same_class'] / n:.0f} per 100)",
+            loc="left",
+            pad=2,
+            linespacing=1.3,
+        )
+        if ax is not axes[-1]:
+            ax.tick_params(axis="x", labelbottom=False)
+    axes[-1].set_xlabel("alignment column (gap columns included)")
 
-print("Counts drawn in each title (gap-free columns are the denominator):")
-for b in order:
-    c = drawn[b]
-    print(
-        f"{b}: identical {c['identical']} of {c['gap_free']}, both H or both P "
-        f"{c['same_class']} of {c['gap_free']}, gap columns {c['gap_columns']}"
+    # Legend above the first pair: a sample of each mark at the same size as in the pairs (same
+    # column scale, same row height), three columns of two entries.
+    leg.set_xlim(0.5, x_max + 0.5)
+    leg.set_ylim(6.9, -0.5)
+    leg.axis("off")
+
+    def sample(x0, y0, top, bottom, tick=None, gap=False):
+        # one alignment column of a pair: query row at y0, match line at y0+1, target at y0+2
+        if gap:
+            leg.add_patch(
+                Rectangle((x0 - 0.5, y0 - 0.5), 1, 3, lw=0, color=GAP_COLOR, zorder=0)
+            )
+        for dy, col in ((0, top), (2, bottom)):
+            if col:
+                leg.add_patch(
+                    Rectangle(
+                        (x0 - 0.5, y0 + dy - 0.35), 1, 0.7, lw=0, color=col, zorder=1
+                    )
+                )
+        if tick:
+            height = hc.TICK_TALL if tick == "tall" else hc.TICK_SHORT
+            leg.add_patch(
+                Rectangle(
+                    (x0 - hc.TICK_WIDTH / 2, y0 + hc.TICK_BASE - height),
+                    hc.TICK_WIDTH,
+                    height,
+                    lw=0,
+                    color="black",
+                    zorder=2,
+                )
+            )
+
+    entries = [
+        (
+            dict(top=H_COLOR, bottom=None, single=True),
+            f"H residue, hydrophobic: {h_res}.\nCounted unless its column is a gap",
+        ),
+        (
+            dict(top=P_COLOR, bottom=None, single=True),
+            f"P residue, polar: {p_res}.\nCounted unless its column is a gap",
+        ),
+        (
+            dict(top=H_COLOR, bottom=H_COLOR, tick="tall"),
+            "Tall tick: identical residues. Counted\nas identical and as both H or both P",
+        ),
+        (
+            dict(top=P_COLOR, bottom=P_COLOR, tick="short"),
+            "Short tick: different residues, both H or\nboth P. Counted as both H or both P",
+        ),
+        (
+            dict(top=H_COLOR, bottom=P_COLOR),
+            "No tick: one H, one P.\nCounted in the total only",
+        ),
+        (
+            dict(top=H_COLOR, bottom=None, gap=True),
+            "Grey band: gap in either sequence.\nNot counted",
+        ),
+    ]
+    col_x = [2, 2 + x_max / 3, 2 + 2 * x_max / 3]
+    for k, (kw, text) in enumerate(entries):
+        x0, y0 = col_x[k // 2], (k % 2) * 3.7
+        if kw.get("single"):
+            leg.add_patch(
+                Rectangle((x0 - 0.5, y0 + 1 - 0.35), 1, 0.7, lw=0, color=kw["top"])
+            )
+        else:
+            sample(
+                x0, y0, kw["top"], kw["bottom"], kw.get("tick"), kw.get("gap", False)
+            )
+        leg.text(x0 + 2, y0 + 1, text, va="center", ha="left", linespacing=1.15)
+
+    print("Counts drawn in each title (gap-free columns are the denominator):")
+    for b in order:
+        c = drawn[b]
+        print(
+            f"{b}: identical {c['identical']} of {c['gap_free']}, both H or both P "
+            f"{c['same_class']} of {c['gap_free']}, gap columns {c['gap_columns']}"
+        )
+        # the drawn counts must equal the counts the table above was built from
+        r, L = ex_lines[b]
+        assert c["identical"] == L["identical"].count("|") and c["same_class"] == L[
+            "same_class"
+        ].count("|")
+
+    hi, lo = drawn[">=60%"], drawn["<20%"]
+    per100 = lambda c, k: round(100 * c[k] / c["gap_free"])
+    out = FIG / "273_one_pair_per_identity_bin_hp_and_protein20_pfam_seed.png"
+    hc.finish_figure(
+        fig,
+        out,
+        tools=f"no kmerseek; Pfam-A 38.2 seed alignments, {HP} H/P letters and protein20",
+        title="How H/P agreement is counted: one Pfam seed pair per identity bin, position by position",
+        subtitle=(
+            "Pair shown for each bin: of its pairs with 80 to 150 gap-free columns, the one nearest the "
+            "bin median in both H/P and 20 amino acid bits per position, each from a different Pfam family"
+        ),
+        hypothesis=(
+            "As identity falls, identical residues drop faster than residues that are both H or both P. "
+            "Five pairs cannot test this; the test over all pairs is "
+            "figures/273_hp_vs_protein20_agreement_per_100_and_bits_pfam_seed_scope40.png."
+        ),
+        conclusion=(
+            f"Identity sets the bins, so identical residues fall by construction: from "
+            f"{per100(hi, 'identical')} to {per100(lo, 'identical')} per 100 gap-free columns between "
+            f"the ≥60% pair and the <20% pair. Residues both H or both P fall less in these five pairs, "
+            f"from {per100(hi, 'same_class')} to {per100(lo, 'same_class')} per 100."
+        ),
+        font_scale=0.62,
+        wrap=175,
+        footer_y=-0.035,
+        footer_box=dict(
+            boxstyle="round,pad=0.4", facecolor="white", edgecolor="black", lw=0.5
+        ),
+        tight_layout=False,
     )
-    # the drawn counts must equal the counts the table above was built from
-    r, L = ex_lines[b]
-    assert c["identical"] == L["identical"].count("|") and c["same_class"] == L["same_class"].count("|")
-
-hi, lo = drawn[">=60%"], drawn["<20%"]
-per100 = lambda c, k: round(100 * c[k] / c["gap_free"])
-out = FIG / "273_one_pair_per_identity_bin_hp_and_protein20_pfam_seed.png"
-hc.finish_figure(
-    fig,
-    out,
-    tools=f"no kmerseek; Pfam-A 38.2 seed alignments, {HP} H/P letters and protein20",
-    title="How H/P agreement is counted: one Pfam seed pair per identity bin, position by position",
-    subtitle=(
-        "Pair shown for each bin: of its pairs with 80 to 150 gap-free columns, the one nearest the "
-        "bin median in both H/P and 20 amino acid bits per position, each from a different Pfam family"
-    ),
-    hypothesis=(
-        "As identity falls, identical residues drop faster than residues that are both H or both P. "
-        "Five pairs cannot test this; the test over all pairs is "
-        "figures/273_hp_vs_protein20_agreement_per_100_and_bits_pfam_seed_scope40.png."
-    ),
-    conclusion=(
-        f"Identity sets the bins, so identical residues fall by construction: from "
-        f"{per100(hi, 'identical')} to {per100(lo, 'identical')} per 100 gap-free columns between "
-        f"the ≥60% pair and the <20% pair. Residues both H or both P fall less in these five pairs, "
-        f"from {per100(hi, 'same_class')} to {per100(lo, 'same_class')} per 100."
-    ),
-    font_scale=0.62,
-    wrap=175,
-    footer_y=-0.035,
-    footer_box=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor="black", lw=0.5),
-    tight_layout=False,
-)
-fig.savefig(out.with_name(out.stem + "_print.png"), dpi=300, bbox_inches="tight")
+    fig.savefig(out.with_name(out.stem + "_print.png"), dpi=300, bbox_inches="tight")
 """)
 
 md(r"""
@@ -2013,9 +2101,9 @@ be rebuilt from those four numbers; quote the measured I instead.
   with identity.
 * The decision rule is loose for small numbers: ± 3 per 100 around a chance of 6 lets 3 to 9
   pass, and ± 0.03 bits is a fifth of 0.15. Read the measured values, not only the pass/fail.
-* Identity bins in sections 1-3 are notebook 230's (`pl.cut`, closed on the right): a pair at
-  exactly 20% counts in "<20%", one at exactly 30% in "20-30%". Section 5a uses 10-point bins,
-  also closed on the right.
+* Every identity bin in this notebook includes its upper edge (`pl.cut`, closed on the right): a pair
+  at exactly 20% counts in "<20%", one at exactly 30% in "20-30%". Sections 2, 3, 6 and 7 use
+  notebook 230's bins. Sections 4a, 5 and 5a use their own.
 * Pfam seed pairs are capped at 6 per family, so a large family counts no more than a small one
   with 4 or more seed members.
 * Sections 4a and 5 (not 5a) measure each pair on half its positions, which raises the shuffled
@@ -2046,13 +2134,14 @@ be rebuilt from those four numbers; quote the measured I instead.
    All of these are per aligned position, for a method that is given the correct alignment.
    An exact k-mer sees less: notebook 230 found that an H/P 26-mer is shared by 1.7% of 20-30% pairs,
    against 11% for a protein 6-mer of about the same bits.
-3. Figure 1b. Its 2.8 times at 20% identity or less groups pairs by their own identity, so it
-   carries the picking effect of section 3. Grouped that way, this notebook gets 2.76 times for
-   hp_lehninger2; grouped on one half and measured on the other, 2.09 times. Quote the second,
-   or say how the pairs were grouped. "The H/P class is kept" stands; "H/P gives more evidence"
-   does not. At 20-30% identity hp_lehninger2 has 1.98 times the κ of the 20 amino acids grouped
-   by own identity and 1.83 times grouped on one half (section 5a), so "approximately doubles"
-   holds either way.
+3. Figure 1b of the October draft (`figures/fig1_caption.md`). Its 2.8 times at 20% identity or
+   less groups pairs by their own identity, so it carries the picking effect of section 3.
+   Grouped that way, this notebook gets 2.76 times for hp_lehninger2; grouped on one half and
+   measured on the other, 2.09 times (the measured halves average 22.6% identity). Quote the
+   second, or say how the pairs were grouped. "The H/P class is kept" stands; "H/P gives more
+   evidence" does not. At 20-30% identity, κ for hp_lehninger2 is 1.98 times that of the 20 amino
+   acids grouped by own identity, and 1.83 times grouped on one half (section 5a). So
+   "approximately doubles" in the paper's Results (`docs/figure1/results.md`) holds either way.
 """)
 
 nb = {
