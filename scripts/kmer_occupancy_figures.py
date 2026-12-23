@@ -37,23 +37,28 @@ LABEL = {
     "uniref90": "UniRef90",
     "uniref100": "UniRef100",
 }
-# UniRef: three shades of one blue, lightest for UniRef50. Human is brown and not pink,
-# because pink is the Lehninger HP alphabet in Figure 1. In simulated colour-blind vision the
-# brown stays apart from the other four.
+# UniRef50 is dark marine, as in Supplementary Fig. 1. UniRef90 and UniRef100 have their own
+# hues, because shades of one blue could not be told apart in the pale dashed lines. Human is
+# brown and not pink, because pink is the Lehninger HP alphabet in Figure 1. All five stay
+# apart in simulated colour-blind vision.
 COLOUR = {
     "human": "#6B4226",
     "swissprot": "#D55E00",
-    "uniref50": "#4FA3D1",
-    "uniref90": "#1F6DAE",
-    "uniref100": "#08306B",
+    "uniref50": "#18495A",
+    "uniref90": "#2F7FD6",
+    "uniref100": "#B79AD9",
 }
 COMPARE = ["human", "swissprot", "uniref50"]  # the databases drawn together in one plot
 GUIDE = "#e3e3e3"
+# Curves figure: UniRef100 is a wide line under the others, because UniRef90 is usually about
+# 1 percentage point from it and would hide it, or be hidden by it, at the same width.
+WIDTH = {"uniref100": 2.4}
+LINE = 0.9
 HALF = "#b0b0b0"  # the 50% line of the curves figure
 FORMATS = ("pdf", "svg", "png")
 
 
-def pale(colour, white=0.6):
+def pale(colour, white=0.35):
     """The colour mixed with white: the random-letters model of the same database."""
     return tuple(c + (1 - c) * white for c in to_rgb(colour))
 
@@ -292,7 +297,13 @@ def figure_curves(table, summary, out):
         t = table[table["alphabet"] == name]
         for db in dbs:
             d = t[t["database"] == db].sort_values("k")
-            ax.plot(d["k"], 100 * d["occupancy"], color=COLOUR[db], lw=0.9, zorder=3)
+            ax.plot(
+                d["k"],
+                100 * d["occupancy"],
+                color=COLOUR[db],
+                lw=WIDTH.get(db, LINE),
+                zorder=2 if db in WIDTH else 3,
+            )
             e = d.dropna(subset=["expected_occupancy_random"])
             ax.plot(
                 e["k"],
@@ -300,7 +311,7 @@ def figure_curves(table, summary, out):
                 color=pale(COLOUR[db]),
                 lw=0.8,
                 ls=(0, (2.5, 1.5)),
-                zorder=2,
+                zorder=2.5,
             )
         kmax = int(t["k"].max())
         step = 1 if kmax <= 8 else 2 if kmax <= 16 else 5
@@ -331,7 +342,10 @@ def figure_curves(table, summary, out):
         Line2D([], [], color=HALF, lw=0.5, label="grey: half of the possible k-mers"),
         Line2D([], [], ls="none", label=" "),  # so the databases start a new column
     ]
-    handles += [Line2D([], [], color=COLOUR[d], lw=1.5, label=LABEL[d]) for d in dbs]
+    handles += [
+        Line2D([], [], color=COLOUR[d], lw=WIDTH.get(d, LINE), label=LABEL[d])
+        for d in dbs
+    ]
     fig.legend(handles=handles, loc="outside upper center", ncol=5, frameon=False)
     pf.save(fig, out, formats=FORMATS)
     plt.close(fig)

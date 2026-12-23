@@ -689,6 +689,11 @@ def main(argv=None):
         "Each database's lines stop at the first k where it has fewer windows than half of the "
         "possible k-mers; larger k were not counted. "
     )
+    if {"uniref90", "uniref100"} <= set(dbs):
+        cap2 += (
+            "UniRef100's solid line is drawn wider and underneath, because UniRef90's lies almost "
+            "on top of it. "
+        )
     limited = summ[summ["stop_reason"] == "memory_limit"]
     if len(limited):
         cap2 += "These stop earlier, at the memory limit of the count: "
