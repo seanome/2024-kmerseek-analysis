@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-hp_lehninger_c_nonpolar2	2	29	0.125000	209017843	3.184	8	8205910.6
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+hp_lehninger_c_nonpolar2	2	29	0.125000	209202719	8.760	16	1492622.7	1

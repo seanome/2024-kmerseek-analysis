@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-funcgroups8	8	9	0.017857	11456418	0.134	8	10659549.2
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+funcgroups8	8	9	0.017857	11455143	0.942	16	760312.6	1

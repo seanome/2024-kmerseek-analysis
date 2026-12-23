@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-uniprot18	18	7	0.075464	209017843	1.402	8	18631182.8
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+uniprot18	18	7	0.075464	209202719	5.658	16	2310725.6	1

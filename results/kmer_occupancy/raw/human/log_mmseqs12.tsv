@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-mmseqs12	12	7	0.004551	11456418	0.105	8	13609866.3
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+mmseqs12	12	7	0.004551	11455143	0.444	16	1611070.4	1

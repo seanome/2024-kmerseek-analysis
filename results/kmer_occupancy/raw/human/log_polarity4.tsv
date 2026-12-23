@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-polarity4	4	13	0.010417	11456418	0.142	8	10062034.7
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+polarity4	4	13	0.010417	11455143	0.667	16	1072836.7	1

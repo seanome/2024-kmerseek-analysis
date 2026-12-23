@@ -28,7 +28,7 @@ from kmer_occupancy_run import (  # noqa: E402
     read_alphabets,
 )
 
-LAPTOP = ["human", "swissprot"]
+SMALL_DATABASES = ["human", "swissprot"]
 UNIREF = ["uniref50", "uniref90", "uniref100"]
 NAME = {
     "human": "Human (UniProt UP000005640, {})",
@@ -223,7 +223,7 @@ def main(argv=None):
         ["database", "n_letters", "alphabet"], ascending=[True, False, True]
     )
     dbs = [d for d in DATABASES if d in set(summ["database"])]
-    no_laptop = [d for d in LAPTOP if d not in dbs]
+    no_small = [d for d in SMALL_DATABASES if d not in dbs]
     no_uniref = [d for d in UNIREF if d not in dbs]
     n_alphabets = summ["alphabet"].nunique()
     lacking = set(EXAMPLES) - set(summ["alphabet"])
@@ -332,8 +332,8 @@ def main(argv=None):
             BY_HAND,
         ),
         (
-            f"Stage A: Swiss-Prot and human, all {n_alphabets} alphabets, on the laptop",
-            f"no results for {and_list(no_laptop)}" if no_laptop else "done",
+            f"Stage A: Swiss-Prot and human, all {n_alphabets} alphabets, on Sherlock",
+            f"no results for {and_list(no_small)}" if no_small else "done",
         ),
         (
             "Merge tables, checks C3 to C9",
@@ -554,8 +554,8 @@ def main(argv=None):
     w("- The model is a reference line, not a test of protein function.\n")
 
     w("## 9. Not computed, and why\n")
-    if no_laptop:
-        w(f"- {and_list(no_laptop)}: no results under the folders merged.")
+    if no_small:
+        w(f"- {and_list(no_small)}: no results under the folders merged.")
     if no_uniref:
         w(
             f"- {and_list(no_uniref)}: no results under the folders merged. The Sherlock jobs are "
@@ -574,8 +574,9 @@ def main(argv=None):
     w("## Run details\n")
     w(
         "- Cargo.lock is committed in `tools/kmer_occupancy/`. The Sherlock build job, whose binary "
-        "made the UniRef counts, loads `rust/1.90.0`. The compiler of the laptop runs (human, "
-        "Swiss-Prot) was not recorded."
+        "made the UniRef counts, loads `rust/1.90.0`. The human and Swiss-Prot counts (release "
+        "2026_04, Sherlock job 56836062, 2026-12-23) come from the program built in that job from "
+        "commit b3e744fa, also with `rust/1.90.0`."
     )
     for db in dbs:
         lg = logs[db]

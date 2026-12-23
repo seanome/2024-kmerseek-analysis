@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-hp_pbotc_1st_ed2	2	25	0.007812	11456418	0.229	8	6265485.9
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+hp_pbotc_1st_ed2	2	25	0.007812	11455143	0.646	16	1108754.6	1

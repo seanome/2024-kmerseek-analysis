@@ -1,2 +1,2 @@
-database	release	fasta	sha256	bytes
-swissprot	2026_03	~/data/uniprot/uniprot_sprot.2026_03.fasta.gz	a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536	93801562
+database	release	fasta	sha256	bytes	counting_version
+swissprot	2026_04	/scratch/users/olgabot/uniprot/2026_04/knowledgebase/uniprot_sprot.fasta.gz	ee99d69f61547d4730fb5e3f71fa574447fbf51f7e841704a3b0f18b98321ac5	93867502	1

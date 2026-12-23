@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-massspec18	18	6	0.004192	11456418	0.107	8	13332583.7
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+massspec18	18	6	0.004192	11455143	0.407	16	1759527.9	1

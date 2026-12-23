@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-hp_kyte_doolittle2	2	29	0.125000	209017843	2.997	8	8718634.6
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+hp_kyte_doolittle2	2	29	0.125000	209202719	10.975	16	1191374.8	1

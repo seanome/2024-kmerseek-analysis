@@ -49,10 +49,10 @@ CHECKS = {
     "C9": "Every count was made with the residue groups used here, under the counter's present "
     "counting rules",
 }
-# Swiss-Prot 2026_03 residue counts made with seqkit for PR 248 (its commit 7b93daf22714,
-# tables/swissprot_2026_03_residue_counts.csv), copied here so C7 needs no other branch.
-C7_RELEASE = "2026_03"
-C7_SOURCE = "results/kmer_occupancy/reference/swissprot_2026_03_residue_counts.csv"
+# Swiss-Prot 2026_04 residue counts made with seqkit 2.8.2 on 2026-12-23:
+# `seqkit fx2tab -n -i -C A -C C ... -C Y uniprot_sprot.fasta.gz`, each column summed.
+C7_RELEASE = "2026_04"
+C7_SOURCE = "results/kmer_occupancy/reference/swissprot_2026_04_residue_counts.csv"
 COLUMNS = [
     "database",
     "database_release",
