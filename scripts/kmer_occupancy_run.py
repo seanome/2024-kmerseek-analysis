@@ -7,7 +7,8 @@ per alphabet. Outputs go to <outdir>/<database>/:
     windows.tsv                 output of `windows`
     count_<alphabet>.tsv        output of `count`
     log_<alphabet>.tsv          run time and speed of `count`
-    input.tsv                   database, release, FASTA path, sha256, bytes
+    input.tsv                   database, release, FASTA path, sha256, bytes, and the
+                                counting version windows.tsv was made with
     alphabets.tsv               copy of the alphabets file the counts are made with
     download_record.tsv         copy of the UniRef download record, when there is one
 
@@ -16,7 +17,8 @@ script compares the request with input.tsv (release, bytes, and sha256 when both
 and alphabets.tsv (residue groups), and stops when they differ. To count another FASTA or
 release, give another --outdir or delete the database's folder. An alphabet that is not in
 alphabets.tsv yet is added to it and counted. A count file that was cut short, or that was
-made under other counting rules (COUNTING_VERSION in lib.rs), is counted again.
+made under other counting rules (COUNTING_VERSION in lib.rs), is counted again. windows.tsv
+is also made again when its counting version differs.
 
 The same script runs on the laptop (Swiss-Prot, human) and inside the Sherlock jobs
 (UniRef50/90/100, one alphabet per job via --alphabets).
@@ -142,6 +144,18 @@ def check_record(out, release, n_bytes, digest, alphabets, alphabets_file):
     return new
 
 
+def make_windows(binary, fasta, threads, tmp):
+    cmd = [binary, "windows", "--fasta", fasta, "--out", tmp, "--threads", threads]
+    run(cmd)
+
+
+def write_input(out, row):
+    """Write input.tsv from a dict, in one step, so it is never half written."""
+    tmp = out / "input.tsv.partial"
+    tmp.write_text("\t".join(row) + "\n" + "\t".join(row.values()) + "\n")
+    os.replace(tmp, out / "input.tsv")
+
+
 def alphabet_lines(alphabets):
     return "".join(f"{name}\t{n}\t{classes}\n" for name, n, classes in alphabets)
 
@@ -208,7 +222,9 @@ def main(argv=None):
     digest = "not_computed" if args.skip_sha256 else sha256(fasta)
     out.mkdir(parents=True, exist_ok=True)
 
+    version = counting_version(args.bin)
     windows = out / "windows.tsv"
+    tmp = windows.with_suffix(".tsv.partial")
     if windows.exists():
         new = check_record(
             out, args.release, n_bytes, digest, alphabets, args.alphabets_file
@@ -217,6 +233,18 @@ def main(argv=None):
             print("new alphabets:", ", ".join(a[0] for a in new), flush=True)
             with open(out / "alphabets.tsv", "a") as f:
                 f.write(alphabet_lines(new))
+        record = read_tsv(out / "input.tsv")[0]
+        # Records made before that column existed are version 1, as for the logs.
+        old = record.get("counting_version", "1")
+        if old != version:
+            print(
+                f"{windows}: made with counting version {old}, now {version}; making it again",
+                flush=True,
+            )
+            make_windows(args.bin, fasta, args.threads, tmp)
+            os.replace(tmp, windows)
+            # Last: a run stopped before this line makes windows.tsv once more.
+            write_input(out, {**record, "counting_version": version})
     else:
         left = sorted(f.name for f in out.glob("count_*.tsv"))
         if left:
@@ -224,27 +252,20 @@ def main(argv=None):
                 f"{out} has {len(left)} count files but no windows.tsv, so what they were "
                 "counted from is unknown. Give another --outdir, or delete the folder."
             )
-        tmp = windows.with_suffix(".tsv.partial")
-        run(
-            [
-                args.bin,
-                "windows",
-                "--fasta",
-                fasta,
-                "--out",
-                tmp,
-                "--threads",
-                args.threads,
-            ]
-        )
+        make_windows(args.bin, fasta, args.threads, tmp)
         home = Path.home()
         shown = (
             f"~/{fasta.relative_to(home)}" if fasta.is_relative_to(home) else str(fasta)
         )
-        (out / "input.tsv").write_text(
-            "database\trelease\tfasta\tsha256\tbytes\n"
-            f"{args.database}\t{args.release}\t{shown}\t{digest}\t{n_bytes}\n"
+        record = dict(
+            database=args.database,
+            release=args.release,
+            fasta=shown,
+            sha256=digest,
+            bytes=str(n_bytes),
+            counting_version=version,
         )
+        write_input(out, record)
         (out / "alphabets.tsv").write_text(
             "alphabet\tn_letters\tclasses\n" + alphabet_lines(all_alphabets)
         )
@@ -256,7 +277,6 @@ def main(argv=None):
     if args.windows_only:
         return 0
 
-    version = counting_version(args.bin)
     for name, n_letters, classes in alphabets:
         target = out / f"count_{name}.tsv"
         why = why_count(out, name, n_letters, args.max_bits, version)

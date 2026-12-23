@@ -19,7 +19,7 @@ The last line is the random-letters model for Swiss-Prot at k = 20: the share of
 of the two letters, and n_windows at that same k, which is in `windows.tsv`.
 
 If a change to the counter can alter a count, raise `COUNTING_VERSION` in `src/lib.rs`. The
-driver then counts again, and the merge refuses counts made under the old rules.
+driver then makes `windows.tsv` and the counts again, and the merge refuses counts made under the old rules.
 
 - Driver for one database, all 24 alphabets (`alphabets_24.tsv`): `scripts/kmer_occupancy_run.py`
 - Tables and checks: `scripts/kmer_occupancy_merge.py`; figures: `scripts/kmer_occupancy_figures.py`;

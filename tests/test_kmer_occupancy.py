@@ -359,6 +359,39 @@ def test_unusable_counts_are_made_again(tmp_path, capsys):
 
 
 @needs_binary
+def test_windows_are_made_again_under_other_counting_rules(tmp_path, capsys):
+    """A folder counted under version 0, whose rules gave one window fewer at k = 1."""
+    write_fasta(tmp_path / "human.fasta", random_proteins(5, 50))
+    folder = tmp_path / "raw/human"
+    run_db(tmp_path, "human", "R1", "--alphabets", "cys2")
+    windows, record = folder / "windows.tsv", folder / "input.tsv"
+    count, log = folder / "count_cys2.tsv", folder / "log_cys2.tsv"
+    good = {f: f.read_text() for f in [windows, record, count]}
+    n = next(r["value"] for r in read_tsv(windows) if r["key"] == "1")
+    old = good[windows].replace(f"n_windows\t1\t{n}\n", f"n_windows\t1\t{int(n) - 1}\n")
+    assert old != good[windows]
+    windows.write_text(old)
+    for f in [record, log]:
+        head, row = f.read_text().splitlines()
+        assert head.endswith("\tcounting_version")
+        f.write_text(f"{head}\n{row.rsplit(chr(9), 1)[0]}\t0\n")
+
+    capsys.readouterr()
+    assert run_db(tmp_path, "human", "R1", "--alphabets", "cys2") == 0
+    seen = capsys.readouterr().out
+    assert "windows.tsv: made with counting version 0" in seen
+    assert "count_cys2.tsv: made with counting version 0" in seen
+    assert {f: f.read_text() for f in good} == good
+
+    # A record from before the column existed is version 1, the present one.
+    lines = [x.rsplit("\t", 1)[0] for x in good[record].splitlines()]
+    record.write_text("\n".join(lines) + "\n")
+    made = windows.stat().st_mtime_ns
+    assert run_db(tmp_path, "human", "R1", "--alphabets", "cys2") == 0
+    assert windows.stat().st_mtime_ns == made
+
+
+@needs_binary
 def test_failed_windows_leaves_no_label(tmp_path):
     (tmp_path / "human.fasta").write_text("")  # `windows` refuses an empty file
     with pytest.raises(subprocess.CalledProcessError):

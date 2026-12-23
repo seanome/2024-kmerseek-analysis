@@ -26,7 +26,8 @@ pub const K_WINDOWS_MAX: usize = 64;
 
 /// Version of the counting rules. Raise it by one when a change can alter a count: which
 /// windows are valid, how a k-mer is encoded, or where counting stops. Each `count` log
-/// records it. The driver counts again when it differs, and the merge refuses old counts.
+/// records it, and the driver records it for `windows.tsv` in input.tsv. The driver makes both
+/// again when it differs, and the merge refuses old counts.
 pub const COUNTING_VERSION: u32 = 1;
 
 /// Index (0..20) of a residue in [`STANDARD`] after upper-casing, or `None` if the residue
