@@ -13,7 +13,10 @@ same 4 GB per unit of reference_scale.
 So the number comes from a measured `peak_rss`, here. Point this at the pilot's trace and
 it writes, for each setting the pilot indexed, the pilot's peak times `--reference-scale`
 times `--safety`, rounded up, with a floor of 32 GB. A setting the trace has no completed
-index for is left empty, and main.nf then refuses to run it rather than guess.
+index for keeps whatever ask the table already holds, so re-running this against a second
+trace does not throw away what an earlier trace measured; a setting that has never been
+measured stays empty, and main.nf then refuses to run it rather than guess. Pass
+`--overwrite` to blank the settings this trace has no completed index for instead.
 
 The two factors are assumptions, and the script prints both numbers so they can be checked:
 
@@ -73,6 +76,14 @@ def measured(trace: Path) -> dict[tuple[str, int], float]:
     return peaks
 
 
+def existing_ask(row: dict) -> int | None:
+    """The ask already in this row, or None where the cell is empty or absent."""
+    value = row.get("index_memory_gb")
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return None
+    return int(float(value))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", type=Path, required=True)
@@ -80,6 +91,12 @@ def main() -> None:
     parser.add_argument("--reference-scale", type=float, default=25.0)
     parser.add_argument("--safety", type=float, default=1.3)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="blank the settings this trace has no completed index for, instead of "
+        "keeping the ask already in the table",
+    )
     args = parser.parse_args()
 
     peaks = measured(args.trace)
@@ -96,8 +113,16 @@ def main() -> None:
         key = (row["alphabet"], int(row["ksize"]))
         gb = peaks.get(key)
         if gb is None:
-            asks.append(None)
-            notes.append("no completed index in this trace")
+            # A second trace, taken once one setting of the full run has finished, has a
+            # completed index for that one setting only. Blanking the rest would throw
+            # away what an earlier trace measured, and main.nf would then refuse the run.
+            kept = None if args.overwrite else existing_ask(row)
+            asks.append(kept)
+            notes.append(
+                "kept, not in this trace"
+                if kept is not None
+                else "no completed index in this trace"
+            )
             continue
         ask = max(FLOOR_GB, math.ceil(gb * args.reference_scale * args.safety))
         asks.append(ask)
@@ -111,8 +136,10 @@ def main() -> None:
             )
         )
     filled = sum(a is not None for a in asks)
+    from_trace = sum(note.startswith("peak ") for note in notes)
     print(
-        f"\n{filled} of {out.height} settings have a measured ask; "
+        f"\n{filled} of {out.height} settings have an ask ({from_trace} measured from this "
+        f"trace, {filled - from_trace} kept from the table); "
         f"{out.height - filled} are empty and main.nf will refuse them on a full run."
     )
     if args.dry_run:
