@@ -1,0 +1,26 @@
+# Columns alphabet, n_letters, classes from tables/suppfig1_24_values.csv on codex/all-alphabet-figure (PR 248) at 7b93daf22714
+alphabet	n_letters	classes
+protein20	20	A C D E F G H I K L M N P Q R S T V W Y
+uniprot18	18	A R N D C Q EP G HL I K M F S T W Y V
+hsdm17	17	A D KE R N T S Q Y F LIV M C W H G P
+wass14	14	WM DI P C AV K T RE G L Y SH F NQ
+mmseqs12	12	AST LM IV KR EQ ND FY C G H P W
+sdm12	12	A D KER N TSQ YF LIVM C W H G P
+funcgroups8	8	GVALI ST CM FY WHP NQ DE KR
+gbmr7	7	DN AEFIKLMQRVWY CH T S G P
+dayhoff6	6	C AGPST DENQ FWY HKR ILMV
+wwmj5	5	CMFILVWY ATH GP DE SNQRK
+gbmr4	4	ADKERNTSQ YFLIVMCWH G P
+polarity4	4	GAVLIFWMP STCYNQ DE HKR
+hp_lehninger_hpc3	3	AFGILMPVWY DEHKNQRST C
+hp_kyte_doolittle2	2	ACFILMV DEGHKNPQRSTWY
+hp_lehninger2	2	AFGILMPVWY CDEHKNQRST
+hp_lehninger_c_nonpolar2	2	ACFGILMPVWY DEHKNQRST
+hp_pbotc_1st_ed2	2	ACFILMPVWY DEGHKNQRST
+hp_thomas_dill2	2	ACFILMVWY DEGHKNPQRST
+hp_thomas_dill_no_c2	2	AFILMVWY CDEGHKNPQRST
+massspec18	18	A C D E F G H IL QK M N P R S T V W Y
+aro_hyd_chg_pol4	4	FWY AILMV DEKR SCGHNPQT
+aro_hyd_arg_chg_pol5	5	FWY AILMV R DEK SCGHNPQT
+hp_pbotc_1st_ed_hpc3	3	AFILMPVWY DEGHKNQRST C
+cys2	2	C ADEFGHIKLMNPQRSTVWY

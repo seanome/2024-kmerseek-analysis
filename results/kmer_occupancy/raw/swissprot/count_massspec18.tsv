@@ -1,0 +1,8 @@
+alphabet	n_letters	k	possible_kmers	n_windows	n_observed	stop_reason
+massspec18	18	1	18	209008777	18	
+massspec18	18	2	324	208428254	324	
+massspec18	18	3	5832	207848176	5832	
+massspec18	18	4	104976	207268450	104976	
+massspec18	18	5	1889568	206689016	1843767	
+massspec18	18	6	34012224	206109826	19884789	
+massspec18	18	7	612220032	205530843	68152495	windows_below_half_of_possible
