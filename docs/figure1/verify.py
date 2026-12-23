@@ -575,7 +575,7 @@ def main():
         on_page = [(e.tag.split("}")[1], e.get("id")) for e in page]
         assert on_page == [("rect", None), ("g", "kmerseek-row"), ("g", "kappa-row"), ("g", None), ("g", "figure-name")], f"the page holds {on_page}"
         assert (row_b.attrib, [g.attrib for g in row_b], list(row_b[0]), panel_b.attrib) == ({"id": "kappa-row", "transform": "translate(-582 506)"}, [{"transform": "translate(600 0)"}], [panel_b], {"id": "panel-b"}), "panel b is moved or hidden"
-        other, pale = "#808080", "#E7DBE1"
+        other, pale = "#BCC3C8", "#E7DBE1"
         x_b = lambda p: 70 + p * 4.6
         xy = lambda pts: " ".join(f"{num(x + 0.0)},{num(y + 0.0)}" for x, y in pts)
         small = lambda x, y, colour: dot_at(x, y, colour, "4")

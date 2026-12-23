@@ -17,7 +17,7 @@ ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
 hyd = '#BFA065'; pol = '#2D7A8F'  # residue classes: hydrophobic (antique gold), polar (mid teal, white letters) (Olga, 2026-12-23)
 S1J_HYD, S1J_POL = '#E69F00', '#56B4E9'  # the same classes in Supplementary Fig. S1j, which PR 280 redraws
 S1_HP, S1_DAYHOFF = '#CC79A7', '#009E73'  # HP and dayhoff6 in Supplementary Fig. S1j-k, also redrawn there
-hpc = '#C4A5B5'; hpc_pale = '#E7DBE1'; purple = '#8B7A9F'; other = '#808080'  # dusty rose, its tint, muted purple (Olga, 2026-12-23)
+hpc = '#C4A5B5'; hpc_pale = '#E7DBE1'; purple = '#8B7A9F'; other = '#BCC3C8'  # dusty rose, its tint, muted purple, light grey (Olga, 2026-12-23)
 # alphabets: HP (Lehninger), the range of the 8 HP alphabets, dayhoff6, the other 14 (cys2 is one); protein20 is ink
 bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere (panel c's open square, panel a's k on the HP line, is filled white)
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
