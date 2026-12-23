@@ -117,6 +117,11 @@ def print_note_numbers(d):
                           "domain_list": rest.FOLDCNT})[(r[rest.columns] != rest).any(axis=1)]
     print(f"without the multi-chain domains and d6a1ia1, {len(folds)} queries still have a different group size:")
     print(folds.drop_duplicates().sort_values("fold").to_string(index=False))
+    q = d[d.is_query]
+    automated = q.scop_id.str.endswith(".0")
+    named = d[~d.scop_id.str.endswith(".0")].groupby("scop_superfamily").scop_family.nunique()
+    only_automated = ~automated & (q.scop_superfamily.map(named) == 1)
+    print(f"queries in a .0 family: {automated.sum():,}; others whose only other family is a .0 family: {only_automated.sum():,}")
 
 
 def patterns(d):

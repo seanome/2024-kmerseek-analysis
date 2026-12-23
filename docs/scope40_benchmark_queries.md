@@ -84,6 +84,8 @@ not 81) and a.60 (90, not 91). The file does not name these three. They cannot b
   are queries.
 - Families ending in `.0` are "automated matches", which SCOPe labels "not a true family". For a
   myoglobin query, a hit to one of the 22 domains in a.1.1.0 counts as a superfamily match.
+  These families also affect which domains are queries. Of the 5,737, 2,157 are in a `.0` family.
+  Another 562 pass the superfamily test only because of a `.0` family.
 
 The Foldseek paper used an older set, SCOPe 2.01 at 40% (11,211 domains). The same rule gives
 3,566 queries there.
