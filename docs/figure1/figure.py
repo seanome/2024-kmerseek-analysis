@@ -15,8 +15,8 @@ if set(sys.argv[1:]) - {'--svg-only'}:
 # Lehninger HP alphabet in all three: its match score in a, its lines in b and c.
 ink = '#152d40'; muted = '#465d6e'; line = '#d1dce2'; faint = '#758796'
 hyd = '#BFA065'; pol = '#2D7A8F'  # residue classes: hydrophobic (antique gold), polar (mid teal, white letters) (Olga, 2026-12-23)
-S1J_HYD, S1J_POL = '#E69F00', '#56B4E9'  # the same classes in Supplementary Fig. S1j, which PR 280 redraws
-S1_HP, S1_DAYHOFF = '#CC79A7', '#009E73'  # HP and dayhoff6 in Supplementary Fig. S1j-k, also redrawn there
+S1J_HYD, S1J_POL = '#E69F00', '#56B4E9'  # the same classes in panel j of the older figures/SuppFig1.pdf, which keeps its colours
+S1_HP, S1_DAYHOFF = '#CC79A7', '#009E73'  # HP and dayhoff6 in the older panels j and k, which keep theirs
 hpc = '#C4A5B5'; hpc_pale = '#E7DBE1'; purple = '#8B7A9F'; other = '#BCC3C8'  # dusty rose, its tint, muted purple, light grey (Olga, 2026-12-23)
 # alphabets: HP (Lehninger), the range of the 8 HP alphabets, dayhoff6, the other 14 (cys2 is one); protein20 is ink
 bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere (panel c's open square, panel a's k on the HP line, is filled white)
@@ -95,7 +95,7 @@ def title(x, y, label, txt='', shown=None):
     # and the panels move up, once she says so. The same titles are in caption.md.
     # The figure's name holds the upper right corner (x 1119-1182, y 36): keep step 3's heading below it.
     s.append(f'<g id="panel-{label}">')
-    # shown: the letter printed, when it differs from the id (the alphabets figure is panel j of Supplementary Fig. S1).
+    # shown: the letter printed, when it differs from the id (the alphabets figure is panel j of the older figures/SuppFig1.pdf).
     t(x, y, shown or label, LETTER, ink, 1)
     if txt:
         t(x + 22, y, txt, TEXT, ink, 1)
@@ -419,7 +419,7 @@ with open('Figure1-v15-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
     print('alphabet', 'identity_bin', 'mean_identity', 'n_pairs', 'n_kappa_defined', 'n_kappa_zero', 'kappa', 'kappa_minus_protein20',
           'observed_agreement', 'chance_agreement', 'drawn', sep='\t', file=out)
     for x in [x for x, _ in main] + [x for x in alph if x not in dict(main)]:
-        drawn = ('gain; observed and chance in Supplementary Fig. S1k' if x in dict(main)
+        drawn = ('gain; observed and chance in SuppFig-same-class.svg (not in the paper)' if x in dict(main)
                  else 'gain, inside the pale band' if x in hp_alph else 'gain')
         for bn in bins:
             v = val[x, bn]
@@ -457,7 +457,7 @@ for k, (_, c) in enumerate(main):  # the same filled stars as in the plot, one p
     star(6 + 13 * k, 195, c, 7)
 t(50, 200, 'CED-9 vs BCL2, Bcl-2 domain (99 positions): this pair’s own Δκ', 15)
 # One κ and Δκ worked out under the plot (Olga, 2026-12-22), with a bracket on HP's point; the same bin as in
-# Supplementary Fig. S1k, whose bracket is the gap between observed and chance agreement.
+# SuppFig-same-class.svg, whose bracket is the gap between observed and chance agreement.
 EXB = '(0.2, 0.3]'
 ex_v = val['hp_lehninger2', EXB]
 obs, chance, kap = (float(ex_v[c_]) for c_ in ('observed_agreement', 'chance_agreement', 'kappa'))
@@ -523,7 +523,7 @@ AH = PBOT + 100  # height of the supplementary alphabets figure (panel j only)
 # ---------------------------------------------------------------- Figure 1c: bits per k-mer (Olga, 2026-12-21)
 # k × H with UniRef50 2026_04 Shannon bits per letter (bits_per_letter_wide.tsv, PR 257), residues treated as
 # independent; UniRef50 and no cys2 at Olga's request (2026-12-21). Dashed line: the bits of a 7-letter
-# protein20 word. Each filled point is the first whole k that reaches it (the same rule as Supplementary Fig. S1h).
+# protein20 word. Each filled point is the first whole k that reaches it (the same rule as panel h of the older figures/SuppFig1.pdf).
 CDB = 'UniRef50 (2026_04)'
 H_c = {a_: float(bits_db[a_][CDB]) for a_ in ['protein20', 'dayhoff6', 'hp_lehninger2']}
 target_c = 7 * H_c['protein20']
@@ -671,7 +671,7 @@ l(bx - 6, y_c, bx + 6, y_c, ink, 1.6)
 t(bx - 10, (y_o + y_c) / 2 + 5, f'{100 * (obs - chance):.1f}', 15, ink, 1, 'end')
 end()
 t(18, SBOT + 74, f'Bracket: HP at >20% to 30% identity. Observed {100 * obs:.1f}%, chance {100 * chance:.1f}%,', 15)
-t(18, SBOT + 94, f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.2f}', 15)
+t(18, SBOT + 94, f'gap {gap:.1f} points. κ = gap / (100 − chance) = {gap:.1f} / {100 - 100 * chance:.1f} = {gap / (100 - 100 * chance):.3f}', 15)
 t(18, SBOT + 114, f'(mean κ over the {int(ex_v["n_pairs"]):,} pairs: {kap:.3f}).', 15, muted)
 SH = SBOT + 126
 head = f'<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="{n(SH * 89 / SW_)}mm" viewBox="0 0 {SW_} {SH}">'

@@ -1,0 +1,156 @@
+{
+ "setting": "protein20.k4.c_max",
+ "rows_rc1": 491313,
+ "rows_release": 491313,
+ "columns_rc1": 55,
+ "columns_release": 52,
+ "rc1_only_columns": [
+  "query_poisson_pvalue",
+  "region_poisson_score",
+  "region_tail_probability"
+ ],
+ "release_only_columns": [],
+ "duplicate_keys_rc1": 0,
+ "duplicate_keys_release": 0,
+ "rows_only_rc1": 0,
+ "rows_only_release": 0,
+ "rows_matched": 491313,
+ "fields": {
+  "query_md5": {
+   "n_exact_diff": 0
+  },
+  "target_md5": {
+   "n_exact_diff": 0
+  },
+  "containment": {
+   "n_exact_diff": 0
+  },
+  "n_intersecting_hashes": {
+   "n_exact_diff": 0
+  },
+  "ksize": {
+   "n_exact_diff": 0
+  },
+  "scaled": {
+   "n_exact_diff": 0
+  },
+  "moltype": {
+   "n_exact_diff": 0
+  },
+  "remove_low_complexity": {
+   "n_exact_diff": 0
+  },
+  "jaccard": {
+   "n_exact_diff": 0
+  },
+  "max_containment": {
+   "n_exact_diff": 0
+  },
+  "average_abund": {
+   "n_exact_diff": 0
+  },
+  "median_abund": {
+   "n_exact_diff": 0
+  },
+  "std_abund": {
+   "n_exact_diff": 0
+  },
+  "containment_target_in_query": {
+   "n_exact_diff": 0
+  },
+  "f_weighted_target_in_query": {
+   "n_exact_diff": 0
+  },
+  "query_tfidf": {
+   "n_exact_diff": 0
+  },
+  "coverage_score": {
+   "n_exact_diff": 0
+  },
+  "mean_matched_kmer_freq": {
+   "n_exact_diff": 0
+  },
+  "sum_matched_kmer_freq": {
+   "n_exact_diff": 0
+  },
+  "query_expected_shared_kmers": {
+   "n_exact_diff": 0
+  },
+  "query_enrichment": {
+   "n_exact_diff": 0
+  },
+  "joint_kmer_freq": {
+   "n_exact_diff": 0
+  },
+  "region_search_space": {
+   "n_exact_diff": 0
+  },
+  "db_n_targets": {
+   "n_exact_diff": 0
+  },
+  "db_n_kmers": {
+   "n_exact_diff": 0
+  },
+  "run_n_queries": {
+   "n_exact_diff": 0
+  },
+  "pr_same_from": {
+   "n_exact_diff": 0
+  },
+  "region_subseq": {
+   "n_exact_diff": 0
+  },
+  "target_subseq": {
+   "n_exact_diff": 0
+  },
+  "moltype_seq": {
+   "n_exact_diff": 0
+  },
+  "region_length": {
+   "n_exact_diff": 0
+  },
+  "region_n_shared_kmers": {
+   "n_exact_diff": 0
+  },
+  "region_expected_shared_kmers": {
+   "n_exact_diff": 0
+  },
+  "region_enrichment": {
+   "n_exact_diff": 0
+  },
+  "region_tfidf": {
+   "n_exact_diff": 0
+  },
+  "region_mean_idf": {
+   "n_exact_diff": 0
+  },
+  "region_n_mismatches": {
+   "n_exact_diff": 0
+  },
+  "region_ka_bits": {
+   "n_exact_diff": 0
+  },
+  "region_ka_evalue": {
+   "n_exact_diff": 0
+  },
+  "region_run_length": {
+   "n_exact_diff": 0
+  },
+  "region_pr_same": {
+   "n_exact_diff": 0
+  },
+  "region_run_evalue": {
+   "n_exact_diff": 0
+  },
+  "region_run_evalue_midp": {
+   "n_exact_diff": 0
+  },
+  "region_evalue": {
+   "n_exact_diff": 0
+  },
+  "region_evalue_source": {
+   "n_exact_diff": 0
+  }
+ },
+ "fields_differing_beyond_float_noise": []
+}

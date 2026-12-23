@@ -473,10 +473,14 @@ def main():
         sl = [([tuple(map(float, q.split(","))) for q in e.get("points").split()], e.get("stroke"), e.get("stroke-dasharray"))
               for e in supp.getroot().iter() if e.tag.endswith("}polyline")]
         assert len(sl) == 6, len(sl)
+        drawn = set()
         for pts, stroke, dash in sl:
             key = "chance_agreement" if dash not in (None, "none") else "observed_agreement"
+            drawn.add((colour[stroke], key))
             want = [(70 + p * 4.9, 380 - float(by_bin[colour[stroke], b][key]) * 270) for p, b in zip(ident, bins)]
             assert close_line(pts, want), (colour[stroke], key)
+        # Every main alphabet once observed and once chance: no line drawn twice, none missing.
+        assert drawn == {(a, k) for a in colour.values() for k in ("observed_agreement", "chance_agreement")}, drawn
         bracket = [e for e in supp.find(".//*[@id='kappa-bracket']") if e.tag.endswith("}line")]
         upright = [e for e in bracket if e.get("x1") == e.get("x2")]
         assert len(bracket) == 3 and len(upright) == 1
@@ -515,7 +519,7 @@ def main():
             return "H" if "L" in group else "P" if "K" in group else None
         agreed = [aa for aa in "ACDEFGHIKLMNPQRSTVWY" if len({side(a, aa) for a in hps}) == 1 and side(hps[0], aa)]
         assert "".join(agreed) == "ADEFHIKLMNQRSTV", agreed  # AFILMV hydrophobic, DEHKNQRST polar
-        # Supplementary Fig. S1g-i values, which the Results text cites.
+        # Panels g-i of the older figures/SuppFig1.pdf, which the Results text cites.
         ghi = {(r["panel"], r["alphabet_or_method"], r["source_or_cutoff"]): r["value"] for r in rows(ROOT / "suppfig1_ghi_values.csv", ",")}
         bits = {a: float(ghi["g", a, "Swiss-Prot 2026_03"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
         target = 7 * bits["protein20"]
@@ -624,7 +628,7 @@ def main():
             assert got == want, f"Figure 1b draws {got}, expected {want}"
         # What the values table says is drawn for each alphabet, and its three star rows.
         for a in alphabets:
-            says = "gain; observed and chance in Supplementary Fig. S1k" if a in ink_of else "gain, inside the pale band" if a.startswith("hp_") else "gain"
+            says = "gain; observed and chance in SuppFig-same-class.svg (not in the paper)" if a in ink_of else "gain, inside the pale band" if a.startswith("hp_") else "gain"
             assert {get[a, b]["drawn"] for b in bins} == {says}, (a, says)
         for a in star_gain:
             star_row = get[a, "CED-9 vs BCL2"]
@@ -639,7 +643,7 @@ def main():
         for c, got_k in first_db.items():
             assert {a: got_k[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")} == {"protein20": 7, "dayhoff6": 13, "hp_lehninger2": 30}, (c, got_k)
             assert all(got_k[a] == first_u50[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")), (c, got_k)
-        assert first_db["Swiss-Prot (2026_03)"] == first_k, first_db  # the same lengths as Supplementary Fig. S1h
+        assert first_db["Swiss-Prot (2026_03)"] == first_k, first_db  # the same lengths as panel h of the older figures/SuppFig1.pdf
         p_cys = 0.0  # the cysteine share whose Shannon entropy is cys2's bits per letter
         lo, hi = 1e-6, 0.5
         for _ in range(60):
@@ -697,7 +701,7 @@ def main():
                 "The rose line is Lehninger HP, one of the eight HP alphabets, and the pale rose band is the range of all eight.": 1, f"The band's upper edge is hp_thomas_dill2 in {WORDS[top_bins]} of the ten bins.": 1,
                 f"dayhoff6's star happens to lie on Lehninger HP's line; at this pair's identity, dayhoff6's own line is at about {line_there['dayhoff6']:.2f}": 1, "from Pfam-A 38.2 seed alignments": 1,
                 "0 is the agreement expected by chance from each pair's class make-up, and 1 is every aligned position in the same class": 1,
-                "drawn in Supplementary Fig. S1k": 1, "to the Pfam PF00452 model with hmmalign": 1, "this pair is not in those seed alignments": 1,
+                "to the Pfam PF00452 model with hmmalign": 1, "this pair is not in those seed alignments": 1,
                 f"dayhoff6 uses Dayhoff's {WORDS[len(groups['dayhoff6'])]} substitution groups; the eight HP": 1, "because without one κ is undefined": 1, "only one of the two sequences has a cysteine": 1, "Points are 10-point identity bins": 1, f"{WORDS[n_three]} of them keep cysteine as a third class": 1,
                 "**b, Hydrophobic–polar classes agree beyond chance more than amino acids do.**": 1,
                 f"In the same bin, the seven other HP alphabets gain more, up to {max(gain20.values()):.2f}, and so does gbmr4, {gain['gbmr4', '(0.2, 0.3]']:.2f}. Mean κ there is {min(hp20):.3f} to {max(hp20):.3f} across the eight HP alphabets and {float(by_bin['gbmr4', '(0.2, 0.3]']['kappa']):.3f} for gbmr4.": 1,
@@ -730,7 +734,7 @@ def main():
                 "five share their amino acid": 1, "at least 24 matching positions": 1,
                 f"{int(cys20['n_pairs']) - int(cys20['n_kappa_defined']):,} pairs": 1, f"other {int(cys20['n_kappa_defined']):,} pairs": 1,
                 f"{bits['hp_lehninger2']:.3f} bits per letter": 1, f"{bits['cys2']:.3f} bits per letter": 1,
-                f"only {p_cys * 100:.2f}% of Swiss-Prot residues": 1, f"{target:.2f} bits": 1, f"{target_u50:.2f} bits": 1,  # the note on S1h (Swiss-Prot); the Results paragraph (UniRef50)
+                f"only {p_cys * 100:.2f}% of Swiss-Prot residues": 1, f"{target:.2f} bits": 1, f"{target_u50:.2f} bits": 1,  # the note on the older panel h (Swiss-Prot); the Results paragraph (UniRef50)
                 f"{first_u50['dayhoff6']} residues for dayhoff6": 1,
                 f"{first_u50['hp_lehninger2']} for Lehninger HP;": 1, f"needs {first_u50['cys2']}": 1,
                 f"(7, {first_u50['dayhoff6']} and {first_u50['hp_lehninger2']}) are the same with Swiss-Prot or human frequencies": 1,

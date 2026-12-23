@@ -10,6 +10,8 @@ dependencies:
   - ipykernel
   - jupyterlab
   - seaborn
+  # plot_suppfig1_24.join_letters reads the SVG text that matplotlib 3.10 writes
+  - matplotlib>=3.10
   # pubfig.save rewrites PNGs with 256 colours; Image.Dither needs Pillow 9.1
   - pillow>=9.1
   - pyarrow
