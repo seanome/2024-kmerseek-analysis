@@ -98,14 +98,15 @@ ALPHABETS = [a for names in GROUPS.values() for a in names]
 GROUP_OF = {a: g for g, names in GROUPS.items() for a in names}
 COLOUR = {
     "20 letters": "#000000",
-    "2–3 letters": "#7B2D8E",
+    "2–3 letters": "#7A4A62",  # dark rose, hp_thomas_dill2
     "4–18 letters": "#999999",
     "control": "#555555",
 }
 HP, OTHERS = GROUPS["2–3 letters"], GROUPS["4–18 letters"]
 TD = "hp_thomas_dill2"
-FIG1_HP = "hp_lehninger2"  # the HP alphabet of Figure 1, in its pink (hpc in docs/figure1/figure.py)
-FIG1_PINK = "#CC79A7"
+FIG1_HP = "hp_lehninger2"  # the HP alphabet of Figure 1, in its dusty rose (hpc in docs/figure1/figure.py)
+FIG1_ROSE = "#C4A5B5"
+HP_BAND = "#E7DBE1"  # the range of the 8 HP alphabets, as in Figure 1b
 WITH_INTERVAL = ["protein20", "hp_thomas_dill2", "cys2"]
 
 
@@ -270,7 +271,7 @@ def check_values(kappa: pl.DataFrame, chance: pl.DataFrame) -> None:
 
 STYLES = {
     TD: dict(color=COLOUR["2–3 letters"], lw=1.5, marker="o", ms=3),
-    FIG1_HP: dict(color=FIG1_PINK, lw=1.5, marker="o", ms=3),
+    FIG1_HP: dict(color=FIG1_ROSE, lw=1.5, marker="o", ms=3),
     "cys2": dict(color=COLOUR["control"], lw=1.0, ls="--", marker="s", ms=3, mfc="white", mew=0.7),
     "protein20": dict(color=COLOUR["20 letters"], lw=1.5),
 }  # fmt: skip
@@ -348,7 +349,7 @@ def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
         (Line2D([], [], **STYLES[TD]), texts["legend"]),
         (Line2D([], [], **STYLES[FIG1_HP]), "HP alphabet of Fig. 1, hp_lehninger2"),
         (Line2D([], [], **STYLES["cys2"]), "control: cysteine vs rest (cys2)"),
-        (Patch(color=COLOUR["2–3 letters"], alpha=0.25, lw=0), "range of the 8 HP alphabets (2–3 letters)"),
+        (Patch(color=HP_BAND, lw=0), "range of the 8 HP alphabets (2–3 letters)"),
         ((Line2D([], []),), "error bar: 95% interval, hp_thomas_dill2 only"),
     ]  # fmt: skip
     fig.legend(
@@ -377,8 +378,7 @@ def draw_gap(ax, table: pl.DataFrame) -> None:
     for name in OTHERS:
         ax.plot(MIDPOINTS, v[name], color=COLOUR["4–18 letters"], lw=0.6, zorder=1)
     hp = np.array([v[name] for name in HP])
-    ax.fill_between(MIDPOINTS, hp.min(axis=0), hp.max(axis=0), color=COLOUR["2–3 letters"],
-                    alpha=0.25, lw=0, zorder=2)  # fmt: skip
+    ax.fill_between(MIDPOINTS, hp.min(axis=0), hp.max(axis=0), color=HP_BAND, lw=0, zorder=0.5)  # behind the grey lines: gbmr4 runs inside it  # fmt: skip
     for z, (name, style) in enumerate(STYLES.items(), start=3):
         y, err = v[name], None
         if name == TD:

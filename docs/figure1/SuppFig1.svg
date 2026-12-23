@@ -9870,19 +9870,20 @@ z
    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="2.834646" y="7.993967" transform="rotate(-0 2.834646 7.993967)">e</text>
   </g>
   <g id="e_text_15">
-   <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="17.007874" y="8.213891" transform="rotate(-0 17.007874 8.213891)">All three E-values give fewer chance hits than expected</text>
+   <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(17.007874 8.213891)">The median setting gives fewer chance hits than expected,</text>
+   <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(17.007874 15.699735)">for all three E-values</text>
   </g>
   <g id="e_text_16">
-   <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="17.007874" y="19.10797" transform="rotate(-0 17.007874 19.10797)">Chance hits, observed / expected from the E-value</text>
+   <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="17.007874" y="27.611907" transform="rotate(-0 17.007874 27.611907)">Chance hits, observed / expected from the E-value</text>
   </g>
   <g id="e_text_17">
-   <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #595959" x="17.007874" y="28.952148" transform="rotate(-0 17.007874 28.952148)">Shuffled SCOPe40 queries, Kmerseek 0.6.0, median of 22 settings</text>
+   <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #595959" x="17.007874" y="36.889155" transform="rotate(-0 17.007874 36.889155)">Shuffled SCOPe40 queries, Kmerseek 0.6.0, median of 22 settings</text>
   </g>
   <g id="e_legend_1">
    <g id="e_line2d_67">
-    <path d="M 19.207874 40.495261 
-L 24.157874 40.495261 
-L 29.107874 40.495261 
+    <path d="M 19.207874 48.432269 
+L 24.157874 48.432269 
+L 29.107874 48.432269 
 " style="fill: none; stroke: #000000; stroke-linecap: square"/>
     <defs>
      <path id="e_mc7be698474" d="M 0 -1.5 
@@ -9892,16 +9893,16 @@ z
 " style="stroke: #000000; stroke-linejoin: miter"/>
     </defs>
     <g>
-     <use xlink:href="#e_mc7be698474" x="24.157874" y="40.495261" style="stroke: #000000; stroke-linejoin: miter"/>
+     <use xlink:href="#e_mc7be698474" x="24.157874" y="48.432269" style="stroke: #000000; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="e_text_18">
-    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="31.307874" y="42.420261" transform="rotate(-0 31.307874 42.420261)">run E-value, step-adjusted</text>
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="31.307874" y="50.357269" transform="rotate(-0 31.307874 50.357269)">run E-value, step-adjusted</text>
    </g>
    <g id="e_line2d_68">
-    <path d="M 19.207874 47.239636 
-L 24.157874 47.239636 
-L 29.107874 47.239636 
+    <path d="M 19.207874 55.176644 
+L 24.157874 55.176644 
+L 29.107874 55.176644 
 " style="fill: none; stroke: #b0b0b0; stroke-linecap: square"/>
     <defs>
      <path id="e_m5ab853a6cd" d="M -1.5 1.5 
@@ -9912,16 +9913,16 @@ z
 " style="stroke: #b0b0b0; stroke-linejoin: miter"/>
     </defs>
     <g>
-     <use xlink:href="#e_m5ab853a6cd" x="24.157874" y="47.239636" style="fill: #b0b0b0; stroke: #b0b0b0; stroke-linejoin: miter"/>
+     <use xlink:href="#e_m5ab853a6cd" x="24.157874" y="55.176644" style="fill: #b0b0b0; stroke: #b0b0b0; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="e_text_19">
-    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="31.307874" y="49.164636" transform="rotate(-0 31.307874 49.164636)">Karlin–Altschul E-value</text>
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="31.307874" y="57.101644" transform="rotate(-0 31.307874 57.101644)">Karlin–Altschul E-value</text>
    </g>
    <g id="e_line2d_69">
-    <path d="M 19.207874 53.919558 
-L 24.157874 53.919558 
-L 29.107874 53.919558 
+    <path d="M 19.207874 61.856566 
+L 24.157874 61.856566 
+L 29.107874 61.856566 
 " style="fill: none; stroke: #5a5a5a; stroke-linecap: square"/>
     <defs>
      <path id="e_m0105bfabd6" d="M -0 2.12132 
@@ -9932,37 +9933,37 @@ z
 " style="stroke: #5a5a5a; stroke-linejoin: miter"/>
     </defs>
     <g>
-     <use xlink:href="#e_m0105bfabd6" x="24.157874" y="53.919558" style="fill: #5a5a5a; stroke: #5a5a5a; stroke-linejoin: miter"/>
+     <use xlink:href="#e_m0105bfabd6" x="24.157874" y="61.856566" style="fill: #5a5a5a; stroke: #5a5a5a; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="e_text_20">
-    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="31.307874" y="55.844558" transform="rotate(-0 31.307874 55.844558)">run E-value, raw</text>
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="31.307874" y="63.781566" transform="rotate(-0 31.307874 63.781566)">run E-value, raw</text>
    </g>
    <g id="e_line2d_70">
-    <path d="M 103.756624 40.495261 
-L 108.706624 40.495261 
-L 113.656624 40.495261 
+    <path d="M 103.756624 48.432269 
+L 108.706624 48.432269 
+L 113.656624 48.432269 
 " style="fill: none; stroke-dasharray: 0.6,0.99; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.6"/>
    </g>
    <g id="e_text_21">
-    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="115.856624" y="42.420261" transform="rotate(-0 115.856624 42.420261)">observed = expected</text>
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="115.856624" y="50.357269" transform="rotate(-0 115.856624 50.357269)">observed = expected</text>
    </g>
    <g id="e_line2d_71">
-    <path d="M 103.756624 47.191511 
-L 108.706624 47.191511 
-L 113.656624 47.191511 
+    <path d="M 103.756624 55.128519 
+L 108.706624 55.128519 
+L 113.656624 55.128519 
 " style="fill: none; stroke: #000000; stroke-opacity: 0; stroke-linecap: square"/>
     <g>
-     <use xlink:href="#e_m32693731d5" x="108.706624" y="47.191511" style="fill: #ffffff; stroke: #000000; stroke-width: 0.7; stroke-linejoin: miter"/>
+     <use xlink:href="#e_m32693731d5" x="108.706624" y="55.128519" style="fill: #ffffff; stroke: #000000; stroke-width: 0.7; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="e_text_22">
-    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="115.856624" y="49.116511" transform="rotate(-0 115.856624 49.116511)">open: under 20 hits expected</text>
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="115.856624" y="57.053519" transform="rotate(-0 115.856624 57.053519)">open: under 20 hits expected</text>
    </g>
    <g id="e_line2d_72">
-    <path d="M 103.756624 53.871433 
-L 108.706624 53.871433 
-L 113.656624 53.871433 
+    <path d="M 103.756624 61.808441 
+L 108.706624 61.808441 
+L 113.656624 61.808441 
 " style="fill: none; stroke: #000000; stroke-opacity: 0; stroke-linecap: square"/>
     <defs>
      <path id="e_mc041fe48e1" d="M 0 4 
@@ -9970,20 +9971,20 @@ L 0 -4
 " style="stroke: #000000; stroke-width: 0.5"/>
     </defs>
     <g>
-     <use xlink:href="#e_mc041fe48e1" x="108.706624" y="53.871433" style="fill-opacity: 0; stroke: #000000; stroke-width: 0.5"/>
+     <use xlink:href="#e_mc041fe48e1" x="108.706624" y="61.808441" style="fill-opacity: 0; stroke: #000000; stroke-width: 0.5"/>
     </g>
    </g>
    <g id="e_line2d_73">
-    <path d="M 103.756624 53.871433 
-L 108.706624 53.871433 
-L 113.656624 53.871433 
+    <path d="M 103.756624 61.808441 
+L 108.706624 61.808441 
+L 113.656624 61.808441 
 " style="fill: none; stroke: #000000; stroke-opacity: 0; stroke-linecap: square"/>
     <g>
-     <use xlink:href="#e_mc7be698474" x="108.706624" y="53.871433" style="stroke: #000000; stroke-linejoin: miter"/>
+     <use xlink:href="#e_mc7be698474" x="108.706624" y="61.808441" style="stroke: #000000; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="e_text_23">
-    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="115.856624" y="55.796433" transform="rotate(-0 115.856624 55.796433)">95% interval</text>
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="115.856624" y="63.733441" transform="rotate(-0 115.856624 63.733441)">95% interval</text>
    </g>
   </g>
  </g>

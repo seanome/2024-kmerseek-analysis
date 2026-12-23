@@ -481,11 +481,11 @@ def draw_evalue_only() -> None:
         text_mm(
             6,
             1.1,
-            "All three E-values give fewer chance hits than expected",
+            "The median setting gives fewer chance hits than expected,\nfor all three E-values",
             fontsize=7,
         )
-        text_mm(6, 5.2, old_title, fontsize=6)
-        y = 8.8
+        text_mm(6, 8.2, old_title, fontsize=6)
+        y = 11.6
     text_mm(6, y, "Shuffled SCOPe40 queries, Kmerseek 0.6.0, median of 22 settings",
             fontsize=5.5, color=s1.GROUP_INK)  # fmt: skip
     leg = [
