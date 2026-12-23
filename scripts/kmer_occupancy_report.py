@@ -37,16 +37,16 @@ NAME = {
     "uniref90": "UniRef90 ({})",
     "uniref100": "UniRef100 ({})",
 }
-# What was compared by hand on 2026-12-22 with PR 257's files (docs/figure1b/counts/ at commit
-# 87989bf8), and was equal: the sha256 of the human and Swiss-Prot FASTA files, and the 20
+# What was compared by hand on 2026-12-23 with PR 286's files (docs/figure1b/counts/ at commit
+# 46d9287d), and was equal: the sha256 of the human and Swiss-Prot FASTA files, and the 20
 # residue counts of all five databases (kept here as the sha256 of residue_counts_<db>.tsv).
 COMPARED_FASTA = {
-    "human": "64299d01e8f41fb6ef03cdf7ec051d3d4e5f041003b6b0fa75b09d439af79dce",
-    "swissprot": "a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536",
+    "human": "9ff6719ed2f8cd86614277fec86e729d26c3cd1f8edd95e8f8d44b219f9bee01",
+    "swissprot": "ee99d69f61547d4730fb5e3f71fa574447fbf51f7e841704a3b0f18b98321ac5",
 }
 COMPARED = {
-    "human": "b8e501457d811416ecb81abf3e455958679eacfa7d785f9ff783add3d8e52a67",
-    "swissprot": "a0fefbadcdf654da37bc7933ab07cea107f164e3e206c5332fcb69f02280a6c4",
+    "human": "6c0df3c3bfd228c7d5b8a2e5b1001371fb8147c781ed136edbd2bed93ce0147b",
+    "swissprot": "b8ae7121a93e9af590ef8583c704186e70e2103a727f25eb903abc4097b3fcb0",
     "uniref50": "759ddbfdba34c2ea25c50d15cd793f5c5e3a62eca9cee5616065e777a8981ec1",
     "uniref90": "b7f1d1b8099c6902d7c18a9850e9d8b1fff50bca9c7762f26369d68fee2dce0d",
     "uniref100": "dfa8f4cfd381b5a07e28ddd51090566c34880e7084054f03f77519189d2de51e",
@@ -602,7 +602,7 @@ def main(argv=None):
         if hashlib.sha256(counted).hexdigest() == COMPARED[d]:
             same.append(d)
     if same:
-        note = "- Compared by hand on 2026-12-22 with the files of PR 257 (commit 87989bf8): "
+        note = "- Compared by hand on 2026-12-23 with the files of PR 286 (commit 46d9287d): "
         if same_fasta:
             note += f"the sha256 of {and_list(same_fasta)} is the same, and "
         w(note + f"the 20 residue counts of {and_list(same)} are the same.")

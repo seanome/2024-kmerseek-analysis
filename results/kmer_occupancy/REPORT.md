@@ -344,6 +344,6 @@ The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" i
 - uniref90: 24 count runs, 38227 s in total on 16 threads; median 2.1e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 94.36 GiB.
 - uniref100: 24 count runs, 85958 s in total on 16 threads; median 1.83e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 249.36 GiB.
 - Inputs: `input.tsv` in each database's raw folder has the release, path and size, and the sha256 for human and swissprot. No sha256 was computed for uniref50, uniref90 and uniref100.
-- Compared by hand on 2026-12-22 with the files of PR 257 (commit 87989bf8): the 20 residue counts of uniref50, uniref90 and uniref100 are the same.
+- Compared by hand on 2026-12-23 with the files of PR 286 (commit 46d9287d): the sha256 of human and swissprot is the same, and the 20 residue counts of human, swissprot, uniref50, uniref90 and uniref100 are the same.
 - UniRef: the download job stops unless the md5 of the .gz is the one PR 257 recorded. The record of that was not copied here for uniref50, uniref90 and uniref100.
 - The groups of the 24 alphabets are in `tools/kmer_occupancy/alphabets_24.tsv`, copied from PR 248's `tables/suppfig1_24_values.csv`.
