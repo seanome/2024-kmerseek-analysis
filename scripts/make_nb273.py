@@ -7,19 +7,27 @@ from pathlib import Path
 cells = []
 
 
-def next_id(kind):
-    """The next numbered cell id. Cells with an id of their own are not counted, so adding one
-    does not renumber the cells after it."""
-    return f"{kind}-{sum(c['id'][-2:].isdigit() for c in cells):02d}"
+n_auto = 0  # cells that did not bring an id of their own
+
+
+def cell_id(kind, id):
+    """`id` if the cell brings one, else the next number. A cell with its own id is not
+    counted, so adding one does not renumber the cells after it."""
+    global n_auto
+    if id is None:
+        id = f"{kind}-{n_auto:02d}"
+        n_auto += 1
+    assert id not in {c["id"] for c in cells}, f"two cells with the id {id}"
+    return id
 
 
 def md(source, id=None):
-    cells.append({"cell_type": "markdown", "id": id or next_id("md"), "metadata": {},
+    cells.append({"cell_type": "markdown", "id": cell_id("md", id), "metadata": {},
                   "source": source.strip().splitlines(keepends=True)})
 
 
 def code(source, id=None):
-    cells.append({"cell_type": "code", "id": id or next_id("code"), "execution_count": None,
+    cells.append({"cell_type": "code", "id": cell_id("code", id), "execution_count": None,
                   "metadata": {"jupyter": {"source_hidden": True}}, "outputs": [],
                   "source": source.strip("\n").splitlines(keepends=True)})
 
@@ -758,7 +766,7 @@ print("\nPfam seed pairs, I(H/P) / I(20 aa) by identity bin")
 print(split_tab.drop("lo", "hi").with_columns(pl.col(pl.Float64).round(3)))
 
 hp, aa, fam = other_half(0.0, 0.20)
-d_by_fam = pl.DataFrame({"family": fam, "d": hp - aa}).group_by("family").agg(pl.col("d").sum(), pl.len().alias("n"))
+d_by_fam = pl.DataFrame({"family": fam, "d": hp - aa}).group_by("family").agg(pl.col("d").sum(), pl.len().alias("n")).sort("family")
 d_sum, d_n = d_by_fam["d"].to_numpy(), d_by_fam["n"].to_numpy()
 rng = np.random.default_rng(SEED)
 boot = []
@@ -1193,170 +1201,292 @@ hc.finish_figure(
 md(r"""
 ### 5a. What κ measures, drawn at every identity
 
-Panel a above shows κ for one group of pairs. Here is the same idea for all 148,482 Pfam seed
-pairs with at least 50 aligned positions, grouped by their own sequence identity in 10-point
-bins. This figure was Supplementary Fig. S1k of the paper, then panel e of Supplementary Fig. 1
-in the drafts of PR 280. Olga moved it here on 2026-12-22, and PR 280 takes it out of the paper, because it explains the measurement and is not a result.
+Panel a above shows κ for one group of pairs. This figure shows the same idea for all 148,482
+Pfam seed pairs with at least 50 aligned positions, grouped by their own sequence identity in
+10-point bins. It explains the measurement and is not a result, so on 2026-12-22 Olga chose to
+keep it in this notebook and not in the paper
+([PR 280](https://github.com/seanome/2024-kmerseek-analysis/pull/280)).
 
-**How to read it.** A solid line is the share of aligned positions where the two residues are in
-the same class. The dashed line of the same colour is the share expected by chance from each
-pair's class make-up. κ is the gap between them, divided by the room above the dashed line. So
-κ is 0 on the dashed line and 1 at the top of the plot, and higher means more of the class
-pattern is kept. The stars are one chosen pair, CED-9 and BCL2. They show observed agreement only,
-and the pair has its own chance level, so read its κ from the table printed above the figure and
-not from the dashed lines. For H/P its κ is 0.51, above the mean of 0.39 for pairs at 20-30%
-identity.
+**How to read it.**
 
-**What it helps decide.** Compare alphabets by κ, not by the solid lines: H/P is highest partly
-because its chance line is highest. κ says how well the class is kept, not how much evidence it
-gives: in section 5 H/P has the higher κ but fewer bits per aligned position than the 20 amino
-acids. From 70 to 90% identity dayhoff6 has the higher κ, by 0.01 or
-less, although its solid line is still below the H/P one. Above 90% the 95% intervals of the two
-overlap (resampling whole families, in `docs/figure1/sf1_pfam_class_agreement_by_identity.csv`),
-so this figure does not show which is higher there. H/P here is `hp_lehninger2`, the alphabet of the paper's
-Figure 1; the figures of sections 1-5 use `hp_thomas_dill2`. That is why H/P agrees at
-70 of 100 positions at 20-30% identity here and at 74 in section 2. Pairs are grouped by their own identity, so this
-figure carries the picking effect of section 3. It is largest at 20% identity or less. It is
-still visible at 20-30%, where κ for H/P is 1.98 times that of the 20 amino acids here and 1.83
-times in section 5's table (`hp_lehninger2` row), which groups on one half of each pair and measures on the other. By 30-40%
-it is gone (1.63 against 1.62 times).
+* Each point is a mean over the pairs in one bin, from 421 pairs (above 90%) to 37,085 (20-30%).
+  The shaded band holds the middle half of the pairs.
+* A solid line is the share of aligned positions where the two residues are in the same class.
+  The dashed line of the same colour is the share expected by chance from each pair's class
+  make-up.
+* κ is the gap between the two lines, divided by the room between the dashed line and 100. So κ
+  is 0 on the dashed line and 1 at 100. Higher means more of the class pattern is kept.
+* For the 20 amino acids the observed share is the sequence identity itself. Their solid line is
+  the diagonal by construction and is not a finding.
+* The stars are CED-9 and BCL2, which are not one of the seed pairs. Both were aligned to the Pfam
+  Bcl-2 model (PF00452) with hmmalign. The pair has its own chance level, so read its κ from the
+  table printed above the figure and not from the dashed lines.
+
+**Alphabets.** H/P here is `hp_lehninger2`, the alphabet of the paper's Figure 1. The notebook's
+other figures use `hp_thomas_dill2`. Three amino acids change sides: `hp_lehninger2` counts G and P
+as hydrophobic and C as polar, and `hp_thomas_dill2` does the reverse. That is why H/P agrees at 70
+of 100 positions at 20-30% identity here and at 74 in section 2. `dayhoff6` sorts the amino acids
+into six classes: C, AGPST, DENQ, FWY, HKR and ILMV.
+
+**What it helps decide.** To ask how well an alphabet keeps its classes, compare κ and not the
+solid lines. H/P has the highest solid line partly because its chance line is highest. κ does not
+say how much evidence a position gives: in section 5 H/P has the higher κ but fewer bits per
+aligned position than the 20 amino acids. Above 60% identity `dayhoff6` and `hp_lehninger2` differ
+in κ by 0.01 or less, too little to rank them.
+
+**Grouping.** At 20-30% identity κ for H/P is 1.98 times that of the 20 amino acids here, and 1.83
+times in section 5, where pairs are grouped on one half and measured on the other. Most of that
+difference is identity. The pairs here average 25% identity and section 5's measured halves average
+28%. Read off the lines of this figure at 28%, the ratio is 1.85. So grouping pairs by their own
+identity changes which pairs land in a bin more than it moves the lines.
 """, id="md-5a")
 
 code(r"""
 # ---- 5a. observed and chance agreement by identity, and the gap that kappa measures ----
-ALPHA5A = {P20: "#13293D", "dayhoff6": "#009E73", "hp_lehninger2": "#CC79A7"}
-LAB5A = {
-    P20: "20 amino acids (protein20)",
-    "dayhoff6": "6 classes (dayhoff6)",
-    "hp_lehninger2": "H/P (hp_lehninger2)",
-}
+import matplotlib as mpl
+import pubfig as pf
+
+LEH = "hp_lehninger2"
+# protein20 as in this notebook's other figures; the other two as in the paper's Figure 1
+COLOR5A = {LEH: "#CC79A7", "dayhoff6": "#009E73", P20: COLOR[P20]}
+NAME5A = {LEH: "H/P", "dayhoff6": "6 classes", P20: "20 amino acids"}
 EDGES5A = [i / 10 for i in range(1, 10)]
-EXAMPLE_BIN = "(0.2, 0.3]"
+EXAMPLE_BIN, EXAMPLE_LABEL = "(0.2, 0.3]", "20-30%"
 t5a = (
     pl.read_parquet(PFAM_230)
-    .filter(pl.col("alphabet").is_in(list(ALPHA5A)) & (pl.col("n_cols") >= MIN_COLS))
+    .filter(pl.col("alphabet").is_in(list(COLOR5A)) & (pl.col("n_cols") >= MIN_COLS))
     .with_columns(identity_bin=pl.col("seqid_ali").cut(EDGES5A).cast(pl.String))
     .group_by("alphabet", "identity_bin")
     .agg(
         pairs=pl.len(),
         mean_identity_pct=100 * pl.col("seqid_ali").mean(),
         observed_per_100=100 * pl.col("agree").mean(),
+        observed_q25=100 * pl.col("agree").quantile(0.25),
+        observed_q75=100 * pl.col("agree").quantile(0.75),
         chance_per_100=100 * pl.col("expected").mean(),
         mean_kappa=pl.col("kappa").mean(),
     )
     .sort("alphabet", "mean_identity_pct")
 )
-print("Means over the pairs in each identity bin; kappa is averaged pair by pair")
+print(
+    "Means over the pairs in each identity bin (q25 and q75 hold the middle half of the pairs); "
+    "kappa is averaged pair by pair"
+)
 print(t5a.with_columns(pl.col(pl.Float64).round(3)))
 
-# the same numbers as the paper's table, computed there by a separate script
+# The paper's table was binned by scripts/sf1_pfam_class_agreement.py (commit 106cf24d, PR 248)
+# from the same per-pair function, hc.pair_stats. This checks the binning and the averaging, not
+# kappa itself.
 paper = pl.read_csv("../docs/figure1/sf1_pfam_class_agreement_by_identity.csv")
-both = t5a.join(paper, on=["alphabet", "identity_bin"])
-assert both.height == t5a.height == 30
-assert (both["pairs"] == both["n_pairs"]).all()
-worst = max(
-    (both["observed_per_100"] - 100 * both["observed_agreement"]).abs().max(),
-    (both["chance_per_100"] - 100 * both["chance_agreement"]).abs().max(),
-    (both["mean_kappa"] - both["kappa"]).abs().max(),
+both5a = t5a.join(paper, on=["alphabet", "identity_bin"])
+assert both5a.height == t5a.height == 30, "bins missing from the paper's table"
+assert both5a["pairs"].to_list() == both5a["n_pairs"].to_list()
+diff5a = np.abs(
+    both5a.select("observed_per_100", "chance_per_100", "mean_kappa").to_numpy()
+    - both5a.select("observed_agreement", "chance_agreement", "kappa").to_numpy()
+    * [100, 100, 1]
 )
-assert worst < 1e-6
-print(f"largest difference from the paper's table: {worst:.1e}")
+assert (diff5a < 1e-6).all(), "differs from the paper's table, or a value is missing"
+print(f"largest difference from the paper's table: {diff5a.max():.1e}")
 
-ced9 = pl.read_csv("../docs/figure1/sf1_ced9_bcl2_pfam_pair.csv").filter(
-    pl.col("alphabet").is_in(list(ALPHA5A))
-)
-print("\nCED-9 (query) vs BCL2 (target), 99 aligned positions of their Bcl-2 domains")
-print(ced9.select("alphabet", "observed_agreement", "chance_agreement", "kappa"))
 
-ex = t5a.filter(
-    (pl.col("alphabet") == "hp_lehninger2") & (pl.col("identity_bin") == EXAMPLE_BIN)
-).row(0, named=True)
-gap5a = ex["observed_per_100"] - ex["chance_per_100"]
-room5a = 100 - ex["chance_per_100"]
+def row5a(alphabet):
+    return t5a.filter(
+        (pl.col("alphabet") == alphabet) & (pl.col("identity_bin") == EXAMPLE_BIN)
+    ).row(0, named=True)
+
+
+ex5a = row5a(LEH)
+gap5a = ex5a["observed_per_100"] - ex5a["chance_per_100"]
+room5a = 100 - ex5a["chance_per_100"]
 print(
-    f"\nWorked example, H/P at 20-30% identity: gap {gap5a:.1f} / room {room5a:.1f} = "
-    f"{gap5a / room5a:.3f}; mean kappa over the {ex['pairs']:_} pairs {ex['mean_kappa']:.3f}"
+    f"\nWorked example, H/P ({LEH}) at {EXAMPLE_LABEL} identity: gap {gap5a:.1f} / room {room5a:.1f} = "
+    f"{gap5a / room5a:.3f}; mean kappa over the {ex5a['pairs']:_} pairs {ex5a['mean_kappa']:.3f}"
 )
 
-fig, ax = plt.subplots(figsize=(8.5, 6))
-for a, color in ALPHA5A.items():
-    d = t5a.filter(pl.col("alphabet") == a)
-    ax.plot(d["mean_identity_pct"], d["chance_per_100"], color=color, lw=1.8, ls="--")
-    ax.plot(
-        d["mean_identity_pct"], d["observed_per_100"], color=color, lw=2.2, marker="o"
+curve = {a: t5a.filter(pl.col("alphabet") == a) for a in COLOR5A}
+high = curve["dayhoff6"]["mean_identity_pct"] > 60
+gap_d6 = (curve["dayhoff6"]["mean_kappa"] - curve[LEH]["mean_kappa"]).filter(high)
+print(
+    f"kappa of dayhoff6 minus {LEH}, bins above 60% identity: "
+    + ", ".join(f"{v:+.4f}" for v in gap_d6)
+)
+
+# section 5 grouped pairs on one half and measured the other; its halves have another identity
+half = {
+    a: t5.filter((pl.col("identity") == EXAMPLE_LABEL) & (pl.col("alphabet") == a)).row(
+        0, named=True
     )
-    c = ced9.filter(pl.col("alphabet") == a).row(0, named=True)
+    for a in (P20, LEH)
+}
+half_id = half[P20]["agree_per_100"]
+at_half = {
+    a: np.interp(half_id, curve[a]["mean_identity_pct"], curve[a]["mean_kappa"])
+    for a in (P20, LEH)
+}
+print(
+    f"kappa of {LEH} / kappa of protein20 at {EXAMPLE_LABEL}: grouped by own identity "
+    f"{ex5a['mean_kappa'] / row5a(P20)['mean_kappa']:.2f} (mean identity {ex5a['mean_identity_pct']:.1f}%); "
+    f"section 5, grouped on one half {half[LEH]['kappa'] / half[P20]['kappa']:.2f} "
+    f"(mean identity {half_id:.1f}%); this figure's lines read at {half_id:.1f}% "
+    f"{at_half[LEH] / at_half[P20]:.2f}"
+)
+
+# CED-9 and BCL2, each aligned to the PF00452 model with hmmalign. Copied from
+# tables/sf1_ced9_bcl2_PF00452.sto (PR 248). Lower case and dots are residues and gaps outside
+# the model's columns.
+CED9_ALN = "MRVMGTIFEKKHAENFETFCEQLLAVPRISFSLYQDVVRTVGNaqtDQcPMSYGRLIGLISFGGFVAAKMMESvELQGQVRNLFVYTSLFIKTRiRNNWKEHNRSW"
+BCL2_ALN = "LRQAGDDFSRRYRRDFAEMSSQLHLTPFTARGRFATVVEELFR...DG.-VNWGRIVAFFEFGGVMCVESVNR.EMSPLVDNIALWMTEYLNRH.LHTWIQDNGGW"
+ced9 = pl.read_csv("../docs/figure1/sf1_ced9_bcl2_pfam_pair.csv").filter(
+    pl.col("alphabet").is_in(list(COLOR5A))
+)
+pair5a = hc.alignment_lines(CED9_ALN, BCL2_ALN, LEH)
+n_col5a = pair5a["n_aligned"]
+n_same5a = {
+    P20: pair5a["identical"].count("|"),
+    LEH: pair5a["same_class"].count("|"),
+}
+assert ced9["n_cols"].to_list() == [n_col5a] * len(COLOR5A)
+for a, k in n_same5a.items():
+    in_csv = ced9.filter(pl.col("alphabet") == a)["observed_agreement"][0]
+    assert abs(in_csv - k / n_col5a) < 1e-9, (a, in_csv, k, n_col5a)
+print(
+    f"\nCED-9 (UniProt P41958, residues 116-221) and BCL2 (P10415, residues 97-195), not a seed pair: "
+    f"{n_col5a} aligned positions, {n_same5a[P20]} identical, {n_same5a[LEH]} in the same H/P class ({LEH})"
+)
+print(ced9.select("alphabet", "observed_agreement", "chance_agreement", "kappa"))
+print()
+hc.print_alignment(
+    [
+        ("CED-9", pair5a["query"]),
+        ("identical", pair5a["identical"]),
+        ("BCL2", pair5a["target"]),
+        ("CED-9 H/P", pair5a["query_class"]),
+        ("same H/P class", pair5a["same_class"]),
+        ("BCL2 H/P", pair5a["target_class"]),
+    ]
+)
+
+# The paper's style for this figure only. The settings go back at the end of the cell, so the later
+# figures do not change. The font is named because "sans-serif" is looked up again when the
+# notebook shows the figure, after the settings are back.
+before_5a = {
+    k: v
+    for k, v in mpl.rcParams.items()
+    if k not in ("backend", "backend_fallback", "interactive")
+}
+pf.use_style()
+mpl.rcParams["font.family"] = ["Arial", "DejaVu Sans"]
+mpl.rcParams["savefig.pad_inches"] = 1 / 25.4  # room for the footer box outline
+NEUTRAL = "#999999"  # legend marks that stand for all three alphabets
+
+fig, ax = plt.subplots(figsize=(183 * pf.MM, 95 * pf.MM))
+for a, color in COLOR5A.items():
+    d = curve[a]
+    ident = d["mean_identity_pct"]
+    ax.fill_between(
+        ident, d["observed_q25"], d["observed_q75"], color=color, alpha=0.18, lw=0
+    )
+    ax.plot(ident, d["chance_per_100"], color=color, ls="--")
+    ax.plot(ident, d["observed_per_100"], color=color, marker="o")
+    ax.text(
+        ident[0] - 1.2,
+        d["observed_per_100"][0],
+        NAME5A[a].replace("amino ", "amino\n"),
+        ha="right",
+        va="center",
+    )
+    star = ced9.filter(pl.col("alphabet") == a).row(0, named=True)
     ax.plot(
-        100 * c["seqid_ali"],
-        100 * c["observed_agreement"],
+        100 * star["seqid_ali"],
+        100 * star["observed_agreement"],
         color=color,
         marker="*",
-        ms=15,
+        ms=8,
         mec="white",
+        mew=0.5,
         ls="",
         zorder=5,
     )
-x = ex["mean_identity_pct"] + 2.5
+x5a = ex5a["mean_identity_pct"]
 ax.annotate(
     "",
-    (x, ex["observed_per_100"]),
-    (x, ex["chance_per_100"]),
-    arrowprops=dict(arrowstyle="|-|", mutation_scale=4, lw=1.4, shrinkA=0, shrinkB=0),
+    (x5a, ex5a["observed_per_100"]),
+    (x5a, ex5a["chance_per_100"]),
+    arrowprops=dict(arrowstyle="|-|", mutation_scale=3, lw=0.8, shrinkA=0, shrinkB=0),
+    zorder=1.5,  # under the markers
 )
 ax.text(
-    x - 1.2,
-    ex["chance_per_100"] + gap5a / 2,
+    x5a - 0.8,
+    ex5a["chance_per_100"] + gap5a / 2,
     f"{gap5a:.1f}",
     ha="right",
     va="center",
-    fontsize=11,
     fontweight="bold",
 )
 ax.text(
     57,
     36,
-    "Bracket: H/P at 20-30% identity\n"
-    f"κ = {gap5a:.1f} ÷ (100 − {ex['chance_per_100']:.1f}) = {gap5a / room5a:.2f}",
-    fontsize=10,
+    f"Bracket: H/P ({LEH}) at {EXAMPLE_LABEL} identity,\nobserved minus chance = {gap5a:.1f}\n"
+    f"κ = {gap5a:.1f} ÷ (100 − {ex5a['chance_per_100']:.1f}) = {gap5a / room5a:.2f}",
     va="center",
 )
 ax.set_xlim(0, 100)
 ax.set_ylim(0, 101)
-ax.set_xlabel("sequence identity of the pair (%), mean of each 10-point bin")
-ax.set_ylabel("aligned positions in the same class (per 100)")
-ax.spines[["top", "right"]].set_visible(False)
+ax.set_xlabel("sequence identity of the pair (%), mean of the pairs in each 10-point bin")
+ax.set_ylabel("aligned positions in the same class\n(per 100, mean over pairs)")
+key = [
+    Line2D(
+        [],
+        [],
+        color=color,
+        lw=4,
+        solid_capstyle="butt",
+        label=f"{NAME5A[a]} ({a})"
+        + ("" if a == P20 else ": " + " | ".join(hc.ALPHABET_CLUSTERS[a])),
+    )
+    for a, color in COLOR5A.items()
+]
+key += [
+    Line2D([], [], ls="", label=" "),  # empty, so the line styles start the second column
+    Line2D([], [], color=NEUTRAL, marker="o", label="observed, mean over pairs"),
+    Patch(color=NEUTRAL, alpha=0.35, lw=0, label="observed, middle half of the pairs"),
+    Line2D([], [], color=NEUTRAL, ls="--", label="expected by chance, mean over pairs"),
+    Line2D(
+        [],
+        [],
+        color=NEUTRAL,
+        marker="*",
+        ms=7,
+        ls="",
+        label="CED-9 vs BCL2, observed (not a seed pair)",
+    ),
+]
 ax.legend(
-    handles=[
-        *(Line2D([], [], color=c, lw=6, label=LAB5A[a]) for a, c in ALPHA5A.items()),
-        Line2D([], [], color="#555555", lw=2.2, marker="o", label="observed"),
-        Line2D([], [], color="#555555", lw=1.8, ls="--", label="expected by chance"),
-        Line2D([], [], color="#555555", marker="*", ms=12, ls="", label="CED-9 vs BCL2"),
-    ],
+    handles=key,
     loc="lower left",
     bbox_to_anchor=(0, 1.0),
     ncol=2,
-    fontsize=9.5,
-    frameon=False,
     borderaxespad=0,
+    handlelength=2.4,
 )
-k5a = {
-    a: t5a.filter(
-        (pl.col("alphabet") == a) & (pl.col("identity_bin") == EXAMPLE_BIN)
-    )["mean_kappa"][0]
-    for a in ALPHA5A
-}
 hc.finish_figure(
     fig,
     FIG / "273_observed_vs_chance_class_agreement_by_identity_pfam_seed.png",
-    tools="no kmerseek; Pfam-A 38.2 seed pairs from notebook 230",
+    tools="no kmerseek; Pfam-A 38.2 seed pairs from notebook 230; CED-9 and BCL2 aligned to Pfam PF00452 with hmmalign",
     title="κ is the gap between observed and chance agreement, divided by the room above chance",
     hypothesis="None: this figure explains how κ is measured.",
     conclusion=(
-        f"At 20-30% identity H/P agrees at {ex['observed_per_100']:.1f} of 100 positions, but {ex['chance_per_100']:.1f} "
-        f"are expected by chance. Mean κ there (0 = chance, 1 = every position kept; higher is better): "
-        f"H/P {k5a['hp_lehninger2']:.2f}, dayhoff6 {k5a['dayhoff6']:.2f}, 20 amino acids {k5a[P20]:.2f}."
+        f"At {EXAMPLE_LABEL} identity H/P ({LEH}) agrees at {ex5a['observed_per_100']:.1f} of 100 positions, "
+        f"and {ex5a['chance_per_100']:.1f} are expected by chance. Mean κ there (0 = chance, 1 = every position "
+        f"kept; higher = more of the class pattern is kept, not more evidence): H/P {ex5a['mean_kappa']:.2f}, "
+        f"dayhoff6 {row5a('dayhoff6')['mean_kappa']:.2f}, 20\u00a0amino\u00a0acids {row5a(P20)['mean_kappa']:.2f}."
     ),
+    font_scale=0.56,  # title 7 pt, tools line 5.3 pt, footer 5 pt
+    wrap=185,
+    footer_y=-0.02,
 )
+mpl.rcParams.update(before_5a)
 """, id="code-5a")
 
 md(r"""
@@ -1668,15 +1798,15 @@ ex_lines = {}
 for r in aln_ex.sort("identity_bin").iter_rows(named=True):
     L = hc.alignment_lines(r["qaln"], r["taln"], HP)
     ex_lines[r["identity_bin"]] = (r, L)
-    n_al = L["n_aligned"]
-    n_id, n_hp = L["identical"].count("|"), L["same_class"].count("|")
+    n_al7 = L["n_aligned"]
+    n_id7, n_hp7 = L["identical"].count("|"), L["same_class"].count("|")
     print(
         f"\n=== {r['identity_bin']} identity: {r['family']} ({r['family_id']}), "
         f"{r['query']} against {r['target']}"
     )
     print(
-        f"gap-free columns {n_al}; identical {n_id} ({100 * n_id / n_al:.0f} per 100); "
-        f"both H or both P {n_hp} ({100 * n_hp / n_al:.0f} per 100)\n"
+        f"gap-free columns {n_al7}; identical {n_id7} ({100 * n_id7 / n_al7:.0f} per 100); "
+        f"both H or both P {n_hp7} ({100 * n_hp7 / n_al7:.0f} per 100)\n"
     )
     hc.print_alignment(
         [
@@ -1883,13 +2013,14 @@ be rebuilt from those four numbers; quote the measured I instead.
   with identity.
 * The decision rule is loose for small numbers: ± 3 per 100 around a chance of 6 lets 3 to 9
   pass, and ± 0.03 bits is a fifth of 0.15. Read the measured values, not only the pass/fail.
-* Identity bins are notebook 230's (`pl.cut`, closed on the right): a pair at exactly 20% counts
-  in "<20%", one at exactly 30% in "20-30%".
+* Identity bins in sections 1-3 are notebook 230's (`pl.cut`, closed on the right): a pair at
+  exactly 20% counts in "<20%", one at exactly 30% in "20-30%". Section 5a uses 10-point bins,
+  also closed on the right.
 * Pfam seed pairs are capped at 6 per family, so a large family counts no more than a small one
   with 4 or more seed members.
-* Sections 4a and 5 measure each pair on half its positions, which raises the shuffled floor of
-  I in both alphabets by about the same amount. An equal amount added to both pulls the ratio toward
-  1, so removing the extra floor would lower the 0.79 slightly, not raise it.
+* Sections 4a and 5 (not 5a) measure each pair on half its positions, which raises the shuffled
+  floor of I in both alphabets by about the same amount. An equal amount added to both pulls the
+  ratio toward 1, so removing the extra floor would lower the 0.79 slightly, not raise it.
 * The SCOPe intervals resample the query's fold only. A different-fold pair has two folds, so
   the interval for that group is too narrow by an unknown amount.
 
@@ -1919,7 +2050,9 @@ be rebuilt from those four numbers; quote the measured I instead.
    carries the picking effect of section 3. Grouped that way, this notebook gets 2.76 times for
    hp_lehninger2; grouped on one half and measured on the other, 2.09 times. Quote the second,
    or say how the pairs were grouped. "The H/P class is kept" stands; "H/P gives more evidence"
-   does not.
+   does not. At 20-30% identity hp_lehninger2 has 1.98 times the κ of the 20 amino acids grouped
+   by own identity and 1.83 times grouped on one half (section 5a), so "approximately doubles"
+   holds either way.
 """)
 
 nb = {
