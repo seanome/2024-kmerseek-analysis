@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Put together Supplementary Fig. 1 (one page, panels a-e) and Supplementary Fig. 2 (a, b).
+"""Put together Supplementary Fig. 1 (one page, panels a-f) and Supplementary Fig. 2 (a, b).
 
 Layout, both 7.2 inches wide (2026-12-22, the order Olga set):
 
     Fig. 1, row 1   a classes   c same class by chance   d k-mers in three databases, sizes to test
+                    e the sizes to test in bits per k-mer
             row 2   b the eight HP alphabets residue by residue (left half)
-            row 3   e chance hits, observed / expected from the E-value
+            row 3   f chance hits, observed / expected from the E-value
     Fig. 2          a pairs per bin, above b gain over the 20 amino acids, on one sequence
                     identity axis
 
@@ -13,7 +14,7 @@ Each panel is drawn by its own script; this one only places them:
 
     python scripts/sf1_pfam_class_agreement_figure_by_identity.py
         its CSVs: Fig. 1 c (chance) and Fig. 2 a-b (kappa, gap, with its draw())
-    python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_acd.svg
+    python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_acde.svg
     python scripts/plot_suppfig1_bottom.py --sf1    figures/suppfig1_hp_residues_half.svg
     python scripts/plot_suppfig1_ghi.py --sf1       figures/suppfig1_evalue_full_width.svg
 
@@ -40,7 +41,7 @@ F1 = REPO / "docs/figure1"
 PT = 72 / 25.4  # points per mm
 PAGE_W = 7.2 * 72  # points
 MAX_H = 9.7 * 72
-ROW_GAP_MM = 2.5
+ROW_GAP_MM = 1.2  # 2.5 until the row with panel e needed a taller key (2026-12-24)
 
 
 def size_pt(svg: str) -> tuple[float, float]:
@@ -91,26 +92,26 @@ def shrink(png: Path) -> None:
 
 
 def supp_fig_1() -> None:
-    top, b, e = (
+    top, b, f = (
         (FIG / f"suppfig1_{name}.svg").read_text(encoding="utf-8")
-        for name in ("acd", "hp_residues_half", "evalue_full_width")
+        for name in ("acde", "hp_residues_half", "evalue_full_width")
     )
     w_top, h_top = size_pt(top)
     w_b, h_b = size_pt(b)
-    w_e, h_e = size_pt(e)
-    for name, w in [("a, c, d", w_top), ("b", 2 * w_b), ("e", w_e)]:
+    w_f, h_f = size_pt(f)
+    for name, w in [("a, c, d, e", w_top), ("b", 2 * w_b), ("f", w_f)]:
         if abs(w - PAGE_W) > 0.01:
             raise SystemExit(
                 f"STOP: panel {name} is {w:.2f} pt wide, the page is {PAGE_W} pt"
             )
     y_b = h_top + ROW_GAP_MM * PT
-    y_e = y_b + h_b + ROW_GAP_MM * PT
+    y_f = y_b + h_b + ROW_GAP_MM * PT
     parts = [
-        nest(top, 0, 0, w_top, h_top, "acd_"),
+        nest(top, 0, 0, w_top, h_top, "acde_"),
         nest(b, 0, y_b, w_b, h_b, "b_"),
-        nest(e, 0, y_e, w_e, h_e, "e_"),
+        nest(f, 0, y_f, w_f, h_f, "f_"),
     ]
-    write_page(parts, y_e + h_e, F1 / "SuppFig1.svg", "Supplementary Figure 1")
+    write_page(parts, y_f + h_f, F1 / "SuppFig1.svg", "Supplementary Figure 1")
 
 
 def write_page(parts: list[str], height: float, out: Path, name: str) -> None:

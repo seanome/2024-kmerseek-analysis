@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Older figures/SuppFig1.pdf, panels g-i: the old Figure 1 panels b-d (PR 248).
 
-With --sf1 it draws panel e of the new Supplementary Fig. 1 instead.
+With --sf1 it draws panel f of the new Supplementary Fig. 1 instead.
 
 Olga chose to move them as they were (2026-12-20). The drawing code is a matplotlib port
 of docs/figure1/panel_b.py and figure.py at 2024-kmerseek-analysis commit c14d78f6
@@ -31,7 +31,7 @@ Inputs, all in tables/:
 Writes figures/suppfig1_24_alphabets_ghi.{pdf,svg,png} and tables/suppfig1_ghi_values.csv.
 
     python scripts/plot_suppfig1_ghi.py
-    python scripts/plot_suppfig1_ghi.py --sf1   only the E-value panel, as panel e of the new
+    python scripts/plot_suppfig1_ghi.py --sf1   only the E-value panel, as panel f of the new
                                                 Supplementary Fig. 1:
                                                 figures/suppfig1_evalue_full_width.*
 """
@@ -474,7 +474,7 @@ def draw_evalue_only() -> None:
     def text_mm(x, y, s, **kw):
         fig.text(x / w_mm, 1 - y / h_mm, s, va="top", **kw)
 
-    text_mm(1.0, 0.8, "e", fontsize=8, fontweight="bold")
+    text_mm(1.0, 0.8, "f", fontsize=8, fontweight="bold")
     if over:  # a line reaches 1: keep the old title
         print("title kept, a plotted value is 1.0 or above:", over)
         text_mm(6, 1.1, old_title, fontsize=7)

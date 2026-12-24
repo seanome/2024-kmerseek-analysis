@@ -202,6 +202,69 @@ def test_suppfig1_legend():
     )
 
 
+def test_suppfig1_tested_k_in_bits():
+    """Panel e: the table follows from the UniRef50 counts and the classes, and the legend quotes it."""
+    counts = {
+        r["residue"]: int(r["count"])
+        for r in rows(REPO / "results/kmer_occupancy/residue_counts_uniref50.tsv")
+    }
+    total = sum(counts.values())
+    classes = {
+        r["alphabet"]: r["classes"].split()
+        for r in rows(TABLES / "suppfig1_24_values.csv", ",")
+    }
+    sizes = {r["alphabet"]: r for r in rows(TABLES / "ksizes_to_test_24_alphabets.tsv")}
+    table = {r["alphabet"]: r for r in rows(TABLES / "suppfig1_tested_k_in_bits.tsv")}
+    assert set(table) == set(classes) == set(sizes) and len(table) == 24
+    # the open circle's k and the filled circle's k, from the k-mer counts
+    seen = {
+        (r["alphabet"], r["database"]): r
+        for r in rows(TABLES / "suppfig1_kmer_occupancy.tsv")
+    }
+    for a, r in table.items():
+        assert r["k_min"] == seen[a, "human"]["k_first_nullomer"]
+        assert r["k_max"] == seen[a, "uniref50"]["k_half_occupancy"]
+    h = {}
+    for a, groups in classes.items():
+        shares = [sum(counts[x] for x in g) / total for g in groups]
+        h[a] = -sum(q * math.log2(q) for q in shares)
+    line = 7 * h["protein20"]
+    for a, r in table.items():
+        assert abs(float(r["H_uniref50"]) - h[a]) < 1e-9
+        for end in ("k_min", "k_max"):
+            assert r[end] == sizes[a][end]
+            assert abs(float(r[f"bits_at_{end}"]) - int(r[end]) * h[a]) < 1e-9
+        k = int(r["k_reaching_ref"])
+        assert (k - 1) * h[a] < line - 1e-9 and k * h[a] >= line - 1e-9
+
+    def quote(a, name):
+        r = table[a]
+        lo, hi = float(r["bits_at_k_min"]), float(r["bits_at_k_max"])
+        return (
+            f"{lo:.1f} to {hi:.1f} bits for {name} (k = {r['k_min']} to {r['k_max']})"
+        )
+
+    first = [
+        table[a]["k_reaching_ref"] for a in ("protein20", "dayhoff6", "hp_lehninger2")
+    ]
+    longest = max(table, key=lambda a: float(table[a]["bits_at_k_max"]))
+    assert not missing(
+        "SuppFig1_caption.md",
+        [
+            quote("protein20", "protein20"),
+            quote("dayhoff6", "dayhoff6"),
+            quote("hp_lehninger2", "hp_lehninger2"),
+            quote("cys2", "cys2"),
+            f"at {line:.2f} bits",
+            f"{first[0]} for protein20, {first[1]} for dayhoff6 and {first[2]} for hp_lehninger2",
+            f"dayhoff6 is tested only up to k = {table['dayhoff6']['k_max']}",
+            f"{total:,} standard residues in UniRef50, {math.log2(total):.2f} bits",
+            f"at k = {table['hp_lehninger2']['k_min']}, the *k*-mer size in Fig. 1a",
+        ],
+    )
+    assert longest == "hp_lehninger2"
+
+
 def test_suppfig2_legend():
     by = {
         (r["alphabet"], r["identity_bin"]): r
@@ -313,9 +376,9 @@ def test_suppfig1_page_holds_the_current_panels():
 
     drawn = (F1 / "SuppFig1.svg").read_text(encoding="utf-8")
     for name, prefix in (
-        ("acd", "acd_"),
+        ("acde", "acde_"),
         ("hp_residues_half", "b_"),
-        ("evalue_full_width", "e_"),
+        ("evalue_full_width", "f_"),
     ):
         panel = (FIG / f"suppfig1_{name}.svg").read_text(encoding="utf-8")
         body = page.nest(panel, 0, 0, *page.size_pt(panel), prefix)

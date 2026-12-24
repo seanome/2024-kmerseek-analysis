@@ -37,6 +37,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 sys.path.insert(0, str(REPO / "notebooks"))
 import hp_conservation_utils as hc  # noqa: E402
+import plot_suppfig1_bits_range as bits_range  # noqa: E402
 import pubfig as pf  # noqa: E402
 from share_colours import ShareColours  # noqa: E402
 
@@ -118,11 +119,12 @@ KEY_GAP_MM = 0.45
 A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 # Two layouts. "abcde" is the older five-column table, with later colours, row order and
-# marks; the committed figure is from commit dadfd970. "asc" is the top row of the new
+# marks; the committed figure is from commit dadfd970. "asck" is the top row of the new
 # Supplementary Fig. 1 (2026-12-22): 7.2 inches wide. "a" is coloured by class share
 # (share_colours.py). "s" is the same-class share expected by chance, which only this layout
 # has. "c" has human, Swiss-Prot and UniRef50 (draw_databases), with the number of k-mer
-# sizes to test beside it. "letter" gives the letters printed: a, c, d.
+# sizes to test beside it. "k" is the same sizes in bits per k-mer
+# (plot_suppfig1_bits_range.py, 2026-12-24). "letter" gives the letters printed: a, c, d, e.
 LAYOUTS = {
     "abcde": {
         # top: 7 mm more than TOP_MM, for the UniRef50 entry added to b's key
@@ -131,19 +133,19 @@ LAYOUTS = {
         "key_top": KEY_TOP_MM, "a_title": A_TITLE_MM, "k_lim": (3.3, 42),
         "wrap": {"a": 99, "b": 17, "c": 34, "d": 13, "e": 21},
     },
-    "asc": {
+    "asck": {
         "w": 7.2 * 25.4,
-        "cols": {"a": (27.0, 65.4), "s": (95.7, 25.0), "c": (125.4, 48.9)},
-        "letter": {"s": "c", "c": "d"},
-        "row": 5.0, "gap": 2.6, "top": 18.4, "bar": 2.6,
-        "key_x": {"a": 27.0, "s": 95.7, "c": 125.4},
-        "key_top": {"a": 6.8, "s": 4.6, "c": 4.6}, "a_title": 1.2,
-        "k_lim": (1, 37), "wrap": {"a": 99, "s": 29, "c": 80},
+        "cols": {"a": (27.0, 49.0), "s": (80.5, 15.0), "c": (101.5, 31.0), "k": (145.0, 36.0)},
+        "letter": {"s": "c", "c": "d", "k": "e"},
+        "row": 4.8, "gap": 2.6, "top": 26.2, "bar": 2.6,
+        "key_x": {"a": 27.0, "s": 80.5, "c": 101.5, "k": 145.0},
+        "key_top": {"a": 14.0, "s": 6.8, "c": 6.8, "k": 4.6}, "a_title": 8.4,
+        "k_lim": (1, 37), "wrap": {"a": 99, "s": 21, "c": 44, "k": 43},
     },
 }  # fmt: skip
 CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
 PAIR_COUNTS = REPO / "tables/sf1_pfam_class_agreement_by_identity.csv"
-# asc: the number of k-mer sizes to test, this far right of the k-mer size axis
+# asck: the number of k-mer sizes to test, this far right of the k-mer size axis
 N_SIZES_COL_MM = 7.7
 
 
@@ -342,7 +344,7 @@ def draw(
     BAR_MM, KEY_X_MM, KEY_TOP_MM, A_TITLE_MM = (
         lay[k] for k in ("bar", "key_x", "key_top", "a_title")
     )  # noqa: N806
-    sf1 = panels == "asc"  # panels a, c and d of the new Supplementary Fig. 1
+    sf1 = panels == "asck"  # panels a, c, d and e of the new Supplementary Fig. 1
     colours = None
     if sf1:
         colours = ShareColours([float(q) for r in t["class_shares"] for q in r.split()])
@@ -425,7 +427,7 @@ def draw(
                 fontsize=5.5,
             )
         ax_s.set_xlim(0, 100)
-        ax_s.set_xticks([0, 25, 50, 75, 100])
+        ax_s.set_xticks([0, 50, 100])
         ax_s.set_xlabel("Aligned positions (%)")
 
     # b: chance-match bits per letter (not in Supplementary Fig. 1 since 2026-12-22).
@@ -597,6 +599,12 @@ def draw(
     ax_c.xaxis.set_minor_locator(mpl.ticker.NullLocator())
     ax_c.set_xlabel(f"{K}-mer size (residues)" if sf1 else "k (residues per k-mer)")
 
+    # k: the k-mer sizes to test, in bits per k-mer.
+    if "k" in panels:
+        bits = bits_range.draw_bits(
+            axes["k"], ys, names, BAND, HUMAN, DATABASES[1][2], GUIDE
+        )
+
     # d: kappa.
     if "d" in panels:
         ax_d = axes["d"]
@@ -657,7 +665,7 @@ def draw(
     # title, then the key, so no mark is explained in another panel.
     titles = {
         "a": "Classes; width = share of\nSwiss-Prot 2026_03 residues",
-        "s": "Same class by chance",
+        "s": "Same class\nby chance",
         "b": "Chance-match\nbits per letter",
         "c": "Possible k-mers that\nappear in each database",
         "d": "Class agreement\nabove chance",
@@ -665,7 +673,8 @@ def draw(
     }
     if sf1:
         titles |= {
-            "c": f"Possible {K}-mers that appear in each database",
+            "c": f"Possible {K}-mers that appear\nin each database",
+            "k": "[title: Olga]",
         }
     n_all = pl.read_csv(PAIR_COUNTS).filter(
         (pl.col("identity_bin") == "all") & (pl.col("alphabet") == "protein20")
@@ -746,6 +755,19 @@ def draw(
             (
                 {"color": BAND, "lw": 5, "solid_capstyle": "butt"},
                 "<k>-mer sizes to test",
+            ),
+        ]
+        keys["k"] = [
+            (
+                {"marker": "o", "ms": 2.8, "mfc": "white", "mec": HUMAN, "mew": 0.6},
+                "first <k> with a nullomer in human",
+            ),
+            (
+                {"marker": "o", "ms": 2.8, "color": DATABASES[1][2]},
+                "first <k> with < 50% seen in UniRef50",
+            ),
+            *bits_range.key_entries(
+                {"color": BAND, "lw": 5, "solid_capstyle": "butt"}, bits
             ),
         ]
         del keys["a"]
@@ -1170,10 +1192,10 @@ def updated_table():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--sf1"]:
-        # Panels a, c and d of the new Supplementary Fig. 1, from the saved table: nothing is
+        # Panels a, c, d and e of the new Supplementary Fig. 1, from the saved table: nothing is
         # recomputed and the table is not rewritten.
         saved = order_rows(pl.read_csv(REPO / "tables/suppfig1_24_values.csv"))
-        draw(saved, {}, "pfam", FIG / "suppfig1_acd", panels="asc")
+        draw(saved, {}, "pfam", FIG / "suppfig1_acde", panels="asck")
     elif sys.argv[1:]:
         raise SystemExit(f"STOP: unknown arguments {sys.argv[1:]}; use --sf1 or none")
     else:
