@@ -1,0 +1,72 @@
+{
+  "ranks": [
+    "order",
+    "class",
+    "subphylum"
+  ],
+  "registry_sha256": "3a3b269a2cc82e3160ba170fb7142e775af703895df68b261e3aba0301cd33ca",
+  "manifest_sha256": "259953f20dea1459111dd51d348d5b3e30dfb165b395e8140bf2ec1fb90a3002",
+  "runs": [
+    {
+      "rank": "order",
+      "config": "ablation.order.config",
+      "species": [
+        "arabidopsis",
+        "borrelia",
+        "botryllus",
+        "cgigas",
+        "chicken",
+        "ciona",
+        "ecoli",
+        "fly",
+        "human",
+        "mouse",
+        "worm",
+        "yeast",
+        "zebrafish"
+      ],
+      "unavailable": []
+    },
+    {
+      "rank": "class",
+      "config": "ablation.class.config",
+      "species": [
+        "arabidopsis",
+        "borrelia",
+        "botryllus",
+        "cgigas",
+        "chicken",
+        "ciona",
+        "ecoli",
+        "fly",
+        "human",
+        "mouse",
+        "worm",
+        "yeast",
+        "zebrafish"
+      ],
+      "unavailable": []
+    },
+    {
+      "rank": "subphylum",
+      "config": "ablation.subphylum.config",
+      "species": [
+        "arabidopsis",
+        "botryllus",
+        "chicken",
+        "ciona",
+        "fly",
+        "human",
+        "mouse",
+        "yeast",
+        "zebrafish"
+      ],
+      "unavailable": [
+        "borrelia",
+        "cgigas",
+        "ecoli",
+        "worm"
+      ]
+    }
+  ]
+}

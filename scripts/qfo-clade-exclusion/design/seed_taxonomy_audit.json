@@ -1,0 +1,66 @@
+{
+  "counts": {
+    "families": 30134,
+    "seed_regions": 1646118,
+    "group_mnemonic_regions": 517357,
+    "unmapped_mnemonic_regions": 16058
+  },
+  "sequence_annotation_fields": {
+    "AC": 1646118
+  },
+  "most_frequent_unmapped_codes": [
+    [
+      "SALR5",
+      2008
+    ],
+    [
+      "CRYNJ",
+      1783
+    ],
+    [
+      "BYSSN",
+      1284
+    ],
+    [
+      "CHATD",
+      1225
+    ],
+    [
+      "XANP2",
+      1077
+    ],
+    [
+      "9CRUS",
+      994
+    ],
+    [
+      "HYPAI",
+      880
+    ],
+    [
+      "ALLAM",
+      827
+    ],
+    [
+      "HYPJQ",
+      783
+    ],
+    [
+      "GLANF",
+      708
+    ],
+    [
+      "AJECN",
+      617
+    ],
+    [
+      "PSEA3",
+      557
+    ]
+  ],
+  "source_sha256": {
+    "seed": "c53a1397f6741c3501f21db2179ad7810d98ddf9f3b3172257bd71ca07ba8c3b",
+    "speclist": "2d429234ec3a8f8eb1d38b4b39a03b27564c4729fc0dc4ad8470bbc00a165350"
+  },
+  "status": "exact_accession_taxonomy_required_before_exclusion"
+}
