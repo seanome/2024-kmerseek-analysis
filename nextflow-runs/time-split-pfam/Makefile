@@ -29,23 +29,43 @@ SBATCH_ENV    = --chdir=$(RUN_DIR) --export=ALL,TIME_SPLIT_BIN=$(MAKEFILE_DIR)/b
 PY            = apptainer exec --bind /scratch $(RUN_DIR)/images/kmerseek-0.4.0-rc5.sif python3
 SB            = sbatch --account=ayeletv --partition=hns,normal --chdir=$(RUN_DIR) --output=%x-%j.log
 
-# kmerseek 0.6.0 runs write to results-<run>-kmerseek0.6, so the 0.4.0-rc5 results in
-# results-<run> are not overwritten. Every index is built again: main.nf puts the Pr(same)
-# rule into each index name. KM = (empty) names the 0.4.0 folders, for reading them; to run
-# 0.4.0 again, KM= selects its pinned image and omits the probability-rule flag.
-KM ?= -kmerseek0.6
-# KM= exports the historical results with their historical provenance.
-KMERSEEK_VERSION ?= $(if $(strip $(KM)),0.6.0-rc1,0.4.0-rc5)
+# Each kmerseek version writes to its own results-<run>$(KM), launch-<run>$(KM) and index
+# cache, so no run reads or overwrites another version's files. The index cache matters
+# most: index names carry the Pr(same) rule but not the kmerseek version, and storeDir hands
+# back any index whose name it already holds, so a shared cache would give 0.6.1 the indexes
+# 0.6.0-rc1 built.
+#   KM = (empty)       0.4.0-rc5, the October runs (reading them; to rerun, no Pr(same) flag)
+#   KM = -kmerseek0.6   0.6.0-rc1, the December 15 pilot; its indexes are in kmerseek_index
+#   KM = -kmerseek0.6.1 0.6.1, the default
+KM ?= -kmerseek0.6.1
+ifeq ($(KM),)
+KMERSEEK_VERSION ?= 0.4.0-rc5
+KMERSEEK_IMAGE ?= docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb
+PR_SAME_FROM ?=
+INDEX_CACHE ?= $(RUN_DIR)/kmerseek_index
+else ifeq ($(KM),-kmerseek0.6)
+KMERSEEK_VERSION ?= 0.6.0-rc1
+KMERSEEK_IMAGE ?= docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2
+PR_SAME_FROM ?= region-length-scaled
+INDEX_CACHE ?= $(RUN_DIR)/kmerseek_index
+else ifeq ($(KM),-kmerseek0.6.1)
+# olgabot/kmerseek:0.6.1-py: tag v0.6.1 (84cda78) built with
+# nextflow-runs/qfo-pfam-region-benchmark/Dockerfile, so it has python3, polars and zstd.
+KMERSEEK_VERSION ?= 0.6.1
+KMERSEEK_IMAGE ?= docker.io/olgabot/kmerseek@sha256:84bdc40b2ff28328a53e3c5e81a52e9aeba2720b71b3dc37e0c389b56673ad77
+PR_SAME_FROM ?= region-length-scaled
+INDEX_CACHE ?= $(RUN_DIR)/kmerseek_index$(KM)
+else
+$(error KM=$(KM) is not a known kmerseek version: use (empty), -kmerseek0.6 or -kmerseek0.6.1)
+endif
 QUERY_CHUNK_SIZE ?= 2000
-KMERSEEK_IMAGE ?= $(if $(strip $(KM)),docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2,docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb)
 REFERENCE_TAG ?= sprot2019_08
-PR_SAME_FROM ?= $(if $(strip $(KM)),region-length-scaled,)
 LEADERBOARD_PROVENANCE = --kmerseek-version $(KMERSEEK_VERSION) --reference-tag $(REFERENCE_TAG) --pr-same-from '$(PR_SAME_FROM)'
 NF_RUN = --query_chunk_size $(QUERY_CHUNK_SIZE) --kmerseek_image $(KMERSEEK_IMAGE) --pr_same_from "$(PR_SAME_FROM)"
 NF_COMMON = $(MAKEFILE_DIR)/main.nf -profile sherlock $(NF_RUN) --reference_tag $(REFERENCE_TAG) \
             --reference_dir $(RUN_DIR)/inputs/reference \
             --pfam_hmm $(RUN_DIR)/data/Pfam33.1/Pfam-A.hmm.gz \
-            --index_cache $(RUN_DIR)/kmerseek_index --hmm_cache $(RUN_DIR)/hmm
+            --index_cache $(INDEX_CACHE) --hmm_cache $(RUN_DIR)/hmm
 # The seed reference: its own reference dir, index tag, index cache and outdirs, so no
 # index or output of the Swiss-Prot runs can be read as a seed one. hmmscan is read from
 # the Swiss-Prot run of the same queries.
@@ -53,7 +73,7 @@ SEED      = pfamseed33_1
 NF_SEED   = $(MAKEFILE_DIR)/main.nf -profile sherlock $(NF_RUN) \
             --reference_dir $(RUN_DIR)/inputs/reference-$(SEED) --reference_tag $(SEED) \
             --pfam_hmm $(RUN_DIR)/data/Pfam33.1/Pfam-A.hmm.gz \
-            --index_cache $(RUN_DIR)/kmerseek_index_$(SEED) --hmm_cache $(RUN_DIR)/hmm
+            --index_cache $(RUN_DIR)/kmerseek_index_$(SEED)$(KM) --hmm_cache $(RUN_DIR)/hmm
 
 # The head runs on hns alone: the normal partition caps a job at 2 days, and with
 # "hns,normal" sbatch refuses a 7-day head (QOSMaxWallDurationPerJobLimit), as the dark set found.
@@ -124,7 +144,8 @@ SKIP_SETTINGS = funcgroups8:7,gbmr4:13,hsdm17:5,polarity4:11,dayhoff6:8
 # Read the earlier pilot trace before each launch; keep generated measurements and
 # the new Nextflow trace outside the earlier launch directory.
 PILOT_LAUNCH_DIR ?= $(RUN_DIR)/launch-pilot$(KM)
-PILOT_RESOURCE_TRACE ?= $(RUN_DIR)/launch-pilot/trace.pilot.txt
+# The 0.6.1 pilot is sized from the 0.6.0-rc1 pilot, the closest earlier run.
+PILOT_RESOURCE_TRACE ?= $(if $(filter -kmerseek0.6.1,$(KM)),$(RUN_DIR)/launch-pilot-kmerseek0.6/trace.pilot.txt,$(RUN_DIR)/launch-pilot/trace.pilot.txt)
 PILOT_MEASURED = $(PILOT_LAUNCH_DIR)/pilot_search_measured.csv
 
 .PHONY: measure-pilot-resources

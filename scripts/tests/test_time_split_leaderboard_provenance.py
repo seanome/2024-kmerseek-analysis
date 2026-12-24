@@ -19,7 +19,7 @@ lb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lb)
 
 
-@pytest.mark.parametrize("version", ["0.4.0-rc5", "0.6.0-rc1"])
+@pytest.mark.parametrize("version", ["0.4.0-rc5", "0.6.0-rc1", "0.6.1"])
 def test_version_is_explicit(version):
     assert lb.tool_of("kmerseek hp k19 exact", version)["tool_version"] == version
 
@@ -68,7 +68,7 @@ def test_make_preserves_provenance_through_wrap(historical):
     for wrap in wraps:
         args = shlex.split(wrap)
         assert args[args.index("--kmerseek-version") + 1] == (
-            "0.4.0-rc5" if historical else "0.6.0-rc1"
+            "0.4.0-rc5" if historical else "0.6.1"
         )
         assert args[args.index("--pr-same-from") + 1] == (
             "" if historical else "region-length-scaled"
@@ -84,7 +84,7 @@ def test_full_run_and_leaderboard_share_versioned_trace(historical):
         str(PIPELINE / "Makefile"),
         "RUN_DIR=/tmp/time-split",
     ]
-    suffix = "" if historical else "-kmerseek0.6"
+    suffix = "" if historical else "-kmerseek0.6.1"
     if historical:
         command.append("KM=")
     full = subprocess.run(
@@ -104,7 +104,7 @@ def test_full_run_and_leaderboard_share_versioned_trace(historical):
 
 
 def test_full_resources_are_regenerated_from_selected_pilot(tmp_path):
-    pilot = tmp_path / "launch-pilot-kmerseek0.6"
+    pilot = tmp_path / "launch-pilot-kmerseek0.6.1"
     pilot.mkdir()
     trace = pilot / "trace.pilot.txt"
     trace.write_text(
@@ -121,7 +121,7 @@ def test_full_resources_are_regenerated_from_selected_pilot(tmp_path):
     subprocess.run(
         command + ["measure-full-resources"], check=True, capture_output=True
     )
-    measured = tmp_path / "launch-full-kmerseek0.6/pilot_search_measured.csv"
+    measured = tmp_path / "launch-full-kmerseek0.6.1/pilot_search_measured.csv"
     result = pl.read_csv(measured)
     assert result.select("peak_rss_gb", "realtime_min", "queries").rows() == [
         (70.0, 50.0, 440)
@@ -156,7 +156,28 @@ def test_launch_uses_export_configuration(historical):
     assert "--reference_tag custom" in output
     assert '--pr_same_from "region"' in output
     assert "--query_chunk_size 3" in output
-    assert ("785582657" if historical else "f7fc3df48") in output
+    assert ("785582657" if historical else "84bdc40b2") in output
+
+
+def test_each_kmerseek_version_has_its_own_index_cache():
+    """storeDir returns any index whose name it holds, and names omit the version."""
+
+    def cache(km):
+        command = ["make", "-n", "-f", str(PIPELINE / "Makefile"), "pilot"]
+        command += ["RUN_DIR=/tmp/demo", f"KM={km}"]
+        output = subprocess.check_output(command, text=True)
+        return re.search(r"--index_cache (\S+)", output).group(1)
+
+    assert cache("-kmerseek0.6.1") == "/tmp/demo/kmerseek_index-kmerseek0.6.1"
+    assert cache("-kmerseek0.6") == "/tmp/demo/kmerseek_index"
+    assert cache("") == "/tmp/demo/kmerseek_index"
+
+
+def test_unknown_kmerseek_version_is_refused():
+    command = ["make", "-n", "-f", str(PIPELINE / "Makefile"), "pilot", "KM=-x"]
+    result = subprocess.run(command, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "not a known kmerseek version" in result.stderr
 
 
 @pytest.mark.parametrize(
