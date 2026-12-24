@@ -1,6 +1,6 @@
 """The measured numbers in the legends of Supplementary Figs. 1 and 2 are those of the tables
 (not commits, PR numbers or file names), the occupancy copy is the one in results/, the marks of
-Supplementary Fig. 1e and f stand where their tables say, and both pages hold what their panels and
+Supplementary Figs. 1e, 1f and 2a stand where their tables say, and both pages hold what their panels and
 tables hold now.
 Standard library only; about a tenth of a second."""
 
@@ -538,6 +538,7 @@ def test_suppfig2_legend():
         for b in bins
     )
     assert all(max(bins, key=lambda b: gain[a, b]) == bins[2] for a in hp)
+    assert all(gain["gbmr4", b] > gain["hp_lehninger2", b] for b in bins)
     n = [int(by["protein20", b]["n_pairs"]) for b in bins]
     lowest = sum(min(hp, key=lambda a: k[a, b]) == "hp_lehninger2" for b in bins)
     highest = sum(max(hp, key=lambda a: k[a, b]) == "hp_thomas_dill2" for b in bins)
@@ -609,6 +610,8 @@ def test_suppfig2_legend():
             "is largest at 20% to 30% identity",
             "above protein20's in all ten bins",
             "uniprot18 and wass14, within 0.003 of 0 in every bin",
+            f"gbmr4, which has four classes and is not an HP alphabet, is above hp_lehninger2 in all {len(bins)} "
+            f"bins: mean κ is {k['gbmr4', bins[2]]:.3f} against {k['hp_lehninger2', bins[2]]:.3f} in the bin above 20%",
         ],
     )
     # the lines that protein20's 1.5 pt line covers in part
@@ -620,22 +623,101 @@ def test_suppfig2_legend():
     assert hidden == {"uniprot18", "wass14"}
 
 
-def test_suppfig1_page_holds_the_current_panels():
+def test_suppfig2_kappa_explained():
+    """Panel a: its bars, brackets, numbers and key are those of the table and of Figure 1."""
+    by = {
+        r["alphabet"]: r
+        for r in rows(TABLES / "sf1_pfam_class_agreement_by_identity.csv", ",")
+        if r["identity_bin"] == "(0.2, 0.3]"
+    }
+    drawn = groups("suppfig2_kappa_explained.svg")
+    x = axis(drawn, "x", lambda *_: True)
+
+    def fill(group):
+        style = group.find(f"{SVG}path").get("style")
+        return re.search(r"fill: (#[0-9a-f]{6})", style).group(1)
+
+    numbers, colour = {}, {}
+    for a in ("hp_lehninger2", "protein20"):
+        observed, chance = (
+            100 * float(by[a][f"{which}_agreement"]) for which in ("observed", "chance")
+        )
+        gap, possible = observed - chance, 100 - chance
+        numbers[a] = observed, chance, gap, possible, float(by[a]["kappa"])
+        height = {}
+        for part, ends in (
+            ("chance", (0, chance)),
+            ("beyond", (chance, observed)),
+            ("rest", (observed, 100)),
+        ):
+            left, top, right, bottom = box(drawn[f"{part}-{a}"])
+            assert abs(x(left) - ends[0]) < 0.01 and abs(x(right) - ends[1]) < 0.01
+            height[part], colour[part, a] = bottom - top, fill(drawn[f"{part}-{a}"])
+        assert abs(height["rest"] - height["beyond"]) < 0.01
+        assert abs(height["chance"] - height["beyond"] / 2) < 0.01
+        # from chance to 100, below the bar
+        bracket = points(drawn[f"bracket-{a}"])
+        for (place, y), end in zip(bracket, (chance, chance, 100, 100), strict=True):
+            assert abs(x(place) - end) < 0.01 and y > bottom
+        for label, words, at in (
+            ("chance-label", f"{chance:.1f}% by chance", chance),
+            ("observed-label", f"{observed:.1f}% observed", observed),
+            ("bracket-label", f"{possible:.1f} points possible above chance", None),
+            ("kappa-label", f"κ = {gap:.1f} / {possible:.1f} = {gap / possible:.2f}", None),
+        ):  # fmt: skip
+            assert text_of(drawn[f"{label}-{a}"]) == words
+            if at is not None:
+                text = drawn[f"{label}-{a}"].find(f".//{SVG}text")
+                assert abs(x(float(text.get("x"))) - at) < 0.01, words
+    # the key: chance, the two colours of agreement beyond chance, then the white part
+    hp, aa = ("beyond", "hp_lehninger2"), ("beyond", "protein20")
+    squares = [
+        fill(g)
+        for g in drawn["legend_1"].iter(f"{SVG}g")
+        if (g.get("id") or "").startswith("patch_")
+    ]
+    assert squares == [colour["chance", "protein20"], colour[hp], colour[aa], "#ffffff"]
+    assert colour["chance", "hp_lehninger2"] == colour["chance", "protein20"]
+    assert colour["rest", "hp_lehninger2"] == colour["rest", "protein20"] == "#ffffff"
+    figure1 = (F1 / "Figure1-v16.svg").read_text(encoding="utf-8").lower()
+    assert colour[hp] in figure1 and colour[aa] in figure1
+
+    hp_obs, hp_chance, hp_gap, hp_possible, hp_kappa = numbers["hp_lehninger2"]
+    aa_obs, aa_chance, aa_gap, aa_possible, aa_kappa = numbers["protein20"]
+    n = int(by["protein20"]["n_pairs"])
+    assert int(by["hp_lehninger2"]["n_pairs"]) == n
+    assert any(f"(n = {n:,})" in "".join(g.itertext()) for g in drawn.values())
+    assert not missing(
+        "SuppFig2_caption.md",
+        [
+            f"The {n:,} pairs with more than 20% and at most 30% sequence identity",
+            f"expected by chance: {hp_chance:.1f}% for HP and {aa_chance:.1f}% for amino acids",
+            f"Observed agreement is {hp_obs:.1f}% for HP and {aa_obs:.1f}% for amino acids",
+            f"{hp_possible:.1f} percentage points for HP and {aa_possible:.1f} for amino acids",
+            f"so {aa_obs:.1f} − {aa_chance:.1f} appears as {aa_gap:.1f}",
+            f"gives {hp_gap / hp_possible:.3f} for HP and {aa_gap / aa_possible:.3f} for amino acids",
+            f"gives {hp_kappa:.3f} and {aa_kappa:.3f}",
+        ],
+    )
+
+
+def test_supplementary_pages_hold_the_current_panels():
     import assemble_suppfig1_suppfig2 as page
 
-    drawn = (F1 / "SuppFig1.svg").read_text(encoding="utf-8")
-    for name, prefix in (
-        ("acde", "acde_"),
-        ("hp_residues_half", "b_"),
-        ("kappa", "f_"),
-        ("evalue_half", "g_"),
+    for number, name, prefix in (
+        (1, "acde", "acde_"),
+        (1, "hp_residues_half", "b_"),
+        (1, "kappa", "f_"),
+        (1, "evalue_half", "g_"),
+        (2, "kappa_explained", "a_"),
     ):
-        panel = (FIG / f"suppfig1_{name}.svg").read_text(encoding="utf-8")
+        drawn = (F1 / f"SuppFig{number}.svg").read_text(encoding="utf-8")
+        panel = (FIG / f"suppfig{number}_{name}.svg").read_text(encoding="utf-8")
         body = page.nest(panel, 0, 0, *page.size_pt(panel), prefix)
         body = body[body.index(">") + 1 :]
         assert (
             body in drawn
-        ), f"SuppFig1.svg holds an older {name}: run assemble_suppfig1_suppfig2.py"
+        ), f"SuppFig{number}.svg holds an older {name}: run assemble_suppfig1_suppfig2.py"
     # each PDF and PNG was exported from the SVG beside it
     exports = dict(
         line.split("  ")[::-1]

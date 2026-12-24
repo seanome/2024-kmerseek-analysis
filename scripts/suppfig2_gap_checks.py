@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two checks on the gaps drawn in Supplementary Fig. 2b, for its legend.
+"""Two checks on the gaps drawn in Supplementary Fig. 2c, for its legend.
 
 1. hp_thomas_dill2 minus protein20. Up to 6 pairs come from one Pfam family, so the drawn
    intervals, from resampling pairs, are too narrow. Here whole families are resampled

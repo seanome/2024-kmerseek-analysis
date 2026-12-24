@@ -5,7 +5,7 @@
 agreement expected by chance, 1 is every aligned position in the same class. Each line is an
 alphabet's mean κ over the Pfam seed pairs of one identity bin. The panel was Olga's Figure 1b
 of v15, which drew the gain over protein20 (Δκ). She moved it here and asked for κ itself on
-2026-12-24. Supplementary Fig. 2b still draws the gain. The three named alphabets have their
+2026-12-24. Supplementary Fig. 2c still draws the gain. The three named alphabets have their
 colours of Figure 1 v16. Each mark has an id in the SVG, which tests/test_suppfig_legends.py
 uses to compare it with the tables.
 
@@ -45,7 +45,7 @@ W_MM, H_MM = 7.2 * 25.4 / 2, 81.2  # half the page, as tall as panels b and g to
 REF, HP = "protein20", "hp_lehninger2"
 MAIN = {REF: "#152d40", "dayhoff6": "#8B7A9F", HP: "#C4A5B5"}  # Figure 1 v16's colours
 OTHER = "#BCC3C8"  # Olga's choice of 2026-12-23: apart from dayhoff6 in greyscale too
-HP_BAND = "#E7DBE1"  # the range of the HP alphabets, as in Supplementary Fig. 2b
+HP_BAND = "#E7DBE1"  # the range of the HP alphabets, as in Supplementary Fig. 2c
 GRID = "#d1dce2"
 Y_MIN, Y_MAX = -0.02, 1.0
 

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="286.2pt" height="158.4pt" viewBox="0 0 286.2 158.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 158.4 
+L 286.2 158.4 
+L 286.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 75.78 133.056 
+L 203.04 133.056 
+L 203.04 44.352 
+L 75.78 44.352 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m9bb39ddaa9" d="M 0 0 
+L 0 2.5 
+" style="stroke: #000000; stroke-width: 0.5"/>
+      </defs>
+      <g>
+       <use xlink:href="#m9bb39ddaa9" x="75.78" y="133.056" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="75.78" y="141.850687" transform="rotate(-0 75.78 141.850687)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m9bb39ddaa9" x="107.595" y="133.056" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="107.595" y="141.850687" transform="rotate(-0 107.595 141.850687)">25</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m9bb39ddaa9" x="139.41" y="133.056" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="139.41" y="141.850687" transform="rotate(-0 139.41 141.850687)">50</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m9bb39ddaa9" x="171.225" y="133.056" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="171.225" y="141.850687" transform="rotate(-0 171.225 141.850687)">75</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m9bb39ddaa9" x="203.04" y="133.056" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="203.04" y="141.850687" transform="rotate(-0 203.04 141.850687)">100</text>
+     </g>
+    </g>
+    <g id="text_6">
+     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="139.41" y="150.138969" transform="rotate(-0 139.41 150.138969)">Aligned positions (%)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2"/>
+   <g id="chance-hp_lehninger2">
+    <path d="M 75.78 59.015314 
+L 140.833473 59.015314 
+L 140.833473 51.412114 
+L 75.78 51.412114 
+z
+" clip-path="url(#p7ae8d641c3)" style="fill: #d3d7da"/>
+   </g>
+   <g id="rest-hp_lehninger2">
+    <path d="M 165.401587 62.816914 
+L 203.04 62.816914 
+L 203.04 47.610514 
+L 165.401587 47.610514 
+z
+" style="fill: #ffffff; stroke: #9aa0a6; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="chance-protein20">
+    <path d="M 75.78 106.082743 
+L 84.266595 106.082743 
+L 84.266595 98.479543 
+L 75.78 98.479543 
+z
+" clip-path="url(#p7ae8d641c3)" style="fill: #d3d7da"/>
+   </g>
+   <g id="rest-protein20">
+    <path d="M 107.890687 109.884343 
+L 203.04 109.884343 
+L 203.04 94.677943 
+L 107.890687 94.677943 
+z
+" style="fill: #ffffff; stroke: #9aa0a6; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="beyond-hp_lehninger2">
+    <path d="M 140.833473 62.816914 
+L 165.401587 62.816914 
+L 165.401587 47.610514 
+L 140.833473 47.610514 
+z
+" clip-path="url(#p7ae8d641c3)" style="fill: #c4a5b5"/>
+   </g>
+   <g id="bracket-hp_lehninger2">
+    <path d="M 140.833473 72.592457 
+L 140.833473 74.7648 
+L 203.04 74.7648 
+L 203.04 72.592457 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="beyond-protein20">
+    <path d="M 84.266595 109.884343 
+L 107.890687 109.884343 
+L 107.890687 94.677943 
+L 84.266595 94.677943 
+z
+" clip-path="url(#p7ae8d641c3)" style="fill: #152d40"/>
+   </g>
+   <g id="bracket-protein20">
+    <path d="M 84.266595 119.659886 
+L 84.266595 121.832229 
+L 203.04 121.832229 
+L 203.04 119.659886 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 75.78 133.056 
+L 203.04 133.056 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="chance-label-hp_lehninger2">
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="140.833473" y="68.631028" transform="rotate(-0 140.833473 68.631028)">51.1% by chance</text>
+   </g>
+   <g id="observed-label-hp_lehninger2">
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="165.401587" y="68.563997" transform="rotate(-0 165.401587 68.563997)">70.4% observed</text>
+   </g>
+   <g id="bracket-label-hp_lehninger2">
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="171.936737" y="80.166154" transform="rotate(-0 171.936737 80.166154)">48.9 points possible above chance</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="71.9622" y="56.764808" transform="rotate(-0 71.9622 56.764808)">HP</text>
+   </g>
+   <g id="kappa-label-hp_lehninger2">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="206.8578" y="56.764808" transform="rotate(-0 206.8578 56.764808)">κ = 19.3 / 48.9 = 0.39</text>
+   </g>
+   <g id="chance-label-protein20">
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="84.266595" y="115.698457" transform="rotate(-0 84.266595 115.698457)">6.7% by chance</text>
+   </g>
+   <g id="observed-label-protein20">
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="107.890687" y="115.631425" transform="rotate(-0 107.890687 115.631425)">25.2% observed</text>
+   </g>
+   <g id="bracket-label-protein20">
+    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="143.653298" y="127.233582" transform="rotate(-0 143.653298 127.233582)">93.3 points possible above chance</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="71.9622" y="103.832237" transform="rotate(-0 71.9622 103.832237)">amino acids</text>
+   </g>
+   <g id="kappa-label-protein20">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="206.8578" y="103.832237" transform="rotate(-0 206.8578 103.832237)">κ = 18.6 / 93.3 = 0.20</text>
+   </g>
+  </g>
+  <g id="text_9">
+   <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="11.16" y="9.21105" transform="rotate(-0 11.16 9.21105)">a</text>
+  </g>
+  <g id="text_10">
+   <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="37.224" y="8.580581" transform="rotate(-0 37.224 8.580581)">κ is the share of possible agreement above chance that was reached</text>
+  </g>
+  <g id="text_11">
+   <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="37.224" y="20.049413" transform="rotate(-0 37.224 20.049413)">Pfam-A 38.2 seed pairs at &gt;20% to 30% identity (n = 37,085)</text>
+  </g>
+  <g id="legend_1">
+   <g id="patch_4">
+    <path d="M 37.224 30.905888 
+L 44.424 30.905888 
+L 44.424 26.705888 
+L 37.224 26.705888 
+z
+" style="fill: #d3d7da"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="46.824" y="30.905888" transform="rotate(-0 46.824 30.905888)">agree by chance</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 97.184625 30.905888 
+L 100.784625 30.905888 
+L 100.784625 26.705888 
+L 97.184625 26.705888 
+z
+" style="fill: #c4a5b5"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 100.784625 30.905888 
+L 104.384625 30.905888 
+L 104.384625 26.705888 
+L 100.784625 26.705888 
+z
+" style="fill: #152d40"/>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.784625" y="30.905888" transform="rotate(-0 106.784625 30.905888)">agree beyond chance</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 170.4915 30.905888 
+L 177.6915 30.905888 
+L 177.6915 26.705888 
+L 170.4915 26.705888 
+z
+" style="fill: #ffffff; stroke: #9aa0a6; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="180.0915" y="30.905888" transform="rotate(-0 180.0915 30.905888)">did not agree</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7ae8d641c3">
+   <rect x="75.78" y="44.352" width="127.26" height="88.704"/>
+  </clipPath>
+ </defs>
+</svg>

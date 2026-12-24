@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put together Supplementary Fig. 1 (one page, panels a-g) and Supplementary Fig. 2 (a, b).
+"""Put together Supplementary Fig. 1 (one page, panels a-g) and Supplementary Fig. 2 (a-c).
 
 Layout, both 7.2 inches wide (2026-12-22, the order Olga set):
 
@@ -8,18 +8,20 @@ Layout, both 7.2 inches wide (2026-12-22, the order Olga set):
             below, left    b the eight HP alphabets residue by residue
                            g chance hits, observed / expected from the E-value
             below, right   f kappa of all 24 alphabets, on a sequence identity axis
-    Fig. 2          a pairs per bin, above b gain over the 20 amino acids, on one sequence
+    Fig. 2          a what kappa measures, as two bars
+            below   b pairs per bin, above c gain over the 20 amino acids, on one sequence
                     identity axis
 
 Each panel is drawn by its own script; this one only places them:
 
     python scripts/sf1_pfam_class_agreement_figure_by_identity.py
-        its CSVs: Fig. 1 c (chance) and Fig. 2 a-b (kappa, gap, with its draw())
+        its CSVs: Fig. 1 c (chance) and Fig. 2 b-c (kappa, gap, with its draw())
     python scripts/plot_suppfig1_bits_range.py      Fig. 1 e's table, for its legend and test
     python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_acde.svg
     python scripts/plot_suppfig1_bottom.py --sf1    figures/suppfig1_hp_residues_half.svg
     python scripts/plot_suppfig1_kappa.py           figures/suppfig1_kappa.svg
     python scripts/plot_suppfig1_ghi.py --sf1       figures/suppfig1_evalue_half.svg
+    python scripts/plot_suppfig2_kappa_explained.py figures/suppfig2_kappa_explained.svg
 
 The by-identity script comes first, because panel c reads its chance CSV.
 
@@ -45,6 +47,7 @@ PT = 72 / 25.4  # points per mm
 PAGE_W = 7.2 * 72  # points
 MAX_H = 9.7 * 72
 ROW_GAP_MM = 1.2  # 2.5 until the row with panel e needed a taller key (2026-12-24)
+SF2_GAP_MM = 2.5  # below Supplementary Fig. 2a, whose axis title ends its drawing
 
 
 def size_pt(svg: str) -> tuple[float, float]:
@@ -150,10 +153,11 @@ def write_page(parts: list[str], height: float, out: Path, name: str) -> None:
 
 
 def by_identity_svg() -> str:
-    """Panels a-b of Fig. 2, drawn from the CSVs their script wrote (its own output is PDF
-    and PNG only)."""
+    """Panels b-c of Fig. 2, drawn from the CSVs their script wrote (its own output is PDF
+    and PNG only, with the letters a and b)."""
     import matplotlib as mpl
     import plot_suppfig1_24 as s1
+    import plot_suppfig2_kappa_explained as kappa_explained
     import polars as pl
     import sf1_pfam_class_agreement_figure_by_identity as by_id
 
@@ -164,7 +168,9 @@ def by_identity_svg() -> str:
     s1.check_fonts()
     buffer = io.StringIO()
     with by_id.five_point_subscripts():
-        fig = by_id.draw(kappa, gap, by_id.choose_texts(kappa, gap))
+        # the 20 amino acids in panel a's colour, which is Figure 1's
+        by_id.STYLES["protein20"]["color"] = kappa_explained.COLOUR["protein20"]
+        fig = by_id.draw(kappa, gap, by_id.choose_texts(kappa, gap), letters="bc")
         with mpl.rc_context(
             {"savefig.bbox": "standard", "svg.fonttype": "none", "svg.hashsalt": "sf2"}
         ):
@@ -177,15 +183,19 @@ def by_identity_svg() -> str:
 
 
 def supp_fig_2() -> None:
-    ab = by_identity_svg()
-    w_ab, h_ab = size_pt(ab)
-    if w_ab > PAGE_W:
-        raise SystemExit(
-            f"STOP: panels a-b are {w_ab:.2f} pt wide, the page is {PAGE_W} pt"
-        )
+    a = (FIG / "suppfig2_kappa_explained.svg").read_text(encoding="utf-8")
+    bc = by_identity_svg()
+    w_a, h_a = size_pt(a)
+    w_bc, h_bc = size_pt(bc)
+    for name, w in (("a", w_a), ("b and c", w_bc)):
+        if w > PAGE_W:
+            raise SystemExit(
+                f"STOP: panel {name} is {w:.2f} pt wide, the page is {PAGE_W} pt"
+            )
+    y_bc = h_a + SF2_GAP_MM * PT
     write_page(
-        [nest(ab, 0, 0, w_ab, h_ab, "ab_")],
-        h_ab,
+        [nest(a, 0, 0, w_a, h_a, "a_"), nest(bc, 0, y_bc, w_bc, h_bc, "bc_")],
+        y_bc + h_bc,
         F1 / "SuppFig2.svg",
         "Supplementary Figure 2",
     )
