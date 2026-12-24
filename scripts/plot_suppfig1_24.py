@@ -118,7 +118,8 @@ KEY_GAP_MM = 0.45
 A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 # Two layouts. "abcde" is the older five-column table, with later colours, row order and
-# marks; the committed figure is from commit dadfd970. "asc" is the top row of the new
+# marks; the committed figure is from commit dadfd970, with nullomer changed to nullpeptide
+# in its SVG (see assemble_suppfig1.py). "asc" is the top row of the new
 # Supplementary Fig. 1 (2026-12-22): 7.2 inches wide. "a" is coloured by class share
 # (share_colours.py). "s" is the same-class share expected by chance, which only this layout
 # has. "c" has human, Swiss-Prot and UniRef50 (draw_databases), with the number of k-mer
@@ -295,8 +296,8 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
 def draw_databases(ax, ys, names, databases) -> None:
     """Three lines per alphabet, one for each database, over a grey box.
 
-    A line runs from the first k with a nullpeptide (open circle) to the first k where under
-    half of the possible k-mers appear (filled). The box is the k-mer sizes to test: from
+    A line runs from the first k with a nullpeptide, a possible k-mer that never
+    appears (open circle), to the first k where under half of the possible k-mers appear (filled). The box is the k-mer sizes to test: from
     the human open circle to the UniRef50 filled circle.
     """
     occ = pl.read_csv(OCCUPANCY, separator="\t")

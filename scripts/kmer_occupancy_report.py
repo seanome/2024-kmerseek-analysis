@@ -354,7 +354,8 @@ def main(argv=None):
     w(
         "A k-mer is a run of k letters. Occupancy: the share of possible k-mers that appear in the database. "
         "Nullpeptides: possible k-mers that never appear in the database. "
-        'For DNA the same thing is called a "nullomer". Here "nullpeptide" is used for k-mers in any alphabet, '
+        'The literature uses "nullomer" for DNA and "nullpeptide" for proteins (doi:10.1186/s13059-021-02459-z). '
+        'Here "nullpeptide" is used for k-mers in any alphabet, '
         "also when a letter stands for a group of amino acids. "
         + what_is_an_alphabet
         + "An alphabet with `a` letters has `a^k` possible k-mers. "

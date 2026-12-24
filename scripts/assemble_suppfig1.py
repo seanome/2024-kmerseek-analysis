@@ -15,7 +15,14 @@ each text keeps one source.
 
 This is the older figure. Its panels a-f are kept as committed: their scripts were changed
 later and now draw them with other colours, another row order or more marks than their legends
-describe. They match the scripts at commit dadfd970. Panel m redraws the same but for a 0.4 mm
+describe. They match the scripts at commit dadfd970, except that nullomer was changed to
+nullpeptide in figures/suppfig1_24_alphabets.svg and its PDF and PNG were exported again
+(PR 287):
+    export SOURCE_DATE_EPOCH=1
+    inkscape figures/suppfig1_24_alphabets.svg --export-type=pdf --export-filename=figures/suppfig1_24_alphabets.pdf
+    inkscape figures/suppfig1_24_alphabets.svg --export-type=png --export-dpi=450 --export-filename=figures/suppfig1_24_alphabets.png
+    python scripts/shrink_png.py figures/suppfig1_24_alphabets.png
+Panel m redraws the same but for a 0.4 mm
 shift of its count column.
 """
 from __future__ import annotations
@@ -27,8 +34,6 @@ import tempfile
 from pathlib import Path
 
 import sys
-
-from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -91,6 +96,8 @@ def legend() -> str:
 
 
 def main() -> None:
+    from PIL import Image  # not at the top: the test of legend() runs without Pillow
+
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         pdfs = [page1(tmp)] + [p.with_suffix(".pdf") for p in PAGES[1:]]

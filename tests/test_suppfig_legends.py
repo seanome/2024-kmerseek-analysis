@@ -341,3 +341,11 @@ def test_suppfig1_page_holds_the_current_panels():
         assert (
             hashlib.sha256((F1 / name).read_bytes()).hexdigest() == digest
         ), f"{name} is not the one that assemble_suppfig1_suppfig2.py wrote"
+
+
+def test_older_legend_is_what_its_script_writes():
+    import assemble_suppfig1
+
+    assert (FIG / "SuppFig1_caption.md").read_text(
+        encoding="utf-8"
+    ) == assemble_suppfig1.legend(), "run assemble_suppfig1.py"

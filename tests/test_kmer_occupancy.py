@@ -659,6 +659,15 @@ def test_change_file_and_its_sentence(tmp_path):
             shutil.copy(REPO / "results/kmer_occupancy" / name, folder)
     with pytest.raises(SystemExit, match="no database changed"):
         kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+    for name in names:
+        good = (old / name).read_text()
+        (old / name).write_text(good.replace("nullpeptide", "nullomer"))
+        with pytest.raises(SystemExit, match=f"{name} has no column .*nullpeptide"):
+            kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+        (old / name).write_text("")  # what a failed `git show` leaves
+        with pytest.raises(SystemExit, match=f"{name} has no rows"):
+            kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+        (old / name).write_text(good)
     text = (old / names[0]).read_text()
     text = re.sub(r"(?m)^human\t2026_04", "human\tR0", text)
     (old / names[0]).write_text(text)

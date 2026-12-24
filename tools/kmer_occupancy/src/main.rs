@@ -9,6 +9,7 @@ use std::path::Path;
 use std::time::Instant;
 
 /// Exact k-mer occupancy and nullpeptide counts for reduced amino-acid alphabets.
+/// Nullpeptides are possible k-mers that never appear in the database.
 #[derive(Parser)]
 #[command(version)]
 struct Cli {

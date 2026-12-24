@@ -465,7 +465,8 @@ def draw_evalue_only() -> None:
         "highest plotted observed / expected:",
         {n: round(v, 4) for n, v in highest.items()},
     )
-    # Panel d of the page has round points, open for the first nullpeptide, so none here.
+    # Panel d of the page has round points, open for the first k at which a possible
+    # k-mer never appears, so none here.
     scores = [(*s[:3], "D" if s[0] == "run" else s[3]) for s in SCORES]
     pf.use_style()
     w_mm, h_mm = 7.2 * 25.4, 36.0

@@ -24,6 +24,17 @@ def read(folder):
     """The release of each database, its summary rows, and its nullpeptides at every k."""
     table = read_tsv(folder / "kmer_occupancy.tsv")
     summary = read_tsv(folder / "kmer_occupancy_summary.tsv")
+    for name, rows, column in (
+        ("kmer_occupancy.tsv", table, "n_nullpeptides"),
+        ("kmer_occupancy_summary.tsv", summary, "k_first_nullpeptide"),
+    ):
+        if not rows:
+            sys.exit(f"{folder / name} has no rows; nothing written")
+        if column not in rows[0]:
+            sys.exit(
+                f"{folder / name} has no column {column}; nothing written. Tables from before "
+                "PR 287 say nullomer in their column names: rename them as --help shows."
+            )
     return (
         {r["database"]: r["database_release"] for r in table},
         {(r["database"], r["alphabet"]): r for r in summary},

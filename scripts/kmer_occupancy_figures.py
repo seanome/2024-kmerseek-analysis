@@ -3,10 +3,10 @@
 Reads results/kmer_occupancy/kmer_occupancy.tsv and kmer_occupancy_summary.tsv and draws
 only the databases that have results so far.
 
-    figures/kmer_occupancy_compare_databases.{pdf,svg,png}        (human, Swiss-Prot and
-                                                                   UniRef50 in one plot)
+    figures/kmer_occupancy_compare_databases.{pdf,svg,png}           (human, Swiss-Prot and
+                                                                      UniRef50 in one plot)
     figures/kmer_occupancy_first_nullpeptide_and_half.{pdf,svg,png}  (one panel per database)
-    figures/kmer_occupancy_curves.{pdf,svg,png}                   (the detail)
+    figures/kmer_occupancy_curves.{pdf,svg,png}                      (the detail)
 
 Occupancy: the share of possible k-mers that appear in the database.
 Nullpeptides: possible k-mers that never appear in the database.
