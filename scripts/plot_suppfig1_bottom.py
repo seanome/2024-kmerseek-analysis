@@ -41,11 +41,15 @@ NAME_RIGHT = 36.0
 X0 = 37.5
 PITCH, SQ, GAP = 2.75, 2.42, 1.3
 LEGEND_Y, GROUP_Y, RES_Y, FIRST_ROW_Y, ROW = 5.0, 12.0, 15.6, 19.2, 3.1
+LETTER_Y = 3.0
 
 
 # Panel b of the new Supplementary Fig. 1 (2026-12-22): the same grid in half a 7.2 inch page.
+# 44 mm tall until 2026-12-24, when the E-value panel moved under it to make room for panel f.
 HALF = {"STEM": REPO / "figures/suppfig1_hp_residues_half", "W": 7.2 * 25.4 / 2, "LETTER": "b",
-        "NAME_RIGHT": 29.5, "X0": 31.0, "PITCH": 2.4, "SQ": 2.1}  # fmt: skip
+        "NAME_RIGHT": 29.5, "X0": 31.0, "PITCH": 2.4, "SQ": 2.1, "H": 36.5,
+        "LETTER_Y": 2.2, "LEGEND_Y": 2.2, "GROUP_Y": 7.7, "RES_Y": 10.6, "FIRST_ROW_Y": 13.7,
+        "ROW": 3.0}  # fmt: skip
 # Its colours (Olga, 2026-12-23): Seanome's Antique Gold for hydrophobic, Mid Teal for polar.
 # Letters need a contrast of 4.5:1: white on Mid Teal has 4.9, black on the grey 7.4. Panel m of the older figure keeps
 # plot_sf1.py's amber and light blue.
@@ -98,7 +102,7 @@ def draw() -> int:
     txt = lambda x, y, s, **kw: ax.text(x, y, s, fontsize=kw.pop("size", TEXT_PT), **kw)
 
     # ---- panel m ---------------------------------------------------------------------
-    txt(1.0, 3.0, letter, size=LETTER_PT, weight="bold", va="center")
+    txt(1.0, LETTER_Y, letter, size=LETTER_PT, weight="bold", va="center")
     lx = X0
     for cls in ("h", "p", "c"):
         ax.add_patch(Rectangle((lx, LEGEND_Y - SQ / 2), SQ, SQ, facecolor=sf1.FILL[cls], edgecolor="none"))
