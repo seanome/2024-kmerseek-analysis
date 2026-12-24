@@ -31,6 +31,7 @@
 #   make watch-v050-controls-shuffled / stop-v050-controls-shuffled
 #   make watch-v050-controls-reversed / stop-v050-controls-reversed
 #   make run-v060-all-sbatch    kmerseek 0.6.0-rc1: every search of the settings table, hit lists
+#   make run-v061-all-sbatch    the same with kmerseek 0.6.1, in results-scope40-alphabet-ksize-v061
 #                               kept, Pr(same) counted by region-length-scaled
 #   make run-v060-controls-shuffled-sbatch / run-v060-controls-reversed-sbatch   the 48 chance
 #                               controls of v050, on run-v060-all-sbatch's indexes
@@ -357,6 +358,36 @@ watch-v060-controls-reversed:
 
 stop-v060-controls-reversed:
 	$(MAKE) stop $(V060_CTRL_REV_VARS)
+
+# ---- kmerseek 0.6.1: the v060 searches and controls again, in their own folders ---------------
+# Same searches and flags as run-v060-*, with the released 0.6.1 (tag v0.6.1, 84cda78) built
+# with ../qfo-pfam-region-benchmark/Dockerfile. Own OUTDIR, so own indexes folder: index names
+# carry the Pr(same) rule but not the kmerseek version, and storeDir returns any index whose
+# name it already holds, so pointing this at the v060 folders would reuse 0.6.0-rc1 indexes.
+V061_IMAGE := docker.io/olgabot/kmerseek@sha256:84bdc40b2ff28328a53e3c5e81a52e9aeba2720b71b3dc37e0c389b56673ad77
+V061_ALL_ARGS = $(subst --results_tag v060,--results_tag v061,$(subst $(V060_IMAGE),$(V061_IMAGE),$(V060_ALL_ARGS)))
+V061_OUTDIR := $(SCOPE_DIR)/results-scope40-alphabet-ksize-v061
+V061_ALL_VARS = OUTDIR=$(V061_OUTDIR) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v061-all HEAD_JOBNAME=nfdrv-scope40-v061 HEAD_SESSION=scope40v061 \
+            HEAD_TIME=4-00:00:00
+V061_CTRL_ARGS = $(V061_ALL_ARGS) --index_dir $(V061_OUTDIR)/indexes --searches $(V050_CTRL_SEARCHES)
+V061_CTRL_SHUF_VARS = OUTDIR=$(V061_OUTDIR)-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            LAUNCH_DIR=$(MAKEFILE_DIR)/runs/v061-controls-shuffled-k$(SHUFFLE_K)-seed$(SHUFFLE_SEED) \
+            HEAD_JOBNAME=nfdrv-scope40-v061-ctlshuf HEAD_SESSION=scope40v061ctlshuf
+
+run-v061-all-sbatch:
+	$(MAKE) run-sbatch $(V061_ALL_VARS) NF_ARGS="$(V061_ALL_ARGS)"
+
+watch-v061-all:
+	$(MAKE) watch $(V061_ALL_VARS)
+
+stop-v061-all:
+	$(MAKE) stop $(V061_ALL_VARS)
+
+# The v050 controls' 48 searches, on the indexes run-v061-all-sbatch built (run that first).
+run-v061-controls-shuffled-sbatch: v050-control-searches-listed
+	$(MAKE) run-sbatch $(V061_CTRL_SHUF_VARS) NF_ARGS="$(V061_CTRL_ARGS) --shuffle_queries true \
+	  --shuffle_k $(SHUFFLE_K) --shuffle_seed $(SHUFFLE_SEED)"
 
 # ---- masked cys2: pilot first, then five k-sizes in a separate output folder -----------------
 # cys_hp3 is already included as hp_pbotc_1st_ed_hpc3. Only cys2 is missing.
