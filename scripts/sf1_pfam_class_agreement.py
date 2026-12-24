@@ -45,6 +45,10 @@ Three steps:
     # 3. the figures, from the tables written in step 2, into a folder of your own
     python scripts/sf1_pfam_class_agreement.py figure --stem /tmp/sf1/sf1_pfam_class_agreement
 
+Figure 1c has its own table, from the same per-pair parquet (it stops on any other file):
+
+    python scripts/sf1_pfam_class_agreement.py runs --per-pair sf1_pfam_pair_class_agreement.parquet
+
 The committed figures/sf1_pfam_class_agreement.* and figures/suppfig1_24_alphabets_f.* are
 older drawings, kept as they are: the same values, but with cys2 among the 2-3 letter
 alphabets. Step 3 now draws cys2 last, in a group named "control".
@@ -62,6 +66,7 @@ version rebuilds all three tables byte for byte from that parquet.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import math
 import sys
 import multiprocessing as mp
@@ -80,6 +85,10 @@ SWISSPROT_COUNTS = REPO / "tables/swissprot_2026_03_residue_counts.csv"
 TABLE = REPO / "tables/sf1_pfam_class_agreement.csv"
 TABLE_BY_IDENTITY = REPO / "tables/sf1_pfam_class_agreement_by_identity.csv"
 TABLE_ENTROPY = REPO / "tables/sf1_alphabet_entropy_seed_length.csv"
+TABLE_RUNS = REPO / "tables/fig1c_pairs_with_run_by_identity.tsv"
+KSIZES = REPO / "tables/ksizes_to_test_24_alphabets.tsv"
+PER_PAIR_SHA256 = "cb424180a07d565ed344e01ac9ec037d4c0679ea6727276058bfc26bc0cdde64"
+RUN_ALPHABETS = ["protein20", "dayhoff6", "hp_lehninger2"]  # the three of Figure 1b, c
 # Panel f of the older figures/SuppFig1.pdf: the per-identity panels, a second page after a-e
 SFIG1_F_STEM = REPO / "figures/suppfig1_24_alphabets_f"
 STANDARD = "ACDEFGHIKLMNPQRSTVWY"
@@ -500,6 +509,89 @@ def cross_check_19(per: pl.DataFrame, path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Figure 1c: pairs with a run of at least k positions in the same class
+# ---------------------------------------------------------------------------
+def cmd_runs(a: argparse.Namespace) -> None:
+    """Share of pairs whose longest run of consecutive aligned positions in the same class
+    is at least k, per identity bin, for every tested k of three alphabets.
+
+    The denominator is every pair in the bin with at least MIN_COLS aligned positions.
+    """
+    sys.path.insert(0, str(REPO / "scripts"))
+    from plot_suppfig1_24 import wilson
+
+    digest = hashlib.sha256(Path(a.per_pair).read_bytes()).hexdigest()
+    check(digest == PER_PAIR_SHA256, f"{a.per_pair} is not the committed run's table")
+    kept = (
+        pl.read_parquet(a.per_pair)
+        .filter(
+            (pl.col("n_cols") >= MIN_COLS) & pl.col("alphabet").is_in(RUN_ALPHABETS)
+        )
+        .with_columns(
+            pl.col("seqid_ali")
+            .cut(ID_EDGES[1:-1], left_closed=False)
+            .cast(pl.String)
+            .alias("identity_bin")
+        )
+    )
+    check(kept["longest_run"].null_count() == 0, "a pair has no longest run")
+    saved = (
+        pl.read_csv(TABLE_BY_IDENTITY)
+        .filter(
+            (pl.col("identity_bin") != "all") & pl.col("alphabet").is_in(RUN_ALPHABETS)
+        )
+        .select("identity_bin", "alphabet", "mean_identity", "n_pairs")
+    )
+    counts = kept.group_by("identity_bin", "alphabet").agg(pl.len().alias("n"))
+    both = saved.join(counts, on=["identity_bin", "alphabet"], how="full", coalesce=True)
+    check(
+        both.height == 30
+        and both.null_count().sum_horizontal().item() == 0
+        and (both["n"] == both["n_pairs"]).all(),
+        f"pairs per bin differ from {TABLE_BY_IDENTITY.name}",
+    )
+    ksizes = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
+    parts = []
+    for name in RUN_ALPHABETS:
+        ks = list(range(ksizes[name]["k_min"], ksizes[name]["k_max"] + 1))
+        t = hc.frac_run_at_least(
+            kept.filter(pl.col("alphabet") == name), ["identity_bin"], ks
+        )
+        parts.append(t.with_columns(pl.lit(name).alias("alphabet")))
+    order = {name: i for i, name in enumerate(RUN_ALPHABETS)}
+    rows = []
+    for r in (
+        pl.concat(parts)
+        .join(saved, on=["identity_bin", "alphabet"])
+        .sort("mean_identity", pl.col("alphabet").replace_strict(order), "k")
+        .iter_rows(named=True)
+    ):
+        n_with_run = round(r["frac"] * r["n"])
+        check(abs(n_with_run / r["n"] - r["frac"]) < 1e-9, "a share is not a count of pairs")
+        lo, hi = wilson(n_with_run, r["n"])
+        rows.append(
+            dict(
+                identity_bin=r["identity_bin"],
+                mean_identity=r["mean_identity"],
+                alphabet=r["alphabet"],
+                k=r["k"],
+                n_pairs=r["n"],
+                n_with_run=n_with_run,
+                share=round(r["frac"], 6),
+                share_lo=round(max(lo, 0.0), 6),
+                share_hi=round(min(hi, 1.0), 6),
+            )
+        )
+    table = pl.DataFrame(rows)
+    expected = 10 * sum(
+        ksizes[n]["k_max"] - ksizes[n]["k_min"] + 1 for n in RUN_ALPHABETS
+    )
+    check(table.height == expected, f"{table.height} rows, expected {expected}")
+    table.write_csv(a.out, separator="\t")
+    print(f"wrote {a.out}: {table.height} rows")
+
+
+# ---------------------------------------------------------------------------
 # 3. figure
 # ---------------------------------------------------------------------------
 def cmd_figure(a: argparse.Namespace) -> None:
@@ -541,6 +633,10 @@ def main() -> None:
     s.add_argument("--check-19", default="", help="notebook 230's per-pair table")
     s.add_argument("--tables-dir", default=str(REPO / "tables"))
     s.set_defaults(func=cmd_summarise)
+    r = sub.add_parser("runs")
+    r.add_argument("--per-pair", required=True)
+    r.add_argument("--out", default=str(TABLE_RUNS))
+    r.set_defaults(func=cmd_runs)
     f = sub.add_parser("figure")
     f.add_argument("--table", default=str(TABLE))
     # no default: the committed figures are older drawings, kept as they are
