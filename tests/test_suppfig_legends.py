@@ -265,7 +265,7 @@ def test_suppfig1_tested_k_in_bits():
     assert longest == "hp_lehninger2"
 
 
-def test_suppfig1_kappa_gain():
+def test_suppfig1_kappa():
     """Panel f: what the legend and the drawing say follows from the two tables."""
     by = {
         (r["alphabet"], r["identity_bin"]): r
@@ -277,15 +277,16 @@ def test_suppfig1_kappa_gain():
         {b for _, b in by}, key=lambda b: float(by["protein20", b]["mean_identity"])
     )
     k = {key: float(r["kappa"]) for key, r in by.items()}
-    gain = {key: v - k["protein20", key[1]] for key, v in k.items()}
     hp = [a for a in names if a.startswith("hp_")]
     grey = names - set(hp) - {"protein20", "dayhoff6"}
     assert len(by) == 240 and len(bins) == 10 and len(hp) == 8 and "cys2" in grey
-    assert all(gain[a, b] > 0 for a in hp for b in bins)
+    assert all(k[a, b] > k["protein20", b] for a in hp for b in bins)
     for b in bins:  # gbmr4 is the only grey line inside the band, and in every bin
-        low, high = (f(gain[a, b] for a in hp) for f in (min, max))
-        assert [a for a in grey if low <= gain[a, b] <= high] == ["gbmr4"]
-    hidden = {a for a in grey if all(abs(gain[a, b]) < 0.003 for b in bins)}
+        low, high = (f(k[a, b] for a in hp) for f in (min, max))
+        assert [a for a in grey if low <= k[a, b] <= high] == ["gbmr4"]
+    hidden = {
+        a for a in grey if all(abs(k[a, b] - k["protein20", b]) < 0.003 for b in bins)
+    }
     assert hidden == {"uniprot18", "wass14"}
     n = [int(by["protein20", b]["n_pairs"]) for b in bins]
     assert bins[2] == "(0.2, 0.3]"
@@ -302,14 +303,12 @@ def test_suppfig1_kappa_gain():
     legend = [
         f"The pairs are the {sum(n):,} of panel c",
         f"Grey lines are the {len(grey)} other alphabets, cys2 among them",
-        "above protein20 in all ten bins",
-        "uniprot18 and wass14 are within 0.003 of 0 in every bin",
-        f"mean κ is {hp_k:.3f}, against {ref_k:.3f} for protein20, a gain of {hp_k - ref_k:.2f}",
+        "above protein20 (the 20 amino acids) in all ten bins",
+        "uniprot18 and wass14 are within 0.003 of protein20 in every bin",
+        f"mean κ is {hp_k:.3f} for hp_lehninger2 and {ref_k:.3f} for protein20",
         f"with {round(same)} identical amino acids in 99 aligned positions",
-        f"κ is {star['hp_lehninger2']:.3f} in HP, {star['dayhoff6']:.3f} in dayhoff6 "
+        f"κ is {star['hp_lehninger2']:.3f} in hp_lehninger2, {star['dayhoff6']:.3f} in dayhoff6 "
         f"and {star['protein20']:.3f} in protein20",
-        f"Δκ is {star['hp_lehninger2'] - star['protein20']:.3f}, "
-        f"{star['dayhoff6'] - star['protein20']:.3f} and 0",
         f"its means use {cys2:,} of the pairs",
     ]
     assert not missing("SuppFig1_caption.md", legend)
@@ -318,10 +317,9 @@ def test_suppfig1_kappa_gain():
         *(f">{x:,}<" for x in n),
         f">{sum(n):,} pairs of Pfam-A",
         f">{len(grey)} other alphabets<",
-        f">{hp_k - ref_k:.2f}<",
-        f"Δκ = {hp_k:.3f} − {ref_k:.3f} (protein20) = {hp_k - ref_k:.2f}<",
+        ">Mean κ<",
     ]
-    assert not missing("suppfig1_kappa_gain.svg", drawn, FIG)
+    assert not missing("suppfig1_kappa.svg", drawn, FIG)
 
 
 def test_suppfig2_legend():
@@ -437,7 +435,7 @@ def test_suppfig1_page_holds_the_current_panels():
     for name, prefix in (
         ("acde", "acde_"),
         ("hp_residues_half", "b_"),
-        ("kappa_gain", "f_"),
+        ("kappa", "f_"),
         ("evalue_half", "g_"),
     ):
         panel = (FIG / f"suppfig1_{name}.svg").read_text(encoding="utf-8")

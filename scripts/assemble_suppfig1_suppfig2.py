@@ -7,7 +7,7 @@ Layout, both 7.2 inches wide (2026-12-22, the order Olga set):
                     e the sizes to test in bits per k-mer
             below, left    b the eight HP alphabets residue by residue
                            g chance hits, observed / expected from the E-value
-            below, right   f gain in kappa over the 20 amino acids (Figure 1b until 2026-12-24)
+            below, right   f kappa of all 24 alphabets, on a sequence identity axis
     Fig. 2          a pairs per bin, above b gain over the 20 amino acids, on one sequence
                     identity axis
 
@@ -17,7 +17,7 @@ Each panel is drawn by its own script; this one only places them:
         its CSVs: Fig. 1 c (chance) and Fig. 2 a-b (kappa, gap, with its draw())
     python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_acde.svg
     python scripts/plot_suppfig1_bottom.py --sf1    figures/suppfig1_hp_residues_half.svg
-    python scripts/plot_suppfig1_kappa_gain.py      figures/suppfig1_kappa_gain.svg
+    python scripts/plot_suppfig1_kappa.py           figures/suppfig1_kappa.svg
     python scripts/plot_suppfig1_ghi.py --sf1       figures/suppfig1_evalue_half.svg
 
 The by-identity script comes first, because panel c reads its chance CSV.
@@ -96,7 +96,7 @@ def shrink(png: Path) -> None:
 def supp_fig_1() -> None:
     top, b, f, g = (
         (FIG / f"suppfig1_{name}.svg").read_text(encoding="utf-8")
-        for name in ("acde", "hp_residues_half", "kappa_gain", "evalue_half")
+        for name in ("acde", "hp_residues_half", "kappa", "evalue_half")
     )
     w_top, h_top = size_pt(top)
     w_b, h_b = size_pt(b)
