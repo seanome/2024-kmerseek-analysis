@@ -34,6 +34,7 @@ from kmer_occupancy_run import (  # noqa: E402
     DEFAULT_ALPHABETS,
     read_alphabets,
     read_tsv,
+    refuse_old_names,
     sha256,
 )
 
@@ -119,6 +120,7 @@ def main(argv=None):
             )
         fastas[db] = path
 
+    refuse_old_names(args.results)
     tables = {
         (r["database"], r["alphabet"], r["k"]): r
         for r in read_tsv(args.results / "kmer_occupancy.tsv")

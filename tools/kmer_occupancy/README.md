@@ -78,21 +78,27 @@ for level in uniref50 uniref90 uniref100; do /bin/cp tools/kmer_occupancy/alphab
 - `scripts/kmer_occupancy_run.py`: `C2_FASTA`.
 - `scripts/kmer_occupancy_report.py`: `RUN_LOG` and the jobs named under "Run details"; `COMPARED` and
   `COMPARED_FASTA`, after comparing by hand again. Delete an entry that no longer holds.
-- The release in four legends: `docs/figure1/SuppFig1_caption.md`, `figures/SuppFig1_caption.md`,
-  `figures/suppfig1_24_alphabets_caption.md` and `figures/suppfig1_24_alphabets_l_caption.md`.
+- The release in three legends: `docs/figure1/SuppFig1_caption.md`,
+  `figures/suppfig1_24_alphabets_caption.md` and `figures/suppfig1_24_alphabets_l_caption.md`. Then run
+  `python scripts/assemble_suppfig1.py`, which writes the fourth, `figures/SuppFig1_caption.md`, from them.
 
 `tests/test_kmer_occupancy.py` and `tests/test_suppfig_legends.py` fail while one of these is out of
 date, except `C2_FASTA`.
 
 ### 4. Copy the counts back and merge
 
-On the laptop, as one command: a step that fails stops the ones after it. `--delete` removes files
+Save the last release's tables. Run this once: after the merge these files hold the new release.
+
+```bash
+mkdir -p old_tables && /bin/cp -f results/kmer_occupancy/kmer_occupancy.tsv results/kmer_occupancy/kmer_occupancy_summary.tsv old_tables/
+```
+
+On the laptop, as one command that can be run again: a step that fails stops the ones after it. `--delete` removes files
 from the copied `uniref*` folders that Sherlock does not have, so old and new counts are never mixed.
 `sherlock-dtn` is an alias in `~/.ssh/config`. Put the paths of the two downloaded files after `human=`
 and `swissprot=`.
 
 ```bash
-mkdir -p old_tables && /bin/cp -f results/kmer_occupancy/kmer_occupancy.tsv results/kmer_occupancy/kmer_occupancy_summary.tsv old_tables/ &&
 cargo build --release --locked --manifest-path tools/kmer_occupancy/Cargo.toml &&
 pixi exec rsync -av --delete --exclude '*.partial' 'sherlock-dtn:/home/users/olgabot/kmer_occupancy/raw/uniref*' results/kmer_occupancy/raw/ &&
 python scripts/kmer_occupancy_merge.py &&
@@ -102,3 +108,22 @@ python scripts/kmer_occupancy_figures.py &&
 python scripts/shrink_png.py figures/kmer_occupancy_*.png &&
 python scripts/kmer_occupancy_report.py
 ```
+
+### 5. Redraw the paper's figure if a k changed
+
+Section 6 of `REPORT.md` says which alphabets changed. If a k of Human, Swiss-Prot or UniRef50 did:
+
+- Copy the new values to `tables/suppfig1_kmer_occupancy.tsv`, and to
+  `tables/ksizes_to_test_24_alphabets.tsv`: `k_min` is Human's `k_first_nullpeptide`, `k_max` is
+  UniRef50's `k_half_occupancy`.
+- Correct the k values that the three legends quote.
+- Redraw Supplementary Fig. 1d and the older figure's panel l:
+
+```bash
+python scripts/plot_suppfig1_24.py --sf1 &&
+python scripts/plot_suppfig1_l.py &&
+python scripts/assemble_suppfig1_suppfig2.py &&
+python scripts/assemble_suppfig1.py
+```
+
+Panel c of the older figure keeps the values it was drawn with: no script draws that design now.

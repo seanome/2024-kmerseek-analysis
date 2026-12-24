@@ -1,6 +1,7 @@
 """The measured numbers in the legends of Supplementary Figs. 1 and 2 are those of the tables
 (not commits, PR numbers or file names), the occupancy copy is the one in results/, and both
-pages hold what their panels and tables hold now.
+pages hold what their panels and tables hold now. For the older figure, figures/SuppFig1_caption.md
+is what assemble_suppfig1.py writes, and the exports of panels a-e are those of their SVG.
 Standard library only; about a tenth of a second."""
 
 import csv
@@ -349,3 +350,17 @@ def test_older_legend_is_what_its_script_writes():
     assert (FIG / "SuppFig1_caption.md").read_text(
         encoding="utf-8"
     ) == assemble_suppfig1.legend(), "run assemble_suppfig1.py"
+
+
+def test_older_panels_a_to_e_are_exported_from_their_svg():
+    listed = [
+        line.split("  ")
+        for line in (FIG / "suppfig1_24_alphabets.sha256").read_text().splitlines()
+    ]
+    assert [f for _, f in listed] == [
+        f"suppfig1_24_alphabets.{e}" for e in ("svg", "pdf", "png")
+    ]
+    for digest, name in listed:
+        assert (
+            hashlib.sha256((FIG / name).read_bytes()).hexdigest() == digest
+        ), f"{name} changed: export it again as assemble_suppfig1.py says"

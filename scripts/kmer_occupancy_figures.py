@@ -28,7 +28,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "notebooks"))
 sys.path.insert(0, str(REPO / "scripts"))
 import pubfig as pf  # noqa: E402
-from kmer_occupancy_run import COMPARE, DATABASES  # noqa: E402
+from kmer_occupancy_run import COMPARE, DATABASES, refuse_old_names  # noqa: E402
 
 LABEL = {
     "human": "Human",
@@ -370,6 +370,7 @@ def main(argv=None):
     p.add_argument("--results", type=Path, default=REPO / "results/kmer_occupancy")
     p.add_argument("--figures", type=Path, default=REPO / "figures")
     args = p.parse_args(argv)
+    refuse_old_names(args.results)
     pf.use_style()
     # Same bytes on every run with the same matplotlib backend: fixed SVG ids and a fixed creation date (1970-01-01).
     plt.rcParams["svg.hashsalt"] = "kmer_occupancy"

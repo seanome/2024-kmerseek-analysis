@@ -30,6 +30,7 @@ from kmer_occupancy_run import (  # noqa: E402
     DEFAULT_ALPHABETS,
     count_problem,
     read_alphabets,
+    refuse_old_names,
 )
 
 SMALL_DATABASES = ["human", "swissprot"]
@@ -280,6 +281,7 @@ def main(argv=None):
         help="the file the merge was given",
     )
     args = p.parse_args(argv)
+    refuse_old_names(args.results)
     raw = args.raw or [args.results / "raw"]
     na = dict(na_values=["NA"], keep_default_na=False, sep="\t")
     # As text, because pandas would read the label 2026.10 as the number 2026.1.
@@ -354,7 +356,8 @@ def main(argv=None):
     w(
         "A k-mer is a run of k letters. Occupancy: the share of possible k-mers that appear in the database. "
         "Nullpeptides: possible k-mers that never appear in the database. "
-        'The literature uses "nullomer" for DNA and "nullpeptide" for proteins (doi:10.1186/s13059-021-02459-z). '
+        "Georgakopoulos-Soares and others (2021, doi:10.1186/s13059-021-02459-z) use this word for proteins "
+        'and "nullomer" for DNA; some papers say "nullomer" for proteins too. '
         'Here "nullpeptide" is used for k-mers in any alphabet, '
         "also when a letter stands for a group of amino acids. "
         + what_is_an_alphabet
@@ -532,6 +535,8 @@ def main(argv=None):
     )
     numpy_file = args.results / "nullpeptides_numpy_check.tsv"
     small = [d for d in SMALL_DATABASES if d in dbs]
+    if small and not numpy_file.exists():
+        print(f"no {numpy_file}: the report leaves out the second count")
     if numpy_file.exists() and small:
         # The present tables at the first k with a nullpeptide; the only k the numpy count is for.
         want = {}

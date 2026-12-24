@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Draw the 24 amino-acid alphabets: panels a, c and d of the new Supplementary Fig. 1 with
---sf1 (from the saved table), or the older five-panel figure without it (not as committed; see LAYOUTS).
+--sf1 (from the saved table), or the older five-panel figure without it, in a later design than
+the committed one (see LAYOUTS), as figures/suppfig1_24_alphabets_redrawn.
 
 Layout adapted from plot_suppfig1_alphabets.py at 79a38a65.
 Panel c (k-mer occupancy) replaced the notebook 274 seed lengths on 2026-12-21; that panel is
@@ -296,9 +297,9 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
 def draw_databases(ax, ys, names, databases) -> None:
     """Three lines per alphabet, one for each database, over a grey box.
 
-    A line runs from the first k with a nullpeptide, a possible k-mer that never
-    appears (open circle), to the first k where under half of the possible k-mers appear (filled). The box is the k-mer sizes to test: from
-    the human open circle to the UniRef50 filled circle.
+    A line runs from the first k with a nullpeptide, a possible k-mer that never appears (open
+    circle), to the first k where under half of the possible k-mers appear (filled). The box is
+    the k-mer sizes to test: from the human open circle to the UniRef50 filled circle.
     """
     occ = pl.read_csv(OCCUPANCY, separator="\t")
     test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
@@ -1181,4 +1182,4 @@ if __name__ == "__main__":
         raise SystemExit(f"STOP: unknown arguments {sys.argv[1:]}; use --sf1 or none")
     else:
         t, meta = updated_table()
-        draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets")
+        draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets_redrawn")

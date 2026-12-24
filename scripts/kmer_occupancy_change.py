@@ -17,23 +17,29 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-from kmer_occupancy_run import read_tsv  # noqa: E402
+from kmer_occupancy_run import read_tsv, refuse_old_names  # noqa: E402
 
 
 def read(folder):
     """The release of each database, its summary rows, and its nullpeptides at every k."""
+    refuse_old_names(folder)
     table = read_tsv(folder / "kmer_occupancy.tsv")
     summary = read_tsv(folder / "kmer_occupancy_summary.tsv")
-    for name, rows, column in (
-        ("kmer_occupancy.tsv", table, "n_nullpeptides"),
-        ("kmer_occupancy_summary.tsv", summary, "k_first_nullpeptide"),
+    for name, rows in (
+        ("kmer_occupancy.tsv", table),
+        ("kmer_occupancy_summary.tsv", summary),
     ):
         if not rows:
             sys.exit(f"{folder / name} has no rows; nothing written")
-        if column not in rows[0]:
+        if any(len(r) < len(rows[0]) for r in rows):
+            sys.exit(f"{folder / name} has a row that is cut short; nothing written")
+    has = {(r["database"], r["alphabet"], r["k"]) for r in table}
+    for r in summary:
+        key = (r["database"], r["alphabet"], r["k_first_nullpeptide"])
+        if key[2] != "NA" and key not in has:
             sys.exit(
-                f"{folder / name} has no column {column}; nothing written. Tables from before "
-                "PR 287 say nullomer in their column names: rename them as --help shows."
+                f"{folder / 'kmer_occupancy.tsv'} has no row for {key[0]} {key[1]} at k = {key[2]}, "
+                "which the summary beside it names; nothing written"
             )
     return (
         {r["database"]: r["database_release"] for r in table},

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Older figures/SuppFig1.pdf, panel l: k-mer occupancy in human, Swiss-Prot and UniRef50.
 
-Panel c of that figure draws Swiss-Prot and UniRef50 only. This panel adds the human proteome, whose first
-k with a nullpeptide (a possible k-mer that never appears) is the smallest k to test, and shades the k-sizes to test (Olga,
-2026-12-21). Rows and row order come from scripts/plot_suppfig1_24.py.
+Panel c of that figure draws Swiss-Prot and UniRef50 only. This panel adds the human proteome,
+whose first k with a nullpeptide (a possible k-mer that never appears) is the smallest k to
+test, and shades the k-sizes to test (Olga, 2026-12-21). Rows and row order come from scripts/plot_suppfig1_24.py.
 
 Inputs (tables/): suppfig1_kmer_occupancy.tsv, exact counts from tools/kmer_occupancy
 (PR 271), and ksizes_to_test_24_alphabets.tsv.

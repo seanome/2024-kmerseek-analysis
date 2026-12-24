@@ -662,14 +662,31 @@ def test_change_file_and_its_sentence(tmp_path):
     for name in names:
         good = (old / name).read_text()
         (old / name).write_text(good.replace("nullpeptide", "nullomer"))
-        with pytest.raises(SystemExit, match=f"{name} has no column .*nullpeptide"):
+        for script in (kmer_occupancy_change, kmer_occupancy_report):
+            args = ["--old", str(new)] if script is kmer_occupancy_change else []
+            with pytest.raises(SystemExit, match=f"{name} is from before PR 287"):
+                script.main([*args, "--results", str(old)])
+        # Renamed only in part: every column name is looked at, not the first alone.
+        half = good.replace("nullpeptides_random", "nullomers_random")
+        half = half.replace("nullpeptide_random", "nullomer_random")
+        (old / name).write_text(half)
+        with pytest.raises(SystemExit, match=f"{name} is from before PR 287"):
             kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
         (old / name).write_text("")  # what a failed `git show` leaves
         with pytest.raises(SystemExit, match=f"{name} has no rows"):
             kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+        (old / name).write_text(good[: len(good) // 2].rsplit("\t", 3)[0])
+        with pytest.raises(SystemExit, match=f"{name} has a row that is cut short"):
+            kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
         (old / name).write_text(good)
+    whole = (old / names[0]).read_text()
+    (old / names[0]).write_text("".join(whole.splitlines(True)[:60]))
+    with pytest.raises(SystemExit, match="has no row for human"):
+        kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+    (old / names[0]).write_text(whole)
+    now = next(r["database_release"] for r in read_tsv(new / names[0]))
     text = (old / names[0]).read_text()
-    text = re.sub(r"(?m)^human\t2026_04", "human\tR0", text)
+    text = re.sub(rf"(?m)^human\t{now}", "human\tR0", text)
     (old / names[0]).write_text(text)
     text = (old / names[1]).read_text()
     (old / names[1]).write_text(
@@ -688,10 +705,10 @@ def test_change_file_and_its_sentence(tmp_path):
         kmer_occupancy_report.change_section(out.append, change, summ, table, release)
         return out
 
-    assert len(said("2026_04")) == 1 and "protein20 changed in" in said("2026_04")[0]
-    assert said("2027_01") == []
+    assert len(said(now)) == 1 and "protein20 changed in" in said(now)[0]
+    assert said("R1") == []
     change[0]["n_nullpeptides_old"] = "NA"  # the old count stopped before a nullpeptide
-    assert "(none found to " in said("2026_04")[0]
+    assert "(none found to " in said(now)[0]
 
 
 @pytest.mark.parametrize(
@@ -840,6 +857,25 @@ def test_report_stops_when_the_tables_are_not_from_the_raw_folder(tmp_path):
     with pytest.raises(SystemExit, match="cys2 is without its log"):
         kmer_occupancy_report.main(args)
     assert (tmp_path / "out/REPORT.md").read_text() == before
+
+
+def test_committed_report_is_what_the_script_writes(tmp_path):
+    """REPORT.md and the captions are the script's output for the committed tables."""
+    pytest.importorskip("pandas")
+    import kmer_occupancy_report
+
+    results = REPO / "results/kmer_occupancy"
+    for f in results.glob("*.tsv"):
+        shutil.copy(f, tmp_path)
+    captions = sorted((REPO / "figures").glob("kmer_occupancy_*.caption.md"))
+    assert len(captions) == 3
+    for f in captions:  # the report looks for the drawn figures
+        shutil.copy(f.with_name(f.name.replace(".caption.md", ".png")), tmp_path)
+    where = ["--results", tmp_path, "--raw", results / "raw", "--figures", tmp_path]
+    kmer_occupancy_report.main([str(a) for a in where])
+    for f in [results / "REPORT.md", *captions]:
+        again = (tmp_path / f.name).read_text(encoding="utf-8")
+        assert again == f.read_text(encoding="utf-8"), f"{f.name}: run the script again"
 
 
 def test_report_compares_with_the_present_residue_counts():

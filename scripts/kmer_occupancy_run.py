@@ -69,6 +69,18 @@ def read_tsv(path):
     return [dict(zip(lines[0], x)) for x in lines[1:]]
 
 
+def refuse_old_names(results):
+    """Stop when a results folder holds a table from before PR 287, which said nullomer."""
+    for path in sorted(results.glob("*.tsv")):
+        with open(path) as f:
+            if "nullomer" in path.name or "nullomer" in f.readline():
+                sys.exit(
+                    f"{path} is from before PR 287: its column names, and perhaps its file name, "
+                    "say nullomer. Change them to nullpeptide, for the columns with\n"
+                    f"    sed -i.bak '1s/nullomer/nullpeptide/g' {path}"
+                )
+
+
 def sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
