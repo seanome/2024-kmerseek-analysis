@@ -2632,6 +2632,18 @@ watch-midi-plus-0.6:  ; $(MAKE) watch  $(M06_VARS)
 attach-midi-plus-0.6: ; $(MAKE) attach $(M06_VARS)
 stop-midi-plus-0.6:   ; $(MAKE) stop   $(M06_VARS)
 
+## run-midi-plus-0.6.1: run-midi-plus-0.6 with the released kmerseek 0.6.1 (tag v0.6.1, 84cda78),
+## built with this folder's Dockerfile. Its own index store (kmerseek_index_0.6.1) and outdir
+## (results-0.6.1-*), for the reason above: an index name does not say which kmerseek built it.
+##   make run-midi-plus-0.6.1 M05_MODE=extend M05_SET=pilot
+M061_VARS = M06_IMAGE=docker.io/olgabot/kmerseek@sha256:84bdc40b2ff28328a53e3c5e81a52e9aeba2720b71b3dc37e0c389b56673ad77 \
+            M06_INDEX=$(M05_MAIN)/results/kmerseek_index_0.6.1 \
+            M06_OUTDIR=$(subst results-0.6-,results-0.6.1-,$(M06_OUTDIR)) \
+            M06_NAME=$(subst midi-plus-0.6-,midi-plus-0.6.1-,$(M06_NAME))
+run-midi-plus-0.6.1:   ; $(MAKE) run-midi-plus-0.6 $(M061_VARS)
+watch-midi-plus-0.6.1: ; $(MAKE) watch-midi-plus-0.6 $(M061_VARS)
+stop-midi-plus-0.6.1:  ; $(MAKE) stop-midi-plus-0.6 $(M061_VARS)
+
 # Same code path as the real run, scoped down. Do this before `make run`.
 # The smoke test takes the same route to the compute node as the real runs -- that is
 # what makes it a smoke test of the launch path and not just of the pipeline.
