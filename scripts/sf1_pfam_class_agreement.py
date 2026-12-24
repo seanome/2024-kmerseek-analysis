@@ -45,9 +45,14 @@ Three steps:
     # 3. the figures, from the tables written in step 2, into a folder of your own
     python scripts/sf1_pfam_class_agreement.py figure --stem /tmp/sf1/sf1_pfam_class_agreement
 
-Figure 1c has its own table, from the same per-pair parquet (it stops on any other file):
+Figure 1c has its own table, from the same per-pair parquet:
 
     python scripts/sf1_pfam_class_agreement.py runs --per-pair sf1_pfam_pair_class_agreement.parquet
+
+It compares the file's sha256 with the committed run's (below) and stops if they differ. That
+compares bytes, not rows. Of the polars versions tried, 1.31.0, 1.33.0 and 1.34.0 write the
+committed bytes; 1.22.0, 1.24.0 and 1.27.1 write the same rows in other bytes, and so can reading
+the file and writing it again. Such a file is refused.
 
 The committed figures/sf1_pfam_class_agreement.* and figures/suppfig1_24_alphabets_f.* are
 older drawings, kept as they are: the same values, but with cys2 among the 2-3 letter
@@ -88,7 +93,7 @@ TABLE_ENTROPY = REPO / "tables/sf1_alphabet_entropy_seed_length.csv"
 TABLE_RUNS = REPO / "tables/fig1c_pairs_with_run_by_identity.tsv"
 KSIZES = REPO / "tables/ksizes_to_test_24_alphabets.tsv"
 PER_PAIR_SHA256 = "cb424180a07d565ed344e01ac9ec037d4c0679ea6727276058bfc26bc0cdde64"
-RUN_ALPHABETS = ["protein20", "dayhoff6", "hp_lehninger2"]  # the three of Figure 1b, c
+RUN_ALPHABETS = ["protein20", "dayhoff6", "hp_lehninger2"]  # the three of Figure 1c
 # Panel f of the older figures/SuppFig1.pdf: the per-identity panels, a second page after a-e
 SFIG1_F_STEM = REPO / "figures/suppfig1_24_alphabets_f"
 STANDARD = "ACDEFGHIKLMNPQRSTVWY"
@@ -513,7 +518,7 @@ def cross_check_19(per: pl.DataFrame, path: Path) -> None:
 # ---------------------------------------------------------------------------
 def cmd_runs(a: argparse.Namespace) -> None:
     """Share of pairs whose longest run of consecutive aligned positions in the same class
-    is at least k, per identity bin, for every tested k of three alphabets.
+    is at least k, per identity bin, for every k to test of three alphabets.
 
     The denominator is every pair in the bin with at least MIN_COLS aligned positions.
     """
@@ -521,7 +526,11 @@ def cmd_runs(a: argparse.Namespace) -> None:
     from plot_suppfig1_24 import wilson
 
     digest = hashlib.sha256(Path(a.per_pair).read_bytes()).hexdigest()
-    check(digest == PER_PAIR_SHA256, f"{a.per_pair} is not the committed run's table")
+    check(
+        digest == PER_PAIR_SHA256,
+        f"{a.per_pair} has sha256 {digest}, and the committed run's per-pair table has {PER_PAIR_SHA256}. "
+        "Bytes are compared, so the same rows written by another polars version are refused too: use the committed run's file",
+    )
     kept = (
         pl.read_parquet(a.per_pair)
         .filter(

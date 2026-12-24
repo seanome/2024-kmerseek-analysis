@@ -40,6 +40,54 @@ def test_occupancy_copy_is_the_result():
     assert len(copy) == 72 and copy == source
 
 
+def test_figure1_copies_are_the_originals():
+    """Figure 1 draws from copies of the tables. When an original changes, copy it to docs/figure1, change its
+    sha256 in docs/figure1/verify.py and redraw Figure 1, or two figures show different values."""
+    originals = {
+        p.name: folder / p.name
+        for folder in (TABLES, REPO / "docs/figure1b")
+        for p in F1.glob("*.[ct]sv")
+        if (folder / p.name).exists()
+    }
+    assert len(originals) == 8, sorted(originals)
+    old = [n for n, p in originals.items() if p.read_bytes() != (F1 / n).read_bytes()]
+    assert not old, f"docs/figure1 holds old copies of {old}"
+
+
+def test_fig1c_counts():
+    """Figure 1c's table, made by `sf1_pfam_class_agreement.py runs`, against two tables made without `runs`:
+    `summarise`'s count at one k per alphabet, and notebook 245's shares, rounded to three decimals.
+    """
+    runs = {
+        (r["alphabet"], r["identity_bin"], int(r["k"])): r
+        for r in rows(TABLES / "fig1c_pairs_with_run_by_identity.tsv")
+    }
+    compared = []
+    for r in rows(TABLES / "sf1_pfam_class_agreement.csv", ","):
+        key = (r["alphabet"], "(0.2, 0.3]", int(r["kstar"]))
+        if key in runs:
+            assert runs[key]["n_with_run"] == r["n_reach_kstar"], key
+            assert runs[key]["n_pairs"] == r["n_pairs"], key
+            compared.append((key[0], key[2]))
+    # that k is 14 for dayhoff6, above its largest k to test
+    assert compared == [("protein20", 7), ("hp_lehninger2", 28)]
+    n_compared = {}
+    bins = {"20-30%": "(0.2, 0.3]", "30-40%": "(0.3, 0.4]"}
+    for r in rows(TABLES / "245_reach_by_k.tsv"):
+        key = (r["alphabet"], bins.get(r["identity_bin"]), int(r["k"]))
+        if r["dataset"] == "Pfam" and key in runs:
+            gap = float(runs[key]["share"]) - float(r["fraction_of_pairs_reachable"])
+            assert abs(gap) <= 0.000501, key
+            n_compared[key[0]] = n_compared.get(key[0], 0) + 1
+    assert n_compared == {"dayhoff6": 6, "protein20": 4}
+    for (alphabet, identity_bin, k), r in runs.items():
+        n, total = int(r["n_with_run"]), int(r["n_pairs"])
+        share, lo, hi = (float(r[c]) for c in ("share", "share_lo", "share_hi"))
+        assert abs(share - n / total) < 1e-6 and lo <= share <= hi, r
+        shorter = runs.get((alphabet, identity_bin, k - 1))
+        assert shorter is None or int(shorter["n_with_run"]) >= n, r
+
+
 def words(items):
     return ", ".join(items[:-1]) + " and " + items[-1]
 
