@@ -19,8 +19,8 @@ if sys.version_info < (3, 8):
 
 ROOT = Path(__file__).resolve().parent
 INPUTS = ("figure.py", "proteins.txt", "sf1_pfam_class_agreement_by_identity.csv", "sf1_ced9_bcl2_pfam_pair.csv",
-          "alphabets_v060.tsv", "bits_per_letter_wide.tsv")
-OUTPUTS = ("Figure1-v15.svg", "Figure1-v15-illustrator.svg", "Figure1-v15-values.tsv", "extension.tsv",
+          "alphabets_v060.tsv", "bits_per_letter_wide.tsv", "ksizes_to_test_24_alphabets.tsv", "fig1c_pairs_with_run_by_identity.tsv")
+OUTPUTS = ("Figure1-v16.svg", "Figure1-v16-illustrator.svg", "Figure1-v16-values.tsv", "extension.tsv",
            "SuppFig-alphabets.svg", "SuppFig-alphabets-illustrator.svg",
            "SuppFig-same-class.svg", "SuppFig-same-class-illustrator.svg")
 # kmerseek v0.6.0, src/rust/alphabets.rs: build_hp(b"AFGILMPVWY", b"CDEHKNQRST") for hp_lehninger2.
@@ -34,6 +34,8 @@ SOURCES = {
     "suppfig1_24_values.csv": "6ff5ceeda384159d42e0694e3060a5f4268a796121c4d5f09c324e0647a95261",  # cadcbf6e:tables/
     "alphabets_v060.tsv": "f51714f69f647f53525c24802dae6b7f9cec3c8b0478e652666c47aec1c82674",  # ee533262:docs/figure1b/ (PR 257)
     "bits_per_letter_wide.tsv": "f70d1231fe452dfdcba4042a4888150145efc32a2f2a7cc0fd1781683fdeff51",  # ee533262:docs/figure1b/ (PR 257)
+    "ksizes_to_test_24_alphabets.tsv": "a8235f76f20b128956c8ac4a11b16f21038c7ec30916b6d89192fd3c42be1fbe",  # cd0c99a3:tables/
+    "fig1c_pairs_with_run_by_identity.tsv": "d18ae5d4ef7ecabf007e332e04ce411b5363bc32be1c8443feba9d4ae4fd6797",  # tables/, from scripts/sf1_pfam_class_agreement.py runs
 }
 PDF_FONTS = {b"ArialMT", b"Arial-BoldMT", b"CourierNewPSMT", b"CourierNewPS-BoldMT", b"CourierNewPS-ItalicMT", b"Arial-ItalicMT"}
 SANS = "Liberation Sans, Arial, Helvetica, sans-serif"
@@ -105,6 +107,11 @@ def drawn_marks(panel):
     return [(e.tag.split("}")[1], {k: hashlib.sha256(x.encode()).hexdigest()[:12] if k == "d" else x for k, x in e.attrib.items()}, e.text if e.tag.endswith("}text") else None, len(e)) for e in list(panel.iter())[1:]]
 
 
+def k_min(alphabet):
+    """The smallest k tested for an alphabet."""
+    return next(int(r["k_min"]) for r in rows(ROOT / "ksizes_to_test_24_alphabets.tsv") if r["alphabet"] == alphabet)
+
+
 def panel_a_marks(trace, proteins):
     """Every mark of panel a, in drawing order, from the extension table (checked in main) and the two sequences."""
     ink, grey, faint, rose, yellow, olive, pale = "#152d40", "#465d6e", "#758796", "#C4A5B5", "#F0E442", "#b8ab00", "#d1dce2"
@@ -163,7 +170,7 @@ def panel_a_marks(trace, proteins):
               mark("rect", x=num(column(seed[0] - 0.5)), y="130", width=num(n_seed * 12.5), height="143", fill=yellow, fill_opacity="0.45")]
     for score in (8, 12, 16, 20):
         steps += [line(column(first) - 7, height(score), column(last) + 7, height(score), pale, "1"), words(378, height(score) + 5, score, grey, anchor="end", size="15")]
-    steps += [words(middle, 205, "Exact seed", bold=True, anchor="middle"), words(middle, 226, f"{n_seed - 16} shared 17-mers", anchor="middle")]
+    steps += [words(middle, 205, "Exact seed", bold=True, anchor="middle"), words(middle, 226, f"{n_seed - k_min('hp_lehninger2') + 1} shared {k_min('hp_lehninger2')}-mer", anchor="middle")]
     for way, end in ((-1, column(seed[0])), (1, column(seed[-1]))):  # the two arrows
         tip = end + way * 65
         steps += [line(end, 111, tip, 111, ink, "2"), line(tip, 111, tip - way * 8, 106, ink, "2"), line(tip, 111, tip - way * 8, 116, ink, "2")]
@@ -273,8 +280,8 @@ def main():
             assert (work / name).read_bytes() == (ROOT / name).read_bytes(), f"{name} differs from a fresh build"
         for name, digest in SOURCES.items():
             assert sha(name) == digest, f"{name} is not the copy of its source commit"
-        svg = (work / "Figure1-v15.svg").read_text(encoding="utf-8")
-        illustrator = (work / "Figure1-v15-illustrator.svg").read_text(encoding="utf-8")
+        svg = (work / "Figure1-v16.svg").read_text(encoding="utf-8")
+        illustrator = (work / "Figure1-v16-illustrator.svg").read_text(encoding="utf-8")
         # The Illustrator copy is the main SVG with only the two font lists renamed.
         assert set(re.findall(r'font-family="([^"]*)"', svg)) == {SANS, MONO}
         assert illustrator == svg.replace(SANS, "Arial").replace(MONO, "Courier New")
@@ -284,15 +291,15 @@ def main():
 
         # The PDF and the README preview were exported from this Illustrator SVG, together, by
         # figure.py without --svg-only, which records all three hashes.
-        lines = [x.split() for x in (ROOT / "Figure1-v15-exports.txt").read_text(encoding="utf-8").splitlines()]
-        assert [x[1] for x in lines] == ["Figure1-v15-illustrator.svg", "Figure1-v15.pdf", "Figure1-v15-preview.png"]
+        lines = [x.split() for x in (ROOT / "Figure1-v16-exports.txt").read_text(encoding="utf-8").splitlines()]
+        assert [x[1] for x in lines] == ["Figure1-v16-illustrator.svg", "Figure1-v16.pdf", "Figure1-v16-preview.png"]
         assert lines[0][0] == hashlib.sha256(illustrator.encode("utf-8")).hexdigest(), "re-export: python figure.py"
         for digest, name in lines[1:]:
             assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
-        pdf = (ROOT / "Figure1-v15.pdf").read_bytes()
+        pdf = (ROOT / "Figure1-v16.pdf").read_bytes()
         assert pdf.startswith(b"%PDF")
         assert set(re.findall(rb"/BaseFont /[A-Z]{6}\+([\w-]+)", pdf)) == PDF_FONTS, "the PDF must embed Arial and Courier New only"
-        png = (ROOT / "Figure1-v15-preview.png").read_bytes()
+        png = (ROOT / "Figure1-v16-preview.png").read_bytes()
         width, height = struct.unpack(">II", png[16:24])
         view = re.search(r'viewBox="0 0 (\d+) (\d+)"', illustrator)
         assert (width, height) == (2400, round(2400 * int(view[2]) / int(view[1]))), (width, height)
@@ -306,8 +313,8 @@ def main():
             for digest, name in got[1:]:
                 assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
 
-        xml = ElementTree.parse(work / "Figure1-v15.svg")
-        # Since 2026-12-21: Figure 1 is kmerseek's steps (a), Δκ against identity (b) and bits per k-mer (c);
+        xml = ElementTree.parse(work / "Figure1-v16.svg")
+        # Since 2026-12-24: Figure 1 is kmerseek's steps (a), κ as two bars (b) and pairs with a same-class run (c);
         # the supplementary SuppFig-alphabets holds only the example alphabets (its id panel-a, printed j).
         assert all(xml.find(f".//*[@id='panel-{p}']") is not None for p in "abc")
         # The figure's name is the last thing on the page, in a group of its own that nothing moves, hides or
@@ -317,10 +324,10 @@ def main():
         want = {"x": "1182", "y": "36", "font-family": SANS, "font-size": "16", "font-weight": "700", "fill": "#152d40", "text-anchor": "end"}
         assert (last[0].text, last[0].attrib) == ("Figure 1", want), (last[0].text, last[0].attrib)
         words = [(f, "".join(e.itertext()))
-                 for f in ("Figure1-v15.svg", "SuppFig-alphabets.svg", "SuppFig-same-class.svg")
+                 for f in ("Figure1-v16.svg", "SuppFig-alphabets.svg", "SuppFig-same-class.svg")
                  for e in ElementTree.parse(work / f).iter("{http://www.w3.org/2000/svg}text")]
         names = [w for w in words if re.search(r"\bfig(ure|\.)?\s*s?\d", w[1], re.I)]
-        assert names == [("Figure1-v15.svg", "Figure 1")], names
+        assert names == [("Figure1-v16.svg", "Figure 1")], names
         alph = ElementTree.parse(work / "SuppFig-alphabets.svg")
         assert alph.find(".//*[@id='panel-a']") is not None and alph.find(".//*[@id='panel-b']") is None
         assert alph.find(".//*[@id='panel-c']") is None and alph.find(".//*[@id='kmerseek-row']") is None
@@ -385,7 +392,7 @@ def main():
             assert abs(px - column(int(r["CED9"]))) < 0.01 and abs(py - (261 - (int(r["score"]) - 8) * 10)) < 0.01, r["CED9"]
         assert [e.get("y") for e in blocks] == ["297", "397"]  # CED-9 row box, then BCL2 row box
         labels = [v for _, _, v in texts]
-        for label in ["163–188", "139–164", "BH1 160–179", "BH1 136–155", "24 of 26 HP matches", "5 of 26 same amino acid", "S = 24 − 2 × 2 = 20", "3 shared 17-mers"]:
+        for label in ["163–188", "139–164", "BH1 160–179", "BH1 136–155", "24 of 26 HP matches", "5 of 26 same amino acid", "S = 24 − 2 × 2 = 20", "1 shared 19-mer"]:
             assert labels.count(label) == 1, label
         # The score column and the stops, recomputed by walking out from the seed: +1 per HP match,
         # -2 per mismatch, stop once the score is more than 8 below the best on that side.
@@ -430,43 +437,10 @@ def main():
         bins = [b for b in dict.fromkeys(r["identity_bin"] for r in table) if b != "all"]
         alphabets = list(dict.fromkeys(r["alphabet"] for r in table))
         assert len(bins) == 10 and len(alphabets) == 24
-        values = rows(work / "Figure1-v15-values.tsv")
-        assert len(values) == 24 * 10 + 3  # every alphabet in panel b, plus CED-9 vs BCL2 for three of them
-        get = {(r["alphabet"], r["identity_bin"]): r for r in values}
-        for column_name in ["kappa", "observed_agreement", "chance_agreement", "mean_identity", "n_pairs", "n_kappa_defined", "n_kappa_zero"]:
-            assert all(get[a, b][column_name] == by_bin[a, b][column_name] for a in alphabets for b in bins), column_name
-        # Figure 1b read back: every 10-point line is one alphabet's Δκ, its mean κ minus protein20's in the same bin.
         ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
-        colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6"}  # cys2 is a grey line
-        gain = {(a, b): float(by_bin[a, b]["kappa"]) - float(by_bin["protein20", b]["kappa"]) for a in alphabets for b in bins}
-        wrong = [(a, b) for a in alphabets for b in bins if get[a, b]["kappa_minus_protein20"] != f"{gain[a, b]:.6f}"]
-        assert not wrong, f"Figure1-v15-values.tsv: kappa_minus_protein20 is wrong for {wrong}"
-        y_b = lambda v: 424 - (v + 0.02) / 0.42 * 206
-        gain_lines = {a: [(70 + p * 4.6, y_b(gain[a, b])) for p, b in zip(ident, bins)] for a in alphabets}
+        colour = {"#152d40": "protein20", "#CC79A7": "hp_lehninger2", "#009E73": "dayhoff6"}
         close_line = lambda got, want: len(got) == len(want) and all(abs(u - w) < 0.006 and abs(v - z) < 0.006 for (u, v), (w, z) in zip(got, want))
         panel_b = xml.find(".//*[@id='panel-b']")
-        # The pale band runs along the highest of the eight HP alphabets and back along the lowest.
-        hp_gain = [[gain[a, b] for a in alphabets if a.startswith("hp_")] for b in bins]
-        edge = [(70 + p * 4.6, y_b(max(g))) for p, g in zip(ident, hp_gain)] + [(70 + p * 4.6, y_b(min(g))) for p, g in zip(ident, hp_gain)][::-1]
-        top_bins = sum(max((a for a in alphabets if a.startswith("hp_")), key=lambda a: gain[a, b]) == "hp_thomas_dill2" for b in bins)
-        # The stars: CED-9 vs BCL2, each alphabet's κ minus protein20's. A star's first point is 9 above its centre;
-        # the key's stars are smaller and sit above the plot.
-        one = {r["alphabet"]: r for r in rows(ROOT / "sf1_ced9_bcl2_pfam_pair.csv", ",")}
-        star_gain = {a: float(one[a]["kappa"]) - float(one["protein20"]["kappa"]) for a in ("dayhoff6", "hp_lehninger2", "protein20")}
-        # The legend also says how high dayhoff6's own line is at its star's identity, read between the two bins' points.
-        pid_star = float(one["dayhoff6"]["seqid_ali"]) * 100
-        k_star = max(k for k, p in enumerate(ident) if p <= pid_star)
-        t_star = (pid_star - ident[k_star]) / (ident[k_star + 1] - ident[k_star])
-        line_there = {a: (1 - t_star) * gain[a, bins[k_star]] + t_star * gain[a, bins[k_star + 1]] for a in star_gain}
-        assert abs(line_there["hp_lehninger2"] - star_gain["dayhoff6"]) < 0.01, "the legend says dayhoff6's star lies on Lehninger HP's line; it no longer does"
-        # The worked example under the plot: κ from the observed and chance agreement of one bin, and its Δκ bracket.
-        ex, ex20 = by_bin["hp_lehninger2", "(0.2, 0.3]"], by_bin["protein20", "(0.2, 0.3]"]
-        o, c = 100 * float(ex["observed_agreement"]), 100 * float(ex["chance_agreement"])
-        example = [f"Bracket: HP at >20% to 30% identity. Observed {o:.1f}%, chance {c:.1f}%,",
-                   f"gap {o - c:.1f} points. κ = gap / (100 − chance) = {o - c:.1f} / {100 - c:.1f} = {(o - c) / (100 - c):.2f}",
-                   f"(mean κ over the {int(ex['n_pairs']):,} pairs: {float(ex['kappa']):.3f}). Δκ = {float(ex['kappa']):.3f} − {float(ex20['kappa']):.3f} (protein20) = {gain['hp_lehninger2', '(0.2, 0.3]']:.2f}"]
-        hp_line = {b: gain["hp_lehninger2", b] for b in bins}
-        assert max(hp_line, key=hp_line.get) == "(0.2, 0.3]", f"the legend says Lehninger HP's gain is largest in (0.2, 0.3], the table gives {hp_line}"
         # Supplementary figure: observed (solid) and chance (dashed) share for the three main alphabets, and
         # the κ bracket for HP at 20-30% identity, whose ends are the observed and chance shares of that bin.
         supp = ElementTree.parse(work / "SuppFig-same-class.svg")
@@ -495,8 +469,6 @@ def main():
         assert supp_lines[0][0] == hashlib.sha256(supp_ill.encode("utf-8")).hexdigest(), "re-export: python figure.py"
         for digest, name in supp_lines[1:]:
             assert sha(name) == digest, f"{name} is not the file exported with this SVG: python figure.py"
-        assert get["cys2", "(0.2, 0.3]"]["n_kappa_defined"] == by_bin["cys2", "(0.2, 0.3]"]["n_kappa_defined"]
-        assert get["hp_lehninger2", "CED-9 vs BCL2"]["kappa"].startswith("0.5141")
         # HP agrees more than amino acids in every identity bin (the panel b title).
         assert all(float(by_bin["hp_lehninger2", b]["kappa"]) > float(by_bin["protein20", b]["kappa"]) for b in bins)
         # Every HP alphabet's interval lies above protein20's in every bin, pairs or whole families resampled.
@@ -531,112 +503,80 @@ def main():
         u50 = {a: float(wide[a]["UniRef50 (2026_04)"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
         target_u50 = 7 * u50["protein20"]
         first_u50 = {a: math.ceil(round(target_u50 / u50[a], 9)) for a in u50}
-        # Panel c: every mark, in drawing order, against the list its numbers give. k is panel a's, as printed there.
-        k_a = int(re.search(r"shared (\d+)-mers", " ".join(labels))[1])
-        bits_a = k_a * u50["hp_lehninger2"]
-        assert bits_a < target_u50  # the legend says "short of"
-        panel_c = xml.find(".//*[@id='panel-c']")
-        holder = list(xml.getroot())[-2]  # only the figure's name is drawn after it, so nothing covers panel c
-        assert (holder.attrib, list(holder), panel_c.attrib) == ({"transform": "translate(618 506)"}, [panel_c], {"id": "panel-c"}), "panel c is moved, hidden or not drawn last"
-        ink, grey, rose, purple = "#152d40", "#465d6e", "#C4A5B5", "#8B7A9F"
-        ink_of = {"protein20": ink, "dayhoff6": purple, "hp_lehninger2": rose}
-        words_at = lambda x, y, words, colour=ink, anchor="start", weight="400", size="15": mark("text", words, x=num(x), y=num(y), font_family=SANS, font_size=size, font_weight=weight, fill=colour, text_anchor=anchor)
-        line_at = lambda x1, y1, x2, y2, colour, width="2.4", dash="none": mark("line", x1=num(x1), y1=num(y1), x2=num(x2), y2=num(y2), stroke=colour, stroke_width=width, stroke_dasharray=dash)
-        dot_at = lambda x, y, colour, radius="5": mark("circle", cx=num(x), cy=num(y), r=radius, fill=colour)
-        bar_at = lambda x, y, width, height, colour: mark("rect", x=num(x), y=num(y), width=num(width), height=num(height), fill=colour)
-        square_at = lambda x, y: mark("rect", x=num(x), y=num(y), width="10", height="10", fill="white", stroke=rose, stroke_width="2")
-        x_c, y_c = lambda k: 70 + 15 * k, lambda b: 560 - b / 40 * 316
-        want_c = [words_at(0, 36, "c", weight="700", size="18.5"),
-                  words_at(22, 36, f"A {first_u50['protein20']}-letter protein20 word is equivalent to a {first_u50['hp_lehninger2']}-letter HP word", weight="700", size="16"),
-                  words_at(0, 60, "Bits per k-mer = k × bits per letter (UniRef50 2026_04 frequencies,", grey), words_at(0, 80, "letters treated as independent)", grey)]
-        for x, a, name in zip((0, 160, 320), ink_of, ("protein20", "dayhoff6", "HP")):
-            want_c += [line_at(x, 101, x + 28, 101, ink_of[a]), words_at(x + 36, 106, name)]
-        want_c += [line_at(0, 130, 28, 130, grey, "1.6", "7 5"), words_at(36, 135, f"{target_u50:.2f} bits: a 7-letter protein20 word (k-mer)"),
-                   dot_at(14, 159, grey), words_at(36, 164, "First whole k that reaches it"),
-                   square_at(9, 183), words_at(36, 193, f"k = {k_a}, the k-mer length in panel a")]
-        for v in range(0, 41, 10):
-            want_c += [line_at(70, y_c(v), 550, y_c(v), "#d1dce2", "1"), words_at(60, y_c(v) + 5, str(v), grey, "end")]
-        want_c += [words_at(x_c(k), 582, str(k), grey, "middle") for k in range(0, 33, 8)]
-        want_c += [words_at(310, 602, "k-mer length (residues)", ink, "middle"), *in_group([words_at(0, 0, "Mean bits per k-mer", ink, "middle")], transform="translate(20,402.0) rotate(-90)"),
-                   line_at(70, y_c(target_u50), 550, y_c(target_u50), grey, "1.6", "7 5")]
-        for a in reversed(list(ink_of)):  # each line runs from 0 to the edge of the plot
-            k = min(32, 40 / u50[a])
-            want_c.append(line_at(70, 560, x_c(k), y_c(k * u50[a]), ink_of[a]))
-        for a, k in first_u50.items():
-            if a in ink_of:
-                x, y = x_c(k), y_c(k * u50[a])
-                want_c += [dot_at(x, y, ink_of[a]), words_at(x - 8, y - 12, f"k = {k}", ink, "end", "700")]
-        x, y = x_c(k_a), y_c(bits_a)
-        want_c += [square_at(x - 5, y - 5), words_at(x + 10, y + 16, f"{bits_a:.2f} bits", weight="700")]
-        for got, want in zip_longest(drawn_marks(panel_c), want_c):
-            assert got == want, f"Figure 1c draws {got}, expected {want}"
-        # Panel b: every mark, in drawing order, against the list the tables give, as for panel c.
-        row_b = xml.find(".//*[@id='kappa-row']")
+        # Panels b and c: every mark, in drawing order, against the lists the tables give.
         page = xml.getroot()
-        assert page.attrib == {"width": "183mm", "height": "169.88mm", "viewBox": "0 0 1200 1114"}, f"the page is {page.attrib}"
+        assert page.attrib == {"width": "183mm", "height": "153.41mm", "viewBox": "0 0 1200 1006"}, f"the page is {page.attrib}"
         background = (page[0].tag.split("}")[1], page[0].attrib, len(page[0]))
-        assert background == ("rect", {"x": "0", "y": "0", "width": "1200", "height": "1114", "fill": "white"}, 0), f"the page's background is {background}"
-        on_page = [(e.tag.split("}")[1], e.get("id")) for e in page]
-        assert on_page == [("rect", None), ("g", "kmerseek-row"), ("g", "kappa-row"), ("g", None), ("g", "figure-name")], f"the page holds {on_page}"
-        assert (row_b.attrib, [g.attrib for g in row_b], list(row_b[0]), panel_b.attrib) == ({"id": "kappa-row", "transform": "translate(-582 506)"}, [{"transform": "translate(600 0)"}], [panel_b], {"id": "panel-b"}), "panel b is moved or hidden"
-        other, pale = "#BCC3C8", "#E7DBE1"
-        x_b = lambda p: 70 + p * 4.6
-        xy = lambda pts: " ".join(f"{num(x + 0.0)},{num(y + 0.0)}" for x, y in pts)
-        small = lambda x, y, colour: dot_at(x, y, colour, "4")
-        def star_at(x, y, colour, rad=9):
-            pts = [(x + q * math.cos(a), y - q * math.sin(a)) for i in range(10) for a, q in [(math.pi / 2 + i * math.pi / 5, rad if i % 2 == 0 else rad * 0.42)]]
-            return mark("polygon", points=xy(pts), fill=colour, stroke="white", stroke_width="1")
-        def path_at(a, colour, width):
-            return mark("polyline", points=xy(gain_lines[a]), fill="none", stroke=colour, stroke_width=width, stroke_linejoin="round", stroke_dasharray="none")
-        counts_b = [int(by_bin["protein20", b]["n_pairs"]) for b in bins]
-        y_n = lambda c: 502 - c / 40000 * 56
-        others = [a for a in alphabets if not a.startswith("hp_") and a not in ink_of]
-        n_hp, n_three = len(alphabets) - len(others) - 2, sum(len(groups[a]) == 3 for a in alphabets if a.startswith("hp_"))
+        assert background == ("rect", {"x": "0", "y": "0", "width": "1200", "height": "1006", "fill": "white"}, 0), f"the page's background is {background}"
+        on_page = [(e.tag.split("}")[1], e.get("id") or e.get("transform")) for e in page]
+        assert on_page == [("rect", None), ("g", "kmerseek-row"), ("g", "translate(18 506)"), ("g", "translate(618 506)"), ("g", "figure-name")], f"the page holds {on_page}"
+        panel_c = xml.find(".//*[@id='panel-c']")
+        for holder, panel, at_x in ((page[2], panel_b, 18), (page[3], panel_c, 618)):
+            assert (holder.attrib, list(holder), panel.attrib) == ({"transform": f"translate({at_x} 506)"}, [panel], {"id": panel.get("id")}), f"{panel.get('id')} is moved or hidden"
+        ink, grey, rose, purple, silver = "#152d40", "#465d6e", "#C4A5B5", "#8B7A9F", "#9aa5ad"
+        words_at = lambda x, y, words, colour=ink, anchor="start", weight="400", size="15": mark("text", words, x=num(x), y=num(y), font_family=SANS, font_size=size, font_weight=weight, fill=colour, text_anchor=anchor)
+        line_at = lambda x1, y1, x2, y2, colour, width, dash="none": mark("line", x1=num(x1), y1=num(y1), x2=num(x2), y2=num(y2), stroke=colour, stroke_width=width, stroke_dasharray=dash)
+        bar_at = lambda x, y, width, height, colour: mark("rect", x=num(x), y=num(y), width=num(width), height=num(height), fill=colour)
+        open_at = lambda x, y, width, height: mark("rect", x=num(x), y=num(y), width=num(width), height=num(height), fill="white", stroke=grey, stroke_width="1.2")
+        # Panel b: one bar for HP and one for amino acids. 3.8 units are 1% of aligned positions.
+        bin_b = "(0.2, 0.3]"
         want_b = [words_at(0, 36, "b", weight="700", size="18.5"), words_at(22, 36, "HP classes agree beyond chance more than amino acids do", weight="700", size="16"),
-                  words_at(0, 58, "Pfam-A 38.2 seed alignments (hand-curated family alignments):", grey),
-                  words_at(0, 76, f"{sum(counts_b):,} pairs with at least 50 aligned positions, in 10-point identity bins", grey)]
-        for x, y, colour_, name in ((0, 98, ink, "protein20 (amino acids), at 0"), (276, 98, rose, "HP (hydrophobic or polar)"), (0, 118, purple, f"dayhoff6 ({len(groups['dayhoff6'])} substitution groups)")):
-            want_b += [line_at(x, y - 5, x + 28, y - 5, colour_), small(x + 14, y - 5, colour_), words_at(x + 36, y, name)]
-        want_b += [line_at(276, 113, 304, 113, other, "1.6"), words_at(312, 118, f"{len(others)} other alphabets"),
-                   bar_at(0, 127, 28, 12, pale), words_at(36, 138, f"Range of HP and {n_hp - 1} other HP alphabets ({n_three} keep C apart)")]
-        want_b += [words_at(0, 160, "κ (Cohen’s kappa): 0 = chance agreement, 1 = every position in the same class.", grey),
-                   words_at(0, 178, "Δκ: an alphabet’s mean κ minus protein20’s in the same bin.", grey)]
-        want_b += [star_at(6 + 13 * k, 195, c_, 7) for k, c_ in enumerate((ink, rose, purple))]
-        want_b += [words_at(50, 200, f"CED-9 vs BCL2, Bcl-2 domain ({one['protein20']['n_cols']} positions): this pair’s own Δκ")]
-        want_b.append(mark("polygon", points=xy(edge), fill=pale))
-        for v in (0, .1, .2, .3, .4):
-            want_b += [line_at(70, y_b(v), 530, y_b(v), "#d1dce2", "1"), words_at(60, y_b(v) + 5, f"{v:.1f}", grey, "end")]
-        want_b += [*in_group([words_at(0, 0, "Δκ, gain over protein20", ink, "middle")], transform="translate(14,321.0) rotate(-90)"), line_at(70, 502, 530, 502, "#d1dce2", "1")]
-        for c_ in (0, 20000, 40000):
-            want_b += [line_at(65, y_n(c_), 70, y_n(c_), grey, "1"), words_at(60, y_n(c_) + 5, f"{c_ // 1000}k" if c_ else "0", grey, "end")]
-        want_b += in_group([words_at(0, 0, "Pairs", ink, "middle")], transform="translate(14,474.0) rotate(-90)")
-        for p, c_ in zip(ident, counts_b):
-            want_b += [bar_at(x_b(p) - 11, y_n(c_), 22, 502 - y_n(c_), "#9aa5ad"), words_at(x_b(p), y_n(c_) - 5, f"{c_:,}", anchor="middle", size="13")]
-        want_b += [words_at(x_b(p), 521, str(p), grey, "middle") for p in range(0, 101, 20)] + [words_at(300, 540, "Sequence identity of the pair (%)", ink, "middle")]
-        want_b += [path_at(a, other, "1.6") for a in others]
-        gx, gy = gain_lines["gbmr4"][5]
-        want_b += [line_at(gx, gy, gx + 24, gy - 36, grey, "1.2"), words_at(gx + 28, gy - 38, "gbmr4", grey)]
-        for a in ("dayhoff6", "hp_lehninger2", "protein20"):
-            want_b += [path_at(a, ink_of[a], "2.4")] + [small(x, y, ink_of[a]) for x, y in gain_lines[a]]
-        bx, g20 = x_b(ident[2]) + 12, gain["hp_lehninger2", "(0.2, 0.3]"]
-        want_b += in_group([line_at(bx, y_b(g20), bx, y_b(0), ink, "1.6"), line_at(bx - 6, y_b(g20), bx + 6, y_b(g20), ink, "1.6"), line_at(bx - 6, y_b(0), bx + 6, y_b(0), ink, "1.6"),
-                   words_at(bx + 7, y_b(0.166) + 5, f"{g20:.2f}", weight="700")], id="gain-bracket")
-        want_b += [words_at(0, 562 + 18 * k, words_) for k, words_ in enumerate(example)]
-        x_s = x_b(float(one["protein20"]["seqid_ali"]) * 100)
-        want_b += [star_at(x_s, y_b(star_gain[a]), ink_of[a]) for a in ("dayhoff6", "hp_lehninger2", "protein20")] + [words_at(x_s + 14, y_b(star_gain["hp_lehninger2"]) + 5, "CED-9 vs BCL2")]
+                  words_at(0, 60, f"{int(by_bin['protein20', bin_b]['n_pairs']):,} pairs of Pfam-A 38.2 seed sequences, >20% to 30% identical", grey),
+                  bar_at(0, 81, 28, 14, silver), words_at(36, 93, "Agree by chance"), bar_at(160, 81, 20, 14, rose), bar_at(182, 81, 20, 14, ink), words_at(210, 93, "Agree beyond chance"),
+                  open_at(376, 84.5, 28, 7), words_at(412, 93, "Did not agree"), words_at(0, 121, "κ (Cohen’s kappa) = beyond chance / (beyond chance + did not agree)")]
+        bar = {}
+        for a, y, name, fill, on in (("hp_lehninger2", 198, "HP (hydrophobic or polar)", rose, ink), ("protein20", 342, "Amino acids (protein20)", ink, "white")):
+            o_, c_ = (100 * float(by_bin[a, bin_b][w]) for w in ("observed_agreement", "chance_agreement"))
+            bar[a] = {"chance": c_, "beyond chance": o_ - c_, "did not agree": 100 - o_, "observed": o_, "possible beyond chance": 100 - c_}
+            xo, xc = 3.8 * o_, 3.8 * c_
+            want_b += [words_at(0, y - 44, name, weight="700", size="16"), open_at(xo, y + 12.5, 380 - xo, 9), bar_at(0, y, xc, 34, silver), words_at(xc / 2, y + 22, f"{c_:.1f}", anchor="middle"),
+                       bar_at(xc, y, xo - xc, 34, fill), words_at((xc + xo) / 2, y + 22, f"{o_ - c_:.1f}", on, "middle", "700"),
+                       line_at(xo, y - 18, xo, y, ink, "1.2"), words_at(xo + 6, y - 8, f"Observed {o_:.1f}%"),
+                       line_at(xc, y + 48, 380, y + 48, ink, "1.2"), line_at(xc, y + 48, xc, y + 41, ink, "1.2"), line_at(380, y + 48, 380, y + 41, ink, "1.2"),
+                       words_at((xc + 380) / 2, y + 66, f"{100 - c_:.1f} points", anchor="middle"),
+                       words_at(392, y + 22, f"κ = {o_ - c_:.1f} / {100 - c_:.1f} = {(o_ - c_) / (100 - c_):.2f}", weight="700")]
+        want_b.append(line_at(0, 424, 380, 424, grey, "1"))
+        for p in range(0, 101, 20):
+            want_b += [line_at(3.8 * p, 424, 3.8 * p, 429, grey, "1"), words_at(3.8 * p, 446, str(p), grey, "middle" if p else "start")]
+        want_b.append(words_at(190, 468, "Aligned positions (%)", anchor="middle"))
         for got, want in zip_longest(drawn_marks(panel_b), want_b):
             assert got == want, f"Figure 1b draws {got}, expected {want}"
-        # What the values table says is drawn for each alphabet, and its three star rows.
-        for a in alphabets:
-            says = "gain; observed and chance in SuppFig-same-class.svg (not in the paper)" if a in ink_of else "gain, inside the pale band" if a.startswith("hp_") else "gain"
-            assert {get[a, b]["drawn"] for b in bins} == {says}, (a, says)
-        for a in star_gain:
-            star_row = get[a, "CED-9 vs BCL2"]
-            assert (star_row["mean_identity"], star_row["kappa"], star_row["observed_agreement"], star_row["chance_agreement"]) == (one[a]["seqid_ali"], one[a]["kappa"], one[a]["observed_agreement"], one[a]["chance_agreement"]), (a, star_row)
-            assert (star_row["n_pairs"], star_row["n_kappa_defined"], star_row["n_kappa_zero"], star_row["drawn"]) == ("1", "1", str(int(float(one[a]["kappa"]) == 0)), "star"), (a, star_row)
-            assert star_row["kappa_minus_protein20"] == f"{star_gain[a]:.6f}", (a, star_row)
-        squares = [e for e in xml.iter("{http://www.w3.org/2000/svg}rect") if (e.get("fill"), e.get("stroke")) == ("white", rose)]
-        assert len(squares) == 2, f"{len(squares)} open rose squares on the page, expected panel c's two"
+        # Panel c: each band's two edges are the shares of pairs with a run of at least the smallest and the largest k tested.
+        run_rows = {(r["alphabet"], int(r["k"]), r["identity_bin"]): r for r in rows(ROOT / "fig1c_pairs_with_run_by_identity.tsv")}
+        k_of = {r["alphabet"]: (int(r["k_min"]), int(r["k_max"])) for r in rows(ROOT / "ksizes_to_test_24_alphabets.tsv")}
+        order = (("dayhoff6", purple), ("protein20", ink), ("hp_lehninger2", rose))
+        share = {(a, k): [100 * int(run_rows[a, k, b]["n_with_run"]) / int(run_rows[a, k, b]["n_pairs"]) for b in bins] for a, _ in order for k in k_of[a]}
+        for (a, k), shares in share.items():
+            assert all(abs(q - 100 * float(run_rows[a, k, b]["share"])) < 1e-3 for q, b in zip(shares, bins)), (a, k)
+            assert all(run_rows[a, k, b]["n_pairs"] == by_bin[a, b]["n_pairs"] for b in bins), (a, k)
+        x_c, y_c = lambda p: 70 + 4.8 * p, lambda q: 424 - 2.76 * q
+        points = {key: [(x_c(p), y_c(100 * float(run_rows[key[0], key[1], b]["share"]))) for p, b in zip(ident, bins)] for key in share}
+        xy = lambda pts: " ".join(f"{num(x)},{num(y)}" for x, y in pts)
+        want_c = [words_at(0, 36, "c", weight="700", size="18.5"), words_at(22, 36, "[title: Olga]", weight="700", size="16"),
+                  words_at(0, 60, f"{sum(int(by_bin['protein20', b]['n_pairs']) for b in bins):,} pairs of Pfam-A 38.2 seed sequences, in 10-point identity bins", grey)]
+        for x, a, fill, name in ((0, "protein20", ink, "protein20"), (194, "dayhoff6", purple, "dayhoff6"), (388, "hp_lehninger2", rose, "HP")):
+            want_c += [mark("rect", x=str(x), y="81", width="28", height="14", fill=fill, fill_opacity="0.25"), line_at(x, 81, x + 28, 81, fill, "2"), line_at(x, 95, x + 28, 95, fill, "2"),
+                       words_at(x + 36, 93, f"{name}, k = {k_of[a][0]} to {k_of[a][1]}")]
+        want_c.append(words_at(0, 121, "Each band runs from the smallest k tested (upper edge) to the largest (lower edge)"))
+        for q in range(0, 101, 20):
+            want_c += [line_at(70, y_c(q), 550, y_c(q), "#d1dce2", "1"), words_at(60, y_c(q) + 5, str(q), grey, "end")]
+        want_c += [words_at(x_c(p), 446, str(p), grey, "middle") for p in range(0, 101, 20)] + [words_at(310, 468, "Sequence identity of the pair (%)", anchor="middle")]
+        want_c += in_group([words_at(0, 0, "Pairs with a same-class run", anchor="middle"), words_at(0, 18, "of at least k (%)", anchor="middle")], transform=f"translate(8,{y_c(50)}) rotate(-90)")
+        for a, fill in order:
+            want_c.append(mark("polygon", points=xy(points[a, k_of[a][0]] + points[a, k_of[a][1]][::-1]), fill=fill, fill_opacity="0.25"))
+        want_c += [mark("polyline", points=xy(points[a, k]), fill="none", stroke=fill, stroke_width="2", stroke_linejoin="round", stroke_dasharray="none") for a, fill in order for k in k_of[a]]
+        # Each k label sits 8 units from its own edge: left of it or right of it.
+        for a, end, height_, side in (("dayhoff6", 0, 50, -1), ("protein20", 0, 68, 1), ("dayhoff6", 1, 48, -1), ("protein20", 1, 12, 1), ("hp_lehninger2", 0, 72, 1), ("hp_lehninger2", 1, 24, 1)):
+            pts, y = points[a, k_of[a][end]], y_c(height_)
+            (x1, y1), (x2, y2) = next((p, q) for p, q in zip(pts, pts[1:]) if q[1] <= y <= p[1])
+            want_c.append(words_at(x1 + (y1 - y) / (y1 - y2) * (x2 - x1) + 8 * side, y + 5, f"k = {k_of[a][end]}", anchor="start" if side > 0 else "end", weight="700"))
+        for got, want in zip_longest(drawn_marks(panel_c), want_c):
+            assert got == want, f"Figure 1c draws {got}, expected {want}"
+        # The values table holds every plotted value of b and c, and nothing else.
+        want_values = [("b", a, part, "", bin_b, by_bin[a, bin_b]["mean_identity"], by_bin[a, bin_b]["n_pairs"], f"{q:.4f}") for a in bar for part, q in bar[a].items()]
+        want_values += [("c", a, part, str(k), b, run_rows[a, k, b]["mean_identity"], run_rows[a, k, b]["n_pairs"], f"{100 * float(run_rows[a, k, b]['share']):.4f}")
+                        for a, _ in order for k, part in zip(k_of[a], ("smallest k tested", "largest k tested")) for b in bins]
+        assert [tuple(r.values()) for r in rows(work / "Figure1-v16-values.tsv")] == want_values, "Figure1-v16-values.tsv does not hold what panels b and c draw"
         # The Results paragraph says Swiss-Prot and human frequencies give the same three lengths, and quotes cys2's.
         first_db = {c: {a: math.ceil(round(7 * float(wide["protein20"][c]) / float(wide[a][c]), 9)) for a in u50}
                     for c in ("Swiss-Prot (2026_03)", "Human (2026_03)")}
@@ -667,60 +607,32 @@ def main():
         pid = float(p20["seqid_ali"]) * 100
         collision = {a: float(s24[a]["bits_swissprot"]) for a in ("hp_lehninger2", "cys2")}
         assert 9 <= bits["hp_lehninger2"] / bits["cys2"] < 10  # "nearly tenfold"
-        # gbmr4 is the highest of the 14 grey lines (cys2 is one of them) and above Lehninger HP in every bin.
-        rest = [a for a in alphabets if a not in hps and a not in ("protein20", "dayhoff6")]
-        assert len(rest) == 14 and all(float(by_bin["gbmr4", b]["kappa"]) == max(float(by_bin[a, b]["kappa"]) for a in rest) for b in bins)
-        assert all(float(by_bin["gbmr4", b]["kappa"]) > float(by_bin["hp_lehninger2", b]["kappa"]) for b in bins)
-        # Two grey lines are almost hidden by protein20's, as the legend says; the others leave it in at least one bin.
-        assert all(gain["uniprot18", b] < 0 for b in bins), "the legend says uniprot18 is below protein20 in every bin; it no longer is"
-        assert all(gain["wass14", b] > 0 for b in bins), "the legend says wass14 is above protein20 in every bin; it no longer is"
-        gain20 = {a: gain[a, "(0.2, 0.3]"] for a in hps}
-        less = [a for a in hps if a != "hp_lehninger2" and gain20[a] <= gain20["hp_lehninger2"]]
-        assert not less, f"the legend says the seven other HP alphabets gain more than Lehninger HP in (0.2, 0.3]; {less} do not"
-        under = {a for a in rest if all(abs(gain[a, b]) < 0.003 for b in bins)}
-        assert under == {"uniprot18", "wass14"}, f"grey lines within 0.003 of protein20 in every bin: {under}"
+        HP, AA = bar["hp_lehninger2"], bar["protein20"]
         # The numbers the legend, Results and README quote, against the tables, each as often as the text uses it.
         quoted = {
             "caption.md": {
                 "CED-9 163–181 and BCL2 139–157": 1, "CED-9 163–188 and BCL2 139–164": 1, "CED-9 160–179 and BCL2 136–155": 1,
                 "24 share their HP class": 1, "five share their amino acid": 1, "the extension adds seven more": 1, "In the kept region the HP letters are bold on their class colour, H dark on gold and P white on teal.": 1, "5 of the 20 positions (25%) have the same amino acid in both proteins and 18 (90%) have the same HP class": 1,
-                f"{int(by_bin['protein20', 'all']['n_pairs']):,} pairs": 1,
-                f"{int(by_bin['cys2', 'all']['n_kappa_defined']):,} pairs": 1, f"{int(by_bin['cys2', 'all']['n_kappa_zero']):,}": 1,
-                f"{float(p20['seqid_ali']) * 100:.1f}% identity": 1, f"{n_cols} aligned positions": 1,
                 f"at most {ceil3(width_pairs)} wide": 1, f"at most {ceil3(width_family)} wide": 1,
                 f"level at {len(seed)} across the seed": 1, f"kept {len(kept)}-residue region": 1, "each mismatch subtracts two": 1,
                 f"the last {179 - seed[0] + 1} residues of each BH1 motif and the {WORDS[seed[-1] - 179]} after it": 1,
                 ", ".join(sorted(LEHNINGER_H))[:-3] + " and Y are hydrophobic": 1,
                 ", ".join(sorted(LEHNINGER_P))[:-3] + " and T are polar": 1,
-                "it lies above Lehninger HP's line in all ten bins": 1,
-                f"the {len(rest)} other alphabets of Supplementary Fig. S1a": 1, f"the {WORDS[len(hps)]} HP alphabets split": 1,
-                f"although {min(100 * float(by_bin['cys2', b]['observed_agreement']) for b in bins):.1f}–{max(100 * float(by_bin['cys2', b]['observed_agreement']) for b in bins):.1f}% of aligned positions share their cys2 class": 1,
-                "The highest grey line is gbmr4, four classes (" + ", ".join(groups["gbmr4"][:-1]) + f" and {groups['gbmr4'][-1]})": 1,
-                "an alphabet's mean κ in a bin minus protein20's in the same bin, so protein20 is the line at 0. Above 0 means more agreement beyond chance than the 20 amino acids, and below 0 means less.": 1,
-                "with at least 50 aligned positions, drawn at the mean identity of the pairs in each bin": 1, "Grey bars give the number of pairs in each bin": 1,
-                "The rose line is Lehninger HP, one of the eight HP alphabets, and the pale rose band is the range of all eight.": 1, f"The band's upper edge is hp_thomas_dill2 in {WORDS[top_bins]} of the ten bins.": 1,
-                f"dayhoff6's star happens to lie on Lehninger HP's line; at this pair's identity, dayhoff6's own line is at about {line_there['dayhoff6']:.2f}": 1, "from Pfam-A 38.2 seed alignments": 1,
-                "0 is the agreement expected by chance from each pair's class make-up, and 1 is every aligned position in the same class": 1,
-                "to the Pfam PF00452 model with hmmalign": 1, "this pair is not in those seed alignments": 1,
-                f"dayhoff6 uses Dayhoff's {WORDS[len(groups['dayhoff6'])]} substitution groups; the eight HP": 1, "because without one κ is undefined": 1, "only one of the two sequences has a cysteine": 1, "Points are 10-point identity bins": 1, f"{WORDS[n_three]} of them keep cysteine as a third class": 1,
-                "**b, Hydrophobic–polar classes agree beyond chance more than amino acids do.**": 1,
-                f"In the same bin, the seven other HP alphabets gain more, up to {max(gain20.values()):.2f}, and so does gbmr4, {gain['gbmr4', '(0.2, 0.3]']:.2f}. Mean κ there is {min(hp20):.3f} to {max(hp20):.3f} across the eight HP alphabets and {float(by_bin['gbmr4', '(0.2, 0.3]']['kappa']):.3f} for gbmr4.": 1,
-                f"because its κ and protein20's are both close to 1 ({float(by_bin['hp_lehninger2', bins[-1]]['kappa']):.3f} against {float(by_bin['protein20', bins[-1]]['kappa']):.3f})": 1,
-                f"near 0 ({min(gain['cys2', b] for b in bins):.3f} to {max(gain['cys2', b] for b in bins):.3f})".replace("-", "−"): 1,
-                f"**c, A {first_u50['protein20']}-letter protein20 word is equivalent to a {first_u50['hp_lehninger2']}-letter HP word.**": 1,
-                f"Equivalent means that {first_u50['hp_lehninger2']} letters is the shortest HP word with at least as many bits as a {first_u50['protein20']}-letter protein20 word: {first_u50['hp_lehninger2'] * u50['hp_lehninger2']:.2f} against {target_u50:.2f}; {first_u50['hp_lehninger2'] - 1} letters carry {(first_u50['hp_lehninger2'] - 1) * u50['hp_lehninger2']:.2f}, just short": 1,
-                "Two grey lines, uniprot18 and wass14, are almost hidden by protein20's line: their Δκ is within 0.003 of 0 in every bin, uniprot18's just below 0 and wass14's just above.": 1,
-                f"Along its own line, Lehninger HP's gain is largest, {hp_line['(0.2, 0.3]']:.2f}, at more than 20% and at most 30% identity": 1, f"Above 90% identity, Lehninger HP's gain falls to {hp_line[bins[-1]]:.3f}": 1,
-                "The bracket marks this gain, and the lines under the plot work out Lehninger HP's κ in this bin from its observed and chance agreement.": 1,
-                f"mean κ is {float(by_bin['hp_lehninger2', '(0.2, 0.3]']['kappa']):.3f} against {float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for protein20": 1,
-                "Stars mark CED-9 and BCL2 for protein20, dayhoff6 and Lehninger HP, in each alphabet's colour, aligned over their Bcl-2 domains": 1,
-                f"Each star is an alphabet's κ for this pair minus protein20's: {float(lehn['kappa']):.3f} − {float(p20['kappa']):.3f} = {star_gain['hp_lehninger2']:.3f} for Lehninger HP, {float(one['dayhoff6']['kappa']):.3f} − {float(p20['kappa']):.3f} = {star_gain['dayhoff6']:.3f} for dayhoff6, and {star_gain['protein20']:.0f} for protein20, the reference": 1,
-                f"The open square marks k = {k_a}, the k-mer length in panel a: a {k_a}-residue HP k-mer carries {bits_a:.2f} bits, short of the {target_u50:.2f} bits of the dashed line": 1,
-                f"The drawing is worked out on this one pair, not taken from a database search, from {WORDS[len(seed) - k_a + 1]} overlapping {k_a}-residue stretches (k-mers, k = {k_a}) that match in the hydrophobic–polar (HP) alphabet": 1,
+                f"Here one {k_of['hp_lehninger2'][0]}-residue HP k-mer matches exactly": 1, "This pair is found by a single shared k-mer": 1,
+                f"from the one {k_of['hp_lehninger2'][0]}-residue stretch (k-mer) that matches in the hydrophobic–polar (HP) alphabet, with k = {k_of['hp_lehninger2'][0]}, the smallest k tested for this alphabet": 1,
                 # Typed here, from kmerseek v0.6.0: README.md (300 human proteins, k = 19), scripts/evalue_columns_ced9.sbatch (cut-offs off), src/rust/main.rs (defaults).
-                f"the Kmerseek 0.6.0 README reports the same kept region, CED-9 {kept[0]['CED9']}–{kept[-1]['CED9']}, from a search at k = 19 of 300 human proteins (UniProt's results for BCL2), run with Kmerseek's cut-offs off; its defaults would leave BCL2 out": 1,
-                f"The dashed line is {target_u50:.2f} bits, the bits of a {first_u50['protein20']}-letter protein20 word.": 1, "Rose marks the Lehninger HP alphabet in all three panels": 1,
-                f"Each filled point marks the first whole k that reaches it: {first_u50['protein20']} for protein20, {first_u50['dayhoff6']} for dayhoff6 and {first_u50['hp_lehninger2']} for Lehninger HP": 1,
+                f"the Kmerseek 0.6.0 README reports the same kept region, CED-9 {kept[0]['CED9']}–{kept[-1]['CED9']}, from a search at k = 19 of 300 human proteins (UniProt's results for BCL2), run with Kmerseek's cut-offs off; its defaults, which ask for at least two shared k-mers, would leave BCL2 out": 1,
+                "Rose marks the Lehninger HP alphabet in all three panels": 1,
+                "**b, Hydrophobic–polar classes agree beyond chance more than amino acids do.**": 1,
+                f"the {int(by_bin['protein20', bin_b]['n_pairs']):,} pairs of sequences": 1, "more than 20% and at most 30% identical": 1,
+                f"{HP['chance']:.1f}% for Lehninger HP and {AA['chance']:.1f}% for the 20 amino acids": 1,
+                f"{HP['beyond chance']:.1f} points for HP and {AA['beyond chance']:.1f} for amino acids": 1,
+                f"{HP['beyond chance']:.1f} / {HP['possible beyond chance']:.1f} = {HP['beyond chance'] / HP['possible beyond chance']:.2f} for HP and {AA['beyond chance']:.1f} / {AA['possible beyond chance']:.1f} = {AA['beyond chance'] / AA['possible beyond chance']:.2f} for amino acids": 1,
+                f"for HP the mean over pairs is {float(by_bin['hp_lehninger2', bin_b]['kappa']):.3f} and the ratio of the two means drawn here is {HP['beyond chance'] / HP['possible beyond chance']:.3f}": 1,
+                f"the {int(by_bin['protein20', 'all']['n_pairs']):,} seed-alignment pairs": 1,
+                f"{k_of['protein20'][0]} to {k_of['protein20'][1]} for protein20 (the 20 amino acids), {k_of['dayhoff6'][0]} to {k_of['dayhoff6'][1]} for dayhoff6 (Dayhoff's {WORDS[len(groups['dayhoff6'])]} substitution groups) and {k_of['hp_lehninger2'][0]} to {k_of['hp_lehninger2'][1]} for Lehninger HP": 1,
+                f"{share['hp_lehninger2', k_of['hp_lehninger2'][0]][2]:.1f}% of pairs have an HP run of at least {k_of['hp_lehninger2'][0]}, {share['protein20', k_of['protein20'][0]][2]:.1f}% have an identical run of at least {k_of['protein20'][0]} amino acids and {share['dayhoff6', k_of['dayhoff6'][0]][2]:.1f}% have a dayhoff6 run of at least {k_of['dayhoff6'][0]}": 1,
+                f"the longest HP run there is {lehn['longest_run']} positions, not {len(seed)}": 1,
             },
             "results.md": {
                 f"{min(hp20):.3f} to {max(hp20):.3f}": 1, f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
@@ -752,11 +664,11 @@ def main():
                 f"k* for cys2, {int(s24['cys2']['kstar'])} residues": 1,
             },
             "README.md": {
-                "Δκ, each alphabet's gain in κ over protein20": 1, "Δκ, each alphabet's mean κ minus protein20's in the same bin": 1,
                 "163–181": 1, "X-drop stops at 155 and 194": 1, "CED-9 163–188 and BCL2 139–164": 1, "S = 20": 1,
                 f"sha256 {sha('sf1_pfam_class_agreement_by_identity.csv')[:8]}… and {sha('sf1_ced9_bcl2_pfam_pair.csv')[:8]}…": 1,
                 f"sha256 {sha('suppfig1_ghi_values.csv')[:8]}…": 1,
-                "CED-9 " + ", ".join(str(seed[0] + j) for j in range(len(seed) - 17)) + f" and {seed[-1] - 16}": 1,
+                f"the one shared {k_of['hp_lehninger2'][0]}-mer at CED-9 {seed[0]} is the exact {len(seed)}-residue seed": 1,
+                f"sha256 {sha('fig1c_pairs_with_run_by_identity.tsv')[:8]}…": 1,
                 f"−{2} per mismatch, and stops once the score is more than 8 below its best": 1,
             },
         }
@@ -774,13 +686,13 @@ def main():
                 found = times(phrase, text)
                 assert found == expected_times, f"{name} says {phrase!r} {found} times, expected {expected_times}"
         legend = caption.splitlines()  # lines 1, 3 and 5 are panels a, b and c
-        for line, start in ((1, "The drawing is worked out on this one pair"), (1, "Rose marks"), (5, "The dashed line is"), (5, "Each filled point marks"), (5, "The open square marks"),
-                            (3, "Each line is one amino acid alphabet"), (3, "The y axis is Δκ"), (3, "gain is largest"), (3, "The bracket marks this gain"), (3, "Stars mark CED-9 and BCL2"), (3, "Each star is"), (3, "cys2's κ uses only the"), (3, "cys2's κ is exactly 0 in")):
+        for line, start in ((1, "The drawing is worked out on this one pair"), (1, "Rose marks"), (3, "Each bar is all aligned positions"), (3, "Grey is the agreement expected by chance"), (3, "Cohen's κ is"),
+                            (5, "Each band runs from"), (5, "the longest HP run there is")):
             assert start in legend[line - 1], f"caption.md line {line} no longer says {start!r}"
     # The text under "## Results", up to the next "##" heading.
     results = re.search(r"(?ms)^## Results\b[^\n]*\n(.*?)(?=^## |\Z)", (ROOT / "results.md").read_text(encoding="utf-8"))
     print_citation_order(results[1] if results else "")
-    print("Verified Figure 1 v15: SVGs and tables rebuild identically; exports, HP classes and quoted numbers checked.")
+    print("Verified Figure 1 v16: SVGs and tables rebuild identically; exports, HP classes and quoted numbers checked.")
 
 
 if __name__ == "__main__":
