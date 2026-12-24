@@ -664,7 +664,6 @@ def main():
         kept = [r for r in trace if r["kept"] == "True"]
         n_match = sum(r["CED9_HP"] == r["BCL2_HP"] for r in kept)
         n_mismatch = len(kept) - n_match
-        pid = float(p20["seqid_ali"]) * 100
         collision = {a: float(s24[a]["bits_swissprot"]) for a in ("hp_lehninger2", "cys2")}
         assert 9 <= bits["hp_lehninger2"] / bits["cys2"] < 10  # "nearly tenfold"
         # gbmr4 is the highest of the 14 grey lines (cys2 is one of them) and above Lehninger HP in every bin.
@@ -686,6 +685,10 @@ def main():
 
         above_chance = {a: f"{share(a, 'observed') - share(a, 'chance'):.0f}" for a in ("hp_lehninger2", "protein20")}
         assert len(set(above_chance.values())) == 1, f"results.md gives one number of points above chance for both: {above_chance}"
+        kappa_ratio = float(by_bin["hp_lehninger2", "(0.2, 0.3]"]["kappa"]) / float(by_bin["protein20", "(0.2, 0.3]"]["kappa"])
+        assert 1.9 < kappa_ratio < 2.1, f"results.md says HP approximately doubles κ; the ratio is {kappa_ratio:.2f}"
+        identity20 = 100 * float(by_bin["protein20", "(0.2, 0.3]"]["mean_identity"])
+        assert f"{identity20:.1f}" == f"{share('protein20', 'observed'):.1f}", f"results.md calls amino acid agreement the mean identity, which is {identity20:.1f}%"
         quoted = {
             "caption.md": {
                 "CED-9 163–181 and BCL2 139–157": 1, "CED-9 163–188 and BCL2 139–164": 1, "CED-9 160–179 and BCL2 136–155": 1,
@@ -731,11 +734,14 @@ def main():
             "results.md": {
                 f"{min(hp20):.3f} to {max(hp20):.3f}": 1, f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
                 f"{int(by_bin['protein20', '(0.2, 0.3]']['n_pairs']):,} divergent": 2,
-                f"agreement at {share('hp_lehninger2', 'chance'):.1f}% of positions": 1, f"but at {share('protein20', 'chance'):.1f}% for the 20 amino acids": 1,
-                f"Observed agreement was {share('hp_lehninger2', 'observed'):.1f}% in HP and {share('protein20', 'observed'):.1f}% for amino acids": 1,
+                f"agreement at {share('hp_lehninger2', 'chance'):.1f}% of positions in the Lehninger hydrophobic–polar (HP) alphabet (hydrophobic: {''.join(sorted(LEHNINGER_H))}; polar: {''.join(sorted(LEHNINGER_P))}), but at {share('protein20', 'chance'):.1f}% for the 20 amino acids": 1,
+                f"we compared {len(alphabets)} amino acid alphabets on Pfam-A 38.2 seed alignments": 1, "approximately doubles": 2,
+                "Each pair shared more than 20% and at most 30% sequence identity across at least 50 aligned standard-residue positions": 1,
+                f"Across all {WORDS[len(hps)]} HP alphabets, mean κ ranged from": 1, "Lehninger HP κ was also higher than amino acid κ in every 10-point identity bin": 1,
+                f"Observed agreement was {share('hp_lehninger2', 'observed'):.1f}% in Lehninger HP ([Fig. 1b]) and {share('protein20', 'observed'):.1f}% for amino acids, which is their mean sequence identity": 1,
                 f"about {above_chance['protein20']} percentage points above chance": 1,
-                f"only {100 - share('hp_lehninger2', 'chance'):.1f} points left to gain, whereas amino acids had {100 - share('protein20', 'chance'):.1f}": 1,
-                f"{float(by_bin['hp_lehninger2', '(0.2, 0.3]']['kappa']):.3f} in HP": 1,
+                f"chance leaves only {100 - share('hp_lehninger2', 'chance'):.1f} points to gain in Lehninger HP, against {100 - share('protein20', 'chance'):.1f} for amino acids": 1,
+                f"{float(by_bin['hp_lehninger2', '(0.2, 0.3]']['kappa']):.3f} in Lehninger HP": 1,
                 f"at {float(lehn['observed_agreement']) * 100:.0f}% of aligned Bcl-2 domain positions": 2,
                 f"only {float(p20['seqid_ali']) * 100:.0f}% of their amino acids": 2,
                 f"{round(float(lehn['observed_agreement']) * n_cols)} of {n_cols} positions": 1,

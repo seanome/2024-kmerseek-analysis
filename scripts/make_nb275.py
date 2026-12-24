@@ -39,6 +39,8 @@ and the one PRs 54 and 82 use for that pair.
   Y143_HAEIN; dot plots of LPOA_HAEIN against LPOA_VIBCH), kept and moved out.
 * **Figure 3 draft** (`figures/fig3_draft_hp_run_length_pfam_a_38.2_seed_20-30pct.pdf`): panel c
   with the real / predicted ratio and k\*, now in `hp_lehninger2`.
+* **Kappa explained with two bars** (`figures/kappa_two_bars.pdf`): what Cohen's kappa measures,
+  in `hp_lehninger2` and the 20 amino acids. It is the last section, after the summary.
 
 **Question.** How long are the stretches in which related proteins keep the H/P class of aligned
 residues, and what does that mean for the k-mer length kmerseek seeds with?
@@ -1679,26 +1681,36 @@ md(r"""
 ## Kappa explained with two bars
 
 Cohen's kappa (κ) is the share of the possible agreement above chance that was reached:
-κ = (observed − chance) / (100 − chance), in percent of aligned positions. Each bar is 100% of
-the aligned positions. Grey is the agreement expected by chance, the colour is agreement beyond
-chance, and white is positions that did not agree. κ is the coloured length divided by the
-coloured and white lengths together: 0 is chance, 1 is full agreement, and higher is better.
+
+$$\kappa = \frac{\text{observed} - \text{chance}}{100 - \text{chance}}$$
+
+Observed and chance are percentages of aligned positions, each a mean over the pairs. Each bar is
+100% of the aligned positions. Grey is the agreement expected by chance, the colour is agreement
+beyond chance, and white is positions that did not agree. A thin white line marks where chance
+ends. κ is the coloured length divided by the coloured and white lengths together: 0 is chance, 1
+is full agreement, and higher is better. Lengths are rounded after subtracting, so the amino acid
+row shows 18.6 where its two labels, 25.2 and 6.7, differ by 18.5.
 
 Input: `230_pfam_seed_pair_class_agreement.parquet`, pairs above 20% and up to 30% identity with
-at least 50 aligned positions. HP is `hp_lehninger2`; amino acids is `protein20`. These cells need
-only the setup cell at the top of the notebook.
+at least 50 aligned standard-residue positions. HP is the hydrophobic–polar alphabet
+`hp_lehninger2` (hydrophobic `AFGILMPVWY`, polar `CDEHKNQRST`); amino acids is `protein20`. In this
+section pink is `hp_lehninger2` and navy is `protein20`, as in Figure 1b on 2026-12-22; in the
+Option 1 figure above, the same pink is `hp_thomas_dill2`. These cells need only the setup cell at
+the top of the notebook.
 """)
 
 code(r'''
 # Values for the two bars, from notebook 230's table: one row per pair and alphabet.
 KAPPA_LO, KAPPA_HI = hc.IDENTITY_BINS[1], hc.IDENTITY_BINS[2]
-print(pl.read_parquet_schema(PAIR_TABLE).names())
+print(list(pl.read_parquet_schema(PAIR_TABLE)))
 print(pl.scan_parquet(PAIR_TABLE).head(5).collect())
 two_bar_pairs = hc.add_identity_bin(
     pl.scan_parquet(PAIR_TABLE)
     .filter(pl.col("alphabet").is_in([HP, AA]) & (pl.col("n_cols") >= MIN_COLS))
     .collect()
 ).filter(pl.col("identity_bin") == BIN)
+for a in (HP, AA):
+    check(a in two_bar_pairs["alphabet"], f"no {a} pairs in {PAIR_TABLE} at {BIN}")
 check(
     two_bar_pairs["seqid_ali"].min() > KAPPA_LO
     and two_bar_pairs["seqid_ali"].max() <= KAPPA_HI,
@@ -1745,11 +1757,28 @@ for a, known in KNOWN.items():
         got = round(two_bars[a][name], decimals)
         print(f"{a} {name}: expected {value}, got {got}, match: {got == value}")
         check(got == value, f"{a} {name}: expected {value}, got {got}")
+
+# Every length drawn, against the table behind Figure 1b. A missing value fails too.
+FIG1B_TABLE = REPO / "docs/figure1/sf1_pfam_class_agreement_by_identity.csv"
+fig1b = pl.read_csv(FIG1B_TABLE).filter(
+    pl.col("identity_bin") == f"({KAPPA_LO}, {KAPPA_HI}]"
+)
+for a, v in two_bars.items():
+    row = fig1b.row(by_predicate=pl.col("alphabet") == a, named=True)
+    for name, expected in [
+        ("n_pairs", row["n_pairs"]),
+        ("observed", 100 * row["observed_agreement"]),
+        ("chance", 100 * row["chance_agreement"]),
+        ("kappa_mean_of_pairs", row["kappa"]),
+    ]:
+        same = abs(v[name] - expected) < 1e-6
+        print(f"{a} {name}: Figure 1b table {expected:.6f}, match: {same}")
+        check(same, f"{a} {name}: Figure 1b table {expected}, got {v[name]}")
 ''')
 
 code(r'''
-# Alphabet colours from the script that draws the source panel, as committed.
-# Figure 1 with kappa against identity in panel b
+# Alphabet colours from the script that draws Figure 1, at the commit of 2026-12-22, when HP was
+# this pink. Figure 1 has drawn HP in dusty rose since 2026-12-23 (commit 6ad684bc).
 PANEL_COMMIT = "f0acc1ba11a03c6e3c8483c13c75f51a4b132501"
 panel_script = git_show(REPO, PANEL_COMMIT, "docs/figure1/figure.py")
 C_BAR = {
@@ -1800,6 +1829,8 @@ def draw_two_bars():
         ax.barh(
             y, 100 - v["observed"], BAR_H, left=v["observed"], clip_on=False, **outline
         )
+        # The grey and the pink are about equally dark, so a white line keeps them apart in print.
+        ax.vlines(v["chance"], y - BAR_H / 2, y + BAR_H / 2, color="white", linewidth=1)
         for x in (v["chance"], v["observed"]):
             ax.text(
                 x,
@@ -1835,18 +1866,25 @@ def draw_two_bars():
 
 
 def overlapping_text(fig) -> list[str]:
-    """Pairs of text that overlap, text on a bar, and text that leaves the canvas."""
+    """Text that overlaps other text, a bar, a legend square or the axis line, or leaves the canvas."""
     fig.canvas.draw()
     texts = [t for t in fig.findobj(mpl.text.Text) if t.get_visible() and t.get_text()]
     boxes = [(t.get_text(), t.get_window_extent()) for t in texts]
-    bars = [p.get_window_extent() for p in fig.axes[0].patches]
+    ax = fig.axes[0]
+    marks = [
+        p.get_window_extent() for p in [*ax.patches, *fig.legends[0].get_patches()]
+    ]
+    axis_line = mpl.transforms.Bbox.from_extents(
+        ax.bbox.x0, ax.bbox.y0 - 1, ax.bbox.x1, ax.bbox.y0 + 1
+    )
+    marks.append(axis_line)
     bad = [
         f"{s} / {u}"
         for i, (s, b) in enumerate(boxes)
         for u, c in boxes[i + 1 :]
         if b.overlaps(c)
     ]
-    bad += [f"{s} on a bar" for s, b in boxes if any(b.overlaps(p) for p in bars)]
+    bad += [f"{s} on a mark" for s, b in boxes if any(b.overlaps(p) for p in marks)]
     w, h = fig.bbox.width, fig.bbox.height
     bad += [
         f"{s} leaves the canvas"

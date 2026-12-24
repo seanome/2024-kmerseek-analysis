@@ -282,7 +282,7 @@
    "group": "alphabets",
    "name": "H/P agreement in related proteins",
    "what": "How often H/P classes agree at aligned positions of Pfam seed pairs at 20-30% identity, against chance.",
-   "number": "73.9 of 100 aligned positions agree, against 51.4 by chance; H/P carries 0.162 bits per aligned position, the 20 amino acids 0.251.",
+   "number": "73.9 of 100 aligned positions agree in hp_thomas_dill2, against 51.4 by chance (70.4 against 51.1 in hp_lehninger2, the alphabet of Figure 1); hp_thomas_dill2 carries 0.162 bits per aligned position, the 20 amino acids 0.251.",
    "status": "result",
    "prs": [
     99
