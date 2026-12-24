@@ -1,0 +1,21 @@
+{
+  "stage": "00",
+  "run_id": "example",
+  "source_commit": "0000000000000000000000000000000000000000",
+  "prerequisites": {},
+  "status": "BLOCKED",
+  "arms": {"inventory": "BLOCKED"},
+  "required_arms": ["inventory"],
+  "commands": [],
+  "versions": {},
+  "tests": [],
+  "counts": {},
+  "jobs": [],
+  "costs": {},
+  "exclusions": [],
+  "issues": ["Example only, no scheduler audit"],
+  "artifacts": {},
+  "proof": {},
+  "evidence": "none",
+  "resume": "make stage-00 RUN_ID=example MODE=plan"
+}
