@@ -1687,8 +1687,9 @@ $$\kappa = \frac{\text{observed} - \text{chance}}{100 - \text{chance}}$$
 Observed and chance are percentages of aligned positions, each a mean over the pairs. Each bar is
 100% of the aligned positions. Light grey, at half height, is the agreement expected by chance, the
 colour is agreement beyond chance, and white is positions that did not agree. Only lengths carry
-values; the half height sets chance apart. κ is the coloured length divided by the coloured and
-white lengths together: 0 is chance, 1 is full agreement, and higher is better. Lengths are rounded
+values; the half height sets chance apart. The tall box, coloured and white together, is the
+agreement possible above chance, and its length is printed under it. κ is the coloured length divided
+by the length of that box: 0 is chance, 1 is full agreement, and higher is better. Lengths are rounded
 after subtracting, so the amino acid row shows 18.6 where its two labels, 25.2 and 6.7, differ by
 18.5.
 
@@ -1696,12 +1697,12 @@ Input: `230_pfam_seed_pair_class_agreement.parquet`, pairs above 20% and up to 3
 at least 50 aligned standard-residue positions. The cells also read two files of this repo:
 `docs/figure1/sf1_pfam_class_agreement_by_identity.csv`, the table behind the paper's Figure 1b, to
 check every value drawn, and `docs/figure1/figure.py` at commit 6ad684bc, for the two alphabet
-colours. HP is the hydrophobic–polar alphabet
-`hp_lehninger2` (hydrophobic `AFGILMPVWY`, polar `CDEHKNQRST`); amino acids is `protein20`. In this
+colours. HP is the hydrophobic–polar alphabet `hp_lehninger2` (hydrophobic `AFGILMPVWY`, polar
+`CDEHKNQRST`); amino acids is `protein20`. In this
 section dusty rose is `hp_lehninger2` and navy is `protein20`, as in the paper's Figure 1b
 (`docs/figure1`), and light grey is chance. The figures above use other colours: in this notebook's
-own Figure 1b, `hp_lehninger2` is purple and the 20 amino acids are grey. These cells need only the setup cell at
-the top of the notebook.
+own Figure 1b, `hp_lehninger2` is purple and the 20 amino acids are grey. These cells
+need only the setup cell at the top of the notebook.
 """)
 
 code(r'''
@@ -1797,7 +1798,6 @@ C_BAR = {
 }
 C_CHANCE = "#D3D7DA"  # agreement expected by chance (Olga, 2026-12-24: a lighter grey)
 C_OUTLINE = "#9AA0A6"  # outline of the white part
-C_KEY = "#4D4D4D"  # legend only: "agree beyond chance", whichever the alphabet
 BAR_H = 0.42
 
 
@@ -1823,10 +1823,12 @@ def draw_two_bars():
     outline = dict(facecolor="white", edgecolor=C_OUTLINE, linewidth=0.5)
     fig.legend(
         handles=[
-            Rectangle((0, 0), 1, 1, facecolor=C_CHANCE, label="agree by chance"),
-            Rectangle((0, 0), 1, 1, facecolor=C_KEY, label="agree beyond chance"),
-            Rectangle((0, 0), 1, 1, label="did not agree", **outline),
+            Rectangle((0, 0), 1, 1, facecolor=C_CHANCE),
+            tuple(Rectangle((0, 0), 1, 1, facecolor=C_BAR[a]) for a in (HP, AA)),
+            Rectangle((0, 0), 1, 1, **outline),
         ],
+        labels=["agree by chance", "agree beyond chance", "did not agree"],
+        handler_map={tuple: mpl.legend_handler.HandlerTuple(ndivide=None, pad=0.3)},
         loc="upper left",
         bbox_to_anchor=(0.012, 0.805),
         ncols=3,
@@ -1844,15 +1846,28 @@ def draw_two_bars():
         ax.barh(
             y, 100 - v["observed"], BAR_H, left=v["observed"], clip_on=False, **outline
         )
-        for x in (v["chance"], v["observed"]):
-            ax.text(
-                x,
-                y - BAR_H / 2 - 0.05,
-                f"{x:.1f}%",
-                fontsize=5.5,
-                ha="center",
-                va="top",
-            )
+        under = dict(
+            xycoords="data", textcoords="offset points", fontsize=5.5, va="top"
+        )
+        foot = y - BAR_H / 2
+        ax.annotate(
+            f"{v['chance']:.1f}%", (v["chance"], foot), (0, -2), ha="center", **under
+        )
+        # The number is centred on the end of the coloured part, and the word follows it.
+        ax.annotate(
+            f"{v['observed']:.1f}% observed",
+            (v["observed"], foot),
+            (-7.5, -2),
+            ha="left",
+            **under,
+        )
+        ax.annotate(
+            f"{v['possible']:.1f}% possible above chance",
+            ((v["chance"] + 100) / 2, foot),
+            (0, -8.5),
+            ha="center",
+            **under,
+        )
         ax.text(-3, y, label, fontsize=6, ha="right", va="center")
         ax.text(
             103,
@@ -1870,7 +1885,7 @@ def draw_two_bars():
                 va="center",
             )
     ax.set_xlim(0, 100)
-    ax.set_ylim(-0.55, 1.3)
+    ax.set_ylim(-0.72, 1.25)
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
@@ -1885,7 +1900,7 @@ def overlapping_text(fig) -> list[str]:
     boxes = [(t.get_text(), t.get_window_extent()) for t in texts]
     ax = fig.axes[0]
     marks = [
-        p.get_window_extent() for p in [*ax.patches, *fig.legends[0].get_patches()]
+        p.get_window_extent() for p in [*ax.patches, *fig.legends[0].findobj(Rectangle)]
     ]
     axis_line = mpl.transforms.Bbox.from_extents(
         ax.bbox.x0, ax.bbox.y0 - 1, ax.bbox.x1, ax.bbox.y0 + 1
@@ -1918,7 +1933,7 @@ for ext in ("pdf", "png"):
 
 hp, aa = two_bars[HP], two_bars[AA]
 kappa_caption = f"""**Figure X | Cohen's κ is the share of the possible agreement above chance that was reached.**
-{hp['n_pairs']:,} pairs of related protein domains from Pfam-A 38.2 seed alignments (hand-curated alignments of representative members of each family), with more than {IDENTITY_LO:.0%} and at most {IDENTITY_HI:.0%} sequence identity and at least {MIN_COLS} aligned positions where both residues are among the 20 standard amino acids. Each bar is 100% of the aligned positions, and every percentage is a mean over the pairs. HP is the Lehninger hydrophobic–polar alphabet, {HP} (hydrophobic {H_RES}, polar {P_RES}); amino acids is {AA}, all 20 kept apart. Two aligned residues agree when they are in the same class or, for amino acids, when they are the same amino acid. Light grey, at half height, agreement expected by chance from the residues each sequence has at the aligned positions: {hp['chance']:.1f}% in HP and {aa['chance']:.1f}% for amino acids. Dusty rose (HP) and dark navy (amino acids), agreement beyond chance; the legend shows this part in dark grey because its colour differs between the bars. White with a grey outline, positions that did not agree. Only lengths carry values; the half height sets chance apart. κ is the coloured length divided by the coloured and white lengths together: 0 is chance, 1 is full agreement, and higher is better. Observed agreement is {hp['observed']:.1f}% in HP and {aa['observed']:.1f}% for amino acids, which is the pairs' mean sequence identity. Each length was calculated before rounding, so {aa['observed']:.1f} − {aa['chance']:.1f} appears as {aa['gap']:.1f}. The κ values printed here come from these mean percentages ({hp['kappa_from_means']:.4f} and {aa['kappa_from_means']:.4f} before rounding). The means of the pairs' own κ values, quoted in the Results, are {hp['kappa_mean_of_pairs']:.3f} and {aa['kappa_mean_of_pairs']:.3f}.
+{hp['n_pairs']:,} pairs of related protein domains from Pfam-A 38.2 seed alignments (hand-curated alignments of representative members of each family), with more than {IDENTITY_LO:.0%} and at most {IDENTITY_HI:.0%} sequence identity and at least {MIN_COLS} aligned positions where both residues are among the 20 standard amino acids. Each bar is 100% of the aligned positions, and every percentage is a mean over the pairs. HP is the Lehninger hydrophobic–polar alphabet, {HP} (hydrophobic {H_RES}, polar {P_RES}); amino acids is {AA}, all 20 kept apart. Two aligned residues agree when they are in the same class or, for amino acids, when they are the same amino acid. Light grey, at half height, agreement expected by chance from the residues each sequence has at the aligned positions: {hp['chance']:.1f}% in HP and {aa['chance']:.1f}% for amino acids. Dusty rose (HP) and dark navy (amino acids), agreement beyond chance. White with a grey outline, positions that did not agree. Only lengths carry values; the half height sets chance apart. The tall box, coloured and white together, is the agreement possible above chance: {hp['possible']:.1f} percentage points in HP and {aa['possible']:.1f} for amino acids. κ is the coloured length divided by the length of that box: 0 is chance, 1 is full agreement, and higher is better. Observed agreement is {hp['observed']:.1f}% in HP and {aa['observed']:.1f}% for amino acids, which is the pairs' mean sequence identity. Each length was calculated before rounding, so {aa['observed']:.1f} − {aa['chance']:.1f} appears as {aa['gap']:.1f}. The κ values printed here come from these mean percentages ({hp['kappa_from_means']:.4f} and {aa['kappa_from_means']:.4f} before rounding). The means of the pairs' own κ values, quoted in the Results, are {hp['kappa_mean_of_pairs']:.3f} and {aa['kappa_mean_of_pairs']:.3f}.
 
 Drawn, and this legend written, by the last section of notebooks/275_fig1_hp_class_kept_pfam_seed.ipynb. The figure has no number yet.
 """
