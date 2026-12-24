@@ -40,6 +40,142 @@ def test_occupancy_copy_is_the_result():
     assert len(copy) == 72 and copy == source
 
 
+def test_figure1_copies_are_the_originals():
+    """Figure 1 draws from copies of the tables. When an original changes, copy it to docs/figure1, change its
+    sha256 in docs/figure1/verify.py and redraw Figure 1, or two figures show different values.
+    """
+    originals = {
+        p.name: folder / p.name
+        for folder in (TABLES, REPO / "docs/figure1b")
+        for p in F1.glob("*.[ct]sv")
+        if (folder / p.name).exists()
+    }
+    assert len(originals) == 8, sorted(originals)
+    # as text: only docs/figure1 fixes its line endings, so on Windows the bytes differ
+    old = [
+        n
+        for n, p in originals.items()
+        if p.read_text(encoding="utf-8") != (F1 / n).read_text(encoding="utf-8")
+    ]
+    assert not old, f"docs/figure1 holds old copies of {old}"
+
+
+def test_fig1c_counts():
+    """Figure 1c's table, made by `sf1_pfam_class_agreement.py runs`, against two tables made without `runs`:
+    `summarise`'s count at one k per alphabet, and notebook 245's shares, rounded to three decimals.
+    """
+    runs = {
+        (r["alphabet"], r["identity_bin"], int(r["k"])): r
+        for r in rows(TABLES / "fig1c_pairs_with_run_by_identity.tsv")
+    }
+    compared = []
+    for r in rows(TABLES / "sf1_pfam_class_agreement.csv", ","):
+        key = (r["alphabet"], "(0.2, 0.3]", int(r["kstar"]))
+        if key in runs:
+            assert runs[key]["n_with_run"] == r["n_reach_kstar"], key
+            assert runs[key]["n_pairs"] == r["n_pairs"], key
+            compared.append((key[0], key[2]))
+    tested = {
+        r["alphabet"]: range(int(r["k_min"]), int(r["k_max"]) + 1)
+        for r in rows(TABLES / "ksizes_to_test_24_alphabets.tsv")
+    }
+    ours = ("protein20", "dayhoff6", "hp_lehninger2")
+    assert compared == [
+        (r["alphabet"], int(r["kstar"]))
+        for r in rows(TABLES / "sf1_pfam_class_agreement.csv", ",")
+        if r["alphabet"] in ours and int(r["kstar"]) in tested[r["alphabet"]]
+    ]
+    assert len(compared) >= 2
+    n_compared = {}
+    bins = {"20-30%": "(0.2, 0.3]", "30-40%": "(0.3, 0.4]"}
+    for r in rows(TABLES / "245_reach_by_k.tsv"):
+        key = (r["alphabet"], bins.get(r["identity_bin"]), int(r["k"]))
+        if r["dataset"] == "Pfam" and key in runs:
+            gap = float(runs[key]["share"]) - float(r["fraction_of_pairs_reachable"])
+            assert abs(gap) <= 0.000501, key
+            n_compared[key[0]] = n_compared.get(key[0], 0) + 1
+    assert set(n_compared) == {"dayhoff6", "protein20"}
+    # HP at every k to test: notebook 275's own count of the same 37,085 pairs
+    nb275 = json.loads((FIG / "fig1_values.json").read_text(encoding="utf-8"))
+    for k in tested["hp_lehninger2"]:
+        ours_k = runs["hp_lehninger2", "(0.2, 0.3]", k]
+        assert int(ours_k["n_pairs"]) == nb275["n_pairs"]
+        assert (
+            abs(float(ours_k["share"]) - nb275["fig1c"]["share_at_k"][str(k)]["real"])
+            < 1e-6
+        ), k
+    identity = {
+        (r["alphabet"], r["identity_bin"]): r
+        for r in rows(TABLES / "sf1_pfam_class_agreement_by_identity.csv", ",")
+    }
+    assert set(runs) == {
+        (a, b, k) for a, b in identity if a in ours and b != "all" for k in tested[a]
+    }
+    z = 1.959964
+    for (alphabet, identity_bin, k), r in runs.items():
+        n, total = int(r["n_with_run"]), int(r["n_pairs"])
+        share, lo, hi = (float(r[c]) for c in ("share", "share_lo", "share_hi"))
+        assert abs(share - n / total) < 1e-6, r
+        # Wilson's interval, worked out again from the two counts
+        middle = (share + z * z / (2 * total)) / (1 + z * z / total)
+        half = z * math.sqrt(share * (1 - share) / total + (z / (2 * total)) ** 2)
+        half /= 1 + z * z / total
+        assert abs(lo - max(middle - half, 0)) < 2e-6, r
+        assert abs(hi - min(middle + half, 1)) < 2e-6, r
+        same = identity[alphabet, identity_bin]
+        assert r["n_pairs"] == same["n_pairs"], r
+        assert abs(float(r["mean_identity"]) - float(same["mean_identity"])) < 1e-9, r
+        shorter = runs.get((alphabet, identity_bin, k - 1))
+        assert shorter is None or int(shorter["n_with_run"]) >= n, r
+
+
+def test_fig1c_family_intervals():
+    """Whole families resampled, for the pairs of Figure 1c: the legend and the README give the widest."""
+    runs, families = (
+        {
+            (r["alphabet"], r["identity_bin"], r["k"]): r
+            for r in rows(TABLES / f"fig1c_{name}.tsv")
+        }
+        for name in ("pairs_with_run_by_identity", "family_intervals")
+    )
+    assert set(runs) == set(families)
+    widest = []
+    for key, r in families.items():
+        lo, hi = float(r["family_lo"]), float(r["family_hi"])
+        assert lo <= float(runs[key]["share"]) <= hi, key
+        assert r["n_pairs"] == runs[key]["n_pairs"]
+        assert int(r["n_families"]) <= int(r["n_pairs"]) <= 6 * int(r["n_families"])
+        wilson = float(runs[key]["share_hi"]) - float(runs[key]["share_lo"])
+        assert abs((hi - lo) / wilson - float(r["times_as_wide"])) < 0.02, key
+        widest.append(float(r["times_as_wide"]))
+    phrase = f"intervals up to {max(widest):.1f} times as wide"
+    assert not missing("caption.md", [phrase]) and not missing("README.md", [phrase])
+
+
+def test_ksizes_to_test_are_the_counted_ones():
+    """The smallest and largest k to test, which Figure 1 a and c draw and its legend defines, against
+    the k-mer counts: the first k at which some possible k-mer is missing from the human proteome, and the
+    first at which under half of the possible k-mers occur in UniRef50."""
+    counted = {
+        (r["database"], r["alphabet"]): r
+        for r in rows(REPO / "results/kmer_occupancy/kmer_occupancy_summary.tsv")
+    }
+    ksizes = rows(TABLES / "ksizes_to_test_24_alphabets.tsv")
+    assert len(ksizes) == 24
+    for r in ksizes:
+        a = r["alphabet"]
+        assert r["k_min"] == counted["human", a]["k_first_nullomer"], a
+        assert r["k_max"] == counted["uniref50", a]["k_half_occupancy"], a
+
+
+def test_older_suppfig1_legend_is_what_its_script_writes():
+    """figures/SuppFig1_caption.md is put together from five files, two of them in docs/figure1."""
+    import assemble_suppfig1
+
+    written = (FIG / "SuppFig1_caption.md").read_text(encoding="utf-8")
+    assert written == assemble_suppfig1.legend(), "run scripts/assemble_suppfig1.py"
+
+
 def words(items):
     return ", ".join(items[:-1]) + " and " + items[-1]
 

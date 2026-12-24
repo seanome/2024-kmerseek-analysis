@@ -1,7 +1,7 @@
 # Bits per letter of four kmerseek alphabets in five protein databases
 
-This was Figure 1b until Figure 1 v15. The paper's Figure 1b now shows Δκ (`docs/figure1/`).
-Figure 1c uses the UniRef50 values from here.
+This was Figure 1b until Figure 1 v15, and is no longer in Figure 1 (`docs/figure1/`). The Results paragraph on
+bits per k-mer uses the UniRef50 values from here.
 
 ![Bits per letter](Figure1b_bits_per_letter_uniref_swissprot_human.png)
 
@@ -125,5 +125,5 @@ The 2026-12-19 downloads and counts were written to `$GROUP_SCRATCH/uniprot/` (s
 
 ## Not in Figure 1
 
-This panel was made for Figure 1b and is no longer in Figure 1. Its values are used by
-Figure 1c and by Supplementary Fig. S3a and b.
+This panel was made for Figure 1b and is no longer in Figure 1. Its values are used by the
+Results paragraph on bits per k-mer and by Supplementary Fig. S3a and b.
