@@ -43,6 +43,9 @@ from share_colours import ShareColours  # noqa: E402
 OCCUPANCY = REPO / "tables/suppfig1_kmer_occupancy.tsv"
 KSIZES = REPO / "tables/ksizes_to_test_24_alphabets.tsv"
 SWISSPROT_COUNTS = REPO / "tables/swissprot_2026_03_residue_counts.csv"
+# Panel a of the new Supplementary Fig. 1 (--sf1). The older figures, and the class shares and
+# k* saved in tables/suppfig1_24_values.csv, stay on 2026_03.
+SF1_COUNTS = REPO / "tables/swissprot_2026_04_residue_counts.csv"
 PFAM_PAIRS = Path("/Users/olga/data/pfam/230_pfam_seed_pair_class_agreement.parquet")
 FIG = REPO / "figures"
 STANDARD = "ACDEFGHIKLMNPQRSTVWY"
@@ -193,9 +196,20 @@ def row_positions(
     return ys, labels, y
 
 
-def check_class_shares(t: pl.DataFrame) -> None:
-    """Stop if a saved class share is not the share in the Swiss-Prot residue counts."""
-    counts = dict(pl.read_csv(SWISSPROT_COUNTS).iter_rows())
+def with_class_shares(t: pl.DataFrame, path: Path) -> pl.DataFrame:
+    """The table with class_shares worked out again from the residue counts in path."""
+    counts = dict(pl.read_csv(path).iter_rows())
+    total = sum(counts.values())
+    shares = [
+        " ".join(f"{sum(counts[r] for r in c) / total:.6f}" for c in classes.split())
+        for classes in t["classes"]
+    ]
+    return t.with_columns(pl.Series("class_shares", shares))
+
+
+def check_class_shares(t: pl.DataFrame, path: Path) -> None:
+    """Stop if a class share is not the share in the Swiss-Prot residue counts in path."""
+    counts = dict(pl.read_csv(path).iter_rows())
     total = sum(counts.values())
     for name, classes, shares in t.select(
         "alphabet", "classes", "class_shares"
@@ -209,7 +223,7 @@ def check_class_shares(t: pl.DataFrame) -> None:
             check(set(c) <= set(counts), f"{name}: class {c} has an unknown residue")
             check(
                 abs(sum(counts[r] for r in c) / total - share) < 1e-6,
-                f"{name}: share of class {c} differs from {SWISSPROT_COUNTS.name}",
+                f"{name}: share of class {c} differs from {path.name}",
             )
 
 
@@ -398,7 +412,8 @@ def draw(
     ax_a.set_xticks([0, 25, 50, 75, 100])
     ax_a.set_xlabel("Share of Swiss-Prot residues (%)")
     fig.canvas.draw()
-    check_class_shares(t)
+    counts_path = SF1_COUNTS if sf1 else SWISSPROT_COUNTS
+    check_class_shares(t, counts_path)
     draw_class_boxes(ax_a, t, ys, COLS["a"][1], BAR_MM, colours)
 
     # s: same-class share expected by chance, mean over all Pfam pairs. Read from the table
@@ -653,8 +668,9 @@ def draw(
     n_cys2 = t.filter(pl.col("alphabet") == "cys2")["pfam_n_kappa"][0]
     # Each panel's title and key sit above that panel only (Olga, 2026-12-22): the
     # title, then the key, so no mark is explained in another panel.
+    release = counts_path.name.removeprefix("swissprot_")[:7]  # as in 2026_04
     titles = {
-        "a": "Classes; width = share of\nSwiss-Prot 2026_03 residues",
+        "a": f"Classes; width = share of\nSwiss-Prot {release} residues",
         "s": "Same class by chance",
         "b": "Chance-match\nbits per letter",
         "c": "Possible k-mers that\nappear in each database",
@@ -1158,9 +1174,10 @@ def updated_table():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--sf1"]:
-        # Panels a, c and d of the new Supplementary Fig. 1, from the saved table: nothing is
-        # recomputed and the table is not rewritten.
+        # Panels a, c and d of the new Supplementary Fig. 1, from the saved table, which is not
+        # rewritten. Only the class shares are worked out again, from Swiss-Prot 2026_04.
         saved = order_rows(pl.read_csv(REPO / "tables/suppfig1_24_values.csv"))
+        saved = with_class_shares(saved, SF1_COUNTS)
         draw(saved, {}, "pfam", FIG / "suppfig1_acd", panels="asc")
     elif sys.argv[1:]:
         raise SystemExit(f"STOP: unknown arguments {sys.argv[1:]}; use --sf1 or none")

@@ -31,8 +31,8 @@ alphabets are in `bits_per_letter_all_alphabets.tsv`.
 | UniRef100 | `uniref100.fasta.gz` | 2026_04 | one representative per cluster, all clusters |
 | UniRef90 | `uniref90.fasta.gz` | 2026_04 | same |
 | UniRef50 | `uniref50.fasta.gz` | 2026_04 | same |
-| Swiss-Prot | `uniprot_sprot.fasta.gz` | 2026_03 (same file as panel c) | every reviewed canonical entry |
-| Human | `UP000005640_9606.fasta.gz` | 2026_03 | the reference proteome, one canonical sequence per gene; isoforms not included |
+| Swiss-Prot | `uniprot_sprot.fasta.gz` | 2026_04 | every reviewed canonical entry |
+| Human | `UP000005640_9606.fasta.gz` | 2026_04 | the reference proteome, one canonical sequence per gene; isoforms not included |
 
 Why these releases and why no published frequencies were used: `decision_log.md`.
 Checksums, record counts and residue totals: `database_manifest.tsv`.
@@ -41,12 +41,12 @@ Checksums, record counts and residue totals: `database_manifest.tsv`.
 
 Bits per letter, full precision (`bits_per_letter_wide.tsv`):
 
-| Alphabet | UniRef100 (2026_04) | UniRef90 (2026_04) | UniRef50 (2026_04) | Swiss-Prot (2026_03) | Human (2026_03) |
+| Alphabet | UniRef100 (2026_04) | UniRef90 (2026_04) | UniRef50 (2026_04) | Swiss-Prot (2026_04) | Human (2026_04) |
 |---|---|---|---|---|---|
-| Protein20 | 4.159201083627128 | 4.159401283307076 | 4.1742772122147755 | 4.168080164895756 | 4.177094504511741 |
-| Dayhoff6 | 2.24045184820121 | 2.239987001747309 | 2.2562549428662813 | 2.25767185567928 | 2.2807196486229193 |
-| H/P | 0.9969303283143189 | 0.9970178155321507 | 0.9994570432251578 | 0.9977397704777038 | 0.9999876160929193 |
-| Cys2 | 0.10541027456226754 | 0.10620565634677881 | 0.11965081438853525 | 0.10563561944486086 | 0.1579287614129563 |
+| Protein20 | 4.159201083627128 | 4.159401283307076 | 4.1742772122147755 | 4.168102577554436 | 4.177084444326916 |
+| Dayhoff6 | 2.24045184820121 | 2.239987001747309 | 2.2562549428662813 | 2.2576823413150326 | 2.280706292407885 |
+| H/P | 0.9969303283143189 | 0.9970178155321507 | 0.9994570432251578 | 0.9977400135748066 | 0.9999877055394948 |
+| Cys2 | 0.10541027456226754 | 0.10620565634677881 | 0.11965081438853525 | 0.10565942370220976 | 0.1579312714679797 |
 
 Spread over the five databases (`alphabet_ranges.tsv`):
 

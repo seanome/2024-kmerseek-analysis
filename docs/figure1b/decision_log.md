@@ -45,6 +45,14 @@ The figure labels every row with its release, so the mix (2026_04 for UniRef, 20
 Swiss-Prot and human) is visible. Notebook 300 also holds a UniRef90 file from 2026_03;
 it is not used, because Olga asked for the current UniRef release.
 
+### Changed on 2026-12-23: Swiss-Prot and human are 2026_04 too
+
+Olga asked for the two to be recounted once the k-mer counts of Supplementary Fig. 1d were on
+2026_04 (PR 284). All five databases are now release 2026_04; the choices above are how it was
+before. No value moves by more than 0.0001 bits per letter, and no matched k changes. The
+reference that the Swiss-Prot count must reproduce is now a second count of the same file by
+the Rust counter in `tools/kmer_occupancy` (576,073 records, 209,193,658 standard residues).
+
 ## 3. Counting tool
 
 Olga's choice: an established counter, not our own code. seqkit 2.14.0 (bioconda)

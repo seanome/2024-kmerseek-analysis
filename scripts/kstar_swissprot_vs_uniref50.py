@@ -2,7 +2,8 @@
 """Seed length k* for all 24 alphabets under Swiss-Prot 2026_03 and UniRef50 2026_04.
 
 B = -log2(sum over classes of share^2)   (chance-match bits per letter)
-k* = ceil(log2(N) / B), N = the database's standard residues (database_manifest.tsv).
+k* = ceil(log2(N) / B), N = the database's standard residues: Swiss-Prot from
+tables/swissprot_2026_03_residue_counts.csv, UniRef50 from database_manifest.tsv.
 
 Swiss-Prot shares: class_shares in tables/suppfig1_24_values.csv.
 UniRef50 shares: count / total count in docs/figure1b/class_frequencies.tsv.
@@ -17,6 +18,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 VALUES = REPO / "tables/suppfig1_24_values.csv"
+COUNTS = REPO / "tables/swissprot_2026_03_residue_counts.csv"
 MANIFEST = REPO / "docs/figure1b/database_manifest.tsv"
 CLASSES = REPO / "docs/figure1b/class_frequencies.tsv"
 OUT = REPO / "tables/kstar_swissprot_vs_uniref50.tsv"
@@ -32,7 +34,8 @@ def main() -> None:
         values = list(csv.DictReader(fh))
     with MANIFEST.open() as fh:
         manifest = {r["dataset"]: r for r in csv.DictReader(fh, delimiter="\t")}
-    n_sp = int(manifest["Swiss-Prot"]["standard_residues"])
+    with COUNTS.open() as fh:
+        n_sp = sum(int(r["count"]) for r in csv.DictReader(fh))
     n_u50 = int(manifest["UniRef50"]["standard_residues"])
     uniref: dict[str, list[tuple[str, int]]] = {}
     with CLASSES.open() as fh:

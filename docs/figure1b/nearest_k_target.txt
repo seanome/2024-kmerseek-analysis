@@ -1,2 +1,2 @@
-target bits = 7 x H(protein20, Swiss-Prot 2026_03) = 29.176561154270296
+target bits = 7 x H(protein20, Swiss-Prot 2026_04) = 29.17671804288105
 nearest k = max(1, round(target / bits per letter)), ties to even, as ortholog_analysis_utils.ksize_for_bits_per_letter

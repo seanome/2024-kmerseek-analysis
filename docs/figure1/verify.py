@@ -33,7 +33,7 @@ SOURCES = {
     "suppfig1_ghi_values.csv": "7d25af08b7d13aef2645a06bb039c538756c045c8d34c9611d0462b284ae9929",  # tables/, from scripts/plot_suppfig1_ghi.py (panel i: kmerseek 0.6.0)
     "suppfig1_24_values.csv": "6ff5ceeda384159d42e0694e3060a5f4268a796121c4d5f09c324e0647a95261",  # cadcbf6e:tables/
     "alphabets_v060.tsv": "f51714f69f647f53525c24802dae6b7f9cec3c8b0478e652666c47aec1c82674",  # ee533262:docs/figure1b/ (PR 257)
-    "bits_per_letter_wide.tsv": "f70d1231fe452dfdcba4042a4888150145efc32a2f2a7cc0fd1781683fdeff51",  # ee533262:docs/figure1b/ (PR 257)
+    "bits_per_letter_wide.tsv": "b5568f7e4b0847923fb86a32436fe48f0e41372225740a118f41511d513523ce",  # docs/figure1b/ (PR 257, Swiss-Prot and human recounted on 2026_04)
 }
 PDF_FONTS = {b"ArialMT", b"Arial-BoldMT", b"CourierNewPSMT", b"CourierNewPS-BoldMT", b"CourierNewPS-ItalicMT", b"Arial-ItalicMT"}
 SANS = "Liberation Sans, Arial, Helvetica, sans-serif"
@@ -215,7 +215,7 @@ def main():
             assert sorted("".join(groups[a])) == sorted("ACDEFGHIKLMNPQRSTVWY"), a
         uniform = {a: -sum(len(g) / 20 * math.log2(len(g) / 20) for g in groups[a]) for a in shown}
         assert [round(uniform[a], 3) for a in shown] == [4.322, 2.466, 1.0]
-        want_b = {a: [float(bits[a][c]) for c in ("UniRef50 (2026_04)", "Swiss-Prot (2026_03)", "Human (2026_03)")] + [uniform[a]] for a in shown}
+        want_b = {a: [float(bits[a][c]) for c in ("UniRef50 (2026_04)", "Swiss-Prot (2026_04)", "Human (2026_04)")] + [uniform[a]] for a in shown}
         dots = sorted((float(e.get("cx")), float(e.get("cy")), e.get("fill")) for e in alph.find(".//*[@id='panel-a']").findall(".//{*}circle"))
         assert len(dots) == 12, len(dots)
         for k, a in enumerate(shown):
@@ -425,11 +425,13 @@ def main():
         assert len(squares) == 2, f"{len(squares)} open pink squares on the page, expected panel c's two"
         # The Results paragraph says Swiss-Prot and human frequencies give the same three lengths, and quotes cys2's.
         first_db = {c: {a: math.ceil(round(7 * float(wide["protein20"][c]) / float(wide[a][c]), 9)) for a in u50}
-                    for c in ("Swiss-Prot (2026_03)", "Human (2026_03)")}
+                    for c in ("Swiss-Prot (2026_04)", "Human (2026_04)")}
         for c, got_k in first_db.items():
             assert {a: got_k[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")} == {"protein20": 7, "dayhoff6": 13, "hp_lehninger2": 30}, (c, got_k)
             assert all(got_k[a] == first_u50[a] for a in ("protein20", "dayhoff6", "hp_lehninger2")), (c, got_k)
-        assert first_db["Swiss-Prot (2026_03)"] == first_k, first_db  # the same lengths as panel h of the older figures/SuppFig1.pdf
+        # Results quotes HP's and cys2's Swiss-Prot bits; the older table (2026_03) and this one print the same.
+        assert all(f"{float(wide[a]['Swiss-Prot (2026_04)']):.3f}" == f"{bits[a]:.3f}" for a in bits), bits
+        assert first_db["Swiss-Prot (2026_04)"] == first_k, first_db  # the same lengths as panel h of the older figures/SuppFig1.pdf
         p_cys = 0.0  # the cysteine share whose Shannon entropy is cys2's bits per letter
         lo, hi = 1e-6, 0.5
         for _ in range(60):
@@ -494,7 +496,7 @@ def main():
                 f"{first_u50['dayhoff6']} residues for dayhoff6": 1,
                 f"{first_u50['hp_lehninger2']} for Lehninger HP;": 1, f"needs {first_u50['cys2']}": 1,
                 f"(7, {first_u50['dayhoff6']} and {first_u50['hp_lehninger2']}) are the same with Swiss-Prot or human frequencies": 1,
-                f"cys2 needs {first_db['Swiss-Prot (2026_03)']['cys2']} with Swiss-Prot and {first_db['Human (2026_03)']['cys2']} with human frequencies": 1,
+                f"cys2 needs {first_db['Swiss-Prot (2026_04)']['cys2']} with Swiss-Prot and {first_db['Human (2026_04)']['cys2']} with human frequencies": 1,
                 f"A {first_k['hp_lehninger2']}-residue hydrophobic–polar k-mer": 2,
                 f"HP carries {(first_u50['hp_lehninger2'] - 1) * u50['hp_lehninger2']:.2f} bits": 1,
                 f"a median of {med['run']:.2f}, {med['step']:.2f} and {med['ka']:.2f} chance matches": 1,

@@ -38,13 +38,14 @@ FIGURE_ALPHABETS = {
     "H/P": "hp_lehninger2",
     "Cys2": "cys2",
 }
-# Swiss-Prot 2026_03 values from PRs 214 and 219 (notebook 363) and the v5 figure, which
-# this count must reproduce before anything is plotted.
+# Swiss-Prot 2026_04 values worked out from a second count of the same file, made by the Rust
+# counter in tools/kmer_occupancy (PR 284; tables/swissprot_2026_04_residue_counts.csv). This
+# count must reproduce them before anything is plotted.
 SWISSPROT_REFERENCE = {
-    "records": 575_748,
-    "standard": 209_008_777,
-    "bits": {"protein20": 4.168080165, "dayhoff6": 2.257671856,
-             "hp_lehninger2": 0.997739770, "cys2": 0.105635619},
+    "records": 576_073,
+    "standard": 209_193_658,
+    "bits": {"protein20": 4.168102578, "dayhoff6": 2.257682341,
+             "hp_lehninger2": 0.997740014, "cys2": 0.105659424},
 }
 TARGET_KMER = 7  # panel c's reference: a Protein20 7-mer in Swiss-Prot
 
@@ -204,13 +205,13 @@ def main(folder: Path) -> None:
     write_tsv(folder / "excluded_symbols.tsv",
               ["dataset", "release", "symbol", "count", "counted_by"], excluded_rows)
 
-    # Swiss-Prot must reproduce PRs 214/219 before anything else is written.
+    # Swiss-Prot must reproduce the second count before anything else is written.
     sp = letters["Swiss-Prot"]
     sp_records = int(manifest_rows[DATASETS.index("Swiss-Prot")][11])
     if sp_records != SWISSPROT_REFERENCE["records"]:
         raise ValueError(f"Swiss-Prot records {sp_records}")
     if sum(sp[a] for a in STANDARD) != SWISSPROT_REFERENCE["standard"]:
-        raise ValueError("Swiss-Prot standard residues differ from 209,008,777")
+        raise ValueError("Swiss-Prot standard residues differ from 209,193,658")
     for moltype, ref in SWISSPROT_REFERENCE["bits"].items():
         got = entropy(class_counts(sp, alphabets[moltype]))
         if abs(got - ref) > 5e-10:
