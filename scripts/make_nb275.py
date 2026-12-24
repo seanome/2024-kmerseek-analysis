@@ -1687,21 +1687,26 @@ $$\kappa = \frac{\text{observed} - \text{chance}}{100 - \text{chance}}$$
 Observed and chance are percentages of aligned positions, each a mean over the pairs. Each bar is
 100% of the aligned positions. Grey is the agreement expected by chance, the colour is agreement
 beyond chance, and white is positions that did not agree. A thin white line marks where chance
-ends. κ is the coloured length divided by the coloured and white lengths together: 0 is chance, 1
+ends. Its width is taken from the grey side, so the coloured length is exact. κ is the coloured length divided by the coloured and white lengths together: 0 is chance, 1
 is full agreement, and higher is better. Lengths are rounded after subtracting, so the amino acid
 row shows 18.6 where its two labels, 25.2 and 6.7, differ by 18.5.
 
 Input: `230_pfam_seed_pair_class_agreement.parquet`, pairs above 20% and up to 30% identity with
-at least 50 aligned standard-residue positions. HP is the hydrophobic–polar alphabet
+at least 50 aligned standard-residue positions. The cells also read two files of this repo:
+`docs/figure1/sf1_pfam_class_agreement_by_identity.csv`, the table behind the paper's Figure 1b, to
+check every value drawn, and `docs/figure1/figure.py` at commit f0acc1ba, for the two alphabet
+colours. HP is the hydrophobic–polar alphabet
 `hp_lehninger2` (hydrophobic `AFGILMPVWY`, polar `CDEHKNQRST`); amino acids is `protein20`. In this
-section pink is `hp_lehninger2` and navy is `protein20`, as in Figure 1b on 2026-12-22; in the
-Option 1 figure above, the same pink is `hp_thomas_dill2`. These cells need only the setup cell at
+section pink is `hp_lehninger2` and navy is `protein20`, as in the paper's Figure 1b
+(`docs/figure1`) on 2026-12-22, and grey is chance. The figures above use other colours: in this
+notebook's own Figure 1b, `hp_lehninger2` is purple and the 20 amino acids are grey, and in
+Option 1 the same pink is `hp_thomas_dill2`. These cells need only the setup cell at
 the top of the notebook.
 """)
 
 code(r'''
 # Values for the two bars, from notebook 230's table: one row per pair and alphabet.
-KAPPA_LO, KAPPA_HI = hc.IDENTITY_BINS[1], hc.IDENTITY_BINS[2]
+IDENTITY_LO, IDENTITY_HI = hc.IDENTITY_BINS[1], hc.IDENTITY_BINS[2]
 print(list(pl.read_parquet_schema(PAIR_TABLE)))
 print(pl.scan_parquet(PAIR_TABLE).head(5).collect())
 two_bar_pairs = hc.add_identity_bin(
@@ -1712,9 +1717,14 @@ two_bar_pairs = hc.add_identity_bin(
 for a in (HP, AA):
     check(a in two_bar_pairs["alphabet"], f"no {a} pairs in {PAIR_TABLE} at {BIN}")
 check(
-    two_bar_pairs["seqid_ali"].min() > KAPPA_LO
-    and two_bar_pairs["seqid_ali"].max() <= KAPPA_HI,
+    two_bar_pairs["seqid_ali"].min() > IDENTITY_LO
+    and two_bar_pairs["seqid_ali"].max() <= IDENTITY_HI,
     "the identity bin is not above its lower edge and up to its upper edge",
+)
+# polars leaves empty values out of a mean, so they are looked for here.
+check(
+    not any(two_bar_pairs.select("agree", "expected", "kappa").null_count().row(0)),
+    "an agreement, chance or kappa value is empty",
 )
 
 
@@ -1755,25 +1765,25 @@ KNOWN = {
 for a, known in KNOWN.items():
     for name, (value, decimals) in known.items():
         got = round(two_bars[a][name], decimals)
-        print(f"{a} {name}: expected {value}, got {got}, match: {got == value}")
-        check(got == value, f"{a} {name}: expected {value}, got {got}")
+        print(f"{a} {name}: known {value}, got {got}, match: {got == value}")
+        check(got == value, f"{a} {name}: known value {value}, got {got}")
 
-# Every length drawn, against the table behind Figure 1b. A missing value fails too.
+# Every length drawn, against the table behind the paper's Figure 1b (docs/figure1).
 FIG1B_TABLE = REPO / "docs/figure1/sf1_pfam_class_agreement_by_identity.csv"
 fig1b = pl.read_csv(FIG1B_TABLE).filter(
-    pl.col("identity_bin") == f"({KAPPA_LO}, {KAPPA_HI}]"
+    pl.col("identity_bin") == f"({IDENTITY_LO}, {IDENTITY_HI}]"
 )
 for a, v in two_bars.items():
     row = fig1b.row(by_predicate=pl.col("alphabet") == a, named=True)
-    for name, expected in [
+    for name, table_value in [
         ("n_pairs", row["n_pairs"]),
         ("observed", 100 * row["observed_agreement"]),
         ("chance", 100 * row["chance_agreement"]),
         ("kappa_mean_of_pairs", row["kappa"]),
     ]:
-        same = abs(v[name] - expected) < 1e-6
-        print(f"{a} {name}: Figure 1b table {expected:.6f}, match: {same}")
-        check(same, f"{a} {name}: Figure 1b table {expected}, got {v[name]}")
+        same = abs(v[name] - table_value) < 1e-6
+        print(f"{a} {name}: Figure 1b table {table_value:.6f}, match: {same}")
+        check(same, f"{a} {name}: Figure 1b table {table_value}, got {v[name]}")
 ''')
 
 code(r'''
@@ -1805,7 +1815,7 @@ def draw_two_bars():
     fig.text(
         0.012,
         0.885,
-        f"Pfam-A 38.2 seed pairs at >{KAPPA_LO:.0%} to {KAPPA_HI:.0%} identity (n = {n:,})",
+        f"Pfam-A 38.2 seed pairs at >{IDENTITY_LO:.0%} to {IDENTITY_HI:.0%} identity (n = {n:,})",
         fontsize=6,
         va="top",
     )
@@ -1822,15 +1832,18 @@ def draw_two_bars():
         borderaxespad=0,
         borderpad=0,
     )
+    # The grey and the pink are about equally dark, so a 0.5 pt white line keeps them apart in print.
+    # It is cut from the grey, and the colour lies over the outline, so the coloured length is exact.
+    white_line = 100 * 0.5 / (72 * fig.get_figwidth() * ax.get_position().width)
     for y, (a, label) in zip((1, 0), [(HP, "HP"), (AA, "amino acids")]):
         v = two_bars[a]
-        ax.barh(y, v["chance"], BAR_H, color=C_CHANCE, linewidth=0)
-        ax.barh(y, v["gap"], BAR_H, left=v["chance"], color=C_BAR[a], linewidth=0)
+        ax.barh(y, v["chance"] - white_line, BAR_H, color=C_CHANCE, linewidth=0)
+        ax.barh(
+            y, v["gap"], BAR_H, left=v["chance"], color=C_BAR[a], linewidth=0, zorder=2
+        )
         ax.barh(
             y, 100 - v["observed"], BAR_H, left=v["observed"], clip_on=False, **outline
         )
-        # The grey and the pink are about equally dark, so a white line keeps them apart in print.
-        ax.vlines(v["chance"], y - BAR_H / 2, y + BAR_H / 2, color="white", linewidth=1)
         for x in (v["chance"], v["observed"]):
             ax.text(
                 x,
@@ -1896,11 +1909,21 @@ def overlapping_text(fig) -> list[str]:
 
 fig = draw_two_bars()
 check(not overlapping_text(fig), f"text overlaps: {overlapping_text(fig)}")
-fig.savefig(FIG / "kappa_two_bars.pdf")
+# No date in the PDF, so a rerun on the same data gives the same file.
+fig.savefig(FIG / "kappa_two_bars.pdf", metadata={"CreationDate": None})
 save_png(fig, FIG / "kappa_two_bars.png", dpi=300)
 for ext in ("pdf", "png"):
     path = FIG / f"kappa_two_bars.{ext}"
     print(path.relative_to(REPO), path.stat().st_size, "bytes")
+
+hp, aa = two_bars[HP], two_bars[AA]
+kappa_caption = f"""**Figure X | Cohen's κ is the share of the possible agreement above chance that was reached.**
+{hp['n_pairs']:,} pairs of related protein domains from Pfam-A 38.2 seed alignments (hand-curated alignments of representative members of each family), with more than {IDENTITY_LO:.0%} and at most {IDENTITY_HI:.0%} sequence identity and at least {MIN_COLS} aligned positions where both residues are among the 20 standard amino acids. Each bar is 100% of the aligned positions, and every percentage is a mean over the pairs. HP is the Lehninger hydrophobic–polar alphabet, {HP} (hydrophobic {H_RES}, polar {P_RES}); amino acids is {AA}, all 20 kept apart. Two aligned residues agree when they are in the same class or, for amino acids, when they are the same amino acid. Grey, agreement expected by chance from the residues each sequence has at the aligned positions: {hp['chance']:.1f}% in HP and {aa['chance']:.1f}% for amino acids. Pink (HP) and dark navy (amino acids), agreement beyond chance; the legend shows this part in dark grey because its colour differs between the bars. White with a grey outline, positions that did not agree. A thin white line marks where chance ends. κ is the coloured length divided by the coloured and white lengths together: 0 is chance, 1 is full agreement, and higher is better. Observed agreement is {hp['observed']:.1f}% in HP and {aa['observed']:.1f}% for amino acids, which is the pairs' mean sequence identity. Each length was calculated before rounding, so {aa['observed']:.1f} − {aa['chance']:.1f} appears as {aa['gap']:.1f}. The κ values printed here come from these mean percentages ({hp['kappa_from_means']:.4f} and {aa['kappa_from_means']:.4f} before rounding). The means of the pairs' own κ values, quoted in the Results, are {hp['kappa_mean_of_pairs']:.3f} and {aa['kappa_mean_of_pairs']:.3f}.
+
+Drawn, and this legend written, by the last section of notebooks/275_fig1_hp_class_kept_pfam_seed.ipynb. The figure has no number yet.
+"""
+(FIG / "kappa_two_bars_caption.md").write_text(kappa_caption)
+print(kappa_caption)
 ''')
 
 nb = {

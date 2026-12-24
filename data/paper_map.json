@@ -99,17 +99,20 @@
    "id": "alphabet-figs",
    "group": "figures",
    "name": "Alphabet figures, no figure number yet",
-   "what": "Bits of information per letter for all 19 alphabets, and the seven H/P alphabets differing only on C, G, P, W and Y.",
+   "what": "Bits of information per letter for all 19 alphabets, the seven H/P alphabets differing only on C, G, P, W and Y, and Cohen's κ explained with two bars.",
    "number": null,
    "status": "draft",
    "prs": [
     92,
     116
    ],
-   "notebooks": [],
+   "notebooks": [
+    "275"
+   ],
    "figures": [
     "bits_per_letter_by_alphabet_swissprot_human.png",
-    "hp_borderline_residues.png"
+    "hp_borderline_residues.png",
+    "kappa_two_bars.png"
    ],
    "runs": [],
    "claims": []

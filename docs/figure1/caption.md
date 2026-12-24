@@ -4,7 +4,7 @@
 
 **c, A 7-letter protein20 word is equivalent to a 30-letter HP word.** [A word is a k-mer written in the letters of one alphabet. Equivalent means that 30 letters is the shortest HP word with at least as many bits as a 7-letter protein20 word: 29.98 against 29.22; 29 letters carry 28.98, just short.] Bits per k-mer is k times the bits one letter carries, the Shannon entropy $H=-\sum_i p_i\log_2 p_i$ of the class shares in UniRef50 2026_04, treating letters as independent. The dashed line is 29.22 bits, [the bits of a 7-letter protein20 word]. Each filled point marks the first whole k that reaches it: 7 for protein20, 13 for dayhoff6 and 30 for Lehninger HP. The same three values hold with Swiss-Prot or human bits per letter. Supplementary Fig. S3b shows the same calculation and adds cys2 (k = 245). [The open square marks k = 17, the k-mer length in panel a: a 17-residue HP k-mer carries 16.99 bits, short of the 29.22 bits of the dashed line.]
 
-[Panel j below belongs to the older figures/SuppFig1.pdf and has no place in the new supplementary figures yet. Panel k, observed and chance shares, is no longer in the paper (Olga, 2026-12-22), though the Results now quote both shares at 20–30% identity; its legend is in SuppFig-same-class_caption.md.]
+[Panel j below belongs to the older figures/SuppFig1.pdf and has no place in the new supplementary figures yet. Panel k, observed and chance shares, is no longer in the paper (Olga, 2026-12-22), though the Results now quote both shares at 20–30% identity. Panel k's legend is in SuppFig-same-class_caption.md.]
 
 **Supplementary Fig. S1j. Biochemical alphabets differ in the information one letter carries.**
 
