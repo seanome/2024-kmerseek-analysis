@@ -1675,6 +1675,196 @@ and `figures/fig3_draft_hp_run_length_caption.md` are formatted from the same va
    k = 29 was chosen as the best k on the same data.
 """)
 
+md(r"""
+## Kappa explained with two bars
+
+Cohen's kappa (κ) is the share of the possible agreement above chance that was reached:
+κ = (observed − chance) / (100 − chance), in percent of aligned positions. Each bar is 100% of
+the aligned positions. Grey is the agreement expected by chance, the colour is agreement beyond
+chance, and white is positions that did not agree. κ is the coloured length divided by the
+coloured and white lengths together: 0 is chance, 1 is full agreement, and higher is better.
+
+Input: `230_pfam_seed_pair_class_agreement.parquet`, pairs above 20% and up to 30% identity with
+at least 50 aligned positions. HP is `hp_lehninger2`; amino acids is `protein20`. These cells need
+only the setup cell at the top of the notebook.
+""")
+
+code(r'''
+# Values for the two bars, from notebook 230's table: one row per pair and alphabet.
+KAPPA_LO, KAPPA_HI = hc.IDENTITY_BINS[1], hc.IDENTITY_BINS[2]
+print(pl.read_parquet_schema(PAIR_TABLE).names())
+print(pl.scan_parquet(PAIR_TABLE).head(5).collect())
+two_bar_pairs = hc.add_identity_bin(
+    pl.scan_parquet(PAIR_TABLE)
+    .filter(pl.col("alphabet").is_in([HP, AA]) & (pl.col("n_cols") >= MIN_COLS))
+    .collect()
+).filter(pl.col("identity_bin") == BIN)
+check(
+    two_bar_pairs["seqid_ali"].min() > KAPPA_LO
+    and two_bar_pairs["seqid_ali"].max() <= KAPPA_HI,
+    "the identity bin is not above its lower edge and up to its upper edge",
+)
+
+
+def kappa_parts(alphabet: str) -> dict:
+    """Mean observed and chance agreement (percent), and kappa from those means and per pair."""
+    x = two_bar_pairs.filter(pl.col("alphabet") == alphabet)
+    observed, chance = 100 * x["agree"].mean(), 100 * x["expected"].mean()
+    gap, possible = observed - chance, 100 - chance
+    return {
+        "alphabet": alphabet,
+        "n_pairs": x.height,
+        "observed": observed,
+        "chance": chance,
+        "gap": gap,
+        "possible": possible,
+        "kappa_from_means": gap / possible,
+        "kappa_mean_of_pairs": x["kappa"].mean(),
+    }
+
+
+two_bars = {a: kappa_parts(a) for a in (HP, AA)}
+with pl.Config(float_precision=4):
+    print(pl.DataFrame(list(two_bars.values())))
+
+# Known values (Olga, 2026-12-23), as (value, decimals). Nothing is drawn if one differs.
+KNOWN = {
+    HP: {
+        "n_pairs": (37_085, 0),
+        "observed": (70.4, 1),
+        "chance": (51.1, 1),
+        "gap": (19.3, 1),
+        "possible": (48.9, 1),
+        "kappa_from_means": (0.39, 2),
+        "kappa_mean_of_pairs": (0.394, 3),
+    },
+    AA: {"n_pairs": (37_085, 0), "kappa_mean_of_pairs": (0.199, 3)},
+}
+for a, known in KNOWN.items():
+    for name, (value, decimals) in known.items():
+        got = round(two_bars[a][name], decimals)
+        print(f"{a} {name}: expected {value}, got {got}, match: {got == value}")
+        check(got == value, f"{a} {name}: expected {value}, got {got}")
+''')
+
+code(r'''
+# Alphabet colours from the script that draws the source panel, as committed.
+# Figure 1 with kappa against identity in panel b
+PANEL_COMMIT = "f0acc1ba11a03c6e3c8483c13c75f51a4b132501"
+panel_script = git_show(REPO, PANEL_COMMIT, "docs/figure1/figure.py")
+C_BAR = {
+    a: re.search(rf"^{name} = '(#[0-9A-Fa-f]{{6}})'", panel_script, re.M)[1]
+    for a, name in [(HP, "hpc"), (AA, "ink")]
+}
+C_CHANCE = "#9AA0A6"  # agreement expected by chance; also the outline of the white part
+C_KEY = "#4D4D4D"  # legend only: "agree beyond chance", whichever the alphabet
+BAR_H = 0.42
+
+
+def draw_two_bars():
+    """Kappa as the filled share of the bar to the right of chance, for HP and amino acids."""
+    fig = plt.figure(figsize=(3.5, 1.9))
+    ax = fig.add_axes([0.165, 0.185, 0.505, 0.49])
+    n = two_bars[HP]["n_pairs"]
+    fig.text(
+        0.012,
+        0.975,
+        "κ is the share of possible agreement above chance that was reached",
+        fontweight="bold",
+        va="top",
+    )
+    fig.text(
+        0.012,
+        0.885,
+        f"Pfam-A 38.2 seed pairs at >{KAPPA_LO:.0%} to {KAPPA_HI:.0%} identity (n = {n:,})",
+        fontsize=6,
+        va="top",
+    )
+    outline = dict(facecolor="white", edgecolor=C_CHANCE, linewidth=0.5)
+    fig.legend(
+        handles=[
+            Rectangle((0, 0), 1, 1, facecolor=C_CHANCE, label="agree by chance"),
+            Rectangle((0, 0), 1, 1, facecolor=C_KEY, label="agree beyond chance"),
+            Rectangle((0, 0), 1, 1, label="did not agree", **outline),
+        ],
+        loc="upper left",
+        bbox_to_anchor=(0.012, 0.805),
+        ncols=3,
+        borderaxespad=0,
+        borderpad=0,
+    )
+    for y, (a, label) in zip((1, 0), [(HP, "HP"), (AA, "amino acids")]):
+        v = two_bars[a]
+        ax.barh(y, v["chance"], BAR_H, color=C_CHANCE, linewidth=0)
+        ax.barh(y, v["gap"], BAR_H, left=v["chance"], color=C_BAR[a], linewidth=0)
+        ax.barh(
+            y, 100 - v["observed"], BAR_H, left=v["observed"], clip_on=False, **outline
+        )
+        for x in (v["chance"], v["observed"]):
+            ax.text(
+                x,
+                y - BAR_H / 2 - 0.05,
+                f"{x:.1f}%",
+                fontsize=5.5,
+                ha="center",
+                va="top",
+            )
+        ax.text(-3, y, label, fontsize=6, ha="right", va="center")
+        ax.text(
+            103,
+            y,
+            f"κ = {v['gap']:.1f} / {v['possible']:.1f} = {v['kappa_from_means']:.2f}",
+            fontsize=6,
+            va="center",
+        )
+        if f"{v['kappa_mean_of_pairs']:.2f}" != f"{v['kappa_from_means']:.2f}":
+            ax.text(
+                103,
+                y - 0.27,
+                f"(mean κ over pairs: {v['kappa_mean_of_pairs']:.3f})",
+                fontsize=5,
+                va="center",
+            )
+    ax.set_xlim(0, 100)
+    ax.set_ylim(-0.55, 1.3)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_xlabel("Aligned positions (%)")
+    return fig
+
+
+def overlapping_text(fig) -> list[str]:
+    """Pairs of text that overlap, text on a bar, and text that leaves the canvas."""
+    fig.canvas.draw()
+    texts = [t for t in fig.findobj(mpl.text.Text) if t.get_visible() and t.get_text()]
+    boxes = [(t.get_text(), t.get_window_extent()) for t in texts]
+    bars = [p.get_window_extent() for p in fig.axes[0].patches]
+    bad = [
+        f"{s} / {u}"
+        for i, (s, b) in enumerate(boxes)
+        for u, c in boxes[i + 1 :]
+        if b.overlaps(c)
+    ]
+    bad += [f"{s} on a bar" for s, b in boxes if any(b.overlaps(p) for p in bars)]
+    w, h = fig.bbox.width, fig.bbox.height
+    bad += [
+        f"{s} leaves the canvas"
+        for s, b in boxes
+        if b.x0 < 0 or b.y0 < 0 or b.x1 > w or b.y1 > h
+    ]
+    return bad
+
+
+fig = draw_two_bars()
+check(not overlapping_text(fig), f"text overlaps: {overlapping_text(fig)}")
+fig.savefig(FIG / "kappa_two_bars.pdf")
+save_png(fig, FIG / "kappa_two_bars.png", dpi=300)
+for ext in ("pdf", "png"):
+    path = FIG / f"kappa_two_bars.{ext}"
+    print(path.relative_to(REPO), path.stat().st_size, "bytes")
+''')
+
 nb = {
     "cells": cells,
     "metadata": {

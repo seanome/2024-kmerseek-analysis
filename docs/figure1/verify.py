@@ -680,6 +680,12 @@ def main():
         under = {a for a in rest if all(abs(gain[a, b]) < 0.003 for b in bins)}
         assert under == {"uniprot18", "wass14"}, f"grey lines within 0.003 of protein20 in every bin: {under}"
         # The numbers the legend, Results and README quote, against the tables, each as often as the text uses it.
+        def share(alphabet, part):
+            """Mean observed or chance agreement, in percent of aligned positions, at >20% to 30% identity."""
+            return 100 * float(by_bin[alphabet, "(0.2, 0.3]"][f"{part}_agreement"])
+
+        above_chance = {a: f"{share(a, 'observed') - share(a, 'chance'):.0f}" for a in ("hp_lehninger2", "protein20")}
+        assert len(set(above_chance.values())) == 1, f"results.md gives one number of points above chance for both: {above_chance}"
         quoted = {
             "caption.md": {
                 "CED-9 163–181 and BCL2 139–157": 1, "CED-9 163–188 and BCL2 139–164": 1, "CED-9 160–179 and BCL2 136–155": 1,
@@ -725,7 +731,11 @@ def main():
             "results.md": {
                 f"{min(hp20):.3f} to {max(hp20):.3f}": 1, f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
                 f"{int(by_bin['protein20', '(0.2, 0.3]']['n_pairs']):,} divergent": 2,
-                f"{float(lehn['kappa']):.3f} against {float(p20['kappa']):.3f}": 1,
+                f"agreement at {share('hp_lehninger2', 'chance'):.1f}% of positions": 1, f"but at {share('protein20', 'chance'):.1f}% for the 20 amino acids": 1,
+                f"Observed agreement was {share('hp_lehninger2', 'observed'):.1f}% in HP and {share('protein20', 'observed'):.1f}% for amino acids": 1,
+                f"about {above_chance['protein20']} percentage points above chance": 1,
+                f"only {100 - share('hp_lehninger2', 'chance'):.1f} points left to gain, whereas amino acids had {100 - share('protein20', 'chance'):.1f}": 1,
+                f"{float(by_bin['hp_lehninger2', '(0.2, 0.3]']['kappa']):.3f} in HP": 1,
                 f"at {float(lehn['observed_agreement']) * 100:.0f}% of aligned Bcl-2 domain positions": 2,
                 f"only {float(p20['seqid_ali']) * 100:.0f}% of their amino acids": 2,
                 f"{round(float(lehn['observed_agreement']) * n_cols)} of {n_cols} positions": 1,
@@ -746,7 +756,7 @@ def main():
                 f"gbmr4 (k = 13) from {gbmr_run['gbmr4']:.2f} to {gbmr['gbmr4']:.2f}": 1,
                 f"between {min(step_flat):.2f} and {max(step_flat):.2f} of the expected": 1,
                 f"{len(agreed)} of the 20": 2, f"{WORDS[n_mismatch]} HP mismatches": 1, f"{n_match} positions share": 1,
-                f"ends {WORDS[kept_ends[1] - 179]} residues beyond": 1, f"at {pid:.1f}% identity": 1,
+                f"ends {WORDS[kept_ends[1] - 179]} residues beyond": 1,
                 f"at {first_u50['hp_lehninger2'] - 1} residues": 1, "nearly tenfold": 2,
                 f"HP {collision['hp_lehninger2']:.3f} and cys2 {collision['cys2']:.3f} chance-match bits per letter": 1,
                 f"k* for cys2, {int(s24['cys2']['kstar'])} residues": 1,
