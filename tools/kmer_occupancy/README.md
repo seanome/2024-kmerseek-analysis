@@ -81,7 +81,10 @@ for level in uniref50 uniref90 uniref100; do /bin/cp tools/kmer_occupancy/alphab
 - `scripts/plot_suppfig1_bits_range.py`: `N_RESIDUES`, and the values it checks (4.17428, 2.25625 and
   0.99946 bits per letter, 29.22 bits, and k = 7, 13 and 30). It also stops unless its bits per letter
   equal those of `docs/figure1/bits_per_letter_wide.tsv` and `tables/sf3a_bits_per_letter.tsv`, so
-  update these two first.
+  update these two first. After step 4, draw the figure again:
+  `python scripts/plot_suppfig1_bits_range.py`, `python scripts/plot_suppfig1_24.py --sf1`, then
+  `python scripts/assemble_suppfig1_suppfig2.py`.
+- The column name "UniRef50 (2026_04)" in `docs/figure1/figure.py` and, twice, in `docs/figure1/verify.py`.
 - The release in four legends: `docs/figure1/SuppFig1_caption.md`, `figures/SuppFig1_caption.md`,
   `figures/suppfig1_24_alphabets_caption.md` and `figures/suppfig1_24_alphabets_l_caption.md`.
 

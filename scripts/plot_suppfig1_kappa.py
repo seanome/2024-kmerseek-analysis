@@ -172,9 +172,9 @@ def main() -> None:
     )
     for i, patch in enumerate(counted):
         patch.set_gid(f"pairs-{i}")
-    for x, n in zip(identity, pairs):
+    for i, (x, n) in enumerate(zip(identity, pairs)):
         bars.annotate(f"{n:,}", (x, n), xytext=(0, 1.2), textcoords="offset points",
-                      ha="center", va="bottom", fontsize=5)  # fmt: skip
+                      ha="center", va="bottom", fontsize=5, gid=f"pairs-n-{i}")  # fmt: skip
     bars.set_ylim(0, 40_000)
     bars.set_yticks([0, 20_000, 40_000], ["0", "20,000", "40,000"])
     bars.set_xticks(range(0, 101, 20))

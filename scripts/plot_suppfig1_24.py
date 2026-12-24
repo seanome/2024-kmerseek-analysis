@@ -636,7 +636,7 @@ def draw(
     # k: the k-mer sizes to test, in bits per k-mer.
     if "k" in panels:
         bits = bits_range.draw_bits(
-            axes["k"], ys, names, BAND, HUMAN, DATABASES[1][2], GUIDE
+            axes["k"], ys, names, BAND, HUMAN, DATABASES[1][2], GUIDE, lay["circle"]
         )
 
     # d: kappa.
@@ -793,11 +793,11 @@ def draw(
         ]
         keys["k"] = [
             (
-                {"marker": "o", "ms": 2.8, "mfc": "white", "mec": HUMAN, "mew": 0.6},
+                {"marker": "o", "mfc": "white", "mec": HUMAN, **lay["circle"]},
                 "first <k> with a nullomer in human",
             ),
             (
-                {"marker": "o", "ms": 2.8, "color": DATABASES[1][2]},
+                {"marker": "o", "color": DATABASES[1][2], **lay["circle"]},
                 "first <k> with < 50% seen in UniRef50",
             ),
             *bits_range.key_entries(

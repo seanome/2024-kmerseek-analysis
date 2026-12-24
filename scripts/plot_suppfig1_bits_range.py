@@ -54,7 +54,8 @@ def tested_k_in_bits() -> pl.DataFrame:
         r["kmerseek_moltype"]: r for r in pl.read_csv(BITS_3, separator="\t").to_dicts()
     }
     for name, value in zip(MARKED, (4.17428, 2.25625, 0.99946)):
-        saved = float(wide[name]["UniRef50 (2026_04)"])
+        [column] = [c for c in wide[name] if c.startswith("UniRef50 (")]  # its release
+        saved = float(wide[name][column])
         check(
             abs(entropy[name] - saved) < 1e-6 and abs(saved - value) < 1e-5,
             f"{name}: {entropy[name]} bits, saved {saved}",
@@ -93,9 +94,9 @@ def key_entries(band, table: pl.DataFrame, uniref50: str) -> list:
     h = dict(table.select("alphabet", "H_uniref50").iter_rows())
     k_a = dict(table.select("alphabet", "k_min").iter_rows())[FIG1A]
     return [
-        (band, "<k>-mer sizes to test"),
+        (band, "<k>-mer sizes to test; numbers are <k>"),
         (DASHED, f"{REF_K * h['protein20']:.2f} bits: a {REF_K}-letter protein20 <k>-mer"),
-        (DIAMOND, "first <k> that reaches the dashed line; past the bar means that <k> is not tested"),
+        (DIAMOND, "first <k> to reach the dashed line, drawn for the alphabets of Fig. 1c"),
         (SQUARE, f"<k> = {k_a}, the <k>-mer size in Fig. 1a"),
         ({**DOTTED, "color": uniref50}, f"{math.log2(N_RESIDUES):.2f} bits: log2 of UniRef50's residues"),
     ]  # fmt: skip
@@ -108,7 +109,7 @@ SQUARE = {"marker": "s", "ms": 5.0, "mfc": "none", "mec": "black", "mew": 0.6}
 
 
 def draw_bits(
-    ax, ys, names, band: str, human: str, uniref50: str, guide: str
+    ax, ys, names, band: str, human: str, uniref50: str, guide: str, circle: dict
 ) -> pl.DataFrame:
     """Per alphabet, a grey bar from the smallest to the largest k to test, in bits."""
     table = tested_k_in_bits()
@@ -143,9 +144,9 @@ def draw_bits(
             Rectangle((lo, y - 1.2), hi - lo, 2.4, facecolor=band, lw=0, zorder=0.5,
                       gid=f"bits-bar-{name}")
         )  # fmt: skip
-        ax.plot(lo, y, "o", ms=2.8, mfc="white", mec=human, mew=0.6, zorder=2,
+        ax.plot(lo, y, "o", mfc="white", mec=human, zorder=2, **circle,
                 gid=f"bits-open-{name}")  # fmt: skip
-        ax.plot(hi, y, "o", ms=2.8, mfc=uniref50, mec=uniref50, mew=0.6, zorder=3,
+        ax.plot(hi, y, "o", mfc=uniref50, mec=uniref50, zorder=3, **circle,
                 gid=f"bits-filled-{name}")  # fmt: skip
         square = name == FIG1A
         if square:
@@ -169,6 +170,10 @@ def draw_bits(
             label(r["k_reaching_ref"], x_ref, y, "right" if past else "above",
                   f"bits-k-diamond-{name}")  # fmt: skip
     check(table["bits_at_k_max"].max() < X_MAX - 2, "a bar runs off the axis")
+    shortest = (table["bits_at_k_max"] - table["bits_at_k_min"]).min()
+    points = ax.transData.transform([(0, 0), (shortest, 0)])[:, 0] * 72 / ax.figure.dpi
+    wide = circle["ms"] + circle["mew"]
+    check(points[1] - points[0] >= wide, "two circles overlap in panel e")
     ax.set_xticks([0, 10, 20, 30])
     ax.set_xlabel("Bits per $\\mathit{k}$-mer")
     return table
