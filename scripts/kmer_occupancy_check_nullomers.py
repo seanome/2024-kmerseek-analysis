@@ -1,9 +1,18 @@
 """Count the missing k-mers of a database a second way, with numpy, and compare.
 
 For every alphabet this takes the first k at which the merged tables have a nullomer (a
-possible k-mer that never appears in the database), counts the windows and the nullomers at
-that k without the Rust counter, and writes one row per alphabet: both counts, whether they
-equal the tables, and the first 20 nullomers. The report quotes the result.
+possible k-mer that never appears in the database). It counts the windows (k residues in a row
+inside one protein, all among the 20 standard amino acids) and the nullomers at that k without
+the Rust counter, and compares both with the tables. When all are equal it writes one row per
+alphabet to nullomers_numpy_check.tsv: both counts and the first 20 nullomers. The report
+quotes the result. When a count differs, nothing is written. Rows of a database that is not
+named in --fasta are kept.
+
+In the first_nullomers column each letter is the first amino acid of its group in
+alphabets_24.tsv and stands for the whole group: for hp_lehninger2, A is any hydrophobic and C
+any polar residue.
+
+Only for human and swissprot: the whole file is held in memory (2.8 GB for Swiss-Prot).
 
 Example, on the two files the committed Human and Swiss-Prot counts were made from:
     python scripts/kmer_occupancy_check_nullomers.py \
@@ -12,18 +21,23 @@ Example, on the two files the committed Human and Swiss-Prot counts were made fr
 """
 
 import argparse
-import gzip
-import hashlib
 import sys
 from multiprocessing.pool import ThreadPool
 from pathlib import Path
 
 import numpy as np
+import screed
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-from kmer_occupancy_run import DEFAULT_ALPHABETS, read_alphabets, read_tsv  # noqa: E402
+from kmer_occupancy_run import (  # noqa: E402
+    DEFAULT_ALPHABETS,
+    read_alphabets,
+    read_tsv,
+    sha256,
+)
 
+SMALL_DATABASES = ["human", "swissprot"]
 COLUMNS = [
     "database",
     "fasta_sha256",
@@ -31,7 +45,6 @@ COLUMNS = [
     "k",
     "n_windows",
     "n_nullomers",
-    "same_as_tables",
     "first_nullomers",
 ]
 SKIP = (
@@ -42,13 +55,9 @@ CHUNK = 8 << 20
 
 def read_residues(path):
     """Every residue as one array, with '>' between proteins."""
-    data = path.read_bytes()
-    sha256 = hashlib.sha256(data).hexdigest()
-    if path.suffix == ".gz":
-        data = gzip.decompress(data)
-    records = (b"\n" + data.replace(b"\r", b"")).split(b"\n>")[1:]
-    seqs = [r.partition(b"\n")[2].replace(b"\n", b"") for r in records]
-    return np.frombuffer(b">".join(seqs) + b">", dtype=np.uint8), sha256
+    with screed.open(str(path)) as records:
+        text = ">".join(r.sequence for r in records) + ">"
+    return np.frombuffer(text.encode("ascii"), dtype=np.uint8)
 
 
 def count(residues, groups, k):
@@ -87,11 +96,28 @@ def main(argv=None):
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    p.add_argument("--fasta", nargs="+", required=True, metavar="DATABASE=FASTA")
+    p.add_argument(
+        "--fasta",
+        nargs="+",
+        action="extend",
+        required=True,
+        metavar="DATABASE=FASTA",
+    )
     p.add_argument("--results", type=Path, default=REPO / "results/kmer_occupancy")
     p.add_argument("--alphabets-file", type=Path, default=DEFAULT_ALPHABETS)
-    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--threads", type=int, default=4, help="0 means all cores")
     args = p.parse_args(argv)
+    if args.threads < 0:
+        p.error("--threads must be 0 or more")
+    fastas = {}
+    for item in args.fasta:
+        db, _, path = item.partition("=")
+        path = Path(path).expanduser()
+        if db not in SMALL_DATABASES or not path.is_file():
+            p.error(
+                f"{item!r}: write human=FASTA or swissprot=FASTA, with a file that exists"
+            )
+        fastas[db] = path
 
     tables = {
         (r["database"], r["alphabet"], r["k"]): r
@@ -103,45 +129,59 @@ def main(argv=None):
     }
     alphabets = read_alphabets(args.alphabets_file)
     rows = []
-    for item in args.fasta:
-        db, _, path = item.partition("=")
+    differ = []
+    for db, path in fastas.items():
         if not any(d == db for d, _ in first):
-            sys.exit(f"{db!r} is not in the tables; write DATABASE=FASTA")
-        residues, sha256 = read_residues(Path(path).expanduser())
+            sys.exit(f"{db} is not in the tables in {args.results}")
+        residues, digest = read_residues(path), sha256(path)
 
         def check(alphabet):
             name, _n, classes = alphabet
-            groups, k = classes.split(), first[db, name]
-            if k == "NA":  # counting stopped before a k-mer was missing
+            groups, k = classes.split(), first.get((db, name), "NA")
+            if k == "NA":  # not merged, or counting stopped before a k-mer was missing
                 return None
             n_windows, missing = count(residues, groups, int(k))
             want = tables[db, name, k]
-            same = (n_windows, len(missing)) == (
+            if [n_windows, len(missing)] != [
                 int(want["n_windows"]),
                 int(want["n_nullomers"]),
-            )
+            ]:
+                differ.append(f"{db} {name}")
             words = " ".join(spell(m, groups, int(k)) for m in missing[:20])
             return [
                 db,
-                sha256,
+                digest,
                 name,
                 k,
                 n_windows,
                 len(missing),
-                "yes" if same else "NO",
                 words,
             ]
 
-        with ThreadPool(args.threads) as pool:
+        with ThreadPool(args.threads or None) as pool:
             rows += [r for r in pool.map(check, alphabets, chunksize=1) if r]
     out = args.results / "nullomers_numpy_check.tsv"
+    if not rows:
+        sys.exit(
+            f"no alphabet has a nullomer, so nothing was checked; {out} not changed"
+        )
+    print(f"{len(rows) - len(differ)} of {len(rows)} equal the tables")
+    if differ:
+        print(
+            f"differ: {', '.join(sorted(differ))}; {out} not changed", file=sys.stderr
+        )
+        return 1
+    if out.exists():
+        rows += [
+            [r[c] for c in COLUMNS]
+            for r in read_tsv(out)
+            if r["database"] not in fastas
+        ]
+    rows.sort(key=lambda r: SMALL_DATABASES.index(r[0]))
     lines = ["\t".join(map(str, r)) for r in [COLUMNS, *rows]]
     out.write_text("\n".join(lines) + "\n")
-    differ = [f"{r[0]} {r[2]}" for r in rows if r[6] != "yes"]
-    print(f"{len(rows) - len(differ)} of {len(rows)} equal the tables; wrote {out}")
-    if differ:
-        print("differ: " + ", ".join(differ), file=sys.stderr)
-    return 1 if differ else 0
+    print(f"wrote {out}")
+    return 0
 
 
 if __name__ == "__main__":

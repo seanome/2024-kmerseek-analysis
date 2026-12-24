@@ -156,7 +156,7 @@ Measured values first, model values (`_random`) after. NA: not reached within th
 
 ## 4. Measured minus model occupancy at the measured k_half_occupancy
 
-Negative: fewer k-mers appear than random letters would give at the same number of windows. The difference is taken before rounding, so it can differ by 0.0001 from the two values printed beside it.
+Negative: fewer k-mers appear than random letters would give at the same number of windows. The difference is taken before rounding, so it can differ by 0.0001 from the difference of the two printed values.
 
 | Database | Alphabet | k | Measured occupancy | Model occupancy | Measured minus model |
 |---|---|---|---|---|---|
@@ -311,14 +311,18 @@ n_observed(UniRef50) <= n_observed(UniRef90) <= n_observed(UniRef100) at every k
 | C7 | The 20 residue counts equal a table made separately with seqkit (Swiss-Prot (2026_04)) | pass | 20 counts vs results/kmer_occupancy/reference/swissprot_2026_04_residue_counts.csv; differences: none |
 | C8 | Every merged database has a finished count, with its log, for every alphabet (all databases) | pass | 120 of 120 counts found |
 | C9 | Every count was made with the residue groups used here, under the counter's present counting rules (all databases) | pass | 0 differ |
-| C10 | All merged databases are from one UniProt release (all databases) | pass | 2026_04 |
+| C10 | All merged databases have the same release label, as typed in when they were counted (all databases) | pass | 2026_04 |
 | M1-M5 | Random-letters model tests in cargo; also a Python sum over every one of the a^k k-mers matches | pass when run by hand | cargo tests `m1`-`m4_m5`; pytest `test_expected_matches_sum_over_every_kmer` |
 
 Also tested: random proteins with lower case and non-standard residues, 2- and 20-letter alphabets, every counted k, against a plain set count (cargo and pytest); an X-rich protein where n_observed must stay at or below 2^k; a mutated counter (no reset at a non-standard residue) fails the tests.
 
 C3 to C10 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the tests in the paragraph above were run by hand; this report does not re-run them or read their result from a file. C2 needs the Swiss-Prot file (`~/data/uniprot/2026_04/uniprot_sprot.fasta.gz`) and is skipped on a machine without it, which includes GitHub's.
 
-A second count, made with numpy from the same FASTA files, covers human and swissprot, each alphabet at its first k with a nullomer. The number of windows and the number of nullomers equal the tables in 48 of 48 cases (`nullomers_numpy_check.tsv`, from `scripts/kmer_occupancy_check_nullomers.py`).
+A second count, made with numpy from the same FASTA files, covers human (24 of 24 alphabets) and swissprot (24 of 24 alphabets), at each alphabet's first k with a nullomer. The number of windows and the number of nullomers equal the tables in 48 of 48 cases. `nullomers_numpy_check.tsv`, from `scripts/kmer_occupancy_check_nullomers.py`, has the counts and the first 20 nullomers. In those, each letter is the first amino acid of its group and stands for the whole group.
+
+Change in human from release 2026_03 to 2026_04: no alphabet changed in any of the k values of section 2. The number of nullomers at the first k with one changed in funcgroups8 (7,124 to 7,125); wwmj5 (4,464 to 4,461). Every alphabet is in `change_from_last_release.tsv`.
+
+Change in swissprot from release 2026_03 to 2026_04: no alphabet changed in any of the k values of section 2. The number of nullomers at the first k with one changed in wass14 (572 to 570); mmseqs12 (2,465 to 2,460); sdm12 (4,110 to 4,103); gbmr7 (508 to 503); wwmj5 (11,337 to 11,291); hp_lehninger2 (981 to 970); hp_thomas_dill_no_c2 (60 to 59); massspec18 (45,801 to 45,685). Every alphabet is in `change_from_last_release.tsv`.
 
 ## 7. The old "negative space" figure
 
@@ -349,6 +353,6 @@ The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" i
 - uniref90: 24 count runs, 38227 s in total on 16 threads; median 2.1e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 94.36 GiB.
 - uniref100: 24 count runs, 85958 s in total on 16 threads; median 1.83e+06 residues per second per thread (reading the FASTA on one thread is included); largest bitmaps 249.36 GiB.
 - Inputs: `input.tsv` in each database's raw folder has the release, path and size, and the sha256 for human and swissprot. No sha256 was computed for uniref50, uniref90 and uniref100.
-- Compared by hand on 2026-12-23 with the files of PR 286 (commit 46d9287d), which were counted with seqkit: the 20 residue counts of human, swissprot, uniref50, uniref90 and uniref100 are the same. Both PRs read the same downloaded files of human and swissprot, so this checks the counting, not the download. PR 286 was not merged on that date: `docs/figure1b/counts/` on main still held release 2026_03 for them. The md5 of the Swiss-Prot file is the one in UniProt's `RELEASE.metalink`; for the human file no published md5 was compared.
+- Compared by hand on 2026-12-23 with the files of PR 286 (commit 46d9287d), which were counted with seqkit: the 20 residue counts of human, swissprot, uniref50, uniref90 and uniref100 are the same. Both PRs read the same downloaded files of human and swissprot, so this checks the counting, not the download. The md5 (a checksum) of the Swiss-Prot file is the one in UniProt's `RELEASE.metalink`; for the human file no published md5 was compared.
 - UniRef: the download job stops unless the md5 of the .gz is the one PR 257 recorded. The record of that was not copied here for uniref50, uniref90 and uniref100.
 - The groups of the 24 alphabets are in `tools/kmer_occupancy/alphabets_24.tsv`, copied from PR 248's `tables/suppfig1_24_values.csv`.

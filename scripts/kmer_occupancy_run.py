@@ -43,6 +43,8 @@ DEFAULT_ALPHABETS = REPO / "tools/kmer_occupancy/alphabets_24.tsv"
 DEFAULT_OUT = REPO / "results/kmer_occupancy/raw"
 STOP_REASONS = ["windows_below_half_of_possible", "memory_limit"]  # as in lib.rs
 DATABASES = ["human", "swissprot", "uniref50", "uniref90", "uniref100"]
+# The Swiss-Prot file check C2 reads. The test and the report both take it from here.
+C2_FASTA = "~/data/uniprot/2026_04/uniprot_sprot.fasta.gz"
 # The databases drawn together in one plot, from top to bottom.
 COMPARE = ["human", "swissprot", "uniref50"]
 

@@ -10,7 +10,8 @@ scripts/kmer_occupancy_run.py, and writes to <out>/ (--raw can name several fold
 
 Nothing is written when a check fails, when no database is found, or when the tables in <out>
 would lose a database, an alphabet, or k values because of a smaller memory limit (pass
---drop-missing to allow that last one).
+--drop-missing to allow that last one). Databases of different releases fail check C10; pass
+--allow-mixed-releases to write their tables anyway.
 
 Words: occupancy is the share of possible k-mers that appear in the database; nullomers
 are possible k-mers that never appear in the database. Every column ending in `_random`
@@ -48,7 +49,7 @@ CHECKS = {
     "C8": "Every merged database has a finished count, with its log, for every alphabet",
     "C9": "Every count was made with the residue groups used here, under the counter's present "
     "counting rules",
-    "C10": "All merged databases are from one UniProt release",
+    "C10": "All merged databases have the same release label, as typed in when they were counted",
 }
 # Swiss-Prot 2026_04 residue counts made with seqkit 2.8.2 on 2026-12-23:
 # `seqkit fx2tab -n -i -C A -C C ... -C Y uniprot_sprot.fasta.gz`, each column summed.

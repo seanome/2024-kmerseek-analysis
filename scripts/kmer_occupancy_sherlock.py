@@ -41,7 +41,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-from kmer_occupancy_run import DEFAULT_ALPHABETS, read_alphabets  # noqa: E402
+from kmer_occupancy_run import (  # noqa: E402
+    DATABASES,
+    DEFAULT_ALPHABETS,
+    read_alphabets,
+    read_tsv,
+)
 
 RELEASE = "2026_04"
 # Residues (seqkit sum_len, which includes non-standard ones), release 2026_04, from
@@ -121,6 +126,22 @@ def print_plan(rows):
         )
 
 
+def other_releases(raw_folders, levels):
+    """Databases the merge would add to `levels` whose recorded release is not RELEASE."""
+    found = []
+    for db in DATABASES:
+        if db in levels:
+            continue
+        for folder in raw_folders:
+            path = Path(folder) / db / "input.tsv"
+            if path.exists():
+                release = read_tsv(path)[0]["release"]
+                if release != RELEASE:
+                    found.append(f"{db} {release}")
+                break
+    return found
+
+
 SUBMITTED = []  # job ids queued so far, to show if a later submission is refused
 
 
@@ -164,6 +185,11 @@ def main(argv=None):
     p.add_argument(
         "--dry-run", action="store_true", help="print the sbatch commands only"
     )
+    p.add_argument(
+        "--allow-mixed-releases",
+        action="store_true",
+        help="submit, and merge, even when the other databases are from another release",
+    )
     args = p.parse_args(argv)
 
     rows = plan(args.levels)
@@ -179,6 +205,14 @@ def main(argv=None):
         scratch = "$SCRATCH"
     raw = f"{args.outdir}/raw"
     logs = f"{args.outdir}/logs"
+    repo_raw = "results/kmer_occupancy/raw"
+    mixed = other_releases([raw, repo_raw], args.levels)
+    if mixed and not args.allow_mixed_releases:
+        sys.exit(
+            f"these jobs count release {RELEASE}, but the merge job would add "
+            f"{', '.join(mixed)} and stop. Count those on {RELEASE} first and put them in "
+            f"{repo_raw}, or pass --allow-mixed-releases. Nothing was submitted."
+        )
     if not args.dry_run:
         os.makedirs(logs, exist_ok=True)
     common = ["--output", f"{logs}/%x.%j.out"]
@@ -272,12 +306,13 @@ def main(argv=None):
             f"{SB}/merge.sbatch",
             "--raw",
             raw,
-            "results/kmer_occupancy/raw",
+            repo_raw,
             "--out",
             f"{args.outdir}/merged",
             "--bin",
             binary,
-        ],
+        ]
+        + (["--allow-mixed-releases"] if args.allow_mixed_releases else []),
         args.dry_run,
     )
     print(f"results: {raw}; logs: {logs}; merged tables: {args.outdir}/merged")
