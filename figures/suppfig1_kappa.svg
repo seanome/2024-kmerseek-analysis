@@ -746,47 +746,47 @@ L 36.850394 184.818898
 L 249.448819 208.062992 
 " style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="text_22">
+   <g id="pairs-n-0">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="54.893631" y="205.590894" transform="rotate(-0 54.893631 205.590894)">479</text>
    </g>
-   <g id="text_23">
+   <g id="pairs-n-1">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="72.324076" y="196.613444" transform="rotate(-0 72.324076 196.613444)">15,928</text>
    </g>
-   <g id="text_24">
+   <g id="pairs-n-2">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="90.492048" y="184.319061" transform="rotate(-0 90.492048 184.319061)">37,085</text>
    </g>
-   <g id="text_25">
+   <g id="pairs-n-3">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="110.966247" y="185.814237" transform="rotate(-0 110.966247 185.814237)">34,512</text>
    </g>
-   <g id="text_26">
+   <g id="pairs-n-4">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="132.163149" y="191.244058" transform="rotate(-0 132.163149 191.244058)">25,168</text>
    </g>
-   <g id="text_27">
+   <g id="pairs-n-5">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="153.446303" y="196.37403" transform="rotate(-0 153.446303 196.37403)">16,340</text>
    </g>
-   <g id="text_28">
+   <g id="pairs-n-6">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="174.498943" y="199.316151" transform="rotate(-0 174.498943 199.316151)">11,277</text>
    </g>
-   <g id="text_29">
+   <g id="pairs-n-7">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="195.368638" y="202.043264" transform="rotate(-0 195.368638 202.043264)">6,584</text>
    </g>
-   <g id="text_30">
+   <g id="pairs-n-8">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="215.745115" y="205.469444" transform="rotate(-0 215.745115 205.469444)">688</text>
    </g>
-   <g id="text_31">
+   <g id="pairs-n-9">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="239.955735" y="205.624598" transform="rotate(-0 239.955735 205.624598)">421</text>
    </g>
   </g>
-  <g id="text_32">
+  <g id="text_22">
    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="2.834646" y="7.993967" transform="rotate(-0 2.834646 7.993967)">f</text>
   </g>
-  <g id="text_33">
+  <g id="text_23">
    <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="17.007874" y="8.128579" transform="rotate(-0 17.007874 8.128579)">HP classes agree beyond chance more than amino acids do</text>
   </g>
-  <g id="text_34">
+  <g id="text_24">
    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #595959" x="17.007874" y="17.326663" transform="rotate(-0 17.007874 17.326663)">148,482 pairs of Pfam-A 38.2 seed sequences, in 10-point identity bins</text>
   </g>
-  <g id="text_35">
+  <g id="text_25">
    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #595959" x="17.007874" y="24.129812" transform="rotate(-0 17.007874 24.129812)">κ (Cohen’s kappa): 0 = agreement expected by chance, 1 = all in the same class</text>
   </g>
   <g id="legend_1">
@@ -799,7 +799,7 @@ L 31.407874 31.748127
      <use xlink:href="#m5e9b3bc544" x="24.207874" y="31.748127" style="fill: #152d40; stroke: #152d40"/>
     </g>
    </g>
-   <g id="text_36">
+   <g id="text_26">
     <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="33.807874" y="33.848127" transform="rotate(-0 33.807874 33.848127)">protein20 (amino acids)</text>
    </g>
    <g id="line2d_23">
@@ -811,7 +811,7 @@ L 31.407874 39.178752
      <use xlink:href="#mb1ef51ae74" x="24.207874" y="39.178752" style="fill: #8b7a9f; stroke: #8b7a9f"/>
     </g>
    </g>
-   <g id="text_37">
+   <g id="text_27">
     <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="33.807874" y="41.278752" transform="rotate(-0 33.807874 41.278752)">dayhoff6 (6 substitution groups)</text>
    </g>
    <g id="line2d_24">
@@ -823,7 +823,7 @@ L 31.407874 46.609377
      <use xlink:href="#m19efca95b9" x="24.207874" y="46.609377" style="fill: #c4a5b5; stroke: #c4a5b5"/>
     </g>
    </g>
-   <g id="text_38">
+   <g id="text_28">
     <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="33.807874" y="48.709377" transform="rotate(-0 33.807874 48.709377)">hp_lehninger2 (HP in Fig. 1)</text>
    </g>
    <g id="patch_8">
@@ -834,7 +834,7 @@ L 129.745999 29.648127
 z
 " style="fill: #e7dbe1"/>
    </g>
-   <g id="text_39">
+   <g id="text_29">
     <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="146.545999" y="33.848127" transform="rotate(-0 146.545999 33.848127)">range of the 8 HP alphabets</text>
    </g>
    <g id="line2d_25">
@@ -843,7 +843,7 @@ L 136.945999 39.12344
 L 144.145999 39.12344 
 " style="fill: none; stroke: #bcc3c8; stroke-width: 0.6; stroke-linecap: square"/>
    </g>
-   <g id="text_40">
+   <g id="text_30">
     <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="146.545999" y="41.22344" transform="rotate(-0 146.545999 41.22344)">14 other alphabets</text>
    </g>
    <g id="line2d_26">
@@ -903,7 +903,7 @@ z
      <use xlink:href="#ma5987855b0" x="141.745999" y="46.483752" style="fill: #c4a5b5; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: bevel"/>
     </g>
    </g>
-   <g id="text_41">
+   <g id="text_31">
     <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="146.545999" y="48.583752" transform="rotate(-0 146.545999 48.583752)">one pair, CED-9 vs BCL2</text>
    </g>
   </g>

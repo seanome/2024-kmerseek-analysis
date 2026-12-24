@@ -465,8 +465,10 @@ def draw_evalue_only() -> None:
         {n: round(v, 4) for n, v in highest.items()},
     )
     check(not over, f"the title says fewer hits than expected, but {over} reach 1")
-    # Panel d of the page has round points, open for the first nullomer, so none here.
-    scores = [(*s[:3], "D" if s[0] == "run" else s[3]) for s in SCORES]
+    # Panels d, e and f of the page have round points, and e an open diamond and an open
+    # square with meanings of their own, so none of these here.
+    markers = {"step": "^", "ka": ">", "run": "v"}
+    scores = [(*s[:3], markers[s[0]]) for s in SCORES]
     pf.use_style()
     w_mm, h_mm = 7.2 * 25.4 / 2, 43.5
     fig = plt.figure(figsize=(w_mm / 25.4, h_mm / 25.4))

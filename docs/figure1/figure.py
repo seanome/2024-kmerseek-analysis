@@ -21,6 +21,7 @@ hpc = '#C4A5B5'; purple = '#8B7A9F'  # alphabets: HP (Lehninger) dusty rose, day
 bh1c = ink; BH1W = 1.6  # UniProt BH1 motif: the only box drawn as an outline with no fill, one width everywhere
 seedc = '#F0E442'; seedline = '#b8ab00'  # exact seed (fill) and extension (outline)
 chancec = '#9aa5ad'  # agreement expected by chance (b)
+BAND_FILL = {ink: '#2b7bb9'}  # c: a band is a tint of its edges' colour; ink's own tint is grey, which means chance in b
 bandc, band = '#465d6e', 0.15  # pale grey band joining the kept regions in step 3 and its key; no other area is this grey
 # Nature Biotechnology: text 5-7 pt, panel letters 8 pt bold, at most 170 mm tall. At 183 mm wide one
 # unit is 0.432 pt, so text is at most 16 units (6.9 pt) and panel letters 18.5 units (8 pt).
@@ -148,7 +149,7 @@ while same(seed_hi + 1):
 assert not same(seed_lo - 1) and (seed_lo, seed_hi) == (163, 181)
 L = seed_hi - seed_lo + 1
 n_kmers = L - ksize + 1
-assert (ksize, n_kmers) == (19, 1)  # one shared 19-mer, as the legend and Results say
+assert (ksize, n_kmers) == (19, 1), f'the smallest k to test for HP is now {ksize}, and the {L}-residue match holds {n_kmers} HP k-mers of that size: the legend, the Results and the README say one shared 19-mer'
 scores = {i: L for i in range(seed_lo, seed_hi + 1)}
 
 
@@ -477,7 +478,7 @@ group(f'translate(618 {KMERSEEK_H})')
 title(0, 36, 'c', '[title: Olga]')
 t(0, 60, f'{sum(counts):,} pairs from hand-curated Pfam-A 38.2 alignments, in 10-point identity bins', 15, muted)
 for (x, c_, lab), xx in zip((band_alph[1], band_alph[0], band_alph[2]), (0, 228, 507)):
-    s.append(f'<rect x="{xx}" y="81" width="28" height="14" fill="{c_}" fill-opacity="0.25"/>')
+    s.append(f'<rect x="{xx}" y="81" width="28" height="14" fill="{BAND_FILL.get(c_, c_)}" fill-opacity="0.25"/>')
     l(xx, 81, xx + 28, 81, c_, 2); l(xx, 95, xx + 28, 95, c_, 2)
     t(xx + 36, 93, lab, 15)
 t(0, 121, 'Upper edge: smallest k to test; lower edge: largest. Darker where bands overlap', 15)
@@ -492,19 +493,19 @@ group(f'translate(8,{Yc(50)}) rotate(-90)'); t(0, 0, 'Pairs with a same-class ru
 curve = lambda x, k_: [(Xc(p), Yc(v)) for p, v in zip(ident, edge[x, k_])]
 for x, c_, _ in band_alph:
     pts = curve(x, k_range[x][0]) + curve(x, k_range[x][1])[::-1]
-    s.append(f'<polygon points="{" ".join(f"{n(u)},{n(v)}" for u, v in pts)}" fill="{c_}" fill-opacity="0.25"/>')
+    s.append(f'<polygon points="{" ".join(f"{n(u)},{n(v)}" for u, v in pts)}" fill="{BAND_FILL.get(c_, c_)}" fill-opacity="0.25"/>')
 for x, c_, _ in band_alph:
     for k_ in k_range[x]:
         poly(curve(x, k_), c_, 2)
-# Each edge's k, after a short line in its band's colour, where no other line runs: (alphabet, end, height in %, side).
+# Each edge's k, at the end of a short line from the edge, where no other line runs: (alphabet, end, height in %, side).
 for x, end_, v, side in (('dayhoff6', 0, 50, -1), ('protein20', 0, 68, 1), ('dayhoff6', 1, 48, -1), ('protein20', 1, 12, 1), ('hp_lehninger2', 0, 72, 1), ('hp_lehninger2', 1, 24, 1)):
     k_ = k_range[x][end_]; ys = edge[x, k_]
     m = next((i for i in range(9) if ys[i] <= v <= ys[i + 1]), None)
     assert m is not None, f'the {x} curve for k = {k_} never crosses {v}%, the height of its label: choose another height'
     at = ident[m] + (v - ys[m]) / (ys[m + 1] - ys[m]) * (ident[m + 1] - ident[m])
-    x0 = Xc(at) + side * 8
-    l(x0, Yc(v), x0 + side * 12, Yc(v), next(c_ for a_, c_, _ in band_alph if a_ == x), 3)
-    t(x0 + side * 17, Yc(v) + 5, f'k = {k_}', 15, ink, 1, 'start' if side > 0 else 'end')
+    x0 = Xc(at)
+    l(x0, Yc(v), x0 + side * 20, Yc(v), next(c_ for a_, c_, _ in band_alph if a_ == x), 2)
+    t(x0 + side * 25, Yc(v) + 5, f'k = {k_}', 15, ink, 1, 'start' if side > 0 else 'end')
 end()  # panel c
 end()  # translate
 # The figure's name in the upper right corner (Olga, 2026-12-22), on the line of panel a's title. It is a
@@ -600,7 +601,7 @@ for x, c in on_top_last:
 for x, c in on_top_last:
     star(Xs_(pid), Ys_(float(pair[x]['observed_agreement']) * 100), c)
 # The worked example: HP in the 20-30% bin, a measuring bracket from the chance line to the observed point.
-# Its numbers (EXB, obs, chance, gap, kap) are the ones printed in Figure 1b.
+# Its numbers (EXB, obs, chance, gap, kap) are from the same row of the table as Figure 1b's bars.
 bx = Xs_(ident[bins.index(EXB)]) + 12
 y_o, y_c = Ys_(obs * 100), Ys_(chance * 100)
 s.append(f'<g id="kappa-bracket">')

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Put together Supplementary Fig. 1 (one page, panels a-g) and Supplementary Fig. 2 (a-c).
 
-Layout, both 7.2 inches wide (2026-12-22, the order Olga set):
+Layout, both 7.2 inches wide (a to d as Olga set them on 2026-12-22;
+e beside them and f on this page at her request of 2026-12-24):
 
     Fig. 1, row 1   a classes   c same class by chance   d k-mers in three databases, sizes to test
                     e the sizes to test in bits per k-mer

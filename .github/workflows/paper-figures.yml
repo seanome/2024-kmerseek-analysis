@@ -1,5 +1,6 @@
 # Checks Figure 1's drawing and tables, the bits-per-letter tables, and the code behind the
-# E-value calibration in Supplementary Fig. 1g.
+# E-value calibration in Supplementary Fig. 1g. It reads the committed drawings and does not
+# draw them again: after changing scripts/plot_suppfig1_*.py, draw and commit the panels.
 
 name: paper-figures
 
@@ -16,6 +17,9 @@ on:
       - 'tables/**'
       - 'figures/suppfig1_*'
       - 'figures/suppfig2_*'
+      - 'figures/SuppFig1_caption.md'
+      - 'figures/fig1_values.json'
+      - 'scripts/assemble_suppfig1.py'
       - 'results/kmer_occupancy/**'
       - 'scripts/assemble_suppfig1_suppfig2.py'
       - 'scripts/plot_suppfig1_*.py'
@@ -36,6 +40,9 @@ on:
       - 'tables/**'
       - 'figures/suppfig1_*'
       - 'figures/suppfig2_*'
+      - 'figures/SuppFig1_caption.md'
+      - 'figures/fig1_values.json'
+      - 'scripts/assemble_suppfig1.py'
       - 'results/kmer_occupancy/**'
       - 'scripts/assemble_suppfig1_suppfig2.py'
       - 'scripts/plot_suppfig1_*.py'

@@ -102,13 +102,19 @@ def test_figure1_copies_are_the_originals():
         if (folder / p.name).exists()
     }
     assert len(originals) == 8, sorted(originals)
-    old = [n for n, p in originals.items() if p.read_bytes() != (F1 / n).read_bytes()]
+    # as text: only docs/figure1 fixes its line endings, so on Windows the bytes differ
+    old = [
+        n
+        for n, p in originals.items()
+        if p.read_text(encoding="utf-8") != (F1 / n).read_text(encoding="utf-8")
+    ]
     assert not old, f"docs/figure1 holds old copies of {old}"
 
 
 def test_fig1c_counts():
-    """Figure 1c's table, made by `sf1_pfam_class_agreement.py runs`, against two tables made without `runs`:
-    `summarise`'s count at one k per alphabet, and notebook 245's shares, rounded to three decimals.
+    """Figure 1c's table, made by `sf1_pfam_class_agreement.py runs`, against three tables made without `runs`:
+    `summarise`'s count at one k per alphabet, notebook 245's shares, rounded to three decimals, and
+    notebook 275's shares for HP.
     """
     runs = {
         (r["alphabet"], r["identity_bin"], int(r["k"])): r
@@ -121,8 +127,17 @@ def test_fig1c_counts():
             assert runs[key]["n_with_run"] == r["n_reach_kstar"], key
             assert runs[key]["n_pairs"] == r["n_pairs"], key
             compared.append((key[0], key[2]))
-    # that k is 14 for dayhoff6, above its largest k to test
-    assert compared == [("protein20", 7), ("hp_lehninger2", 28)]
+    tested = {
+        r["alphabet"]: range(int(r["k_min"]), int(r["k_max"]) + 1)
+        for r in rows(TABLES / "ksizes_to_test_24_alphabets.tsv")
+    }
+    ours = ("protein20", "dayhoff6", "hp_lehninger2")
+    assert compared == [
+        (r["alphabet"], int(r["kstar"]))
+        for r in rows(TABLES / "sf1_pfam_class_agreement.csv", ",")
+        if r["alphabet"] in ours and int(r["kstar"]) in tested[r["alphabet"]]
+    ]
+    assert len(compared) >= 2
     n_compared = {}
     bins = {"20-30%": "(0.2, 0.3]", "30-40%": "(0.3, 0.4]"}
     for r in rows(TABLES / "245_reach_by_k.tsv"):
@@ -131,13 +146,86 @@ def test_fig1c_counts():
             gap = float(runs[key]["share"]) - float(r["fraction_of_pairs_reachable"])
             assert abs(gap) <= 0.000501, key
             n_compared[key[0]] = n_compared.get(key[0], 0) + 1
-    assert n_compared == {"dayhoff6": 6, "protein20": 4}
+    assert set(n_compared) == {"dayhoff6", "protein20"}
+    # HP at every k to test: notebook 275's own count of the same 37,085 pairs
+    nb275 = json.loads((FIG / "fig1_values.json").read_text(encoding="utf-8"))
+    for k in tested["hp_lehninger2"]:
+        ours_k = runs["hp_lehninger2", "(0.2, 0.3]", k]
+        assert int(ours_k["n_pairs"]) == nb275["n_pairs"]
+        assert (
+            abs(float(ours_k["share"]) - nb275["fig1c"]["share_at_k"][str(k)]["real"])
+            < 1e-6
+        ), k
+    identity = {
+        (r["alphabet"], r["identity_bin"]): r
+        for r in rows(TABLES / "sf1_pfam_class_agreement_by_identity.csv", ",")
+    }
+    assert set(runs) == {
+        (a, b, k) for a, b in identity if a in ours and b != "all" for k in tested[a]
+    }
+    z = 1.959964
     for (alphabet, identity_bin, k), r in runs.items():
         n, total = int(r["n_with_run"]), int(r["n_pairs"])
         share, lo, hi = (float(r[c]) for c in ("share", "share_lo", "share_hi"))
-        assert abs(share - n / total) < 1e-6 and lo <= share <= hi, r
+        assert abs(share - n / total) < 1e-6, r
+        # Wilson's interval, worked out again from the two counts
+        middle = (share + z * z / (2 * total)) / (1 + z * z / total)
+        half = z * math.sqrt(share * (1 - share) / total + (z / (2 * total)) ** 2)
+        half /= 1 + z * z / total
+        assert abs(lo - max(middle - half, 0)) < 2e-6, r
+        assert abs(hi - min(middle + half, 1)) < 2e-6, r
+        same = identity[alphabet, identity_bin]
+        assert r["n_pairs"] == same["n_pairs"], r
+        assert abs(float(r["mean_identity"]) - float(same["mean_identity"])) < 1e-9, r
         shorter = runs.get((alphabet, identity_bin, k - 1))
         assert shorter is None or int(shorter["n_with_run"]) >= n, r
+
+
+def test_fig1c_family_intervals():
+    """Whole families resampled, for the pairs of Figure 1c: the legend and the README give the widest."""
+    runs, families = (
+        {
+            (r["alphabet"], r["identity_bin"], r["k"]): r
+            for r in rows(TABLES / f"fig1c_{name}.tsv")
+        }
+        for name in ("pairs_with_run_by_identity", "family_intervals")
+    )
+    assert set(runs) == set(families)
+    widest = []
+    for key, r in families.items():
+        lo, hi = float(r["family_lo"]), float(r["family_hi"])
+        assert lo <= float(runs[key]["share"]) <= hi, key
+        assert r["n_pairs"] == runs[key]["n_pairs"]
+        assert int(r["n_families"]) <= int(r["n_pairs"]) <= 6 * int(r["n_families"])
+        wilson = float(runs[key]["share_hi"]) - float(runs[key]["share_lo"])
+        assert abs((hi - lo) / wilson - float(r["times_as_wide"])) < 0.02, key
+        widest.append(float(r["times_as_wide"]))
+    phrase = f"intervals up to {max(widest):.1f} times as wide"
+    assert not missing("caption.md", [phrase]) and not missing("README.md", [phrase])
+
+
+def test_ksizes_to_test_are_the_counted_ones():
+    """The smallest and largest k to test, which Figure 1 a and c draw and its legend defines, against
+    the k-mer counts: the first k at which some possible k-mer is missing from the human proteome, and the
+    first at which under half of the possible k-mers occur in UniRef50."""
+    counted = {
+        (r["database"], r["alphabet"]): r
+        for r in rows(REPO / "results/kmer_occupancy/kmer_occupancy_summary.tsv")
+    }
+    ksizes = rows(TABLES / "ksizes_to_test_24_alphabets.tsv")
+    assert len(ksizes) == 24
+    for r in ksizes:
+        a = r["alphabet"]
+        assert r["k_min"] == counted["human", a]["k_first_nullomer"], a
+        assert r["k_max"] == counted["uniref50", a]["k_half_occupancy"], a
+
+
+def test_older_suppfig1_legend_is_what_its_script_writes():
+    """figures/SuppFig1_caption.md is put together from five files, two of them in docs/figure1."""
+    import assemble_suppfig1
+
+    written = (FIG / "SuppFig1_caption.md").read_text(encoding="utf-8")
+    assert written == assemble_suppfig1.legend(), "run scripts/assemble_suppfig1.py"
 
 
 def words(items):
@@ -322,17 +410,23 @@ def test_suppfig1_tested_k_in_bits():
         for r in rows(TABLES / "suppfig1_kmer_occupancy.tsv")
     }
     for a, r in table.items():
-        assert r["k_min"] == seen[a, "human"]["k_first_nullomer"]
-        assert r["k_max"] == seen[a, "uniref50"]["k_half_occupancy"]
+        assert (
+            r["k_min"] == seen[a, "human"]["k_first_nullomer"]
+        ), "run scripts/plot_suppfig1_bits_range.py"
+        assert (
+            r["k_max"] == seen[a, "uniref50"]["k_half_occupancy"]
+        ), "run scripts/plot_suppfig1_bits_range.py"
     h = {}
     for a, groups in classes.items():
         shares = [sum(counts[x] for x in g) / total for g in groups]
         h[a] = -sum(q * math.log2(q) for q in shares)
     line = 7 * h["protein20"]
     for a, r in table.items():
-        assert abs(float(r["H_uniref50"]) - h[a]) < 1e-9
+        assert (
+            abs(float(r["H_uniref50"]) - h[a]) < 1e-9
+        ), "run scripts/plot_suppfig1_bits_range.py"
         for end in ("k_min", "k_max"):
-            assert r[end] == sizes[a][end]
+            assert r[end] == sizes[a][end], "run scripts/plot_suppfig1_bits_range.py"
             assert abs(float(r[f"bits_at_{end}"]) - int(r[end]) * h[a]) < 1e-9
         k = int(r["k_reaching_ref"])
         assert (k - 1) * h[a] < line - 1e-9 and k * h[a] >= line - 1e-9
@@ -347,6 +441,10 @@ def test_suppfig1_tested_k_in_bits():
     first = [
         table[a]["k_reaching_ref"] for a in ("protein20", "dayhoff6", "hp_lehninger2")
     ]
+    within = {
+        a for a, r in table.items() if int(r["k_reaching_ref"]) <= int(r["k_max"])
+    }
+    top = {a: float(r["bits_at_k_max"]) for a, r in table.items()}
     longest = max(table, key=lambda a: float(table[a]["bits_at_k_max"]))
     assert not missing(
         "SuppFig1_caption.md",
@@ -360,8 +458,15 @@ def test_suppfig1_tested_k_in_bits():
             f"The sizes to test for dayhoff6 end at k = {table['dayhoff6']['k_max']}",
             f"{total:,} standard residues in UniRef50, {math.log2(total):.2f} bits",
             f"at k = {table['hp_lehninger2']['k_min']}, the *k*-mer size in Fig. 1a",
+            f"although {len(within) - 2} of them also reach the line",
+            f"stop at {top['protein20']:.1f} and {top['hp_thomas_dill2']:.1f} bits",
         ],
     )
+    assert {"protein20", "hp_lehninger2"} < within and "dayhoff6" not in within
+    size = math.log2(total)
+    past = {"hp_lehninger2", "hp_lehninger_c_nonpolar2", "hp_pbotc_1st_ed2"}
+    assert {a for a in table if top[a] >= size} == past
+    assert {table[a]["k_max"] for a in past} == {"34"}
     assert longest == "hp_lehninger2"
 
 
@@ -402,6 +507,12 @@ def test_suppfig1_tested_k_in_bits_drawn():
         for r in rows(REPO / "results/kmer_occupancy/residue_counts_uniref50.tsv")
     )
     line = 7 * float(table["protein20"]["H_uniref50"])
+    key = [
+        f">{line:.2f} bits: a 7-letter protein20 <",
+        f">{math.log2(total):.2f} bits: log2 of UniRef50's residues<",
+        f"> = {table['hp_lehninger2']['k_min']}, the <",
+    ]
+    assert not missing("suppfig1_acde.svg", key, FIG)
     for name, value in (("dashed", line), ("dotted", math.log2(total))):
         assert all(
             abs(bits(x) - value) < 1e-3 for x, _ in points(drawn[f"bits-{name}"])
@@ -460,6 +571,8 @@ def test_suppfig1_kappa():
         *(f">{x:,}<" for x in n),
         f">{sum(n):,} pairs of Pfam-A",
         f">{len(grey)} other alphabets<",
+        f">range of the {len(hp)} HP alphabets<",
+        "uniprot18 and wass14 (within 0.003)<",
         ">Mean κ<",
     ]
     assert not missing("suppfig1_kappa.svg", drawn, FIG)
@@ -507,11 +620,19 @@ def test_suppfig1_kappa_drawn():
         left, top, right, bottom = box(drawn[f"pairs-{i}"])
         assert abs(x((left + right) / 2) - 100 * float(r["mean_identity"])) < 1e-2
         assert abs(pairs(top) - int(r["n_pairs"])) < 1 and abs(pairs(bottom)) < 1
+        count = drawn[f"pairs-n-{i}"]
+        assert text_of(count) == f"{int(r['n_pairs']):,}"
     # the three named alphabets have their colours of Figure 1
     figure1 = (F1 / "Figure1-v16.svg").read_text(encoding="utf-8").lower()
-    for a in ("protein20", "dayhoff6", "hp_lehninger2"):
+    colours = {
+        "protein20": "#152d40",
+        "dayhoff6": "#8b7a9f",
+        "hp_lehninger2": "#c4a5b5",
+    }
+    for a, colour in colours.items():
         style = drawn[f"kappa-{a}"].find(f"{SVG}path").get("style")
-        assert re.search(r"stroke: (#[0-9a-f]{6})", style).group(1) in figure1, a
+        assert re.search(r"stroke: (#[0-9a-f]{6})", style).group(1) == colour, a
+        assert colour in figure1, a
 
 
 def test_suppfig2_legend():
