@@ -298,7 +298,9 @@ def five_point_subscripts():
         mathtext.SHRINK_FACTOR = before
 
 
-def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
+def draw(
+    kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict, letters="ab"
+) -> plt.Figure:
     pf.use_style()
     mpl.rcParams.update({"font.size": 6, "axes.labelsize": LABEL_PT, "xtick.labelsize": 6,
                          "ytick.labelsize": 6, "legend.fontsize": 6})  # fmt: skip
@@ -365,7 +367,7 @@ def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
         handlelength=2.2,
         columnspacing=1.2,
     )
-    for ax, letter in zip((a, b), "ab"):
+    for ax, letter in zip((a, b), letters):
         ax.annotate(letter, xy=(0, 1), xycoords="axes fraction", xytext=(-26, 4),
                     textcoords="offset points", va="bottom", fontweight="bold",
                     fontsize=8)  # fmt: skip

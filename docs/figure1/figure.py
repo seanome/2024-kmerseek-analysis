@@ -440,7 +440,8 @@ with open('Figure1-v16-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
                 print('c', x, part, k_, bn, runs[x, k_, bn]['mean_identity'], runs[x, k_, bn]['n_pairs'], f'{v:.4f}', sep='\t', file=out)
 
 # ---------------------------------------------------------------- Figure 1b: κ as two bars (Olga, 2026-12-24)
-# Supplementary Fig. 2b draws Δκ, each alphabet's κ minus that of the 20 amino acids, for all 24 alphabets.
+# Supplementary Fig. 2a draws the same two bars with every percentage written out, and Supplementary Fig. 2c
+# draws Δκ, each alphabet's κ minus that of the 20 amino acids, for all 24 alphabets.
 ROW_H = 500  # height of the row that holds panels b and c
 B_AT = len(s)
 group(f'translate(18 {KMERSEEK_H})')
