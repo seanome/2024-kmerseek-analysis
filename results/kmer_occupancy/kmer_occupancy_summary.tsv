@@ -1,4 +1,4 @@
-database	alphabet	n_letters	k_first_nullomer	k_half_occupancy	k_first_nullomer_random	k_half_occupancy_random	k_max	stop_reason	n_windows_at_k1
+database	alphabet	n_letters	k_first_nullpeptide	k_half_occupancy	k_first_nullpeptide_random	k_half_occupancy_random	k_max	stop_reason	n_windows_at_k1
 human	protein20	20	4	6	4	6	6	windows_below_half_of_possible	11455041
 human	uniprot18	18	4	6	4	6	6	windows_below_half_of_possible	11455041
 human	hsdm17	17	4	6	4	6	6	windows_below_half_of_possible	11455041

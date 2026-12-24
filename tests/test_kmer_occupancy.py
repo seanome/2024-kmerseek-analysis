@@ -580,16 +580,16 @@ def test_merge_refuses_mixed_releases(tmp_path):
 
 
 @needs_binary
-def test_numpy_check_of_the_nullomers(tmp_path, capsys):
+def test_numpy_check_of_the_nullpeptides(tmp_path, capsys):
     pytest.importorskip("numpy")
     pytest.importorskip("screed")
     pytest.importorskip("pandas")
-    import kmer_occupancy_check_nullomers as check
+    import kmer_occupancy_check_nullpeptides as check
     import kmer_occupancy_report
 
     count_all(tmp_path, ["human", "swissprot"])
     assert merge(tmp_path) == 0
-    fasta, out = tmp_path / "human.fasta", tmp_path / "out/nullomers_numpy_check.tsv"
+    fasta, out = tmp_path / "human.fasta", tmp_path / "out/nullpeptides_numpy_check.tsv"
     results = ["--results", str(tmp_path / "out")]
     args = ["--fasta", f"human={fasta}", *results]
     assert (
@@ -614,7 +614,7 @@ def test_numpy_check_of_the_nullomers(tmp_path, capsys):
     assert f"equal the tables in {2 * n} of {2 * n} cases" in text
     lines = full.splitlines()
     wrong = lines[1].split("\t")
-    wrong[check.COLUMNS.index("n_nullomers")] = "1000000000"
+    wrong[check.COLUMNS.index("n_nullpeptides")] = "1000000000"
     other_k = lines[2].split("\t")
     other_k[check.COLUMNS.index("k")] = "1"
     changed = [lines[0], "\t".join(wrong), "\t".join(other_k), lines[3]]
@@ -628,15 +628,15 @@ def test_numpy_check_of_the_nullomers(tmp_path, capsys):
     rows = [r for r in read_tsv(out) if r["database"] == "human"]
     seqs = [s.upper() for s in random_proteins(20, 100)]
     for r in rows:
-        assert int(r["n_nullomers"]) > 0
+        assert int(r["n_nullpeptides"]) > 0
         groups, k = ALPHABETS[r["alphabet"]].split(), int(r["k"])
         n_windows, n_observed = brute(seqs, ALPHABETS[r["alphabet"]], k)
         assert int(r["n_windows"]) == n_windows
-        assert int(r["n_nullomers"]) == len(groups) ** k - n_observed
+        assert int(r["n_nullpeptides"]) == len(groups) ** k - n_observed
         to_first = {aa: g[0] for g in groups for aa in g}
         spelled = {"".join(to_first.get(c, "*") for c in s) for s in seqs}
-        assert len(r["first_nullomers"].split()) == min(20, int(r["n_nullomers"]))
-        for word in r["first_nullomers"].split():
+        assert len(r["first_nullpeptides"].split()) == min(20, int(r["n_nullpeptides"]))
+        for word in r["first_nullpeptides"].split():
             assert len(word) == k and not any(word in s for s in spelled)
     # One protein fewer: the counts no longer equal the tables.
     write_fasta(fasta, random_proteins(20, 100)[1:])
@@ -681,7 +681,7 @@ def test_change_file_and_its_sentence(tmp_path):
 
     assert len(said("2026_04")) == 1 and "protein20 changed in" in said("2026_04")[0]
     assert said("2027_01") == []
-    change[0]["n_nullomers_old"] = "NA"  # the old count stopped before a nullomer
+    change[0]["n_nullpeptides_old"] = "NA"  # the old count stopped before a nullpeptide
     assert "(none found to " in said("2026_04")[0]
 
 

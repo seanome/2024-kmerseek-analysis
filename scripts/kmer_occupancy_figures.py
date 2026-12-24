@@ -1,15 +1,15 @@
-"""Figures for k-mer occupancy and nullomers across kmerseek's 24 alphabets.
+"""Figures for k-mer occupancy and nullpeptides across kmerseek's 24 alphabets.
 
 Reads results/kmer_occupancy/kmer_occupancy.tsv and kmer_occupancy_summary.tsv and draws
 only the databases that have results so far.
 
     figures/kmer_occupancy_compare_databases.{pdf,svg,png}        (human, Swiss-Prot and
                                                                    UniRef50 in one plot)
-    figures/kmer_occupancy_first_nullomer_and_half.{pdf,svg,png}  (one panel per database)
+    figures/kmer_occupancy_first_nullpeptide_and_half.{pdf,svg,png}  (one panel per database)
     figures/kmer_occupancy_curves.{pdf,svg,png}                   (the detail)
 
 Occupancy: the share of possible k-mers that appear in the database.
-Nullomers: possible k-mers that never appear in the database.
+Nullpeptides: possible k-mers that never appear in the database.
 """
 
 import argparse
@@ -98,7 +98,9 @@ def figure_answer(summary, out):
     order, n_letters = row_order(summary)
     ypos = y_positions(order, n_letters)
     dbs = [d for d in DATABASES if d in set(summary["database"])]
-    ks = pd.concat([summary["k_first_nullomer"], summary["k_half_occupancy"]]).dropna()
+    ks = pd.concat(
+        [summary["k_first_nullpeptide"], summary["k_half_occupancy"]]
+    ).dropna()
     xlim = (ks.min() / 1.6, ks.max() * 1.6)
 
     fig, axs = pf.figure(
@@ -112,7 +114,7 @@ def figure_answer(summary, out):
             y = ypos[name]
             ax.axhline(y, color=GUIDE, lw=0.3, zorder=0)
             r = s.loc[name]
-            k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
+            k1, kh = r["k_first_nullpeptide"], r["k_half_occupancy"]
             if pd.notna(k1) and pd.notna(kh):
                 ax.plot([k1, kh], [y, y], color=c, lw=0.8, zorder=1)
             if pd.notna(kh):
@@ -181,7 +183,7 @@ def figure_answer(summary, out):
             mec="black",
             mew=0.8,
             ms=4,
-            label="first k with a nullomer (a possible k-mer that never appears)",
+            label="first k with a nullpeptide (a possible k-mer that never appears)",
         ),
         Line2D(
             [],
@@ -215,7 +217,7 @@ def figure_compare(summary, out):
         ax.axhline(ypos[name] + 0.5, color=GUIDE, lw=0.3, zorder=0)
         for db, dy in zip(dbs, offsets):
             r, y, c = s.loc[(name, db)], ypos[name] + dy, COLOUR[db]
-            k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
+            k1, kh = r["k_first_nullpeptide"], r["k_half_occupancy"]
             if pd.notna(k1) and pd.notna(kh):
                 ax.plot([k1, kh], [y, y], color=c, lw=0.9, zorder=1)
             if pd.notna(k1):
@@ -247,7 +249,7 @@ def figure_compare(summary, out):
                     fontsize=5,
                     color="#555555",
                 )
-    ks = s.loc[(slice(None), dbs), ["k_first_nullomer", "k_half_occupancy"]]
+    ks = s.loc[(slice(None), dbs), ["k_first_nullpeptide", "k_half_occupancy"]]
     lo, hi = ks.min().min() / 1.12, ks.max().max() * 1.1
     ticks = [t for t in (4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 35) if lo <= t <= hi]
     ax.set_xscale("log")
@@ -272,7 +274,7 @@ def figure_compare(summary, out):
             mec="black",
             mew=0.8,
             ms=3.4,
-            label="first k with a nullomer (a possible k-mer that never appears)",
+            label="first k with a nullpeptide (a possible k-mer that never appears)",
         ),
         Line2D(
             [],
@@ -386,7 +388,7 @@ def main(argv=None):
         keep_default_na=False,
     )
     figure_compare(summary, args.figures / "kmer_occupancy_compare_databases")
-    figure_answer(summary, args.figures / "kmer_occupancy_first_nullomer_and_half")
+    figure_answer(summary, args.figures / "kmer_occupancy_first_nullpeptide_and_half")
     figure_curves(table, summary, args.figures / "kmer_occupancy_curves")
     return 0
 

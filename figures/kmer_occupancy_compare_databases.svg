@@ -2029,31 +2029,31 @@ z
   </g>
   <g id="legend_1">
    <g id="line2d_276">
-    <path d="M 151.846166 6.467813 
-L 155.446166 6.467813 
-L 159.046166 6.467813 
+    <path d="M 148.839135 6.467813 
+L 152.439135 6.467813 
+L 156.039135 6.467813 
 " style="fill: none; stroke: #6b4226; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="text_182">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="161.446166" y="8.567813" transform="rotate(-0 161.446166 8.567813)">Human</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="158.439135" y="8.567813" transform="rotate(-0 158.439135 8.567813)">Human</text>
    </g>
    <g id="line2d_277">
-    <path d="M 151.846166 13.755 
-L 155.446166 13.755 
-L 159.046166 13.755 
+    <path d="M 148.839135 13.755 
+L 152.439135 13.755 
+L 156.039135 13.755 
 " style="fill: none; stroke: #d55e00; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="text_183">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="161.446166" y="15.855" transform="rotate(-0 161.446166 15.855)">Swiss-Prot</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="158.439135" y="15.855" transform="rotate(-0 158.439135 15.855)">Swiss-Prot</text>
    </g>
    <g id="line2d_278">
-    <path d="M 151.846166 21.042187 
-L 155.446166 21.042187 
-L 159.046166 21.042187 
+    <path d="M 148.839135 21.042187 
+L 152.439135 21.042187 
+L 156.039135 21.042187 
 " style="fill: none; stroke: #18495a; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="text_184">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="161.446166" y="23.142187" transform="rotate(-0 161.446166 23.142187)">UniRef50</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="158.439135" y="23.142187" transform="rotate(-0 158.439135 23.142187)">UniRef50</text>
    </g>
    <g id="line2d_279">
     <defs>
@@ -2070,11 +2070,11 @@ z
 " style="stroke: #000000; stroke-width: 0.8"/>
     </defs>
     <g>
-     <use xlink:href="#me9bc3bcd19" x="199.715854" y="6.467813" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8"/>
+     <use xlink:href="#me9bc3bcd19" x="196.708822" y="6.467813" style="fill: #ffffff; stroke: #000000; stroke-width: 0.8"/>
     </g>
    </g>
    <g id="text_185">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="205.715854" y="8.567813" transform="rotate(-0 205.715854 8.567813)">first k with a nullomer (a possible k-mer that never appears)</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="202.708822" y="8.567813" transform="rotate(-0 202.708822 8.567813)">first k with a nullpeptide (a possible k-mer that never appears)</text>
    </g>
    <g id="line2d_280">
     <defs>
@@ -2091,15 +2091,15 @@ z
 " style="stroke: #000000"/>
     </defs>
     <g>
-     <use xlink:href="#mdca2b81bdb" x="199.715854" y="13.898438" style="stroke: #000000"/>
+     <use xlink:href="#mdca2b81bdb" x="196.708822" y="13.898438" style="stroke: #000000"/>
     </g>
    </g>
    <g id="text_186">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="205.715854" y="15.998438" transform="rotate(-0 205.715854 15.998438)">first k where under half of the possible k-mers appear</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="202.708822" y="15.998438" transform="rotate(-0 202.708822 15.998438)">first k where under half of the possible k-mers appear</text>
    </g>
    <g id="line2d_281"/>
    <g id="text_187">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="205.715854" y="23.285625" transform="rotate(-0 205.715854 23.285625)"> </text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="202.708822" y="23.285625" transform="rotate(-0 202.708822 23.285625)"> </text>
    </g>
   </g>
  </g>

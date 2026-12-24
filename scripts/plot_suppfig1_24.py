@@ -295,7 +295,7 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
 def draw_databases(ax, ys, names, databases) -> None:
     """Three lines per alphabet, one for each database, over a grey box.
 
-    A line runs from the first k with a nullomer (open circle) to the first k where under
+    A line runs from the first k with a nullpeptide (open circle) to the first k where under
     half of the possible k-mers appear (filled). The box is the k-mer sizes to test: from
     the human open circle to the UniRef50 filled circle.
     """
@@ -307,7 +307,7 @@ def draw_databases(ax, ys, names, databases) -> None:
         "expected 24 alphabets in three databases",
     )
     for name, y in zip(names, ys):
-        lo = first[name, "human"]["k_first_nullomer"]
+        lo = first[name, "human"]["k_first_nullpeptide"]
         hi = first[name, "uniref50"]["k_half_occupancy"]
         check(
             (test[name]["k_min"], test[name]["k_max"], test[name]["n_ksizes"])
@@ -319,8 +319,8 @@ def draw_databases(ax, ys, names, databases) -> None:
         )
         for i, (db, _, ink) in enumerate(databases):
             r, yd = first[name, db], y + (i - 1) * DB3_DY_MM
-            k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
-            check(k1 < kh, f"{name}, {db}: first nullomer is not before half occupancy")
+            k1, kh = r["k_first_nullpeptide"], r["k_half_occupancy"]
+            check(k1 < kh, f"{name}, {db}: first nullpeptide is not before half occupancy")
             ax.plot([k1, kh], [yd, yd], color=ink, lw=0.8, zorder=1)
             ax.plot(k1, yd, "o", ms=2.8, mfc="white", mec=ink, mew=0.6, zorder=2)
             ax.plot(kh, yd, "o", ms=2.8, mfc=ink, mec=ink, mew=0.6, zorder=3)
@@ -496,7 +496,7 @@ def draw(
         ax_b.set_xticks([0, 1, 2, 3, 4])
         ax_b.set_xlabel("Chance-match bits")
 
-    # c: k-mer occupancy, one line per database, from the first k with a nullomer (open) to
+    # c: k-mer occupancy, one line per database, from the first k with a nullpeptide (open) to
     # the first k where under half of the possible k-mers appear (filled).
     ax_c = axes["c"]
     occ = pl.read_csv(OCCUPANCY, separator="\t")
@@ -509,7 +509,7 @@ def draw(
         pad = 3.4 * k_per_mm
         for y, name in zip(ys, names):
             sp = first[name, "swissprot"]
-            left = min(sp["k_first_nullomer"] - pad, test[name]["k_min"])
+            left = min(sp["k_first_nullpeptide"] - pad, test[name]["k_min"])
             right = max(sp["k_half_occupancy"] + pad, test[name]["k_max"])
             for ends in ((lay["k_lim"][0], left), (right, lay["k_lim"][1])):
                 if (
@@ -524,7 +524,7 @@ def draw(
         for y, name in zip(ys, names):
             for i, (db, _, colour) in enumerate(DATABASES):
                 r, yy = first[name, db], y + (i - (len(DATABASES) - 1) / 2) * DB_DY_MM
-                k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
+                k1, kh = r["k_first_nullpeptide"], r["k_half_occupancy"]
                 ax_c.plot([k1, kh], [yy, yy], color=colour, lw=0.8, zorder=1)
                 ax_c.plot(
                     k1, yy, "o", ms=2.6, mfc="white", mec=colour, mew=0.6, zorder=2
@@ -543,7 +543,7 @@ def draw(
                         fontsize=5,
                     )
             # The k-sizes to test start at the human value, drawn as a diamond below.
-            lo = first[name, "human"]["k_first_nullomer"]
+            lo = first[name, "human"]["k_first_nullpeptide"]
             hi = first[name, "uniref50"]["k_half_occupancy"]
             saved = test[name]
             check(
@@ -584,7 +584,7 @@ def draw(
                 fontsize=6,
             )
     check(
-        lay["k_lim"][0] < occ["k_first_nullomer"].min()
+        lay["k_lim"][0] < occ["k_first_nullpeptide"].min()
         and occ["k_half_occupancy"].max() < lay["k_lim"][1],
         "a k-mer size lies outside the k-mer size axis",
     )
@@ -708,7 +708,7 @@ def draw(
             *[({"color": c, "lw": 1.2}, label) for _, label, c in DATABASES],
             (
                 {"marker": "o", "ms": 3, "mfc": "white", "mec": "black", "mew": 0.6},
-                "first k with a nullomer, a possible k-mer that never appears",
+                "first k with a nullpeptide, a possible k-mer that never appears",
             ),
             (
                 {"marker": "o", "ms": 3, "color": "black"},
@@ -716,7 +716,7 @@ def draw(
             ),
             (
                 {"marker": "D", "ms": 3.2, "mfc": HUMAN, "mec": "white", "mew": 0.3},
-                "smallest k to test: first k with a nullomer in human",
+                "smallest k to test: first k with a nullpeptide in human",
             ),
             (None, "largest k to test: the UniRef50 filled circle"),
         ],
@@ -737,7 +737,7 @@ def draw(
             ("databases", ""),
             (
                 {"marker": "o", "ms": 2.8, "mfc": "white", "mec": KEY_GREY, "mew": 0.6},
-                "first <k>-mer size with 1+ nullomers",
+                "first <k>-mer size with 1+ nullpeptides",
             ),
             (
                 {"marker": "o", "ms": 2.8, "color": KEY_GREY},

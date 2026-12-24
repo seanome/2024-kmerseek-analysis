@@ -4134,11 +4134,11 @@ z
 " style="stroke: #000000; stroke-width: 0.8"/>
     </defs>
     <g>
-     <use xlink:href="#me494c5b10f" x="155.606479" y="6.467813" style="fill-opacity: 0; stroke: #000000; stroke-width: 0.8"/>
+     <use xlink:href="#me494c5b10f" x="152.599447" y="6.467813" style="fill-opacity: 0; stroke: #000000; stroke-width: 0.8"/>
     </g>
    </g>
    <g id="text_301">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="161.606479" y="8.567813" transform="rotate(-0 161.606479 8.567813)">first k with a nullomer (a possible k-mer that never appears)</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="158.599447" y="8.567813" transform="rotate(-0 158.599447 8.567813)">first k with a nullpeptide (a possible k-mer that never appears)</text>
    </g>
    <g id="line2d_627">
     <defs>
@@ -4155,56 +4155,56 @@ z
 " style="stroke: #000000"/>
     </defs>
     <g>
-     <use xlink:href="#m2ea7c90255" x="155.606479" y="13.898438" style="stroke: #000000"/>
+     <use xlink:href="#m2ea7c90255" x="152.599447" y="13.898438" style="stroke: #000000"/>
     </g>
    </g>
    <g id="text_302">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="161.606479" y="15.998438" transform="rotate(-0 161.606479 15.998438)">first k where under half of the possible k-mers appear</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="158.599447" y="15.998438" transform="rotate(-0 158.599447 15.998438)">first k where under half of the possible k-mers appear</text>
    </g>
    <g id="line2d_628">
-    <path d="M 152.006479 21.185625 
-L 155.606479 21.185625 
-L 159.206479 21.185625 
+    <path d="M 148.999448 21.185625 
+L 152.599447 21.185625 
+L 156.199447 21.185625 
 " style="fill: none; stroke: #6b4226; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="text_303">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="161.606479" y="23.285625" transform="rotate(-0 161.606479 23.285625)">Human</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="158.599447" y="23.285625" transform="rotate(-0 158.599447 23.285625)">Human</text>
    </g>
    <g id="line2d_629">
-    <path d="M 152.006479 28.472812 
-L 155.606479 28.472812 
-L 159.206479 28.472812 
+    <path d="M 148.999448 28.472812 
+L 152.599447 28.472812 
+L 156.199447 28.472812 
 " style="fill: none; stroke: #d55e00; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="text_304">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="161.606479" y="30.572812" transform="rotate(-0 161.606479 30.572812)">Swiss-Prot</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="158.599447" y="30.572812" transform="rotate(-0 158.599447 30.572812)">Swiss-Prot</text>
    </g>
    <g id="line2d_630">
-    <path d="M 325.323979 6.467813 
-L 328.923979 6.467813 
-L 332.523979 6.467813 
+    <path d="M 328.33101 6.467813 
+L 331.93101 6.467813 
+L 335.53101 6.467813 
 " style="fill: none; stroke: #18495a; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="text_305">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="334.923979" y="8.567813" transform="rotate(-0 334.923979 8.567813)">UniRef50</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="337.93101" y="8.567813" transform="rotate(-0 337.93101 8.567813)">UniRef50</text>
    </g>
    <g id="line2d_631">
-    <path d="M 325.323979 13.755 
-L 328.923979 13.755 
-L 332.523979 13.755 
+    <path d="M 328.33101 13.755 
+L 331.93101 13.755 
+L 335.53101 13.755 
 " style="fill: none; stroke: #4b96d2; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="text_306">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="334.923979" y="15.855" transform="rotate(-0 334.923979 15.855)">UniRef90</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="337.93101" y="15.855" transform="rotate(-0 337.93101 15.855)">UniRef90</text>
    </g>
    <g id="line2d_632">
-    <path d="M 325.323979 21.042187 
-L 328.923979 21.042187 
-L 332.523979 21.042187 
+    <path d="M 328.33101 21.042187 
+L 331.93101 21.042187 
+L 335.53101 21.042187 
 " style="fill: none; stroke: #6a3fc4; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="text_307">
-    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="334.923979" y="23.142187" transform="rotate(-0 334.923979 23.142187)">UniRef100</text>
+    <text style="font-size: 6px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="337.93101" y="23.142187" transform="rotate(-0 337.93101 23.142187)">UniRef100</text>
    </g>
   </g>
  </g>

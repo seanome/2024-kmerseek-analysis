@@ -1,4 +1,4 @@
-database	database_release	alphabet	n_letters	k	possible_kmers	n_windows	n_observed	n_nullomers	occupancy	windows_per_possible	expected_observed_random	expected_nullomers_random	expected_occupancy_random	expected_note	stop_reason
+database	database_release	alphabet	n_letters	k	possible_kmers	n_windows	n_observed	n_nullpeptides	occupancy	windows_per_possible	expected_observed_random	expected_nullpeptides_random	expected_occupancy_random	expected_note	stop_reason
 human	2026_04	protein20	20	1	20	11455041	20	0	1.0	572752.05	20.0	0.0	1.0		
 human	2026_04	protein20	20	2	400	11434351	400	0	1.0	28585.8775	400.0	0.0	1.0		
 human	2026_04	protein20	20	3	8000	11413667	8000	0	1.0	1426.708375	8000.0	1.4862649834e-09	1.0		

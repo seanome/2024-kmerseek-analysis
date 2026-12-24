@@ -1,7 +1,7 @@
 # kmer_occupancy
 
 Exact counts of how many of the `a^k` possible k-mers of a reduced amino-acid alphabet appear
-in a protein database (occupancy), and how many never appear (nullomers). One presence bitmap
+in a protein database (occupancy), and how many never appear (nullpeptides). One presence bitmap
 per k, no hashing or sampling. Windows with a non-standard residue (B, J, O, U, X, Z, `*`, ...)
 are skipped and never cross two proteins.
 
@@ -25,7 +25,7 @@ driver then makes `windows.tsv` and the counts again, and the merge refuses coun
 - Driver for one database, all 24 alphabets (`alphabets_24.tsv`): `scripts/kmer_occupancy_run.py`
 - Tables and checks: `scripts/kmer_occupancy_merge.py`; figures: `scripts/kmer_occupancy_figures.py`;
   report and captions: `scripts/kmer_occupancy_report.py`
-- A second count of the missing k-mers, with numpy: `scripts/kmer_occupancy_check_nullomers.py`
+- A second count of the missing k-mers, with numpy: `scripts/kmer_occupancy_check_nullpeptides.py`
 - What a new release changed: `scripts/kmer_occupancy_change.py`
 - UniRef on Sherlock (Stanford's computing cluster): `scripts/kmer_occupancy_sherlock.py plan|submit` with the jobs in `sherlock/`
 - Results: `results/kmer_occupancy/REPORT.md`
@@ -97,7 +97,7 @@ cargo build --release --locked --manifest-path tools/kmer_occupancy/Cargo.toml &
 pixi exec rsync -av --delete --exclude '*.partial' 'sherlock-dtn:/home/users/olgabot/kmer_occupancy/raw/uniref*' results/kmer_occupancy/raw/ &&
 python scripts/kmer_occupancy_merge.py &&
 python scripts/kmer_occupancy_change.py --old old_tables &&
-python scripts/kmer_occupancy_check_nullomers.py --fasta human=UP000005640_9606.fasta.gz swissprot=uniprot_sprot.fasta.gz &&
+python scripts/kmer_occupancy_check_nullpeptides.py --fasta human=UP000005640_9606.fasta.gz swissprot=uniprot_sprot.fasta.gz &&
 python scripts/kmer_occupancy_figures.py &&
 python scripts/shrink_png.py figures/kmer_occupancy_*.png &&
 python scripts/kmer_occupancy_report.py

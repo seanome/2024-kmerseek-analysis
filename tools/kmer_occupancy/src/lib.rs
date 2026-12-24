@@ -1,4 +1,4 @@
-//! Exact k-mer occupancy and nullomer counts for reduced amino-acid alphabets.
+//! Exact k-mer occupancy and nullpeptide counts for reduced amino-acid alphabets.
 //!
 //! Words used here:
 //! * possible k-mers: `a^k`, where `a` is the number of letters in the alphabet.
@@ -8,7 +8,7 @@
 //! * n_windows: number of valid windows in the database for one `k`. It does not depend on
 //!   the alphabet.
 //! * observed k-mers (`n_observed`): distinct k-mers seen in at least one valid window.
-//! * nullomers: possible k-mers that never appear in the database.
+//! * nullpeptides: possible k-mers that never appear in the database.
 //! * occupancy: the share of possible k-mers that appear in the database.
 //!
 //! A k-mer is encoded exactly as `sum_i letter[i] * a^(k-1-i)` in a `u64`; no hashing or
@@ -328,7 +328,7 @@ pub struct KPlan {
 }
 
 /// Work out k_bound, k_fit and k_max. k_max is k_bound, or k_fit when the memory limit comes
-/// first: past k_bound at least half of the possible k-mers must be nullomers.
+/// first: past k_bound at least half of the possible k-mers must be nullpeptides.
 pub fn plan_k(a: u64, n_windows: &[u64], max_bits: u128) -> Result<KPlan> {
     let k_bound = (1..=K_WINDOWS_MAX).find(|&k| match pow_u128(a, k) {
         Some(p) => 2 * u128::from(n_windows[k]) < p,
@@ -508,7 +508,7 @@ fn binom_f64(n: usize, r: usize) -> f64 {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Expected {
     pub expected_observed_random: f64,
-    pub expected_nullomers_random: f64,
+    pub expected_nullpeptides_random: f64,
 }
 
 /// Number of count vectors (c_1..c_a) with sum k: C(k + a - 1, a - 1).
@@ -574,12 +574,12 @@ pub fn expected_random(shares: &[f64], k: usize, n_windows: u64) -> Option<Expec
             rec(j + 1, free - c, coef * binom_f64(free, c), lp, ln_f, n, acc);
         }
     }
-    // (observed sum, its Kahan carry, nullomer sum, its Kahan carry)
+    // (observed sum, its Kahan carry, nullpeptide sum, its Kahan carry)
     let mut acc = (0.0, 0.0, 0.0, 0.0);
     rec(0, k, 1.0, 0.0, &ln_f, n, &mut acc);
     Some(Expected {
         expected_observed_random: acc.0,
-        expected_nullomers_random: acc.2,
+        expected_nullpeptides_random: acc.2,
     })
 }
 
@@ -736,7 +736,7 @@ mod tests {
     fn m3_two_windows_k1() {
         let e = expected_random(&[0.5, 0.5], 1, 2).unwrap();
         assert!(approx(e.expected_observed_random, 1.5, 1e-12), "{e:?}");
-        assert!(approx(e.expected_nullomers_random, 0.5, 1e-12), "{e:?}");
+        assert!(approx(e.expected_nullpeptides_random, 0.5, 1e-12), "{e:?}");
     }
 
     #[test]
@@ -756,7 +756,7 @@ mod tests {
             let a = shares.len() as f64;
             let total = a.powi(k as i32);
             let e = expected_random(&shares, k, n).unwrap();
-            let sum = e.expected_observed_random + e.expected_nullomers_random;
+            let sum = e.expected_observed_random + e.expected_nullpeptides_random;
             assert!(
                 ((sum - total) / total).abs() <= 1e-9,
                 "M4 {k} {n}: {sum} vs {total}"

@@ -13,7 +13,7 @@ would lose a database, an alphabet, or k values because of a smaller memory limi
 --drop-missing to allow that last one). Databases of different releases fail check C10; pass
 --allow-mixed-releases to write their tables anyway.
 
-Words: occupancy is the share of possible k-mers that appear in the database; nullomers
+Words: occupancy is the share of possible k-mers that appear in the database; nullpeptides
 are possible k-mers that never appear in the database. Every column ending in `_random`
 comes from the random-letters model (`kmer_occupancy expected`), not from counting.
 """
@@ -64,11 +64,11 @@ COLUMNS = [
     "possible_kmers",
     "n_windows",
     "n_observed",
-    "n_nullomers",
+    "n_nullpeptides",
     "occupancy",
     "windows_per_possible",
     "expected_observed_random",
-    "expected_nullomers_random",
+    "expected_nullpeptides_random",
     "expected_occupancy_random",
     "expected_note",
     "stop_reason",
@@ -77,9 +77,9 @@ SUMMARY_COLUMNS = [
     "database",
     "alphabet",
     "n_letters",
-    "k_first_nullomer",
+    "k_first_nullpeptide",
     "k_half_occupancy",
-    "k_first_nullomer_random",
+    "k_first_nullpeptide_random",
     "k_half_occupancy_random",
     "k_max",
     "stop_reason",
@@ -253,11 +253,11 @@ def main(argv=None):
                         "possible_kmers": possible,
                         "n_windows": nw,
                         "n_observed": obs,
-                        "n_nullomers": possible - obs,
+                        "n_nullpeptides": possible - obs,
                         "occupancy": obs / possible,
                         "windows_per_possible": nw / possible,
                         "expected_observed_random": e_obs,
-                        "expected_nullomers_random": e_null,
+                        "expected_nullpeptides_random": e_null,
                         "expected_occupancy_random": (
                             None if e_obs is None else e_obs / possible
                         ),
@@ -272,16 +272,16 @@ def main(argv=None):
                     "database": db,
                     "alphabet": name,
                     "n_letters": a,
-                    "k_first_nullomer": first_k(
+                    "k_first_nullpeptide": first_k(
                         db_rows, lambda r: r["n_observed"] < r["possible_kmers"]
                     ),
                     "k_half_occupancy": first_k(
                         db_rows, lambda r: r["occupancy"] < 0.5
                     ),
-                    "k_first_nullomer_random": first_k(
+                    "k_first_nullpeptide_random": first_k(
                         db_rows,
-                        lambda r: r["expected_nullomers_random"] is not None
-                        and r["expected_nullomers_random"] >= 1,
+                        lambda r: r["expected_nullpeptides_random"] is not None
+                        and r["expected_nullpeptides_random"] >= 1,
                     ),
                     "k_half_occupancy_random": first_k(
                         db_rows,

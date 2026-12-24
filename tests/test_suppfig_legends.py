@@ -28,7 +28,13 @@ def missing(name, phrases, folder=F1):
 
 
 def test_occupancy_copy_is_the_result():
-    cols = ("alphabet", "n_letters", "database", "k_first_nullomer", "k_half_occupancy")
+    cols = (
+        "alphabet",
+        "n_letters",
+        "database",
+        "k_first_nullpeptide",
+        "k_half_occupancy",
+    )
     copy = {
         tuple(r[c] for c in cols) for r in rows(TABLES / "suppfig1_kmer_occupancy.tsv")
     }

@@ -2,7 +2,7 @@
 """Older figures/SuppFig1.pdf, panel l: k-mer occupancy in human, Swiss-Prot and UniRef50.
 
 Panel c of that figure draws Swiss-Prot and UniRef50 only. This panel adds the human proteome, whose first
-k with a nullomer is the smallest k to test, and shades the k-sizes to test (Olga,
+k with a nullpeptide is the smallest k to test, and shades the k-sizes to test (Olga,
 2026-12-21). Rows and row order come from scripts/plot_suppfig1_24.py.
 
 Inputs (tables/): suppfig1_kmer_occupancy.tsv, exact counts from tools/kmer_occupancy
@@ -94,7 +94,7 @@ def draw(stem: Path = STEM) -> None:
     )
     mark = {"color": s1.KEY_GREY, "marker": "o", "ms": 2.8, "ls": "none", "mew": 0.6}
     leg = [(Line2D([], [], color=ink, lw=1.2), name) for _, name, ink in DATABASES] + [
-        (Line2D([], [], **mark, mfc="white"), f"first {s1.K}-mer size with a nullomer, a possible {s1.K}-mer that never appears"),
+        (Line2D([], [], **mark, mfc="white"), f"first {s1.K}-mer size with a nullpeptide, a possible {s1.K}-mer that never appears"),
         (Line2D([], [], **mark), f"first {s1.K}-mer size where under half of the possible {s1.K}-mers appear"),
         (Patch(facecolor=s1.BAND, lw=0), f"{s1.K}-mer sizes to test: human open circle to UniRef50 filled circle"),
     ]  # fmt: skip

@@ -91,10 +91,10 @@ def reached(x):
     return "not reached" if pd.isna(x) else str(int(x))
 
 
-def all_appear(first_nullomer, k_max, some="every possible k-mer appears"):
-    if pd.isna(first_nullomer):
+def all_appear(first_nullpeptide, k_max, some="every possible k-mer appears"):
+    if pd.isna(first_nullpeptide):
         return f"{some} at every k counted (up to k = {k_max})"
-    return f"{some} up to k = {int(first_nullomer) - 1}"
+    return f"{some} up to k = {int(first_nullpeptide) - 1}"
 
 
 def half_gone(half, k_max):
@@ -106,8 +106,8 @@ def half_gone(half, k_max):
 def change_section(w, change, summ, table, release):
     """What the last recount changed, for databases whose tables are still that recount."""
     k_columns = [c for c in summ.columns if c.startswith("k_")]
-    nullomers = {
-        (r["database"], r["alphabet"], str(r["k"])): str(r["n_nullomers"])
+    nullpeptides = {
+        (r["database"], r["alphabet"], str(r["k"])): str(r["n_nullpeptides"])
         for _, r in table.iterrows()
     }
 
@@ -120,8 +120,8 @@ def change_section(w, change, summ, table, release):
         if set(rows) != set(now) or any(
             r["new_release"] != release[db]
             or any(r[f"{c}_new"] != k(now[a][c]) for c in k_columns)
-            or r["n_nullomers_new"]
-            != nullomers.get((db, a, r["k_first_nullomer_new"]), "NA")
+            or r["n_nullpeptides_new"]
+            != nullpeptides.get((db, a, r["k_first_nullpeptide_new"]), "NA")
             for a, r in rows.items()
         ):
             continue
@@ -132,16 +132,18 @@ def change_section(w, change, summ, table, release):
             if any(r[f"{c}_old"] != r[f"{c}_new"] for c in k_columns)
         ]
         fewer = [
-            r for r in rows.values() if r["n_nullomers_old"] != r["n_nullomers_new"]
+            r
+            for r in rows.values()
+            if r["n_nullpeptides_old"] != r["n_nullpeptides_new"]
         ]
         text = f"Change in {db} from release {and_list(sorted(old))} to {release[db]}: "
         text += f"{and_list(moved)} changed in" if moved else "no alphabet changed in"
         text += " any of the k values of section 2."
         if fewer:
             text += (
-                " The number of nullomers at the first k with one changed in "
+                " The number of nullpeptides at the first k with one changed in "
                 + "; ".join(
-                    f"{r['alphabet']} ({count(r['n_nullomers_old'])} to {count(r['n_nullomers_new'])})"
+                    f"{r['alphabet']} ({count(r['n_nullpeptides_old'])} to {count(r['n_nullpeptides_new'])})"
                     for r in fewer
                 )
             )
@@ -173,13 +175,13 @@ def and_list(items):
 
 
 def smaller_than_a_bigger_alphabet(s):
-    """Alphabets whose k_first_nullomer is below that of an alphabet with more letters."""
+    """Alphabets whose k_first_nullpeptide is below that of an alphabet with more letters."""
     return [
-        (r["alphabet"], int(r["k_first_nullomer"]))
+        (r["alphabet"], int(r["k_first_nullpeptide"]))
         for _, r in s.iterrows()
         if (
-            s["k_first_nullomer"][s["n_letters"] > r["n_letters"]]
-            > r["k_first_nullomer"]
+            s["k_first_nullpeptide"][s["n_letters"] > r["n_letters"]]
+            > r["k_first_nullpeptide"]
         ).any()
     ]
 
@@ -187,7 +189,7 @@ def smaller_than_a_bigger_alphabet(s):
 def never_falls(summ, dbs):
     """True if both measured k values were reached in every one of dbs, and neither is
     smaller in a database than in the one before it, for any alphabet."""
-    for col in ["k_first_nullomer", "k_half_occupancy"]:
+    for col in ["k_first_nullpeptide", "k_half_occupancy"]:
         wide = summ.pivot(index="alphabet", columns="database", values=col)[dbs]
         steps = wide.diff(axis=1).iloc[:, 1:]
         if wide.isna().any(axis=None) or (steps < 0).any(axis=None):
@@ -339,7 +341,7 @@ def main(argv=None):
     cmp_dbs = [d for d in COMPARE if d in dbs]
     figures = {
         "kmer_occupancy_compare_databases": f"{and_list(label[d].split(' (')[0] for d in cmp_dbs)} in one plot",
-        "kmer_occupancy_first_nullomer_and_half": "first nullomer and half occupancy",
+        "kmer_occupancy_first_nullpeptide_and_half": "first nullpeptide and half occupancy",
         "kmer_occupancy_curves": "occupancy curves",
     }
     if not cmp_dbs:  # that figure is not drawn without one of them
@@ -348,12 +350,12 @@ def main(argv=None):
 
     out = []
     w = out.append
-    w(f"# k-mer occupancy and nullomers for kmerseek's {n_alphabets} alphabets\n")
+    w(f"# k-mer occupancy and nullpeptides for kmerseek's {n_alphabets} alphabets\n")
     w(
         "A k-mer is a run of k letters. Occupancy: the share of possible k-mers that appear in the database. "
-        "Nullomers: possible k-mers that never appear in the database. "
-        'The literature uses "nullomers" for DNA and "nullpeptides" for proteins; here the word '
-        "is used for k-mers in any alphabet. "
+        "Nullpeptides: possible k-mers that never appear in the database. "
+        'For DNA the same thing is called a "nullomer". Here "nullpeptide" is used for k-mers in any alphabet, '
+        "also when a letter stands for a group of amino acids. "
         + what_is_an_alphabet
         + "An alphabet with `a` letters has `a^k` possible k-mers. "
         "A window is k residues in a row inside one protein, all among the 20 standard amino acids; "
@@ -367,13 +369,13 @@ def main(argv=None):
         "below half there, or an earlier k if the memory limit was reached.\n"
     )
     w(
-        "`k_first_nullomer` is the smallest k with at least one nullomer. `k_half_occupancy` is the "
+        "`k_first_nullpeptide` is the smallest k with at least one nullpeptide. `k_half_occupancy` is the "
         "smallest k where fewer than half of the possible k-mers appear. Values ending in `_random` "
         "come from a random-letters model, not from counting: letters drawn independently with the "
         "alphabet's letter shares (the fraction of the residues that each letter covers) in the same "
         "database, in as many independent windows as the "
-        "database has. `k_first_nullomer_random` is the smallest k where the model expects at least "
-        "one nullomer; `k_half_occupancy_random` is the smallest k where the model's expected "
+        "database has. `k_first_nullpeptide_random` is the smallest k where the model expects at least "
+        "one nullpeptide; `k_half_occupancy_random` is the smallest k where the model's expected "
         "occupancy is below 0.5. These are model definitions, not the measured ones.\n"
     )
     w(
@@ -430,15 +432,15 @@ def main(argv=None):
         "Measured values first, model values (`_random`) after. NA: not reached within the k range counted.\n"
     )
     w(
-        "| Database | Alphabet | Letters | k_first_nullomer | k_half_occupancy | k_first_nullomer_random | "
+        "| Database | Alphabet | Letters | k_first_nullpeptide | k_half_occupancy | k_first_nullpeptide_random | "
         "k_half_occupancy_random | k_max | n_windows at k = 1 |"
     )
     w("|---|---|---|---|---|---|---|---|---|")
     for db in dbs:
         for _, r in summ[summ["database"] == db].iterrows():
             w(
-                f"| {db} | {r['alphabet']} | {r['n_letters']} | {k(r['k_first_nullomer'])} | "
-                f"{k(r['k_half_occupancy'])} | {k(r['k_first_nullomer_random'])} | "
+                f"| {db} | {r['alphabet']} | {r['n_letters']} | {k(r['k_first_nullpeptide'])} | "
+                f"{k(r['k_half_occupancy'])} | {k(r['k_first_nullpeptide_random'])} | "
                 f"{k(r['k_half_occupancy_random'])} | {r['k_max']} | {r['n_windows_at_k1']:,} |"
             )
     w("")
@@ -449,9 +451,9 @@ def main(argv=None):
             0
         ]
         w(
-            f"- **{label[db]}.** Measured: {all_appear(r['k_first_nullomer'], r['k_max'])}; "
+            f"- **{label[db]}.** Measured: {all_appear(r['k_first_nullpeptide'], r['k_max'])}; "
             f"{half_gone(r['k_half_occupancy'], r['k_max'])}. In the random-letters model: "
-            f"{all_appear(r['k_first_nullomer_random'], r['k_max'], 'less than one nullomer is expected')}; "
+            f"{all_appear(r['k_first_nullpeptide_random'], r['k_max'], 'less than one nullpeptide is expected')}; "
             f"{half_gone(r['k_half_occupancy_random'], r['k_max'])}."
         )
     w("")
@@ -496,7 +498,7 @@ def main(argv=None):
     w("## 6. Checks\n")
     w("| Check | What | Status | Detail |\n|---|---|---|---|")
     what = {
-        "C1": "Hand example MKVLA + MKVXLA, hp_lehninger2, k = 2: 7 windows, 3 observed, 1 nullomer",
+        "C1": "Hand example MKVLA + MKVXLA, hp_lehninger2, k = 2: 7 windows, 3 observed, 1 nullpeptide",
         "C2": f"First 2,000 records of Swiss-Prot {Path(C2_FASTA).parent.name}: Python set count equals Rust count (protein20 k 1-3, hp_lehninger2 k 5, 10, 15, dayhoff6 k 3, 5, 7)",
         "M1-M5": "Random-letters model tests in cargo; also a Python sum over every one of the a^k k-mers matches",
     }
@@ -527,18 +529,18 @@ def main(argv=None):
         f"(`{C2_FASTA}`) and is skipped on a machine without it, "
         "which includes GitHub's.\n"
     )
-    numpy_file = args.results / "nullomers_numpy_check.tsv"
+    numpy_file = args.results / "nullpeptides_numpy_check.tsv"
     small = [d for d in SMALL_DATABASES if d in dbs]
     if numpy_file.exists() and small:
-        # The present tables at the first k with a nullomer; the only k the numpy count is for.
+        # The present tables at the first k with a nullpeptide; the only k the numpy count is for.
         want = {}
-        for _, r in table[table["n_nullomers"] > 0].sort_values("k").iterrows():
+        for _, r in table[table["n_nullpeptides"] > 0].sort_values("k").iterrows():
             key = (r["database"], r["alphabet"])
-            want.setdefault(key, (r["k"], r["n_windows"], r["n_nullomers"]))
+            want.setdefault(key, (r["k"], r["n_windows"], r["n_nullpeptides"]))
         checked = {}
         for r in read_tsv(numpy_file):
             key = (r["database"], r["alphabet"])
-            got = tuple(int(r[c]) for c in ("k", "n_windows", "n_nullomers"))
+            got = tuple(int(r[c]) for c in ("k", "n_windows", "n_nullpeptides"))
             if (
                 r["database"] in small
                 and r["fasta_sha256"] == inputs[r["database"]]["sha256"]
@@ -557,10 +559,10 @@ def main(argv=None):
             equal = sum(got == want[key] for key, got in checked.items())
             w(
                 f"A second count, made with numpy from the same FASTA files, covers {where}, at each "
-                "alphabet's first k with a nullomer. The number of windows and the number of "
-                f"nullomers equal the tables in {equal} of {len(checked)} cases. "
-                "`nullomers_numpy_check.tsv`, from `scripts/kmer_occupancy_check_nullomers.py`, has "
-                "the counts and the first 20 nullomers. In those, each letter is the first amino "
+                "alphabet's first k with a nullpeptide. The number of windows and the number of "
+                f"nullpeptides equal the tables in {equal} of {len(checked)} cases. "
+                "`nullpeptides_numpy_check.tsv`, from `scripts/kmer_occupancy_check_nullpeptides.py`, has "
+                "the counts and the first 20 nullpeptides. In those, each letter is the first amino "
                 "acid of its group and stands for the whole group.\n"
             )
         if not all(covered.values()):
@@ -661,7 +663,7 @@ def main(argv=None):
         + cys
     )
     w(
-        "- A nullomer is not shown to be forbidden by biology. A k-mer can be absent because the "
+        "- A nullpeptide is not shown to be forbidden by biology. A k-mer can be absent because the "
         "database is too small; section 4 shows how far each alphabet is from the model."
     )
     w(
@@ -773,7 +775,7 @@ def main(argv=None):
     cap1 = (
         f"**Supplementary Fig. (k-mer occupancy).** For each of kmerseek's {n_alphabets} alphabets (rows, most "
         "letters at the top; letters in parentheses) and each database (panels), the open circle is "
-        "the first k with a nullomer (nullomers: possible k-mers, runs of k letters, that never appear in the database), "
+        "the first k with a nullpeptide (nullpeptides: possible k-mers, runs of k letters, that never appear in the database), "
         "and the filled circle is the first k where fewer than half of the possible k-mers appear "
         "(occupancy: the share of possible k-mers that appear in the database, below 0.5). The "
         "numbers beside the circles are those k values; the line joins them. The k axis is spaced by "
@@ -783,10 +785,10 @@ def main(argv=None):
     if "swissprot" in dbs:
         sp = summ[summ["database"] == "swissprot"]
         below = [f"{a} ({v})" for a, v in smaller_than_a_bigger_alphabet(sp)]
-        first = sp.set_index("alphabet")["k_first_nullomer"]
+        first = sp.set_index("alphabet")["k_first_nullpeptide"]
         if first["protein20"] < first["hp_lehninger2"]:  # False when one is NA
             cap1 += (
-                " The first k with a nullomer is mostly larger in alphabets with fewer letters: in "
+                " The first k with a nullpeptide is mostly larger in alphabets with fewer letters: in "
                 f"Swiss-Prot it is {k(first['protein20'])} for protein20 and "
                 f"{k(first['hp_lehninger2'])} for hp_lehninger2."
             )
@@ -795,7 +797,7 @@ def main(argv=None):
                 " In Swiss-Prot, an alphabet with more letters has a larger k than "
                 f"{and_list(below)}."
             )
-        two = sp[sp["n_letters"] == 2].set_index("alphabet")["k_first_nullomer"]
+        two = sp[sp["n_letters"] == 2].set_index("alphabet")["k_first_nullpeptide"]
         rest = two.drop("cys2")
         if not two.isna().any():
             cap1 += (
@@ -806,9 +808,9 @@ def main(argv=None):
             )
         if "human" in dbs and never_falls(summ, ["human", "swissprot"]):
             cap1 += " Swiss-Prot reaches each k value at the same or a larger k than the human proteome."
-    captions["kmer_occupancy_first_nullomer_and_half"] = cap1
+    captions["kmer_occupancy_first_nullpeptide_and_half"] = cap1
     span = "; ".join(
-        f"{label[d]}, {reached(hp.loc[d, 'k_first_nullomer'])} and "
+        f"{label[d]}, {reached(hp.loc[d, 'k_first_nullpeptide'])} and "
         f"{reached(hp.loc[d, 'k_half_occupancy'])}"
         for d in cmp_dbs
     )
@@ -820,7 +822,7 @@ def main(argv=None):
     cap3 = (
         f"**Supplementary Fig. (k-mer occupancy across databases).** Rows are kmerseek's {n_alphabets} alphabets, "
         "with the number of letters in parentheses. Each row has one line per database, in the colour "
-        f"of that database{top_to_bottom}. Open circle: the first k with a nullomer (nullomers: possible k-mers, runs of k letters, that "
+        f"of that database{top_to_bottom}. Open circle: the first k with a nullpeptide (nullpeptides: possible k-mers, runs of k letters, that "
         "never appear in the database). Filled circle: the first k where occupancy (the share of "
         "possible k-mers that appear in the database) is below half. The numbers are those k values. "
         "The k axis is spaced by ratio: the step from 5 to 10 is as wide as the step from 10 to 20. "
