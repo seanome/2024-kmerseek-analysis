@@ -371,6 +371,12 @@ params.min_region_score = 1.3
 // --ka-queries 0, so a search
 // against an index whose fit was refused fails loudly instead of refitting.
 params.kmerseek_extend = false
+// kmerseek 0.5.0 fits a Karlin-Altschul line at penalty 2 whenever it builds an index, and a
+// search with no penalty flag then extends at that penalty. So under 0.5.0 a run with
+// kmerseek_extend off is not exact unless the index is told --ka-queries 0 and the search
+// --extend-mismatch-penalty 0. Builds before 0.4 do not know either flag, so this is off
+// unless a run target for a 0.5 image turns it on. It adds nothing to a command when off.
+params.kmerseek_exact_flags = false
 params.kmerseek_extend_xdrop_per_penalty = 4
 params.kmerseek_ka_queries = 500
 // More fit queries for a large keyspace: 500 up to 30 bits per seed, doubling every 3 bits
@@ -1871,7 +1877,8 @@ process kmerseekIndex {
     // histogram goes into the index too, so a refused fit can be looked at afterwards.
     def ka_flags  = ka ? "--extend-mismatch-penalty ${ka} --extend-xdrop ${extendXdrop(ka)} " +
                          "--ka-queries ${kaQueries(label, ksize)} " +
-                         "--ka-survival-out ${index_dir}/ka_survival.C${ka}.csv" : ""
+                         "--ka-survival-out ${index_dir}/ka_survival.C${ka}.csv"
+                       : (params.kmerseek_exact_flags ? "--ka-queries 0" : "")
     """
     set -euo pipefail
     ${KMERSEEK_TIMER_SH}
@@ -1982,6 +1989,8 @@ process kmerseekSearch {
     // search rather than refit when that fit is missing. See params.kmerseek_extend.
     def ext_flags = ka ? "--extend-mismatch-penalty ${ka} --extend-xdrop ${extendXdrop(ka)} " +
                          "--ka-queries 0" : ""
+    // Its own variable: the script below reads a non-empty ext_flags as "extension is on".
+    def exact_flag = (!ka && params.kmerseek_exact_flags) ? "--extend-mismatch-penalty 0" : ""
     def search_settings = FitCache.json(FitCache.searchSettings(index_dir.name,
         params.threshold, params.min_shared_kmers, params.max_query_pvalue, params.min_region_score))
     """
@@ -2027,7 +2036,7 @@ process kmerseekSearch {
         --min-shared-kmers  ${params.min_shared_kmers} \\
         --max-query-pvalue  ${params.max_query_pvalue} \\
         --min-region-score  ${params.min_region_score} \\
-        ${ext_flags} \\
+        ${ext_flags} ${exact_flag} \\
         2>> ${log_file} \\
         | zstd -T2 -o ${out_zst}
     rc=(\${PIPESTATUS[@]})
@@ -2159,18 +2168,13 @@ process encodeFastaPartition {
     """
 }
 
-// "1.63" stays "1.63", "2.0" becomes "2": the same string names the stored fit, the
-// file name and the command-line value, because kmerseek looks a fit up by exact penalty
-// and X-drop.
-def penaltyString = { double c ->
-    def sf = String.format('%.2f', c)
-    sf.contains('.') ? sf.replaceAll(/0+$/, '').replaceAll(/\.$/, '') : sf
-}
+// Penalties are spelled by penaltyString, defined above with the kmerseek_extend helpers:
+// the same string names the stored fit, the file name and the command-line value.
 def extendPenalties = { ->
     params.extra_encoded_penalties.toString().tokenize(',')*.trim().findAll { it }
         .collect { penaltyString(it as double) }.unique()
 }
-def extendXdrop = { String c ->
+def extraEncodedXdrop = { String c ->
     penaltyString((params.extra_encoded_xdrop_per_penalty as double) * (c as double))
 }
 
@@ -2222,7 +2226,7 @@ process kmerseekExtendIndex {
     def nq   = params.extra_encoded_ka_queries
     def more = pens.drop(1).collect { c ->
         "kmerseek calibrate --target ${idx} --extend-mismatch-penalty ${c} " +
-        "--extend-xdrop ${extendXdrop(c)} --ka-queries ${nq} " +
+        "--extend-xdrop ${extraEncodedXdrop(c)} --ka-queries ${nq} " +
         "--ka-survival-out ${idx}/ka_survival.C${c}.csv 2>&1 | tee -a index.log"
     }.join('\n    ')
     """
@@ -2230,7 +2234,7 @@ process kmerseekExtendIndex {
     kmerseek index \\
         --alphabet ${cli_flag} --ksize ${ksize} \\
         --input  ${species_fasta} --output ${idx} \\
-        --extend-mismatch-penalty ${pens[0]} --extend-xdrop ${extendXdrop(pens[0])} \\
+        --extend-mismatch-penalty ${pens[0]} --extend-xdrop ${extraEncodedXdrop(pens[0])} \\
         --ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${pens[0]}.csv \\
         --kmer-stats-out ${idx}/spectrum.csv.gz 2>&1 | tee index.log
     ${more}
@@ -2272,7 +2276,7 @@ process kmerseekExtendSearch {
     kmerseek search \\
         --alphabet ${cli_flag} --ksize ${ksize} \\
         --query  ${human_fasta} --target ${index_dir} \\
-        --extend-mismatch-penalty ${penalty} --extend-xdrop ${extendXdrop(penalty)} \\
+        --extend-mismatch-penalty ${penalty} --extend-xdrop ${extraEncodedXdrop(penalty)} \\
         --ka-queries 0 \\
         --chain-max-gap ${params.extra_encoded_chain_max_gap} \\
         --chain-max-shift ${params.extra_encoded_chain_max_shift} \\
@@ -5073,7 +5077,7 @@ workflow randomAlphabets {
     |  randomAlphabets
     |  arms    : ${ARMS*.name.join(', ')}
     |  ksizes  : ${ksizes.join(', ')}, low-complexity mask off
-    |  extend  : C = ${PENALTIES.join(', ')}, X-drop ${PENALTIES.collect { extendXdrop(it) }.join(', ')}, chain gap ${params.extra_encoded_chain_max_gap} / shift ${params.extra_encoded_chain_max_shift}
+    |  extend  : C = ${PENALTIES.join(', ')}, X-drop ${PENALTIES.collect { extraEncodedXdrop(it) }.join(', ')}, chain gap ${params.extra_encoded_chain_max_gap} / shift ${params.extra_encoded_chain_max_shift}
     |  image   : ${params.kmerseek_image}
     |  query   : ${human_fasta} (${human_label})
     |  targets : ${targets*.get(0).join(', ')}
