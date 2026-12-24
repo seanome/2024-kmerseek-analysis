@@ -170,7 +170,7 @@ def panel_a_marks(trace, proteins):
               mark("rect", x=num(column(seed[0] - 0.5)), y="130", width=num(n_seed * 12.5), height="143", fill=yellow, fill_opacity="0.45")]
     for score in (8, 12, 16, 20):
         steps += [line(column(first) - 7, height(score), column(last) + 7, height(score), pale, "1"), words(378, height(score) + 5, score, grey, anchor="end", size="15")]
-    steps += [words(middle, 205, "Exact seed", bold=True, anchor="middle"), words(middle, 226, f"{n_seed - k_min('hp_lehninger2') + 1} shared {k_min('hp_lehninger2')}-mer", anchor="middle")]
+    steps += [words(middle, 196, "Exact seed", bold=True, anchor="middle"), words(middle, 214, f"{n_seed - k_min('hp_lehninger2') + 1} shared {k_min('hp_lehninger2')}-mer", anchor="middle")]
     for way, end in ((-1, column(seed[0])), (1, column(seed[-1]))):  # the two arrows
         tip = end + way * 65
         steps += [line(end, 111, tip, 111, ink, "2"), line(tip, 111, tip - way * 8, 106, ink, "2"), line(tip, 111, tip - way * 8, 116, ink, "2")]
@@ -557,7 +557,7 @@ def main():
         for x, a, fill, name in ((0, "protein20", ink, "protein20"), (194, "dayhoff6", purple, "dayhoff6"), (388, "hp_lehninger2", rose, "HP")):
             want_c += [mark("rect", x=str(x), y="81", width="28", height="14", fill=fill, fill_opacity="0.25"), line_at(x, 81, x + 28, 81, fill, "2"), line_at(x, 95, x + 28, 95, fill, "2"),
                        words_at(x + 36, 93, f"{name}, k = {k_of[a][0]} to {k_of[a][1]}")]
-        want_c.append(words_at(0, 121, "Each band runs from the smallest k tested (upper edge) to the largest (lower edge)"))
+        want_c.append(words_at(0, 121, "Each band runs from the smallest k to test (upper edge) to the largest (lower edge)"))
         for q in range(0, 101, 20):
             want_c += [line_at(70, y_c(q), 550, y_c(q), "#d1dce2", "1"), words_at(60, y_c(q) + 5, str(q), grey, "end")]
         want_c += [words_at(x_c(p), 446, str(p), grey, "middle") for p in range(0, 101, 20)] + [words_at(310, 468, "Sequence identity of the pair (%)", anchor="middle")]
@@ -565,17 +565,19 @@ def main():
         for a, fill in order:
             want_c.append(mark("polygon", points=xy(points[a, k_of[a][0]] + points[a, k_of[a][1]][::-1]), fill=fill, fill_opacity="0.25"))
         want_c += [mark("polyline", points=xy(points[a, k]), fill="none", stroke=fill, stroke_width="2", stroke_linejoin="round", stroke_dasharray="none") for a, fill in order for k in k_of[a]]
-        # Each k label sits 8 units from its own edge: left of it or right of it.
+        # Each k label sits beside its own edge, after a 12-unit line in its band's colour.
         for a, end, height_, side in (("dayhoff6", 0, 50, -1), ("protein20", 0, 68, 1), ("dayhoff6", 1, 48, -1), ("protein20", 1, 12, 1), ("hp_lehninger2", 0, 72, 1), ("hp_lehninger2", 1, 24, 1)):
             pts, y = points[a, k_of[a][end]], y_c(height_)
             (x1, y1), (x2, y2) = next((p, q) for p, q in zip(pts, pts[1:]) if q[1] <= y <= p[1])
-            want_c.append(words_at(x1 + (y1 - y) / (y1 - y2) * (x2 - x1) + 8 * side, y + 5, f"k = {k_of[a][end]}", anchor="start" if side > 0 else "end", weight="700"))
+            at = x1 + (y1 - y) / (y1 - y2) * (x2 - x1) + 8 * side
+            want_c.append(line_at(at, y, at + 12 * side, y, dict(order)[a], "3"))
+            want_c.append(words_at(at + 17 * side, y + 5, f"k = {k_of[a][end]}", anchor="start" if side > 0 else "end", weight="700"))
         for got, want in zip_longest(drawn_marks(panel_c), want_c):
             assert got == want, f"Figure 1c draws {got}, expected {want}"
         # The values table holds every plotted value of b and c, and nothing else.
         want_values = [("b", a, part, "", bin_b, by_bin[a, bin_b]["mean_identity"], by_bin[a, bin_b]["n_pairs"], f"{q:.4f}") for a in bar for part, q in bar[a].items()]
         want_values += [("c", a, part, str(k), b, run_rows[a, k, b]["mean_identity"], run_rows[a, k, b]["n_pairs"], f"{100 * float(run_rows[a, k, b]['share']):.4f}")
-                        for a, _ in order for k, part in zip(k_of[a], ("smallest k tested", "largest k tested")) for b in bins]
+                        for a, _ in order for k, part in zip(k_of[a], ("smallest k to test", "largest k to test")) for b in bins]
         assert [tuple(r.values()) for r in rows(work / "Figure1-v16-values.tsv")] == want_values, "Figure1-v16-values.tsv does not hold what panels b and c draw"
         # The Results paragraph says Swiss-Prot and human frequencies give the same three lengths, and quotes cys2's.
         first_db = {c: {a: math.ceil(round(7 * float(wide["protein20"][c]) / float(wide[a][c]), 9)) for a in u50}
@@ -619,7 +621,7 @@ def main():
                 ", ".join(sorted(LEHNINGER_H))[:-3] + " and Y are hydrophobic": 1,
                 ", ".join(sorted(LEHNINGER_P))[:-3] + " and T are polar": 1,
                 f"Here one {k_of['hp_lehninger2'][0]}-residue HP k-mer matches exactly": 1, "This pair is found by a single shared k-mer": 1,
-                f"from the one {k_of['hp_lehninger2'][0]}-residue stretch (k-mer) that matches in the hydrophobic–polar (HP) alphabet, with k = {k_of['hp_lehninger2'][0]}, the smallest k tested for this alphabet": 1,
+                f"from the one {k_of['hp_lehninger2'][0]}-residue stretch (k-mer) that matches in the hydrophobic–polar (HP) alphabet, with k = {k_of['hp_lehninger2'][0]}, the smallest k to test for this alphabet": 1,
                 # Typed here, from kmerseek v0.6.0: README.md (300 human proteins, k = 19), scripts/evalue_columns_ced9.sbatch (cut-offs off), src/rust/main.rs (defaults).
                 f"the Kmerseek 0.6.0 README reports the same kept region, CED-9 {kept[0]['CED9']}–{kept[-1]['CED9']}, from a search at k = 19 of 300 human proteins (UniProt's results for BCL2), run with Kmerseek's cut-offs off; its defaults, which ask for at least two shared k-mers, would leave BCL2 out": 1,
                 "Rose marks the Lehninger HP alphabet in all three panels": 1,

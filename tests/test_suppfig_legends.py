@@ -257,7 +257,7 @@ def test_suppfig1_tested_k_in_bits():
             quote("cys2", "cys2"),
             f"at {line:.2f} bits",
             f"{first[0]} for protein20, {first[1]} for dayhoff6 and {first[2]} for hp_lehninger2",
-            f"dayhoff6 is tested only up to k = {table['dayhoff6']['k_max']}",
+            f"The sizes to test for dayhoff6 end at k = {table['dayhoff6']['k_max']}",
             f"{total:,} standard residues in UniRef50, {math.log2(total):.2f} bits",
             f"at k = {table['hp_lehninger2']['k_min']}, the *k*-mer size in Fig. 1a",
         ],

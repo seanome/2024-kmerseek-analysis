@@ -8303,14 +8303,11 @@ L 418.393701 65.76378
    </g>
   </g>
   <g id="text_506">
-   <!-- first $\mathit{k}$ that reaches the dashed line; -->
-   <g transform="translate(420.661417 46.116324)">
-    <text x="0" y="0" xml:space="preserve"><tspan style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif">first </tspan><tspan style="font-style: italic; font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif">k</tspan><tspan style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif"> that reaches the dashed line;</tspan></text>
+   <!-- Fig. 1c alphabets: first $\mathit{k}$ at the -->
+   <g transform="translate(420.661417 46.194528)">
+    <text x="0" y="0" xml:space="preserve"><tspan style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif">Fig. 1c alphabets: first </tspan><tspan style="font-style: italic; font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif">k</tspan><tspan style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif"> at the</tspan></text>
    </g>
-   <!-- past the bar, that $\mathit{k}$ is not tested -->
-   <g transform="translate(420.661417 51.367449)">
-    <text x="0" y="0" xml:space="preserve"><tspan style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif">past the bar, that </tspan><tspan style="font-style: italic; font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif">k</tspan><tspan style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif"> is not tested</tspan></text>
-   </g>
+   <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(420.661417 51.608547)">dashed line (past the bar: not to test)</text>
   </g>
   <g id="text_507">
    <!-- $\mathit{k}$ = 19, the $\mathit{k}$-mer size in Fig. 1a -->

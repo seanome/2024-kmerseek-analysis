@@ -227,8 +227,8 @@ s.append(f'<rect x="{n(pos(seed_lo - .5))}" y="130" width="{n(L * w)}" height="1
 for v in [8, 12, 16, 20]:
     l(pos(lo) - 7, Yscore(v), pos(hi) + 7, Yscore(v), line, 1)
     t(378, Yscore(v) + 5, v, 15, muted, 0, 'end')
-t(pos((seed_lo + seed_hi) / 2), 205, 'Exact seed', 16, ink, 1, 'middle')
-t(pos((seed_lo + seed_hi) / 2), 226, f'{n_kmers} shared {ksize}-mer', 16, ink, 0, 'middle')
+t(pos((seed_lo + seed_hi) / 2), 196, 'Exact seed', 16, ink, 1, 'middle')
+t(pos((seed_lo + seed_hi) / 2), 214, f'{n_kmers} shared {ksize}-mer', 16, ink, 0, 'middle')  # between the grid lines at 16 and 12
 for side, start in [(-1, seed_lo), (1, seed_hi)]:
     a = pos(start); b = a + side * 65
     l(a, 111, b, 111, ink, 2)
@@ -434,7 +434,7 @@ with open('Figure1-v16-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
         for part, v in parts.items():
             print('b', x, part, '', EXB, val[x, EXB]['mean_identity'], val[x, EXB]['n_pairs'], f'{v:.4f}', sep='\t', file=out)
     for x, *_ in band_alph:
-        for k_, part in zip(k_range[x], ('smallest k tested', 'largest k tested')):
+        for k_, part in zip(k_range[x], ('smallest k to test', 'largest k to test')):
             for bn, v in zip(bins, edge[x, k_]):
                 print('c', x, part, k_, bn, runs[x, k_, bn]['mean_identity'], runs[x, k_, bn]['n_pairs'], f'{v:.4f}', sep='\t', file=out)
 
@@ -479,7 +479,7 @@ for (x, c_, lab), xx in zip((band_alph[1], band_alph[0], band_alph[2]), (0, 194,
     s.append(f'<rect x="{xx}" y="81" width="28" height="14" fill="{c_}" fill-opacity="0.25"/>')
     l(xx, 81, xx + 28, 81, c_, 2); l(xx, 95, xx + 28, 95, c_, 2)
     t(xx + 36, 93, f'{lab}, k = {k_range[x][0]} to {k_range[x][1]}', 15)
-t(0, 121, 'Each band runs from the smallest k tested (upper edge) to the largest (lower edge)', 15)
+t(0, 121, 'Each band runs from the smallest k to test (upper edge) to the largest (lower edge)', 15)
 Xc = lambda p: 70 + 4.8 * p
 Yc = lambda v: BASE - 2.76 * v
 for v in range(0, 101, 20):
@@ -495,12 +495,14 @@ for x, c_, _ in band_alph:
 for x, c_, _ in band_alph:
     for k_ in k_range[x]:
         poly(curve(x, k_), c_, 2)
-# Each edge's k, beside its line where no other line runs: (alphabet, end, height in %, side).
+# Each edge's k, after a short line in its band's colour, where no other line runs: (alphabet, end, height in %, side).
 for x, end_, v, side in (('dayhoff6', 0, 50, -1), ('protein20', 0, 68, 1), ('dayhoff6', 1, 48, -1), ('protein20', 1, 12, 1), ('hp_lehninger2', 0, 72, 1), ('hp_lehninger2', 1, 24, 1)):
     k_ = k_range[x][end_]; ys = edge[x, k_]
     m = next(i for i in range(9) if ys[i] <= v <= ys[i + 1])
     at = ident[m] + (v - ys[m]) / (ys[m + 1] - ys[m]) * (ident[m + 1] - ident[m])
-    t(Xc(at) + side * 8, Yc(v) + 5, f'k = {k_}', 15, ink, 1, 'start' if side > 0 else 'end')
+    x0 = Xc(at) + side * 8
+    l(x0, Yc(v), x0 + side * 12, Yc(v), next(c_ for a_, c_, _ in band_alph if a_ == x), 3)
+    t(x0 + side * 17, Yc(v) + 5, f'k = {k_}', 15, ink, 1, 'start' if side > 0 else 'end')
 end()  # panel c
 end()  # translate
 # The figure's name in the upper right corner (Olga, 2026-12-22), on the line of panel a's title. It is a

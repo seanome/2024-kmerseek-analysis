@@ -94,7 +94,7 @@ def key_entries(band, table: pl.DataFrame) -> list:
     return [
         (band, "<k>-mer sizes to test"),
         (DASHED, f"{REF_K * h['protein20']:.2f} bits: a {REF_K}-letter protein20 <k>-mer"),
-        (DIAMOND, "first <k> that reaches the dashed line; past the bar, that <k> is not tested"),
+        (DIAMOND, "Fig. 1c alphabets: first <k> at the dashed line (past the bar: not to test)"),
         (SQUARE, f"<k> = {k_a}, the <k>-mer size in Fig. 1a"),
         (DOTTED, "log2 of the residues in UniRef50"),
     ]  # fmt: skip
