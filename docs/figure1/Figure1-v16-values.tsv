@@ -9,63 +9,63 @@ b	protein20	beyond chance		(0.2, 0.3]	0.25231444837795197	37085	18.5636
 b	protein20	did not agree		(0.2, 0.3]	0.25231444837795197	37085	74.7677
 b	protein20	observed		(0.2, 0.3]	0.25231444837795197	37085	25.2323
 b	protein20	possible beyond chance		(0.2, 0.3]	0.25231444837795197	37085	93.3313
-c	dayhoff6	smallest k tested	5	(-inf, 0.1]	0.08487004009940105	479	24.6347
-c	dayhoff6	smallest k tested	5	(0.1, 0.2]	0.16685769108262927	15928	62.1798
-c	dayhoff6	smallest k tested	5	(0.2, 0.3]	0.25231444837795197	37085	86.0725
-c	dayhoff6	smallest k tested	5	(0.3, 0.4]	0.34861901455400135	34512	96.7866
-c	dayhoff6	smallest k tested	5	(0.4, 0.5]	0.4483229602288561	25168	99.4994
-c	dayhoff6	smallest k tested	5	(0.5, 0.6]	0.5484326095541656	16340	99.9939
-c	dayhoff6	smallest k tested	5	(0.6, 0.7]	0.6474579932445926	11277	99.9734
-c	dayhoff6	smallest k tested	5	(0.7, 0.8]	0.7456228511495108	6584	100.0000
-c	dayhoff6	smallest k tested	5	(0.8, 0.9]	0.8414677616432308	688	100.0000
-c	dayhoff6	smallest k tested	5	(0.9, inf]	0.9553473464193273	421	100.0000
-c	dayhoff6	largest k tested	12	(-inf, 0.1]	0.08487004009940105	479	0.4175
-c	dayhoff6	largest k tested	12	(0.1, 0.2]	0.16685769108262927	15928	0.8664
-c	dayhoff6	largest k tested	12	(0.2, 0.3]	0.25231444837795197	37085	5.8541
-c	dayhoff6	largest k tested	12	(0.3, 0.4]	0.34861901455400135	34512	22.8587
-c	dayhoff6	largest k tested	12	(0.4, 0.5]	0.4483229602288561	25168	51.2397
-c	dayhoff6	largest k tested	12	(0.5, 0.6]	0.5484326095541656	16340	77.1787
-c	dayhoff6	largest k tested	12	(0.6, 0.7]	0.6474579932445926	11277	92.3827
-c	dayhoff6	largest k tested	12	(0.7, 0.8]	0.7456228511495108	6584	98.5875
-c	dayhoff6	largest k tested	12	(0.8, 0.9]	0.8414677616432308	688	99.7093
-c	dayhoff6	largest k tested	12	(0.9, inf]	0.9553473464193273	421	100.0000
-c	protein20	smallest k tested	4	(-inf, 0.1]	0.08487004009940105	479	1.4614
-c	protein20	smallest k tested	4	(0.1, 0.2]	0.16685769108262927	15928	17.1647
-c	protein20	smallest k tested	4	(0.2, 0.3]	0.25231444837795197	37085	49.5915
-c	protein20	smallest k tested	4	(0.3, 0.4]	0.34861901455400135	34512	81.7281
-c	protein20	smallest k tested	4	(0.4, 0.5]	0.4483229602288561	25168	96.2055
-c	protein20	smallest k tested	4	(0.5, 0.6]	0.5484326095541656	16340	99.6940
-c	protein20	smallest k tested	4	(0.6, 0.7]	0.6474579932445926	11277	100.0000
-c	protein20	smallest k tested	4	(0.7, 0.8]	0.7456228511495108	6584	100.0000
-c	protein20	smallest k tested	4	(0.8, 0.9]	0.8414677616432308	688	100.0000
-c	protein20	smallest k tested	4	(0.9, inf]	0.9553473464193273	421	100.0000
-c	protein20	largest k tested	8	(-inf, 0.1]	0.08487004009940105	479	0.0000
-c	protein20	largest k tested	8	(0.1, 0.2]	0.16685769108262927	15928	0.1381
-c	protein20	largest k tested	8	(0.2, 0.3]	0.25231444837795197	37085	2.1869
-c	protein20	largest k tested	8	(0.3, 0.4]	0.34861901455400135	34512	13.2707
-c	protein20	largest k tested	8	(0.4, 0.5]	0.4483229602288561	25168	37.7026
-c	protein20	largest k tested	8	(0.5, 0.6]	0.5484326095541656	16340	67.4235
-c	protein20	largest k tested	8	(0.6, 0.7]	0.6474579932445926	11277	89.6958
-c	protein20	largest k tested	8	(0.7, 0.8]	0.7456228511495108	6584	98.4204
-c	protein20	largest k tested	8	(0.8, 0.9]	0.8414677616432308	688	100.0000
-c	protein20	largest k tested	8	(0.9, inf]	0.9553473464193273	421	100.0000
-c	hp_lehninger2	smallest k tested	19	(-inf, 0.1]	0.08487004009940105	479	0.2088
-c	hp_lehninger2	smallest k tested	19	(0.1, 0.2]	0.16685769108262927	15928	2.0090
-c	hp_lehninger2	smallest k tested	19	(0.2, 0.3]	0.25231444837795197	37085	7.5691
-c	hp_lehninger2	smallest k tested	19	(0.3, 0.4]	0.34861901455400135	34512	21.0449
-c	hp_lehninger2	smallest k tested	19	(0.4, 0.5]	0.4483229602288561	25168	41.3978
-c	hp_lehninger2	smallest k tested	19	(0.5, 0.6]	0.5484326095541656	16340	64.3513
-c	hp_lehninger2	smallest k tested	19	(0.6, 0.7]	0.6474579932445926	11277	82.4067
-c	hp_lehninger2	smallest k tested	19	(0.7, 0.8]	0.7456228511495108	6584	93.8032
-c	hp_lehninger2	smallest k tested	19	(0.8, 0.9]	0.8414677616432308	688	98.5465
-c	hp_lehninger2	smallest k tested	19	(0.9, inf]	0.9553473464193273	421	100.0000
-c	hp_lehninger2	largest k tested	34	(-inf, 0.1]	0.08487004009940105	479	0.0000
-c	hp_lehninger2	largest k tested	34	(0.1, 0.2]	0.16685769108262927	15928	0.0251
-c	hp_lehninger2	largest k tested	34	(0.2, 0.3]	0.25231444837795197	37085	0.0971
-c	hp_lehninger2	largest k tested	34	(0.3, 0.4]	0.34861901455400135	34512	0.8577
-c	hp_lehninger2	largest k tested	34	(0.4, 0.5]	0.4483229602288561	25168	3.9932
-c	hp_lehninger2	largest k tested	34	(0.5, 0.6]	0.5484326095541656	16340	13.0906
-c	hp_lehninger2	largest k tested	34	(0.6, 0.7]	0.6474579932445926	11277	30.7795
-c	hp_lehninger2	largest k tested	34	(0.7, 0.8]	0.7456228511495108	6584	54.0705
-c	hp_lehninger2	largest k tested	34	(0.8, 0.9]	0.8414677616432308	688	79.9419
-c	hp_lehninger2	largest k tested	34	(0.9, inf]	0.9553473464193273	421	94.7743
+c	dayhoff6	smallest k to test	5	(-inf, 0.1]	0.08487004009940105	479	24.6347
+c	dayhoff6	smallest k to test	5	(0.1, 0.2]	0.16685769108262927	15928	62.1798
+c	dayhoff6	smallest k to test	5	(0.2, 0.3]	0.25231444837795197	37085	86.0725
+c	dayhoff6	smallest k to test	5	(0.3, 0.4]	0.34861901455400135	34512	96.7866
+c	dayhoff6	smallest k to test	5	(0.4, 0.5]	0.4483229602288561	25168	99.4994
+c	dayhoff6	smallest k to test	5	(0.5, 0.6]	0.5484326095541656	16340	99.9939
+c	dayhoff6	smallest k to test	5	(0.6, 0.7]	0.6474579932445926	11277	99.9734
+c	dayhoff6	smallest k to test	5	(0.7, 0.8]	0.7456228511495108	6584	100.0000
+c	dayhoff6	smallest k to test	5	(0.8, 0.9]	0.8414677616432308	688	100.0000
+c	dayhoff6	smallest k to test	5	(0.9, inf]	0.9553473464193273	421	100.0000
+c	dayhoff6	largest k to test	12	(-inf, 0.1]	0.08487004009940105	479	0.4175
+c	dayhoff6	largest k to test	12	(0.1, 0.2]	0.16685769108262927	15928	0.8664
+c	dayhoff6	largest k to test	12	(0.2, 0.3]	0.25231444837795197	37085	5.8541
+c	dayhoff6	largest k to test	12	(0.3, 0.4]	0.34861901455400135	34512	22.8587
+c	dayhoff6	largest k to test	12	(0.4, 0.5]	0.4483229602288561	25168	51.2397
+c	dayhoff6	largest k to test	12	(0.5, 0.6]	0.5484326095541656	16340	77.1787
+c	dayhoff6	largest k to test	12	(0.6, 0.7]	0.6474579932445926	11277	92.3827
+c	dayhoff6	largest k to test	12	(0.7, 0.8]	0.7456228511495108	6584	98.5875
+c	dayhoff6	largest k to test	12	(0.8, 0.9]	0.8414677616432308	688	99.7093
+c	dayhoff6	largest k to test	12	(0.9, inf]	0.9553473464193273	421	100.0000
+c	protein20	smallest k to test	4	(-inf, 0.1]	0.08487004009940105	479	1.4614
+c	protein20	smallest k to test	4	(0.1, 0.2]	0.16685769108262927	15928	17.1647
+c	protein20	smallest k to test	4	(0.2, 0.3]	0.25231444837795197	37085	49.5915
+c	protein20	smallest k to test	4	(0.3, 0.4]	0.34861901455400135	34512	81.7281
+c	protein20	smallest k to test	4	(0.4, 0.5]	0.4483229602288561	25168	96.2055
+c	protein20	smallest k to test	4	(0.5, 0.6]	0.5484326095541656	16340	99.6940
+c	protein20	smallest k to test	4	(0.6, 0.7]	0.6474579932445926	11277	100.0000
+c	protein20	smallest k to test	4	(0.7, 0.8]	0.7456228511495108	6584	100.0000
+c	protein20	smallest k to test	4	(0.8, 0.9]	0.8414677616432308	688	100.0000
+c	protein20	smallest k to test	4	(0.9, inf]	0.9553473464193273	421	100.0000
+c	protein20	largest k to test	8	(-inf, 0.1]	0.08487004009940105	479	0.0000
+c	protein20	largest k to test	8	(0.1, 0.2]	0.16685769108262927	15928	0.1381
+c	protein20	largest k to test	8	(0.2, 0.3]	0.25231444837795197	37085	2.1869
+c	protein20	largest k to test	8	(0.3, 0.4]	0.34861901455400135	34512	13.2707
+c	protein20	largest k to test	8	(0.4, 0.5]	0.4483229602288561	25168	37.7026
+c	protein20	largest k to test	8	(0.5, 0.6]	0.5484326095541656	16340	67.4235
+c	protein20	largest k to test	8	(0.6, 0.7]	0.6474579932445926	11277	89.6958
+c	protein20	largest k to test	8	(0.7, 0.8]	0.7456228511495108	6584	98.4204
+c	protein20	largest k to test	8	(0.8, 0.9]	0.8414677616432308	688	100.0000
+c	protein20	largest k to test	8	(0.9, inf]	0.9553473464193273	421	100.0000
+c	hp_lehninger2	smallest k to test	19	(-inf, 0.1]	0.08487004009940105	479	0.2088
+c	hp_lehninger2	smallest k to test	19	(0.1, 0.2]	0.16685769108262927	15928	2.0090
+c	hp_lehninger2	smallest k to test	19	(0.2, 0.3]	0.25231444837795197	37085	7.5691
+c	hp_lehninger2	smallest k to test	19	(0.3, 0.4]	0.34861901455400135	34512	21.0449
+c	hp_lehninger2	smallest k to test	19	(0.4, 0.5]	0.4483229602288561	25168	41.3978
+c	hp_lehninger2	smallest k to test	19	(0.5, 0.6]	0.5484326095541656	16340	64.3513
+c	hp_lehninger2	smallest k to test	19	(0.6, 0.7]	0.6474579932445926	11277	82.4067
+c	hp_lehninger2	smallest k to test	19	(0.7, 0.8]	0.7456228511495108	6584	93.8032
+c	hp_lehninger2	smallest k to test	19	(0.8, 0.9]	0.8414677616432308	688	98.5465
+c	hp_lehninger2	smallest k to test	19	(0.9, inf]	0.9553473464193273	421	100.0000
+c	hp_lehninger2	largest k to test	34	(-inf, 0.1]	0.08487004009940105	479	0.0000
+c	hp_lehninger2	largest k to test	34	(0.1, 0.2]	0.16685769108262927	15928	0.0251
+c	hp_lehninger2	largest k to test	34	(0.2, 0.3]	0.25231444837795197	37085	0.0971
+c	hp_lehninger2	largest k to test	34	(0.3, 0.4]	0.34861901455400135	34512	0.8577
+c	hp_lehninger2	largest k to test	34	(0.4, 0.5]	0.4483229602288561	25168	3.9932
+c	hp_lehninger2	largest k to test	34	(0.5, 0.6]	0.5484326095541656	16340	13.0906
+c	hp_lehninger2	largest k to test	34	(0.6, 0.7]	0.6474579932445926	11277	30.7795
+c	hp_lehninger2	largest k to test	34	(0.7, 0.8]	0.7456228511495108	6584	54.0705
+c	hp_lehninger2	largest k to test	34	(0.8, 0.9]	0.8414677616432308	688	79.9419
+c	hp_lehninger2	largest k to test	34	(0.9, inf]	0.9553473464193273	421	94.7743
