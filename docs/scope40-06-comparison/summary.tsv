@@ -1,0 +1,10 @@
+tool	alphabet	ksize	setting	score	level	auc
+kmerseek 0.5.0	sdm12	5	c_max	region_evalue	family	0.17134357887666027
+kmerseek 0.5.0	sdm12	5	c_max	region_evalue	superfamily	0.07104418026152975
+kmerseek 0.5.0	sdm12	5	c_max	region_evalue	fold	0.0001700393380449952
+kmerseek 0.6.0-rc1	sdm12	5	c_max	region_evalue	family	0.16964906340746272
+kmerseek 0.6.0-rc1	sdm12	5	c_max	region_evalue	superfamily	0.07003362864871891
+kmerseek 0.6.0-rc1	sdm12	5	c_max	region_evalue	fold	0.00016393541006505318
+Foldseek (published search)				published ranking	family	0.8155192246488238
+Foldseek (published search)				published ranking	superfamily	0.6388606798416412
+Foldseek (published search)				published ranking	fold	0.11085465236935967
