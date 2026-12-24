@@ -99,20 +99,17 @@
    "id": "alphabet-figs",
    "group": "figures",
    "name": "Alphabet figures, no figure number yet",
-   "what": "Bits of information per letter for all 19 alphabets, the seven H/P alphabets differing only on C, G, P, W and Y, and Cohen's κ explained with two bars.",
+   "what": "Bits of information per letter for all 19 alphabets, and the seven H/P alphabets differing only on C, G, P, W and Y.",
    "number": null,
    "status": "draft",
    "prs": [
     92,
     116
    ],
-   "notebooks": [
-    "275"
-   ],
+   "notebooks": [],
    "figures": [
     "bits_per_letter_by_alphabet_swissprot_human.png",
-    "hp_borderline_residues.png",
-    "kappa_two_bars.png"
+    "hp_borderline_residues.png"
    ],
    "runs": [],
    "claims": []
@@ -285,7 +282,7 @@
    "group": "alphabets",
    "name": "H/P agreement in related proteins",
    "what": "How often H/P classes agree at aligned positions of Pfam seed pairs at 20-30% identity, against chance.",
-   "number": "73.9 of 100 aligned positions agree in hp_thomas_dill2, against 51.4 by chance (70.4 against 51.1 in hp_lehninger2, the alphabet of Figure 1); hp_thomas_dill2 carries 0.162 bits per aligned position, the 20 amino acids 0.251.",
+   "number": "73.9 of 100 aligned positions agree, against 51.4 by chance; H/P carries 0.162 bits per aligned position, the 20 amino acids 0.251.",
    "status": "result",
    "prs": [
     99
