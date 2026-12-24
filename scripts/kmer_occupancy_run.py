@@ -70,20 +70,26 @@ def read_tsv(path):
     return [dict(zip(lines[0], x)) for x in lines[1:]]
 
 
-def refuse_old_names(results, skip=()):
-    """Stop when a results folder holds a table from before PR 287, which said nullomer.
-    skip: names of files that the caller does not read."""
+# The two tables that every script after the merge reads.
+TABLES = ("kmer_occupancy.tsv", "kmer_occupancy_summary.tsv")
+
+
+def refuse_old_names(results, names=TABLES):
+    """Stop when one of the tables that the caller reads (names) is from before PR 287, which
+    said nullomer in column names and in one file name."""
     todo = []
-    for path in sorted(results.glob("*.tsv")):
-        if path.name in skip:
+    for name in names:
+        new = path = results / name
+        if not new.exists():
+            path = results / name.replace("nullpeptide", "nullomer")
+        if not path.exists():
             continue
-        with open(path) as f:
+        with open(path, errors="replace") as f:
             if "nullomer" in f.readline():
                 todo.append(
-                    f"sed -i.bak '1s/nullomer/nullpeptide/g' {shlex.quote(str(path))}"
+                    f"perl -pi -e 's/nullomer/nullpeptide/g if $. == 1' {shlex.quote(str(path))}"
                 )
-        if "nullomer" in path.name:
-            new = path.with_name(path.name.replace("nullomer", "nullpeptide"))
+        if path != new:
             todo.append(f"/bin/mv {shlex.quote(str(path))} {shlex.quote(str(new))}")
     if todo:
         sys.exit(

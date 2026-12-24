@@ -76,10 +76,8 @@ for level in uniref50 uniref90 uniref100; do /bin/cp tools/kmer_occupancy/alphab
   table in `results/kmer_occupancy/reference/` with the seqkit command beside them: a first line
   `residue,count`, then one line per amino acid.
 - `scripts/kmer_occupancy_run.py`: `C2_FASTA`.
-- `scripts/kmer_occupancy_report.py`: `RUN_LOG` and the jobs named under "Run details"; `COMPARED` and
-  `COMPARED_FASTA`, after comparing by hand again. Delete an entry that no longer holds.
 
-`tests/test_kmer_occupancy.py` fails while one of these is out of date, except `C2_FASTA`.
+`tests/test_kmer_occupancy.py` fails while `C7_RELEASE` or `C7_SOURCE` is out of date.
 
 ### 4. Copy the counts back and merge
 
@@ -103,6 +101,12 @@ python scripts/shrink_png.py figures/kmer_occupancy_*.png &&
 python scripts/kmer_occupancy_report.py
 ```
 
+The report also has typed-in facts about files that this command brings back or writes. Correct them in
+`scripts/kmer_occupancy_report.py`, then run that script again: `RUN_LOG` and the jobs named under "Run
+details"; `COMPARED` and `COMPARED_FASTA`, after comparing by hand again. Delete an entry that no longer
+holds. `tests/test_kmer_occupancy.py` fails while a checksum there is out of date. It does not read the job,
+date and commit typed beside them.
+
 ### 5. Update the paper's figure
 
 Change by hand, in the legends `docs/figure1/SuppFig1_caption.md` and
@@ -112,17 +116,23 @@ Change by hand, in the legends `docs/figure1/SuppFig1_caption.md` and
   `results/kmer_occupancy/residue_counts_swissprot.tsv`;
 - "recounted on release 2026_04 in PR 284": the new release and its pull request. No test reads this.
 
-If `k_first_nullpeptide` or `k_half_occupancy` of Human, Swiss-Prot or UniRef50 changed, which section 6 of
-`REPORT.md` says, also:
+If `k_first_nullpeptide` (the first k with a nullpeptide) or `k_half_occupancy` (the first k where under
+half of the possible k-mers appear) changed in Human, Swiss-Prot or UniRef50, which section 6 of `REPORT.md`
+says, also:
 
 - copy the new values to `tables/suppfig1_kmer_occupancy.tsv`, and to
   `tables/ksizes_to_test_24_alphabets.tsv`: `k_min` is Human's `k_first_nullpeptide`, `k_max` is
   UniRef50's `k_half_occupancy`, and `n_ksizes` is `k_max` - `k_min` + 1;
-- correct the k values in the first legend, and the counts made from them: the settings that use a k outside the
-  k-sizes to test, and in the second legend the pairs of alphabet and k. `figures/sf3cd_notes.md`
-  says for which alphabets these k-sizes agree with those of an older rule; no test reads it.
+- correct the k values in the first legend, and the counts made from them: the settings (an alphabet with one k
+  and one mismatch penalty) that use a k outside the k-sizes to test, and in the second legend the pairs of
+  alphabet and k;
+- check the second legend's sentence that begins "In every alphabet";
+- check `figures/sf3cd_notes.md`, which says for which alphabets these k-sizes agree with those of an older
+  rule. No test reads it.
 
-Then draw Supplementary Fig. 1d and the older figure's panel l, and join the pages:
+Then draw Supplementary Fig. 1d and panel l of the older figure (`figures/SuppFig1.pdf`, which is not in the
+paper), and join the pages. Use the 2025-kmerseek-analysis environment, because the drawing needs matplotlib
+3.10 or later:
 
 ```bash
 python scripts/plot_suppfig1_24.py --sf1 &&
@@ -131,7 +141,8 @@ python scripts/assemble_suppfig1_suppfig2.py &&
 python scripts/assemble_suppfig1.py
 ```
 
-`tests/test_suppfig_legends.py` fails while one of these is out of date. The last command writes
+`tests/test_suppfig_legends.py` fails while one of these is out of date, except where this step says that
+no test reads it. The last command writes
 `figures/SuppFig1_caption.md` from the legends of the older figure's panels, which do not include
 `docs/figure1/SuppFig1_caption.md`. Leave `figures/suppfig1_24_alphabets_caption.md` as it is: panel c keeps
-the values it was drawn with, those of release 2026_04, because no script draws that design now.
+the k values it was drawn with, because no script draws that design now. They are those of release 2026_04.

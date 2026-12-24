@@ -28,6 +28,7 @@ from kmer_occupancy_run import (  # noqa: E402
     COMPARE,
     DATABASES,
     DEFAULT_ALPHABETS,
+    TABLES,
     count_problem,
     read_alphabets,
     refuse_old_names,
@@ -291,7 +292,10 @@ def main(argv=None):
         help="the file the merge was given",
     )
     args = p.parse_args(argv)
-    refuse_old_names(args.results)
+    refuse_old_names(
+        args.results,
+        [*TABLES, "nullpeptides_numpy_check.tsv", "change_from_last_release.tsv"],
+    )
     raw = args.raw or [args.results / "raw"]
     na = dict(na_values=["NA"], keep_default_na=False, sep="\t")
     # As text, because pandas would read the label 2026.10 as the number 2026.1.

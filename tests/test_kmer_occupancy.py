@@ -644,6 +644,30 @@ def test_numpy_check_of_the_nullpeptides(tmp_path, capsys):
     assert out.read_text() == full
 
 
+def test_old_names_are_refused_only_where_they_are_read(tmp_path):
+    """The printed commands repair a folder, and never replace a newer table."""
+    refuse = kmer_occupancy_run.refuse_old_names
+    folder = tmp_path / "a folder"
+    folder.mkdir()
+    new, old = (folder / f"{w}s_numpy_check.tsv" for w in ("nullpeptide", "nullomer"))
+    old.write_text("n_nullomers\nnullomer\n")
+    refuse(folder)  # not a table that this caller reads
+    with pytest.raises(SystemExit) as stop:
+        refuse(folder, [new.name])
+    commands = [x for x in str(stop.value).splitlines() if x.startswith("    ")]
+    subprocess.run("\n".join(commands), shell=True, check=True)
+    assert [x.name for x in folder.iterdir()] == [new.name]
+    assert new.read_text() == "n_nullpeptides\nnullomer\n"
+    old.write_text("n_nullomers\n")
+    refuse(folder, [new.name])  # the newer table is there, so the old one is not read
+
+
+def test_committed_drawings_do_not_say_nullomer():
+    drawings = sorted((REPO / "figures").glob("kmer_occupancy_*.svg"))
+    assert len(drawings) == 3
+    assert not [x.name for x in drawings if "nullomer" in x.read_text(encoding="utf-8")]
+
+
 def test_change_file_and_its_sentence(tmp_path):
     """The file compares every k value, and the report quotes it only for the present tables."""
     pytest.importorskip("pandas")
@@ -664,13 +688,13 @@ def test_change_file_and_its_sentence(tmp_path):
         (old / name).write_text(good.replace("nullpeptide", "nullomer"))
         for script in (kmer_occupancy_change, kmer_occupancy_report):
             args = ["--old", str(new)] if script is kmer_occupancy_change else []
-            with pytest.raises(SystemExit, match=rf"before PR 287[^$]*{name}"):
+            with pytest.raises(SystemExit, match=rf"(?s)before PR 287.*{name}"):
                 script.main([*args, "--results", str(old)])
         # Renamed only in part: every column name is looked at, not the first alone.
         half = good.replace("nullpeptides_random", "nullomers_random")
         half = half.replace("nullpeptide_random", "nullomer_random")
         (old / name).write_text(half)
-        with pytest.raises(SystemExit, match=rf"before PR 287[^$]*{name}"):
+        with pytest.raises(SystemExit, match=rf"(?s)before PR 287.*{name}"):
             kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
         (old / name).write_text("")  # what a failed `git show` leaves
         with pytest.raises(SystemExit, match=f"{name} has no rows"):
@@ -722,6 +746,13 @@ def test_change_file_and_its_sentence(tmp_path):
         "k values of section 2 changed in protein20 (k_first_nullpeptide 5 to 4)."
         in said(now)[0]
     )
+    counts = {
+        r["k"]: int(r["n_nullpeptides"])
+        for r in read_tsv(new / names[0])
+        if (r["database"], r["alphabet"]) == ("human", "protein20")
+    }
+    phrase = f"protein20 ({counts['5']:,} at k = 5 to {counts['4']:,} at k = 4)"
+    assert phrase in said(now)[0]
     assert said("R1") == []
     change[0]["n_nullpeptides_old"] = "NA"  # the old count stopped before a nullpeptide
     assert "(none found to " in said(now)[0]
@@ -956,7 +987,7 @@ def test_sherlock_dry_run(tmp_path, monkeypatch, capsys):
     assert not outdir.exists()
 
     # The merge job would stop on another release, so nothing is submitted.
-    monkeypatch.setattr(kmer_occupancy_sherlock, "RELEASE", "2027_01")
+    monkeypatch.setattr(kmer_occupancy_sherlock, "RELEASE", "another_release")
     args = ["submit", "--dry-run", "--outdir", str(outdir)]
     with pytest.raises(SystemExit, match=r"human \S+, swissprot \S+ and stop"):
         kmer_occupancy_sherlock.main(args)

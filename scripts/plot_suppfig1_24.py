@@ -950,6 +950,9 @@ def save(fig, stem: Path) -> None:
     import shrink_png
 
     check_fonts()
+    # Before anything is written: join_letters cannot read the labels of matplotlib 3.9.
+    version = tuple(int(x) for x in mpl.__version__.split(".")[:2])
+    check(version >= (3, 10), f"needs matplotlib 3.10 or later, not {mpl.__version__}")
     stem = Path(stem)
     stem.parent.mkdir(parents=True, exist_ok=True)
     # Same bytes from the same inputs: fixed ids and no date in the SVG and PDF.

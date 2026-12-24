@@ -1,8 +1,9 @@
 """The measured numbers in the legends of Supplementary Figs. 1 and 2 are those of the tables
 (not commits, PR numbers or file names), the occupancy copy is the one in results/, both pages
-hold their present panels, and the k values drawn in Supplementary Fig. 1d and the older panel l
+hold their present panels, and the k values printed in Supplementary Fig. 1d and the older panel l
 are those of the tables. For the older figure, figures/SuppFig1_caption.md and page 1 are what
-assemble_suppfig1.py writes, and its other files match two sha256 lists.
+assemble_suppfig1.py writes, and its other files match two sha256 lists, which show that a
+file changed but not what is drawn in it.
 Standard library only; about a tenth of a second."""
 
 import csv
@@ -63,10 +64,21 @@ def test_k_sizes_to_test_follow_from_the_counts():
         assert got == [lo, hi, hi - lo + 1], r["alphabet"]
     pairs = sum(int(r["n_ksizes"]) for r in sizes)
     phrase = f"{pairs} pairs of alphabet and k over the 24 alphabets"
-    assert not missing("suppfig1_24_alphabets_l_caption.md", [phrase], FIG)
+    longer = (
+        "In every alphabet both k values are the same or longer in Swiss-Prot than in human, "
+        "and longer in UniRef50 than in Swiss-Prot."
+    )
+    assert not missing("suppfig1_24_alphabets_l_caption.md", [phrase, longer], FIG)
+    for r in sizes:
+        for c in ("k_first_nullpeptide", "k_half_occupancy"):
+            human, swissprot, uniref50 = (
+                int(k[r["alphabet"], db][c])
+                for db in ("human", "swissprot", "uniref50")
+            )
+            assert human <= swissprot < uniref50, f"{r['alphabet']}: not as '{longer}'"
 
 
-def test_drawn_k_values_are_those_of_the_tables():
+def test_printed_k_values_are_those_of_the_tables():
     """The numbers beside the circles, and the right column, in both drawings of the counts."""
     table = {
         (r["alphabet"], r["database"]): (
@@ -86,7 +98,8 @@ def test_drawn_k_values_are_those_of_the_tables():
             )
         ]
         names = {text: y for y, _, _, text in texts if text in sizes}
-        assert set(names) == set(sizes)
+        again = f"suppfig1_{name}.svg: run plot_suppfig1_{script}"
+        assert set(names) == set(sizes), again
         lines = {}
         for y, x, size, text in texts:
             if size == "5" and text.isdigit():
@@ -95,7 +108,6 @@ def test_drawn_k_values_are_those_of_the_tables():
         by_row = sorted(names, key=names.get)
         dbs = ("human", "swissprot", "uniref50")
         want = [table[a, db] for a in by_row for db in dbs]
-        again = f"suppfig1_{name}.svg: run plot_suppfig1_{script}"
         assert lines == want, again
         right = {
             a: max((x, t) for y, x, _, t in texts if abs(y - names[a]) < 1)[1]
@@ -145,7 +157,8 @@ def test_suppfig1_legend_counts_and_residues():
     residue_counts = REPO / "results/kmer_occupancy/residue_counts_swissprot.tsv"
     n_residues = sum(int(r["count"]) for r in rows(residue_counts))
     later = f"in the later release {release['swissprot']}, which has {n_residues:,}."
-    # The older panel c is kept as drawn from release 2026_04, whatever is counted later.
+    # The older panel c is kept as drawn. Its k values are those of release 2026_04 (it was
+    # drawn when Human and Swiss-Prot were 2026_03, with the same k values).
     panel_c = [
         "Swiss-Prot (release 2026_04) and UniRef50 (2026_04)",
         "(UP000005640, release 2026_04; counted the same way",
@@ -227,9 +240,21 @@ def test_suppfig1_legend():
     }
     outside = {a: k for a, k in ks.items() if not sizes[a][0] <= k <= sizes[a][1]}
     assert len(ks) == 22
-    hp_out = [a for a in outside if a.startswith("hp_")]
+    # The whole sentence, so that an entry which no longer belongs there is noticed too.
+    hp_out = [a for a in outside if a.startswith("hp_") and a.endswith("2")]
+    assert hp_out and all(outside[a] < sizes[a][0] for a in hp_out), "reword it"
     hp_k, hp_low = [outside[a] for a in hp_out], [sizes[a][0] for a in hp_out]
-    count = "zero one two three four five six seven eight nine ten".split()
+    count = dict(enumerate("zero one two three four five six seven eight nine".split()))
+    settings_outside = (
+        f"{str(count.get(len(outside), len(outside))).capitalize()} of the {len(ks)} settings "
+        "use a k outside the *k*-mer sizes to test in panel d for their alphabet: "
+        + "".join(
+            f"{a} at k = {outside[a]} ({sizes[a][0]} to {sizes[a][1]}), "
+            for a in sorted(set(outside) - set(hp_out))
+        )
+        + f"and {count.get(len(hp_out), len(hp_out))} two-letter HP alphabets at k = {min(hp_k)} "
+        f"to {max(hp_k)} (ranges start at {min(hp_low)} to {max(hp_low)})."
+    )
 
     ka = {a: float(get["ka", a, 0.0]["R"]) for a in ks}
     # settings above 1 anywhere: the legend must name every one
@@ -257,13 +282,7 @@ def test_suppfig1_legend():
             f"(k = {ks['aro_hyd_arg_chg_pol5']}) at {ratio('step', 'aro_hyd_arg_chg_pol5', -2.75)} (E ≤ 0.0018, {hits('aro_hyd_arg_chg_pol5', -2.75)})",
             f"has {float(get['ka', 'gbmr4', 0.0]['hits']):.0f} chance hits at E ≤ 1 against {float(get['ka', 'gbmr4', 0.0]['expected']):,.0f} predicted",
             f"is {median(v for a, v in ka.items() if a != 'gbmr4'):.3f}, against {median(ka.values()):.3f} with it",
-            f"{count[len(outside)].capitalize()} of the {len(ks)} settings",
-            f"{count[len(hp_out)]} two-letter HP alphabets at k = {min(hp_k)} to {max(hp_k)} "
-            f"(ranges start at {min(hp_low)} to {max(hp_low)})",
-            *(
-                f"{a} at k = {outside[a]} ({sizes[a][0]} to {sizes[a][1]})"
-                for a in sorted(set(outside) - set(hp_out))
-            ),
+            settings_outside,
         ],
     )
 

@@ -19,12 +19,10 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from kmer_occupancy_run import read_tsv, refuse_old_names  # noqa: E402
 
-OUT = "change_from_last_release.tsv"
-
 
 def read(folder):
     """The release of each database, its summary rows, and its nullpeptides at every k."""
-    refuse_old_names(folder, skip=[OUT])
+    refuse_old_names(folder)
     table = read_tsv(folder / "kmer_occupancy.tsv")
     summary = read_tsv(folder / "kmer_occupancy_summary.tsv")
     for name, rows in (
@@ -94,7 +92,7 @@ def main(argv=None):
         rows.append(row)
     if not rows:
         sys.exit("no database changed its release; nothing written")
-    out = args.results / OUT
+    out = args.results / "change_from_last_release.tsv"
     out.write_text("".join("\t".join(r) + "\n" for r in [header, *rows]))
     print(f"wrote {len(rows)} rows to {out}")
     return 0

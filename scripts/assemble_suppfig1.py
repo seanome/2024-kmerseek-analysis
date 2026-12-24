@@ -31,7 +31,7 @@ The rm is there because Inkscape can fail without an error status and leave the 
 The parentheses keep the folder and the date out of your shell.
 Panel m redraws the same but for a 0.4 mm shift of its count column.
 
-figures/SuppFig1.sha256 lists the files that were joined and the files made from them.
+figures/SuppFig1.sha256 lists the files of the other panels and the files made from all pages.
 tests/test_suppfig_legends.py compares both sha256 lists with the files.
 
 The legend is written first, so it is made even where Inkscape or pdfunite is missing.
@@ -102,7 +102,7 @@ def legend() -> str:
     f1 = (F1 / "caption.md").read_text(encoding="utf-8")
     heading = "**Supplementary Fig. S1j."
     if heading not in f1:
-        raise SystemExit(f"docs/figure1/caption.md has no {heading!r}: give panel j's heading here")
+        raise SystemExit(f"docs/figure1/caption.md has no {heading!r}: put its present heading of panel j in scripts/assemble_suppfig1.py")
     start = f1.index(heading)
     panel_j = f1[start:f1.index("\n---", start)].strip()
     panel_k = (F1 / "SuppFig-same-class_caption.md").read_text(encoding="utf-8").strip()
@@ -129,8 +129,9 @@ def preview(page: Path) -> Path:
 
 
 def joined_files() -> list[Path]:
-    """The pages joined after page 1, then the files made from all pages."""
-    pages = [f for p in PAGES[1:] for f in (p.with_suffix(".pdf"), preview(p))]
+    """The panels of every page but a-e, which have their own list, then the files made from all pages."""
+    m = FIG / "suppfig1_24_alphabets_m"
+    pages = [f for p in [m, *PAGES[1:]] for f in (p.with_suffix(".svg"), p.with_suffix(".pdf"), preview(p))]
     return [*pages, FIG / "SuppFig1-page1.svg", OUT.with_suffix(".pdf"), FIG / "SuppFig1-preview.png"]
 
 
@@ -170,7 +171,7 @@ def main() -> None:
         if small is not None:
             png.write_bytes(small)
     OUT.with_suffix(".sha256").write_text(checksums())
-    print("wrote", OUT.with_suffix(".pdf"), OUT.parent / f"{OUT.name}-preview.png", FIG / "SuppFig1_caption.md")
+    print("wrote", *joined_files()[-3:], OUT.with_suffix(".sha256"), FIG / "SuppFig1_caption.md")
 
 
 if __name__ == "__main__":
