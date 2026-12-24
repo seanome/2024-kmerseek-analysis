@@ -28,6 +28,7 @@ OUTPUTS = ("Figure1-v16.svg", "Figure1-v16-illustrator.svg", "Figure1-v16-values
 LEHNINGER_H, LEHNINGER_P = set("AFGILMPVWY"), set("CDEHKNQRST")
 # The copied tables, by full sha256, so an edited or regenerated copy fails here and not only in the README.
 SOURCES = {
+    "proteins.txt": "e19518d4336f272c155a56b8d44c2591c2e5d4298d3b26403c1a8a5f78211325",  # CED9_CAEEL (P41958) and BCL2_HUMAN (P10415), the sequences of tables/sf1_ced9_bcl2.fasta
     "sf1_pfam_class_agreement_by_identity.csv": "3597ccb76eb4259c3921b803b842fd371e54a70182e5dcbd55406b8eb03d69d6",  # 106cf24d:tables/
     "sf1_ced9_bcl2_pfam_pair.csv": "4484f168f3c4bda5d20aedbded382047d9f3e0b29089a2518c7e0426945b0793",  # 106cf24d:tables/
     "suppfig1_ghi_values.csv": "7d25af08b7d13aef2645a06bb039c538756c045c8d34c9611d0462b284ae9929",  # tables/, from scripts/plot_suppfig1_ghi.py (panel i: kmerseek 0.6.0)
@@ -108,8 +109,14 @@ def drawn_marks(panel):
 
 
 def k_min(alphabet):
-    """The smallest k tested for an alphabet."""
+    """The smallest k to test for an alphabet."""
     return next(int(r["k_min"]) for r in rows(ROOT / "ksizes_to_test_24_alphabets.tsv") if r["alphabet"] == alphabet)
+
+
+def shared_kmers(proteins, k):
+    """The 1-based starts, in both proteins, of every HP k-mer they share, counted over both whole sequences."""
+    first, second = ("".join(map(hp, p)) for p in proteins)
+    return [(i + 1, j + 1) for i in range(len(first) - k + 1) for j in range(len(second) - k + 1) if first[i:i + k] == second[j:j + k]]
 
 
 def panel_a_marks(trace, proteins):
@@ -170,7 +177,7 @@ def panel_a_marks(trace, proteins):
               mark("rect", x=num(column(seed[0] - 0.5)), y="130", width=num(n_seed * 12.5), height="143", fill=yellow, fill_opacity="0.45")]
     for score in (8, 12, 16, 20):
         steps += [line(column(first) - 7, height(score), column(last) + 7, height(score), pale, "1"), words(378, height(score) + 5, score, grey, anchor="end", size="15")]
-    steps += [words(middle, 196, "Exact seed", bold=True, anchor="middle"), words(middle, 214, f"{n_seed - k_min('hp_lehninger2') + 1} shared {k_min('hp_lehninger2')}-mer", anchor="middle")]
+    steps += [words(middle, 196, "Exact seed", bold=True, anchor="middle"), words(middle, 214, f"{len(shared_kmers(proteins, k_min('hp_lehninger2')))} shared {k_min('hp_lehninger2')}-mer", anchor="middle")]
     for way, end in ((-1, column(seed[0])), (1, column(seed[-1]))):  # the two arrows
         tip = end + way * 65
         steps += [line(end, 111, tip, 111, ink, "2"), line(tip, 111, tip - way * 8, 106, ink, "2"), line(tip, 111, tip - way * 8, 116, ink, "2")]
@@ -242,8 +249,9 @@ def citations(text):
     return first, ranged - set(first)
 
 
-def print_citation_order(text):
-    """Print where the Results first cite each panel, and an ORDER: line for each one cited too early.
+def print_citation_order(text, drawn="abc"):
+    """Print where the Results first cite each panel, and an ORDER: line for each one cited too early and for
+    each panel that Figure 1 draws and the Results never cite.
 
     Olga's rule: panels are first cited in order. A person decides how to repair the order, so this never fails.
     """
@@ -265,6 +273,9 @@ def print_citation_order(text):
                 (never, ("is never cited", "are never cited")), (in_range, ("is cited only inside a range", "are cited only inside a range")),
                 (later, ("comes later", "come later"))) if panels]
             print(f"ORDER: {name}{letter} is cited before {name}{min(never + in_range + later)} ({'; '.join(why)})")
+    for letter in drawn:
+        if ("Fig. 1", letter) not in first and ("Fig. 1", letter) not in ranged:
+            print(f"ORDER: Fig. 1{letter} is drawn, but the Results never cite it")
 
 
 def main():
@@ -435,6 +446,15 @@ def main():
         table = rows(ROOT / "sf1_pfam_class_agreement_by_identity.csv", ",")
         by_bin = {(r["alphabet"], r["identity_bin"]): r for r in table}
         bins = [b for b in dict.fromkeys(r["identity_bin"] for r in table) if b != "all"]
+        # The mean over pairs of κ against κ of the mean shares, as in the legend: they part only for cys2.
+        apart = {}
+        for (a, b), r in by_bin.items():
+            if b in bins:
+                o_, c_, k_ = (float(r[w]) for w in ("observed_agreement", "chance_agreement", "kappa"))
+                apart[a] = max(apart.get(a, 0), abs((o_ - c_) / (1 - c_) - k_))
+        assert [a for a, d in apart.items() if d >= 0.003] == ["cys2"], apart
+        cys = by_bin["cys2", "(0.2, 0.3]"]
+        cys_20_30 = float(cys["kappa"]), (float(cys["observed_agreement"]) - float(cys["chance_agreement"])) / (1 - float(cys["chance_agreement"]))
         alphabets = list(dict.fromkeys(r["alphabet"] for r in table))
         assert len(bins) == 10 and len(alphabets) == 24
         ident = [float(by_bin["protein20", b]["mean_identity"]) * 100 for b in bins]
@@ -498,7 +518,7 @@ def main():
         first_k = {a: math.ceil(target / bits[a] - 1e-9) for a in bits}  # the first whole k that reaches 7 protein20 letters
         for a, k in first_k.items():
             assert int(ghi["h", a, "first k reaching 29.18 bits"]) == k, (a, k)
-        # Figure 1c and its Results paragraph use UniRef50 bits per letter (Olga, 2026-12-21).
+        # The Results paragraph on bits per k-mer uses UniRef50 bits per letter (Olga, 2026-12-21).
         wide = {r["kmerseek_moltype"]: r for r in rows(ROOT / "bits_per_letter_wide.tsv")}
         u50 = {a: float(wide[a]["UniRef50 (2026_04)"]) for a in ("protein20", "dayhoff6", "hp_lehninger2", "cys2")}
         target_u50 = 7 * u50["protein20"]
@@ -521,9 +541,9 @@ def main():
         # Panel b: one bar for HP and one for amino acids. 3.8 units are 1% of aligned positions.
         bin_b = "(0.2, 0.3]"
         want_b = [words_at(0, 36, "b", weight="700", size="18.5"), words_at(22, 36, "HP classes agree beyond chance more than amino acids do", weight="700", size="16"),
-                  words_at(0, 60, f"{int(by_bin['protein20', bin_b]['n_pairs']):,} pairs of Pfam-A 38.2 seed sequences, >20% to 30% identical", grey),
+                  words_at(0, 60, f"{int(by_bin['protein20', bin_b]['n_pairs']):,} pairs from hand-curated Pfam-A 38.2 alignments, >20% to 30% identical", grey),
                   bar_at(0, 81, 28, 14, silver), words_at(36, 93, "Agree by chance"), bar_at(160, 81, 20, 14, rose), bar_at(182, 81, 20, 14, ink), words_at(210, 93, "Agree beyond chance"),
-                  open_at(376, 84.5, 28, 7), words_at(412, 93, "Did not agree"), words_at(0, 121, "κ (Cohen’s kappa) = beyond chance / (beyond chance + did not agree)")]
+                  open_at(376, 84.5, 28, 7), words_at(412, 93, "Did not agree"), words_at(0, 121, "κ (Cohen’s kappa) = beyond chance / bracket (beyond chance + did not agree)")]
         bar = {}
         for a, y, name, fill, on in (("hp_lehninger2", 198, "HP (hydrophobic or polar)", rose, ink), ("protein20", 342, "Amino acids (protein20)", ink, "white")):
             o_, c_ = (100 * float(by_bin[a, bin_b][w]) for w in ("observed_agreement", "chance_agreement"))
@@ -541,7 +561,7 @@ def main():
         want_b.append(words_at(190, 468, "Aligned positions (%)", anchor="middle"))
         for got, want in zip_longest(drawn_marks(panel_b), want_b):
             assert got == want, f"Figure 1b draws {got}, expected {want}"
-        # Panel c: each band's two edges are the shares of pairs with a run of at least the smallest and the largest k tested.
+        # Panel c: each band's two edges are the shares of pairs with a run of at least the smallest and the largest k to test.
         run_rows = {(r["alphabet"], int(r["k"]), r["identity_bin"]): r for r in rows(ROOT / "fig1c_pairs_with_run_by_identity.tsv")}
         k_of = {r["alphabet"]: (int(r["k_min"]), int(r["k_max"])) for r in rows(ROOT / "ksizes_to_test_24_alphabets.tsv")}
         order = (("dayhoff6", purple), ("protein20", ink), ("hp_lehninger2", rose))
@@ -553,11 +573,11 @@ def main():
         points = {key: [(x_c(p), y_c(100 * float(run_rows[key[0], key[1], b]["share"]))) for p, b in zip(ident, bins)] for key in share}
         xy = lambda pts: " ".join(f"{num(x)},{num(y)}" for x, y in pts)
         want_c = [words_at(0, 36, "c", weight="700", size="18.5"), words_at(22, 36, "[title: Olga]", weight="700", size="16"),
-                  words_at(0, 60, f"{sum(int(by_bin['protein20', b]['n_pairs']) for b in bins):,} pairs of Pfam-A 38.2 seed sequences, in 10-point identity bins", grey)]
-        for x, a, fill, name in ((0, "protein20", ink, "protein20"), (194, "dayhoff6", purple, "dayhoff6"), (388, "hp_lehninger2", rose, "HP")):
+                  words_at(0, 60, f"{sum(int(by_bin['protein20', b]['n_pairs']) for b in bins):,} pairs from hand-curated Pfam-A 38.2 alignments, in 10-point identity bins", grey)]
+        for x, a, fill, name in ((0, "protein20", ink, "Amino acids (protein20)"), (228, "dayhoff6", purple, f"dayhoff6 ({len(groups['dayhoff6'])} substitution groups)"), (507, "hp_lehninger2", rose, "HP")):
             want_c += [mark("rect", x=str(x), y="81", width="28", height="14", fill=fill, fill_opacity="0.25"), line_at(x, 81, x + 28, 81, fill, "2"), line_at(x, 95, x + 28, 95, fill, "2"),
-                       words_at(x + 36, 93, f"{name}, k = {k_of[a][0]} to {k_of[a][1]}")]
-        want_c.append(words_at(0, 121, "Each band runs from the smallest k to test (upper edge) to the largest (lower edge)"))
+                       words_at(x + 36, 93, name)]
+        want_c.append(words_at(0, 121, "Upper edge: smallest k to test; lower edge: largest. Darker where bands overlap"))
         for q in range(0, 101, 20):
             want_c += [line_at(70, y_c(q), 550, y_c(q), "#d1dce2", "1"), words_at(60, y_c(q) + 5, str(q), grey, "end")]
         want_c += [words_at(x_c(p), 446, str(p), grey, "middle") for p in range(0, 101, 20)] + [words_at(310, 468, "Sequence identity of the pair (%)", anchor="middle")]
@@ -568,7 +588,9 @@ def main():
         # Each k label sits beside its own edge, after a 12-unit line in its band's colour.
         for a, end, height_, side in (("dayhoff6", 0, 50, -1), ("protein20", 0, 68, 1), ("dayhoff6", 1, 48, -1), ("protein20", 1, 12, 1), ("hp_lehninger2", 0, 72, 1), ("hp_lehninger2", 1, 24, 1)):
             pts, y = points[a, k_of[a][end]], y_c(height_)
-            (x1, y1), (x2, y2) = next((p, q) for p, q in zip(pts, pts[1:]) if q[1] <= y <= p[1])
+            step = next(((p, q) for p, q in zip(pts, pts[1:]) if q[1] <= y <= p[1]), None)
+            assert step, f"the {a} curve for k = {k_of[a][end]} never crosses {height_}%, the height of its label"
+            (x1, y1), (x2, y2) = step
             at = x1 + (y1 - y) / (y1 - y2) * (x2 - x1) + 8 * side
             want_c.append(line_at(at, y, at + 12 * side, y, dict(order)[a], "3"))
             want_c.append(words_at(at + 17 * side, y + 5, f"k = {k_of[a][end]}", anchor="start" if side > 0 else "end", weight="700"))
@@ -578,7 +600,9 @@ def main():
         want_values = [("b", a, part, "", bin_b, by_bin[a, bin_b]["mean_identity"], by_bin[a, bin_b]["n_pairs"], f"{q:.4f}") for a in bar for part, q in bar[a].items()]
         want_values += [("c", a, part, str(k), b, run_rows[a, k, b]["mean_identity"], run_rows[a, k, b]["n_pairs"], f"{100 * float(run_rows[a, k, b]['share']):.4f}")
                         for a, _ in order for k, part in zip(k_of[a], ("smallest k to test", "largest k to test")) for b in bins]
-        assert [tuple(r.values()) for r in rows(work / "Figure1-v16-values.tsv")] == want_values, "Figure1-v16-values.tsv does not hold what panels b and c draw"
+        values = rows(work / "Figure1-v16-values.tsv")
+        assert list(values[0]) == ["panel", "alphabet", "part", "k", "identity_bin", "mean_identity", "n_pairs", "percent"], f"Figure1-v16-values.tsv has the columns {list(values[0])}"
+        assert [tuple(r.values()) for r in values] == want_values, "Figure1-v16-values.tsv does not hold what panels b and c draw"
         # The Results paragraph says Swiss-Prot and human frequencies give the same three lengths, and quotes cys2's.
         first_db = {c: {a: math.ceil(round(7 * float(wide["protein20"][c]) / float(wide[a][c]), 9)) for a in u50}
                     for c in ("Swiss-Prot (2026_03)", "Human (2026_03)")}
@@ -623,17 +647,26 @@ def main():
                 f"Here one {k_of['hp_lehninger2'][0]}-residue HP k-mer matches exactly": 1, "This pair is found by a single shared k-mer": 1,
                 f"from the one {k_of['hp_lehninger2'][0]}-residue stretch (k-mer) that matches in the hydrophobic–polar (HP) alphabet, with k = {k_of['hp_lehninger2'][0]}, the smallest k to test for this alphabet": 1,
                 # Typed here, from kmerseek v0.6.0: README.md (300 human proteins, k = 19), scripts/evalue_columns_ced9.sbatch (cut-offs off), src/rust/main.rs (defaults).
-                f"the Kmerseek 0.6.0 README reports the same kept region, CED-9 {kept[0]['CED9']}–{kept[-1]['CED9']}, from a search at k = 19 of 300 human proteins (UniProt's results for BCL2), run with Kmerseek's cut-offs off; its defaults, which ask for at least two shared k-mers, would leave BCL2 out": 1,
+                f"The Kmerseek 0.6.0 README reports the same kept region, CED-9 {kept[0]['CED9']}–{kept[-1]['CED9']}, from a search at k = 19 of 300 human proteins (UniProt's results for BCL2), run with Kmerseek's cut-offs off": 1,
+                "Kmerseek's defaults ask for at least two and would leave BCL2 out": 1,
                 "Rose marks the Lehninger HP alphabet in all three panels": 1,
                 "**b, Hydrophobic–polar classes agree beyond chance more than amino acids do.**": 1,
-                f"the {int(by_bin['protein20', bin_b]['n_pairs']):,} pairs of sequences": 1, "more than 20% and at most 30% identical": 1,
+                f"the {int(by_bin['protein20', bin_b]['n_pairs']):,} pairs of sequences that have at least 50 aligned positions and are more than 20% and at most 30% identical": 1,
+                "The pairs are from Pfam-A 38.2 seed alignments": 1, "up to six random pairs per family": 1, "0 is the agreement expected by chance, and 1 is every aligned position in the same class": 1,
+                f"{AA['chance']:.1f} and {AA['beyond chance']:.1f} do not add up to {AA['observed']:.1f}": 1,
                 f"{HP['chance']:.1f}% for Lehninger HP and {AA['chance']:.1f}% for the 20 amino acids": 1,
                 f"{HP['beyond chance']:.1f} points for HP and {AA['beyond chance']:.1f} for amino acids": 1,
                 f"{HP['beyond chance']:.1f} / {HP['possible beyond chance']:.1f} = {HP['beyond chance'] / HP['possible beyond chance']:.2f} for HP and {AA['beyond chance']:.1f} / {AA['possible beyond chance']:.1f} = {AA['beyond chance'] / AA['possible beyond chance']:.2f} for amino acids": 1,
                 f"for HP the mean over pairs is {float(by_bin['hp_lehninger2', bin_b]['kappa']):.3f} and the ratio of the two means drawn here is {HP['beyond chance'] / HP['possible beyond chance']:.3f}": 1,
-                f"the {int(by_bin['protein20', 'all']['n_pairs']):,} seed-alignment pairs": 1,
+                f"The two ways to average differ by less than 0.003 in every identity bin for every alphabet but cys2, the control ({cys_20_30[0]:.3f} against {cys_20_30[1]:.3f} in this bin)": 1,  # apart, above
+                f"the {int(by_bin['protein20', 'all']['n_pairs']):,} seed-alignment pairs with at least 50 aligned positions": 1,
+                "Share of the pairs in an identity bin that have a run of at least k": 1,
+                "Each line joins ten 10-point identity bins, each placed at the mean identity of its pairs": 1,
+                f"{int(by_bin['protein20', bins[0]]['n_pairs'])} at 10% identity or less, {int(by_bin['protein20', bins[8]]['n_pairs'])} above 80% and at most 90%, and {int(by_bin['protein20', bins[9]]['n_pairs'])} above 90%": 1,
+                "from the smallest k to test for an alphabet (upper edge) to the largest (lower edge)": 1,
+                "CED-9 and BCL2 are not among these pairs": 1, f"Pfam's Bcl-2 model ({p20['family'].split('.')[0]}) with hmmalign": 1,
                 f"{k_of['protein20'][0]} to {k_of['protein20'][1]} for protein20 (the 20 amino acids), {k_of['dayhoff6'][0]} to {k_of['dayhoff6'][1]} for dayhoff6 (Dayhoff's {WORDS[len(groups['dayhoff6'])]} substitution groups) and {k_of['hp_lehninger2'][0]} to {k_of['hp_lehninger2'][1]} for Lehninger HP": 1,
-                f"{share['hp_lehninger2', k_of['hp_lehninger2'][0]][2]:.1f}% of pairs have an HP run of at least {k_of['hp_lehninger2'][0]}, {share['protein20', k_of['protein20'][0]][2]:.1f}% have an identical run of at least {k_of['protein20'][0]} amino acids and {share['dayhoff6', k_of['dayhoff6'][0]][2]:.1f}% have a dayhoff6 run of at least {k_of['dayhoff6'][0]}": 1,
+                f"{share['hp_lehninger2', k_of['hp_lehninger2'][0]][2]:.1f}% of pairs have an HP run of at least {k_of['hp_lehninger2'][0]}. By comparison, {share['protein20', k_of['protein20'][0]][2]:.1f}% have an identical run of at least {k_of['protein20'][0]} amino acids and {share['dayhoff6', k_of['dayhoff6'][0]][2]:.1f}% have a dayhoff6 run of at least {k_of['dayhoff6'][0]}": 1,
                 f"the longest HP run there is {lehn['longest_run']} positions, not {len(seed)}": 1,
             },
             "results.md": {
@@ -667,8 +700,8 @@ def main():
             },
             "README.md": {
                 "163–181": 1, "X-drop stops at 155 and 194": 1, "CED-9 163–188 and BCL2 139–164": 1, "S = 20": 1,
-                f"sha256 {sha('sf1_pfam_class_agreement_by_identity.csv')[:8]}… and {sha('sf1_ced9_bcl2_pfam_pair.csv')[:8]}…": 1,
-                f"sha256 {sha('suppfig1_ghi_values.csv')[:8]}…": 1,
+                f"sha256 {sha('sf1_pfam_class_agreement_by_identity.csv')[:8]}…": 1, f"sha256 {sha('sf1_ced9_bcl2_pfam_pair.csv')[:8]}…": 1,
+                f"sha256 {sha('suppfig1_ghi_values.csv')[:8]}…": 1, f"k = {k_of['hp_lehninger2'][0]} is the smallest k to test for this alphabet": 1,
                 f"the one shared {k_of['hp_lehninger2'][0]}-mer at CED-9 {seed[0]} is the exact {len(seed)}-residue seed": 1,
                 f"sha256 {sha('fig1c_pairs_with_run_by_identity.tsv')[:8]}…": 1,
                 f"−{2} per mismatch, and stops once the score is more than 8 below its best": 1,

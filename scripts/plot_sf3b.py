@@ -53,7 +53,7 @@ def first_whole_k(x: float) -> int:
     """The smallest whole k with k * bits >= the reference: the first k that reaches the line.
 
     Rounded to 9 decimals first so that protein20's 7.000000000000001 stays 7. Panel h of the
-    older figures/SuppFig1.pdf and Figure 1c use the same rule (HP 30, not the nearest 29, which falls short).
+    older figures/SuppFig1.pdf and the Results paragraph on bits per k-mer use the same rule (HP 30, not the nearest 29, which falls short).
     """
     return math.ceil(round(x, 9))
 

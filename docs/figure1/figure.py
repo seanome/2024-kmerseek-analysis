@@ -137,7 +137,7 @@ def same(i):
 # kmerseek v0.6.0 (src/rust/search.rs): find_matched_regions merges the overlapping exact
 # k-mer matches on one diagonal into one exact run; xdrop_walk then extends each side,
 # +1 per HP match and -2 per mismatch, and stops once the score is more than 8 below its best.
-# k is the smallest k tested for this alphabet (ksizes_to_test_24_alphabets.tsv): 19, one k-mer for this pair.
+# k is the smallest k to test for this alphabet (ksizes_to_test_24_alphabets.tsv): 19, one k-mer for this pair.
 with open('ksizes_to_test_24_alphabets.tsv', encoding='utf-8') as handle:
     k_range = {r_['alphabet']: (int(r_['k_min']), int(r_['k_max'])) for r_ in csv.DictReader(handle, delimiter='\t')}
 ksize, C, XDROP = k_range['hp_lehninger2'][0], 2, 8
@@ -286,7 +286,7 @@ a = x0 + (left - 1) * scale; b = x0 + (left - 25) * scale; ww = N * scale
 s.append(f'<polygon points="{n(a)},182 {n(a + ww)},182 {n(b + ww)},229 {n(b)},229" fill="{bandc}" fill-opacity="{band}" stroke="none"/>')
 for name, plen, start, x, y, bh in [('CED-9', 280, left, a, 162, 160), ('BCL2', 239, left - 24, b, 249, 136)]:
     direction = -1 if name == 'CED-9' else 1
-    assert start - bh == 3 and bh + 20 - start == 17  # the seed starts at the 4th BH1 residue and covers its last 17
+    assert start - bh == 3 and min(bh + 19, start + L - 1) - start + 1 == 17  # the seed starts at the 4th BH1 residue and covers its last 17
     by = y + 10 if direction < 0 else y - 20
     l(x0, y, x0 + plen * scale, y, muted, 4)
     box(x0 + (bh - 1) * scale, y - 7, 20 * scale, 14, 'none', bh1c, BH1W)
@@ -418,13 +418,13 @@ for x in ('hp_lehninger2', 'protein20'):
 assert [f"{bars[x][w_]:.1f}" for x in bars for w_ in ('chance', 'observed', 'beyond chance', 'possible beyond chance')] == [
     '51.1', '70.4', '19.3', '48.9', '6.7', '25.2', '18.6', '93.3']  # as quoted in the legend
 
-# Panel c's band edges: the smallest and largest k tested for each alphabet.
+# Panel c's band edges: the smallest and largest k to test for each alphabet.
 with open('fig1c_pairs_with_run_by_identity.tsv', encoding='utf-8') as handle:
     runs = {(r_['alphabet'], int(r_['k']), r_['identity_bin']): r_ for r_ in csv.DictReader(handle, delimiter='\t')}
-band_alph = [('dayhoff6', purple, 'dayhoff6'), ('protein20', ink, 'protein20'), ('hp_lehninger2', hpc, 'HP')]  # drawing order: HP on top
+band_alph = [('dayhoff6', purple, f"dayhoff6 ({len(classes['dayhoff6'])} substitution groups)"), ('protein20', ink, 'Amino acids (protein20)'), ('hp_lehninger2', hpc, 'HP')]  # drawing order: HP on top
 edge = {(x, k_): [100 * float(runs[x, k_, bn]['share']) for bn in bins] for x, *_ in band_alph for k_ in k_range[x]}
 for x, *_ in band_alph:
-    assert {k_ for a_, k_, _ in runs if a_ == x} == set(range(k_range[x][0], k_range[x][1] + 1)), x  # every tested k is in the table
+    assert {k_ for a_, k_, _ in runs if a_ == x} == set(range(k_range[x][0], k_range[x][1] + 1)), x  # every k to test is in the table
     assert all(int(runs[x, k_, bn]['n_pairs']) == c_ for k_ in k_range[x] for bn, c_ in zip(bins, counts)), x
 
 with open('Figure1-v16-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
@@ -439,16 +439,16 @@ with open('Figure1-v16-values.tsv', 'w', encoding='utf-8', newline='\n') as out:
                 print('c', x, part, k_, bn, runs[x, k_, bn]['mean_identity'], runs[x, k_, bn]['n_pairs'], f'{v:.4f}', sep='\t', file=out)
 
 # ---------------------------------------------------------------- Figure 1b: κ as two bars (Olga, 2026-12-24)
-# The κ and Δκ curves of all 24 alphabets are Supplementary Fig. 2.
+# Supplementary Fig. 2b draws Δκ, each alphabet's κ minus that of the 20 amino acids, for all 24 alphabets.
 ROW_H = 500  # height of the row that holds panels b and c
 B_AT = len(s)
 group(f'translate(18 {KMERSEEK_H})')
 title(0, 36, 'b', 'HP classes agree beyond chance more than amino acids do')
-t(0, 60, f'{counts[bins.index(EXB)]:,} pairs of Pfam-A 38.2 seed sequences, >20% to 30% identical', 15, muted)
+t(0, 60, f'{counts[bins.index(EXB)]:,} pairs from hand-curated Pfam-A 38.2 alignments, >20% to 30% identical', 15, muted)
 r(0, 81, 28, 14, chancec); t(36, 93, 'Agree by chance', 15)
 r(160, 81, 20, 14, hpc); r(182, 81, 20, 14, ink); t(210, 93, 'Agree beyond chance', 15)
 box(376, 84.5, 28, 7, 'white', muted, 1.2); t(412, 93, 'Did not agree', 15)
-t(0, 121, 'κ (Cohen’s kappa) = beyond chance / (beyond chance + did not agree)', 15)
+t(0, 121, 'κ (Cohen’s kappa) = beyond chance / bracket (beyond chance + did not agree)', 15)
 XB = lambda v: 3.8 * v  # 0 to 100% of aligned positions
 BAR_H, THIN_H = 34, 9  # the "did not agree" part is a thin box, so the eye goes to what agrees (Olga, 2026-12-24)
 for (x, v), y, name, c_, on in zip(bars.items(), (198, 342), ('HP (hydrophobic or polar)', 'Amino acids (protein20)'), (hpc, ink), (ink, 'white')):
@@ -471,15 +471,15 @@ end()  # panel b
 end()  # translate
 
 # ---------------------------------------------------------------- Figure 1c: pairs with a same-class run of at least k
-# Each band runs from the smallest k tested (upper edge) to the largest (lower edge), scripts/sf1_pfam_class_agreement.py runs.
+# Each band runs from the smallest k to test (upper edge) to the largest (lower edge), scripts/sf1_pfam_class_agreement.py runs.
 group(f'translate(618 {KMERSEEK_H})')
 title(0, 36, 'c', '[title: Olga]')
-t(0, 60, f'{sum(counts):,} pairs of Pfam-A 38.2 seed sequences, in 10-point identity bins', 15, muted)
-for (x, c_, lab), xx in zip((band_alph[1], band_alph[0], band_alph[2]), (0, 194, 388)):
+t(0, 60, f'{sum(counts):,} pairs from hand-curated Pfam-A 38.2 alignments, in 10-point identity bins', 15, muted)
+for (x, c_, lab), xx in zip((band_alph[1], band_alph[0], band_alph[2]), (0, 228, 507)):
     s.append(f'<rect x="{xx}" y="81" width="28" height="14" fill="{c_}" fill-opacity="0.25"/>')
     l(xx, 81, xx + 28, 81, c_, 2); l(xx, 95, xx + 28, 95, c_, 2)
-    t(xx + 36, 93, f'{lab}, k = {k_range[x][0]} to {k_range[x][1]}', 15)
-t(0, 121, 'Each band runs from the smallest k to test (upper edge) to the largest (lower edge)', 15)
+    t(xx + 36, 93, lab, 15)
+t(0, 121, 'Upper edge: smallest k to test; lower edge: largest. Darker where bands overlap', 15)
 Xc = lambda p: 70 + 4.8 * p
 Yc = lambda v: BASE - 2.76 * v
 for v in range(0, 101, 20):
@@ -498,7 +498,8 @@ for x, c_, _ in band_alph:
 # Each edge's k, after a short line in its band's colour, where no other line runs: (alphabet, end, height in %, side).
 for x, end_, v, side in (('dayhoff6', 0, 50, -1), ('protein20', 0, 68, 1), ('dayhoff6', 1, 48, -1), ('protein20', 1, 12, 1), ('hp_lehninger2', 0, 72, 1), ('hp_lehninger2', 1, 24, 1)):
     k_ = k_range[x][end_]; ys = edge[x, k_]
-    m = next(i for i in range(9) if ys[i] <= v <= ys[i + 1])
+    m = next((i for i in range(9) if ys[i] <= v <= ys[i + 1]), None)
+    assert m is not None, f'the {x} curve for k = {k_} never crosses {v}%, the height of its label: choose another height'
     at = ident[m] + (v - ys[m]) / (ys[m + 1] - ys[m]) * (ident[m + 1] - ident[m])
     x0 = Xc(at) + side * 8
     l(x0, Yc(v), x0 + side * 12, Yc(v), next(c_ for a_, c_, _ in band_alph if a_ == x), 3)
