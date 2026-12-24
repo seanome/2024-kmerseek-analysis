@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Older figures/SuppFig1.pdf, panels g-i: the old Figure 1 panels b-d (PR 248).
 
-With --sf1 it draws panel e of the new Supplementary Fig. 1 instead.
+With --sf1 it draws panel g of the new Supplementary Fig. 1 instead.
 
 Olga chose to move them as they were (2026-12-20). The drawing code is a matplotlib port
 of docs/figure1/panel_b.py and figure.py at 2024-kmerseek-analysis commit c14d78f6
@@ -31,9 +31,9 @@ Inputs, all in tables/:
 Writes figures/suppfig1_24_alphabets_ghi.{pdf,svg,png} and tables/suppfig1_ghi_values.csv.
 
     python scripts/plot_suppfig1_ghi.py
-    python scripts/plot_suppfig1_ghi.py --sf1   only the E-value panel, as panel e of the new
+    python scripts/plot_suppfig1_ghi.py --sf1   only the E-value panel, as panel g of the new
                                                 Supplementary Fig. 1:
-                                                figures/suppfig1_evalue_full_width.*
+                                                figures/suppfig1_evalue_half.*
 """
 
 from __future__ import annotations
@@ -455,45 +455,41 @@ def main() -> None:
 
 
 def draw_evalue_only() -> None:
-    """Panel e of Supplementary Fig. 1 (2026-12-22): the E-value panel alone, across
-    a 7.2 inch page. Title, key and note on the left; the plot to their right."""
+    """Panel g of Supplementary Fig. 1 (2026-12-22): the E-value panel alone, in half a
+    7.2 inch page, under panel b."""
     calib, _ = read_calibration()
     highest = {name: max(v["median_R"] for v in calib[key]) for key, name, *_ in SCORES}
-    old_title = "Chance hits, observed / expected from the E-value"
     over = {n: v for n, v in highest.items() if v >= 1}
     print(
         "highest plotted observed / expected:",
         {n: round(v, 4) for n, v in highest.items()},
     )
-    # Panel d of the page has round points, open for the first nullomer, so none here.
-    scores = [(*s[:3], "D" if s[0] == "run" else s[3]) for s in SCORES]
+    check(not over, f"the title says fewer hits than expected, but {over} reach 1")
+    # Panels d, e and f of the page have round points, and e an open diamond and an open
+    # square with meanings of their own, so none of these here.
+    markers = {"step": "^", "ka": ">", "run": "v"}
+    scores = [(*s[:3], markers[s[0]]) for s in SCORES]
     pf.use_style()
-    w_mm, h_mm = 7.2 * 25.4, 36.0
+    w_mm, h_mm = 7.2 * 25.4 / 2, 43.5
     fig = plt.figure(figsize=(w_mm / 25.4, h_mm / 25.4))
 
     def text_mm(x, y, s, **kw):
         fig.text(x / w_mm, 1 - y / h_mm, s, va="top", **kw)
 
-    text_mm(1.0, 0.8, "e", fontsize=8, fontweight="bold")
-    if over:  # a line reaches 1: keep the old title
-        print("title kept, a plotted value is 1.0 or above:", over)
-        text_mm(6, 1.1, old_title, fontsize=7)
-        y = 5.4
-    else:
-        text_mm(
-            6,
-            1.1,
-            "The median setting gives fewer chance hits than expected,\nfor all three E-values",
-            fontsize=7,
-        )
-        text_mm(6, 8.2, old_title, fontsize=6)
-        y = 11.6
-    text_mm(6, y, "Shuffled SCOPe40 queries, Kmerseek 0.6.0, median of 22 settings",
+    text_mm(1.0, 0.8, "g", fontsize=8, fontweight="bold")
+    text_mm(
+        6,
+        1.1,
+        "The median setting gives fewer chance hits than expected,\nfor all three E-values",
+        fontsize=7,
+    )
+    text_mm(6, 7.7, "Shuffled SCOPe40 queries, Kmerseek 0.6.0, median of 22 settings",
             fontsize=5.5, color=s1.GROUP_INK)  # fmt: skip
-    leg = [
+    lines = [
         (Line2D([], [], color=ink, marker=mk, ms=3, lw=1.0), name)
         for _, name, ink, mk in scores
-    ] + [
+    ]
+    notes = [
         (Line2D([], [], color="black", lw=0.6, ls=":"), "observed = expected"),
         (
             Line2D([], [], color="none", marker="^", ms=3, mfc="white", mec="black",
@@ -502,18 +498,22 @@ def draw_evalue_only() -> None:
         ),
         (  # drawn over each other: a point with its interval through it
             (
-                Line2D([], [], color="none", marker="|", ms=8, mec="black", mew=0.5),
+                Line2D([], [], color="none", marker="|", ms=6, mec="black", mew=0.5),
                 Line2D([], [], color="none", marker="^", ms=3, mfc="black", mec="black"),
             ),
             "95% interval",
         ),
     ]  # fmt: skip
+    columns = zip(lines, notes, strict=True)
+    leg = [entry for column in columns for entry in column]  # lines on top
     fig.legend(
-        [h for h, _ in leg], [t for _, t in leg], loc="upper left", ncol=2,
-        bbox_to_anchor=(6 / w_mm, 1 - (y + 4.0) / h_mm), frameon=False, fontsize=5.5,
-        handlelength=1.8, columnspacing=1.5, borderaxespad=0,
+        [h for h, _ in leg], [t for _, t in leg], loc="upper left", ncol=3,
+        bbox_to_anchor=(6 / w_mm, 1 - 10.9 / h_mm), frameon=False, fontsize=5.5,
+        handlelength=1.8, columnspacing=1.2, borderaxespad=0, borderpad=0,
     )  # fmt: skip
-    ax = fig.add_axes([92 / w_mm, 8.0 / h_mm, 86 / w_mm, 25.5 / h_mm])
+    ax = fig.add_axes(
+        [13 / w_mm, 8.0 / h_mm, 75 / w_mm, 18.3 / h_mm]
+    )  # panel f's width
     for z, (key, _, ink, mk) in enumerate(scores):
         d = calib[key]
         x = [math.log10(v["cutoff"]) for v in d]
@@ -526,13 +526,13 @@ def draw_evalue_only() -> None:
     ax.set_xticks([-3, -2, -1, 0, 1])
     ax.set_xticklabels(["0.001", "0.01", "0.1", "1", "10"])
     ax.set_xlabel("E-value cutoff")
-    ax.set_ylabel("Observed / expected")
+    ax.set_ylabel("Chance hits,\nobserved / expected", fontsize=6)
     ax.set_ylim(0, 1.15)
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     s1.assert_no_text_collisions(fig)
-    s1.save(fig, REPO / "figures/suppfig1_evalue_full_width")
-    print(
-        f"wrote figures/suppfig1_evalue_full_width.pdf/.png/.svg ({w_mm} x {h_mm:.0f} mm)"
-    )
+    stem = REPO / "figures/suppfig1_evalue_half"
+    s1.save(fig, stem)
+    print(f"wrote {stem}.pdf/.png/.svg ({w_mm:.2f} x {h_mm} mm)")
 
 
 if __name__ == "__main__":
