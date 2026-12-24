@@ -79,7 +79,8 @@ Logs of every job are in `sherlock/logs/`.
   the second-route count of non-letter symbols (it is 0 in all five files).
 - the first 20,000 records recounted by `seqkit seq -s | fold -w1 | sort | uniq -c`
   agree letter by letter.
-- Swiss-Prot reproduces 209,008,777 standard residues and notebook 363's four entropies.
+- Swiss-Prot 2026_04 reproduces the 576,073 records, 209,193,658 standard residues and four
+  entropies from the Rust counter's count of the same file (PR 284).
 - in `entropy.py`: every alphabet partitions the 20 residues, class counts add up to the
   standard total, probabilities sum to 1, 0 <= H <= min(log2 n, H of Protein20), and the
   two binary alphabets equal the binary entropy of one fraction.
