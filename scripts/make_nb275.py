@@ -1685,22 +1685,22 @@ Cohen's kappa (κ) is the share of the possible agreement above chance that was 
 $$\kappa = \frac{\text{observed} - \text{chance}}{100 - \text{chance}}$$
 
 Observed and chance are percentages of aligned positions, each a mean over the pairs. Each bar is
-100% of the aligned positions. Grey is the agreement expected by chance, the colour is agreement
-beyond chance, and white is positions that did not agree. A thin white line marks where chance
-ends. Its width is taken from the grey side, so the coloured length is exact. κ is the coloured length divided by the coloured and white lengths together: 0 is chance, 1
-is full agreement, and higher is better. Lengths are rounded after subtracting, so the amino acid
-row shows 18.6 where its two labels, 25.2 and 6.7, differ by 18.5.
+100% of the aligned positions. Light grey, at half height, is the agreement expected by chance, the
+colour is agreement beyond chance, and white is positions that did not agree. Only lengths carry
+values; the half height sets chance apart. κ is the coloured length divided by the coloured and
+white lengths together: 0 is chance, 1 is full agreement, and higher is better. Lengths are rounded
+after subtracting, so the amino acid row shows 18.6 where its two labels, 25.2 and 6.7, differ by
+18.5.
 
 Input: `230_pfam_seed_pair_class_agreement.parquet`, pairs above 20% and up to 30% identity with
 at least 50 aligned standard-residue positions. The cells also read two files of this repo:
 `docs/figure1/sf1_pfam_class_agreement_by_identity.csv`, the table behind the paper's Figure 1b, to
-check every value drawn, and `docs/figure1/figure.py` at commit f0acc1ba, for the two alphabet
+check every value drawn, and `docs/figure1/figure.py` at commit 6ad684bc, for the two alphabet
 colours. HP is the hydrophobic–polar alphabet
 `hp_lehninger2` (hydrophobic `AFGILMPVWY`, polar `CDEHKNQRST`); amino acids is `protein20`. In this
-section pink is `hp_lehninger2` and navy is `protein20`, as in the paper's Figure 1b
-(`docs/figure1`) on 2026-12-22, and grey is chance. The figures above use other colours: in this
-notebook's own Figure 1b, `hp_lehninger2` is purple and the 20 amino acids are grey, and in
-Option 1 the same pink is `hp_thomas_dill2`. These cells need only the setup cell at
+section dusty rose is `hp_lehninger2` and navy is `protein20`, as in the paper's Figure 1b
+(`docs/figure1`), and light grey is chance. The figures above use other colours: in this notebook's
+own Figure 1b, `hp_lehninger2` is purple and the 20 amino acids are grey. These cells need only the setup cell at
 the top of the notebook.
 """)
 
@@ -1787,15 +1787,16 @@ for a, v in two_bars.items():
 ''')
 
 code(r'''
-# Alphabet colours from the script that draws Figure 1, at the commit of 2026-12-22, when HP was
-# this pink. Figure 1 has drawn HP in dusty rose since 2026-12-23 (commit 6ad684bc).
-PANEL_COMMIT = "f0acc1ba11a03c6e3c8483c13c75f51a4b132501"
+# Alphabet colours from the script that draws Figure 1, at the commit of 2026-12-23 that gave HP
+# its dusty rose (Olga, 2026-12-24: use the same here).
+PANEL_COMMIT = "6ad684bc2d79777bb831239bb64dc6fa8eb7f0c6"
 panel_script = git_show(REPO, PANEL_COMMIT, "docs/figure1/figure.py")
 C_BAR = {
     a: re.search(rf"^{name} = '(#[0-9A-Fa-f]{{6}})'", panel_script, re.M)[1]
     for a, name in [(HP, "hpc"), (AA, "ink")]
 }
-C_CHANCE = "#9AA0A6"  # agreement expected by chance; also the outline of the white part
+C_CHANCE = "#D3D7DA"  # agreement expected by chance (Olga, 2026-12-24: a lighter grey)
+C_OUTLINE = "#9AA0A6"  # outline of the white part
 C_KEY = "#4D4D4D"  # legend only: "agree beyond chance", whichever the alphabet
 BAR_H = 0.42
 
@@ -1819,7 +1820,7 @@ def draw_two_bars():
         fontsize=6,
         va="top",
     )
-    outline = dict(facecolor="white", edgecolor=C_CHANCE, linewidth=0.5)
+    outline = dict(facecolor="white", edgecolor=C_OUTLINE, linewidth=0.5)
     fig.legend(
         handles=[
             Rectangle((0, 0), 1, 1, facecolor=C_CHANCE, label="agree by chance"),
@@ -1832,12 +1833,11 @@ def draw_two_bars():
         borderaxespad=0,
         borderpad=0,
     )
-    # The grey and the pink are about equally dark, so a 0.5 pt white line keeps them apart in print.
-    # It is cut from the grey, and the colour lies over the outline, so the coloured length is exact.
-    white_line = 100 * 0.5 / (72 * fig.get_figwidth() * ax.get_position().width)
     for y, (a, label) in zip((1, 0), [(HP, "HP"), (AA, "amino acids")]):
         v = two_bars[a]
-        ax.barh(y, v["chance"] - white_line, BAR_H, color=C_CHANCE, linewidth=0)
+        # Chance is drawn at half height (Olga, 2026-12-24).
+        ax.barh(y, v["chance"], BAR_H / 2, color=C_CHANCE, linewidth=0)
+        # The colour lies over the outline, so its length is exact.
         ax.barh(
             y, v["gap"], BAR_H, left=v["chance"], color=C_BAR[a], linewidth=0, zorder=2
         )
@@ -1918,7 +1918,7 @@ for ext in ("pdf", "png"):
 
 hp, aa = two_bars[HP], two_bars[AA]
 kappa_caption = f"""**Figure X | Cohen's κ is the share of the possible agreement above chance that was reached.**
-{hp['n_pairs']:,} pairs of related protein domains from Pfam-A 38.2 seed alignments (hand-curated alignments of representative members of each family), with more than {IDENTITY_LO:.0%} and at most {IDENTITY_HI:.0%} sequence identity and at least {MIN_COLS} aligned positions where both residues are among the 20 standard amino acids. Each bar is 100% of the aligned positions, and every percentage is a mean over the pairs. HP is the Lehninger hydrophobic–polar alphabet, {HP} (hydrophobic {H_RES}, polar {P_RES}); amino acids is {AA}, all 20 kept apart. Two aligned residues agree when they are in the same class or, for amino acids, when they are the same amino acid. Grey, agreement expected by chance from the residues each sequence has at the aligned positions: {hp['chance']:.1f}% in HP and {aa['chance']:.1f}% for amino acids. Pink (HP) and dark navy (amino acids), agreement beyond chance; the legend shows this part in dark grey because its colour differs between the bars. White with a grey outline, positions that did not agree. A thin white line marks where chance ends. κ is the coloured length divided by the coloured and white lengths together: 0 is chance, 1 is full agreement, and higher is better. Observed agreement is {hp['observed']:.1f}% in HP and {aa['observed']:.1f}% for amino acids, which is the pairs' mean sequence identity. Each length was calculated before rounding, so {aa['observed']:.1f} − {aa['chance']:.1f} appears as {aa['gap']:.1f}. The κ values printed here come from these mean percentages ({hp['kappa_from_means']:.4f} and {aa['kappa_from_means']:.4f} before rounding). The means of the pairs' own κ values, quoted in the Results, are {hp['kappa_mean_of_pairs']:.3f} and {aa['kappa_mean_of_pairs']:.3f}.
+{hp['n_pairs']:,} pairs of related protein domains from Pfam-A 38.2 seed alignments (hand-curated alignments of representative members of each family), with more than {IDENTITY_LO:.0%} and at most {IDENTITY_HI:.0%} sequence identity and at least {MIN_COLS} aligned positions where both residues are among the 20 standard amino acids. Each bar is 100% of the aligned positions, and every percentage is a mean over the pairs. HP is the Lehninger hydrophobic–polar alphabet, {HP} (hydrophobic {H_RES}, polar {P_RES}); amino acids is {AA}, all 20 kept apart. Two aligned residues agree when they are in the same class or, for amino acids, when they are the same amino acid. Light grey, at half height, agreement expected by chance from the residues each sequence has at the aligned positions: {hp['chance']:.1f}% in HP and {aa['chance']:.1f}% for amino acids. Dusty rose (HP) and dark navy (amino acids), agreement beyond chance; the legend shows this part in dark grey because its colour differs between the bars. White with a grey outline, positions that did not agree. Only lengths carry values; the half height sets chance apart. κ is the coloured length divided by the coloured and white lengths together: 0 is chance, 1 is full agreement, and higher is better. Observed agreement is {hp['observed']:.1f}% in HP and {aa['observed']:.1f}% for amino acids, which is the pairs' mean sequence identity. Each length was calculated before rounding, so {aa['observed']:.1f} − {aa['chance']:.1f} appears as {aa['gap']:.1f}. The κ values printed here come from these mean percentages ({hp['kappa_from_means']:.4f} and {aa['kappa_from_means']:.4f} before rounding). The means of the pairs' own κ values, quoted in the Results, are {hp['kappa_mean_of_pairs']:.3f} and {aa['kappa_mean_of_pairs']:.3f}.
 
 Drawn, and this legend written, by the last section of notebooks/275_fig1_hp_class_kept_pfam_seed.ipynb. The figure has no number yet.
 """
