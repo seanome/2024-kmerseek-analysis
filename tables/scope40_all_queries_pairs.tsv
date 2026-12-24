@@ -1,0 +1,139 @@
+name	kind	input	alphabet	level	query_set	n_queries_with_pairs	pairs_possible	pairs_found	percent_pairs_found	mean_per_query_sensitivity
+Foldseek	other tool	structure		family	all 15,177 queries	12723	289172	213580	73.859	0.81835
+Foldseek	other tool	structure		superfamily	all 15,177 queries	13275	678848	306437	45.141	0.62824
+Foldseek	other tool	structure		fold	all 15,177 queries	7409	1109322	115510	10.413	0.10187
+Foldseek	other tool	structure		family	5,737 benchmark queries	5737	123880	96192	77.649	0.81569
+Foldseek	other tool	structure		superfamily	5,737 benchmark queries	5737	273330	147009	53.784	0.6355
+Foldseek	other tool	structure		fold	5,737 benchmark queries	5737	896160	98655	11.009	0.10826
+Foldseek-TM	other tool	structure		family	all 15,177 queries	12723	289172	199281	68.914	0.77674
+Foldseek-TM	other tool	structure		superfamily	all 15,177 queries	13275	678848	276396	40.715	0.59612
+Foldseek-TM	other tool	structure		fold	all 15,177 queries	7409	1109322	72626	6.547	0.08605
+Foldseek-TM	other tool	structure		family	5,737 benchmark queries	5737	123880	84418	68.145	0.75673
+Foldseek-TM	other tool	structure		superfamily	5,737 benchmark queries	5737	273330	125015	45.738	0.58098
+Foldseek-TM	other tool	structure		fold	5,737 benchmark queries	5737	896160	62015	6.92	0.08908
+3Di sensitive	other tool	structure		family	all 15,177 queries	12723	289172	177993	61.553	0.68304
+3Di sensitive	other tool	structure		superfamily	all 15,177 queries	13275	678848	224280	33.038	0.49124
+3Di sensitive	other tool	structure		fold	all 15,177 queries	7409	1109322	67714	6.104	0.05844
+3Di sensitive	other tool	structure		family	5,737 benchmark queries	5737	123880	74925	60.482	0.66564
+3Di sensitive	other tool	structure		superfamily	5,737 benchmark queries	5737	273330	97418	35.641	0.47696
+3Di sensitive	other tool	structure		fold	5,737 benchmark queries	5737	896160	57223	6.385	0.06228
+3Di exact	other tool	structure		family	all 15,177 queries	12723	289172	90583	31.325	0.41933
+3Di exact	other tool	structure		superfamily	all 15,177 queries	13275	678848	91299	13.449	0.24392
+3Di exact	other tool	structure		fold	all 15,177 queries	7409	1109322	19476	1.756	0.01501
+3Di exact	other tool	structure		family	5,737 benchmark queries	5737	123880	34330	27.712	0.38642
+3Di exact	other tool	structure		superfamily	5,737 benchmark queries	5737	273330	40324	14.753	0.22232
+3Di exact	other tool	structure		fold	5,737 benchmark queries	5737	896160	15969	1.782	0.0148
+TEA sensitive	other tool	sequence		family	all 15,177 queries	12723	289172	224887	77.769	0.80076
+TEA sensitive	other tool	sequence		superfamily	all 15,177 queries	13275	678848	330305	48.657	0.6189
+TEA sensitive	other tool	sequence		fold	all 15,177 queries	7409	1109322	164347	14.815	0.08783
+TEA sensitive	other tool	sequence		family	5,737 benchmark queries	5737	123880	103562	83.599	0.81895
+TEA sensitive	other tool	sequence		superfamily	5,737 benchmark queries	5737	273330	164901	60.33	0.65148
+TEA sensitive	other tool	sequence		fold	5,737 benchmark queries	5737	896160	144494	16.124	0.09584
+TEA exact	other tool	sequence		family	all 15,177 queries	12723	289172	224320	77.573	0.79669
+TEA exact	other tool	sequence		superfamily	all 15,177 queries	13275	678848	329545	48.545	0.61507
+TEA exact	other tool	sequence		fold	all 15,177 queries	7409	1109322	160613	14.478	0.08558
+TEA exact	other tool	sequence		family	5,737 benchmark queries	5737	123880	103246	83.344	0.81623
+TEA exact	other tool	sequence		superfamily	5,737 benchmark queries	5737	273330	164508	60.187	0.64867
+TEA exact	other tool	sequence		fold	5,737 benchmark queries	5737	896160	140954	15.729	0.093
+MMseqs2	other tool	sequence		family	all 15,177 queries	12723	289172	67296	23.272	0.37565
+MMseqs2	other tool	sequence		superfamily	all 15,177 queries	13275	678848	49162	7.242	0.18133
+MMseqs2	other tool	sequence		fold	all 15,177 queries	7409	1109322	293	0.026	0.0006
+MMseqs2	other tool	sequence		family	5,737 benchmark queries	5737	123880	23330	18.833	0.32799
+MMseqs2	other tool	sequence		superfamily	5,737 benchmark queries	5737	273330	18015	6.591	0.15517
+MMseqs2	other tool	sequence		fold	5,737 benchmark queries	5737	896160	224	0.025	0.00058
+dayhoff6, k=6, c_max	kmerseek 0.4.0	sequence	dayhoff6	family	all 15,177 queries	12723	289172	21437	7.413	0.15768
+dayhoff6, k=6, c_max	kmerseek 0.4.0	sequence	dayhoff6	superfamily	all 15,177 queries	13275	678848	14281	2.104	0.07053
+dayhoff6, k=6, c_max	kmerseek 0.4.0	sequence	dayhoff6	fold	all 15,177 queries	7409	1109322	98	0.009	0.0001
+dayhoff6, k=6, c_max	kmerseek 0.4.0	sequence	dayhoff6	family	5,737 benchmark queries	5737	123880	5938	4.793	0.12758
+dayhoff6, k=6, c_max	kmerseek 0.4.0	sequence	dayhoff6	superfamily	5,737 benchmark queries	5737	273330	4496	1.645	0.05225
+dayhoff6, k=6, c_max	kmerseek 0.4.0	sequence	dayhoff6	fold	5,737 benchmark queries	5737	896160	80	0.009	0.0001
+dayhoff6, k=8, c_max	kmerseek 0.4.0	sequence	dayhoff6	family	all 15,177 queries	12723	289172	16312	5.641	0.1207
+dayhoff6, k=8, c_max	kmerseek 0.4.0	sequence	dayhoff6	superfamily	all 15,177 queries	13275	678848	10914	1.608	0.05318
+dayhoff6, k=8, c_max	kmerseek 0.4.0	sequence	dayhoff6	fold	all 15,177 queries	7409	1109322	109	0.01	0.00009
+dayhoff6, k=8, c_max	kmerseek 0.4.0	sequence	dayhoff6	family	5,737 benchmark queries	5737	123880	4063	3.28	0.09197
+dayhoff6, k=8, c_max	kmerseek 0.4.0	sequence	dayhoff6	superfamily	5,737 benchmark queries	5737	273330	3137	1.148	0.03808
+dayhoff6, k=8, c_max	kmerseek 0.4.0	sequence	dayhoff6	fold	5,737 benchmark queries	5737	896160	93	0.01	0.00009
+hp_thomas_dill2, k=16, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	family	all 15,177 queries	12723	289172	7614	2.633	0.06088
+hp_thomas_dill2, k=16, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	superfamily	all 15,177 queries	13275	678848	5162	0.76	0.02896
+hp_thomas_dill2, k=16, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	fold	all 15,177 queries	7409	1109322	97	0.009	0.00016
+hp_thomas_dill2, k=16, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	family	5,737 benchmark queries	5737	123880	2384	1.924	0.0484
+hp_thomas_dill2, k=16, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	superfamily	5,737 benchmark queries	5737	273330	1899	0.695	0.02368
+hp_thomas_dill2, k=16, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	fold	5,737 benchmark queries	5737	896160	72	0.008	0.0001
+hp_thomas_dill2, k=18, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	family	all 15,177 queries	12723	289172	5854	2.024	0.04824
+hp_thomas_dill2, k=18, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	superfamily	all 15,177 queries	13275	678848	3914	0.577	0.02217
+hp_thomas_dill2, k=18, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	fold	all 15,177 queries	7409	1109322	102	0.009	0.00015
+hp_thomas_dill2, k=18, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	family	5,737 benchmark queries	5737	123880	1804	1.456	0.03741
+hp_thomas_dill2, k=18, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	superfamily	5,737 benchmark queries	5737	273330	1444	0.528	0.01804
+hp_thomas_dill2, k=18, c2	kmerseek 0.4.0	sequence	hp_thomas_dill2	fold	5,737 benchmark queries	5737	896160	75	0.008	0.00009
+hsdm17, k=4, c_max	kmerseek 0.4.0	sequence	hsdm17	family	all 15,177 queries	12723	289172	28122	9.725	0.18836
+hsdm17, k=4, c_max	kmerseek 0.4.0	sequence	hsdm17	superfamily	all 15,177 queries	13275	678848	19564	2.882	0.08608
+hsdm17, k=4, c_max	kmerseek 0.4.0	sequence	hsdm17	fold	all 15,177 queries	7409	1109322	170	0.015	0.00011
+hsdm17, k=4, c_max	kmerseek 0.4.0	sequence	hsdm17	family	5,737 benchmark queries	5737	123880	7201	5.813	0.15165
+hsdm17, k=4, c_max	kmerseek 0.4.0	sequence	hsdm17	superfamily	5,737 benchmark queries	5737	273330	5574	2.039	0.06561
+hsdm17, k=4, c_max	kmerseek 0.4.0	sequence	hsdm17	fold	5,737 benchmark queries	5737	896160	149	0.017	0.00012
+hsdm17, k=5, c_max	kmerseek 0.4.0	sequence	hsdm17	family	all 15,177 queries	12723	289172	23513	8.131	0.15913
+hsdm17, k=5, c_max	kmerseek 0.4.0	sequence	hsdm17	superfamily	all 15,177 queries	13275	678848	16436	2.421	0.07142
+hsdm17, k=5, c_max	kmerseek 0.4.0	sequence	hsdm17	fold	all 15,177 queries	7409	1109322	177	0.016	0.00014
+hsdm17, k=5, c_max	kmerseek 0.4.0	sequence	hsdm17	family	5,737 benchmark queries	5737	123880	5685	4.589	0.12382
+hsdm17, k=5, c_max	kmerseek 0.4.0	sequence	hsdm17	superfamily	5,737 benchmark queries	5737	273330	4389	1.606	0.05214
+hsdm17, k=5, c_max	kmerseek 0.4.0	sequence	hsdm17	fold	5,737 benchmark queries	5737	896160	155	0.017	0.00017
+mmseqs12, k=5, c_max	kmerseek 0.4.0	sequence	mmseqs12	family	all 15,177 queries	12723	289172	26032	9.002	0.18042
+mmseqs12, k=5, c_max	kmerseek 0.4.0	sequence	mmseqs12	superfamily	all 15,177 queries	13275	678848	17899	2.637	0.08314
+mmseqs12, k=5, c_max	kmerseek 0.4.0	sequence	mmseqs12	fold	all 15,177 queries	7409	1109322	153	0.014	0.0002
+mmseqs12, k=5, c_max	kmerseek 0.4.0	sequence	mmseqs12	family	5,737 benchmark queries	5737	123880	6871	5.546	0.14735
+mmseqs12, k=5, c_max	kmerseek 0.4.0	sequence	mmseqs12	superfamily	5,737 benchmark queries	5737	273330	5346	1.956	0.06488
+mmseqs12, k=5, c_max	kmerseek 0.4.0	sequence	mmseqs12	fold	5,737 benchmark queries	5737	896160	126	0.014	0.0002
+mmseqs12, k=6, c_max	kmerseek 0.4.0	sequence	mmseqs12	family	all 15,177 queries	12723	289172	18470	6.387	0.13356
+mmseqs12, k=6, c_max	kmerseek 0.4.0	sequence	mmseqs12	superfamily	all 15,177 queries	13275	678848	12674	1.867	0.05962
+mmseqs12, k=6, c_max	kmerseek 0.4.0	sequence	mmseqs12	fold	all 15,177 queries	7409	1109322	139	0.013	0.00014
+mmseqs12, k=6, c_max	kmerseek 0.4.0	sequence	mmseqs12	family	5,737 benchmark queries	5737	123880	4655	3.758	0.10485
+mmseqs12, k=6, c_max	kmerseek 0.4.0	sequence	mmseqs12	superfamily	5,737 benchmark queries	5737	273330	3608	1.32	0.04623
+mmseqs12, k=6, c_max	kmerseek 0.4.0	sequence	mmseqs12	fold	5,737 benchmark queries	5737	896160	117	0.013	0.00015
+protein20, k=4, c_max	kmerseek 0.4.0	sequence	protein20	family	all 15,177 queries	12723	289172	22994	7.952	0.1615
+protein20, k=4, c_max	kmerseek 0.4.0	sequence	protein20	superfamily	all 15,177 queries	13275	678848	16054	2.365	0.07553
+protein20, k=4, c_max	kmerseek 0.4.0	sequence	protein20	fold	all 15,177 queries	7409	1109322	131	0.012	0.00008
+protein20, k=4, c_max	kmerseek 0.4.0	sequence	protein20	family	5,737 benchmark queries	5737	123880	5881	4.747	0.12957
+protein20, k=4, c_max	kmerseek 0.4.0	sequence	protein20	superfamily	5,737 benchmark queries	5737	273330	4492	1.643	0.05801
+protein20, k=4, c_max	kmerseek 0.4.0	sequence	protein20	fold	5,737 benchmark queries	5737	896160	105	0.012	0.00008
+protein20, k=5, c_max	kmerseek 0.4.0	sequence	protein20	family	all 15,177 queries	12723	289172	13617	4.709	0.10218
+protein20, k=5, c_max	kmerseek 0.4.0	sequence	protein20	superfamily	all 15,177 queries	13275	678848	9385	1.382	0.04516
+protein20, k=5, c_max	kmerseek 0.4.0	sequence	protein20	fold	all 15,177 queries	7409	1109322	135	0.012	0.00008
+protein20, k=5, c_max	kmerseek 0.4.0	sequence	protein20	family	5,737 benchmark queries	5737	123880	3433	2.771	0.07882
+protein20, k=5, c_max	kmerseek 0.4.0	sequence	protein20	superfamily	5,737 benchmark queries	5737	273330	2478	0.907	0.0318
+protein20, k=5, c_max	kmerseek 0.4.0	sequence	protein20	fold	5,737 benchmark queries	5737	896160	103	0.011	0.00008
+sdm12, k=5, c_max	kmerseek 0.4.0	sequence	sdm12	family	all 15,177 queries	12723	289172	27336	9.453	0.18585
+sdm12, k=5, c_max	kmerseek 0.4.0	sequence	sdm12	superfamily	all 15,177 queries	13275	678848	18563	2.734	0.08341
+sdm12, k=5, c_max	kmerseek 0.4.0	sequence	sdm12	fold	all 15,177 queries	7409	1109322	146	0.013	0.00018
+sdm12, k=5, c_max	kmerseek 0.4.0	sequence	sdm12	family	5,737 benchmark queries	5737	123880	7425	5.994	0.14997
+sdm12, k=5, c_max	kmerseek 0.4.0	sequence	sdm12	superfamily	5,737 benchmark queries	5737	273330	5684	2.08	0.06407
+sdm12, k=5, c_max	kmerseek 0.4.0	sequence	sdm12	fold	5,737 benchmark queries	5737	896160	121	0.014	0.00019
+sdm12, k=7, c_max	kmerseek 0.4.0	sequence	sdm12	family	all 15,177 queries	12723	289172	14904	5.154	0.11081
+sdm12, k=7, c_max	kmerseek 0.4.0	sequence	sdm12	superfamily	all 15,177 queries	13275	678848	10207	1.504	0.04861
+sdm12, k=7, c_max	kmerseek 0.4.0	sequence	sdm12	fold	all 15,177 queries	7409	1109322	146	0.013	0.00016
+sdm12, k=7, c_max	kmerseek 0.4.0	sequence	sdm12	family	5,737 benchmark queries	5737	123880	3937	3.178	0.08659
+sdm12, k=7, c_max	kmerseek 0.4.0	sequence	sdm12	superfamily	5,737 benchmark queries	5737	273330	2948	1.079	0.03661
+sdm12, k=7, c_max	kmerseek 0.4.0	sequence	sdm12	fold	5,737 benchmark queries	5737	896160	115	0.013	0.00018
+uniprot18, k=4, c_max	kmerseek 0.4.0	sequence	uniprot18	family	all 15,177 queries	12723	289172	20402	7.055	0.14882
+uniprot18, k=4, c_max	kmerseek 0.4.0	sequence	uniprot18	superfamily	all 15,177 queries	13275	678848	13946	2.054	0.06952
+uniprot18, k=4, c_max	kmerseek 0.4.0	sequence	uniprot18	fold	all 15,177 queries	7409	1109322	112	0.01	0.00014
+uniprot18, k=4, c_max	kmerseek 0.4.0	sequence	uniprot18	family	5,737 benchmark queries	5737	123880	5230	4.222	0.11952
+uniprot18, k=4, c_max	kmerseek 0.4.0	sequence	uniprot18	superfamily	5,737 benchmark queries	5737	273330	4048	1.481	0.05354
+uniprot18, k=4, c_max	kmerseek 0.4.0	sequence	uniprot18	fold	5,737 benchmark queries	5737	896160	93	0.01	0.00017
+uniprot18, k=5, c_max	kmerseek 0.4.0	sequence	uniprot18	family	all 15,177 queries	12723	289172	12944	4.476	0.09855
+uniprot18, k=5, c_max	kmerseek 0.4.0	sequence	uniprot18	superfamily	all 15,177 queries	13275	678848	8755	1.29	0.04416
+uniprot18, k=5, c_max	kmerseek 0.4.0	sequence	uniprot18	fold	all 15,177 queries	7409	1109322	121	0.011	0.00007
+uniprot18, k=5, c_max	kmerseek 0.4.0	sequence	uniprot18	family	5,737 benchmark queries	5737	123880	3237	2.613	0.07511
+uniprot18, k=5, c_max	kmerseek 0.4.0	sequence	uniprot18	superfamily	5,737 benchmark queries	5737	273330	2342	0.857	0.03109
+uniprot18, k=5, c_max	kmerseek 0.4.0	sequence	uniprot18	fold	5,737 benchmark queries	5737	896160	97	0.011	0.00007
+wass14, k=4, c_max	kmerseek 0.4.0	sequence	wass14	family	all 15,177 queries	12723	289172	16549	5.723	0.13247
+wass14, k=4, c_max	kmerseek 0.4.0	sequence	wass14	superfamily	all 15,177 queries	13275	678848	11529	1.698	0.05988
+wass14, k=4, c_max	kmerseek 0.4.0	sequence	wass14	fold	all 15,177 queries	7409	1109322	99	0.009	0.00009
+wass14, k=4, c_max	kmerseek 0.4.0	sequence	wass14	family	5,737 benchmark queries	5737	123880	4509	3.64	0.1075
+wass14, k=4, c_max	kmerseek 0.4.0	sequence	wass14	superfamily	5,737 benchmark queries	5737	273330	3403	1.245	0.04572
+wass14, k=4, c_max	kmerseek 0.4.0	sequence	wass14	fold	5,737 benchmark queries	5737	896160	81	0.009	0.00009
+wwmj5, k=9, c_max	kmerseek 0.4.0	sequence	wwmj5	family	all 15,177 queries	12723	289172	11174	3.864	0.08868
+wwmj5, k=9, c_max	kmerseek 0.4.0	sequence	wwmj5	superfamily	all 15,177 queries	13275	678848	7531	1.109	0.0368
+wwmj5, k=9, c_max	kmerseek 0.4.0	sequence	wwmj5	fold	all 15,177 queries	7409	1109322	107	0.01	0.00015
+wwmj5, k=9, c_max	kmerseek 0.4.0	sequence	wwmj5	family	5,737 benchmark queries	5737	123880	2975	2.402	0.06734
+wwmj5, k=9, c_max	kmerseek 0.4.0	sequence	wwmj5	superfamily	5,737 benchmark queries	5737	273330	2251	0.824	0.02658
+wwmj5, k=9, c_max	kmerseek 0.4.0	sequence	wwmj5	fold	5,737 benchmark queries	5737	896160	92	0.01	0.00016

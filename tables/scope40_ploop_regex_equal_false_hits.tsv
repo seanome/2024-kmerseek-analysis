@@ -1,0 +1,31 @@
+search	kind	hit_list	queries_with_a_hit	same_superfamily_pairs	same_fold_only_pairs	different_fold_hits	precision	same_superfamily_pairs_when_pattern_F_passed
+PROSITE pattern, every pair it reports	pattern	every hit	238	56406.0	0	48314	0.5386	56406
+PROSITE pattern, tied hits in random order, expected	pattern	up to each query's first different-fold hit	238	276.5	0	238		
+Foldseek	other tool	up to each query's first different-fold hit	343	13932.0	0	343	0.976	
+Foldseek-TM	other tool	up to each query's first different-fold hit	343	11104.0	0	343	0.97	
+3Di sensitive	other tool	up to each query's first different-fold hit	344	9213.0	0	344	0.964	
+3Di exact	other tool	up to each query's first different-fold hit	343	4089.0	0	342	0.9228	
+TEA sensitive	other tool	up to each query's first different-fold hit	344	13882.0	0	344	0.9758	
+TEA exact	other tool	up to each query's first different-fold hit	344	14030.0	0	344	0.9761	
+MMseqs2	other tool	up to each query's first different-fold hit	344	3048.0	0	344	0.8986	
+kmerseek dayhoff6.k6.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1316.0	0	344	0.7928	
+kmerseek dayhoff6.k8.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1153.0	0	344	0.7702	
+kmerseek hp_thomas_dill2.k16.c2	kmerseek 0.4.0	up to each query's first different-fold hit	344	485.0	0	344	0.585	
+kmerseek hp_thomas_dill2.k18.c2	kmerseek 0.4.0	up to each query's first different-fold hit	344	408.0	0	344	0.5426	
+kmerseek hsdm17.k4.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1718.0	0	344	0.8332	
+kmerseek hsdm17.k5.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1682.0	0	344	0.8302	
+kmerseek mmseqs12.k5.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1838.0	0	344	0.8423	
+kmerseek mmseqs12.k6.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1642.0	0	344	0.8268	
+kmerseek protein20.k4.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1798.0	0	344	0.8394	
+kmerseek protein20.k5.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1390.0	0	344	0.8016	
+kmerseek sdm12.k5.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1695.0	0	344	0.8313	
+kmerseek sdm12.k7.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1195.0	0	344	0.7765	
+kmerseek uniprot18.k4.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1495.0	0	344	0.8129	
+kmerseek uniprot18.k5.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1196.0	0	344	0.7766	
+kmerseek wass14.k4.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	1129.0	0	344	0.7665	
+kmerseek wwmj5.k9.c_max	kmerseek 0.4.0	up to each query's first different-fold hit	344	768.0	0	344	0.6906	
+Foldseek, every hit in its list	other tool	every hit	343	53021.0	0	245886	0.1774	28861
+Foldseek-TM, every hit in its list	other tool	every hit	343	56175.0	0	318736	0.1498	19578
+3Di sensitive, every hit in its list	other tool	every hit	344	70717.0	0	588871	0.1072	24163
+3Di exact, every hit in its list	other tool	every hit	343	11604.0	0	202298	0.0542	9148
+MMseqs2, every hit in its list	other tool	every hit	344	10809.0	0	82416	0.1159	9308

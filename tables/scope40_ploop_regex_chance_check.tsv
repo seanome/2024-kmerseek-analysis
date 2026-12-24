@@ -1,0 +1,37 @@
+split	group	real_pairs	shuffled_pairs
+all pairs	all	844	117
+by pattern	pattern in both proteins	693	50
+by pattern	shared k-mer on the motif in both proteins	625	
+by pattern	pattern in both proteins, no shared k-mer on it	68	
+by pattern	pattern missing from one or both proteins	151	67
+pattern missing, by which protein lacks it	missing from the target only	65	30
+pattern missing, by which protein lacks it	missing from the query only	72	27
+pattern missing, by which protein lacks it	missing from both	14	10
+pattern missing, by closest shared level	family	21	3
+pattern missing, by closest shared level	superfamily	130	64
+pattern missing, by closest shared level	fold	0	0
+pattern missing, by number of alphabets that find the pair	1	135	63
+pattern missing, by number of alphabets that find the pair	2	14	3
+pattern missing, by number of alphabets that find the pair	3	2	1
+pattern in both, by number of alphabets that find the pair	1	493	44
+pattern in both, by number of alphabets that find the pair	2	141	5
+pattern in both, by number of alphabets that find the pair	3	43	1
+pattern in both, by number of alphabets that find the pair	4	11	0
+pattern in both, by number of alphabets that find the pair	5	4	0
+pattern in both, by number of alphabets that find the pair	6	1	0
+pattern missing, by search	dayhoff6.k6.c_max	7	5
+pattern missing, by search	dayhoff6.k8.c_max	9	7
+pattern missing, by search	hp_thomas_dill2.k16.c2	6	3
+pattern missing, by search	hp_thomas_dill2.k18.c2	9	3
+pattern missing, by search	hsdm17.k4.c_max	16	4
+pattern missing, by search	hsdm17.k5.c_max	10	4
+pattern missing, by search	mmseqs12.k5.c_max	15	9
+pattern missing, by search	mmseqs12.k6.c_max	20	9
+pattern missing, by search	protein20.k4.c_max	20	13
+pattern missing, by search	protein20.k5.c_max	19	9
+pattern missing, by search	sdm12.k5.c_max	12	2
+pattern missing, by search	sdm12.k7.c_max	10	1
+pattern missing, by search	uniprot18.k4.c_max	19	8
+pattern missing, by search	uniprot18.k5.c_max	13	6
+pattern missing, by search	wass14.k4.c_max	13	3
+pattern missing, by search	wwmj5.k9.c_max	11	4

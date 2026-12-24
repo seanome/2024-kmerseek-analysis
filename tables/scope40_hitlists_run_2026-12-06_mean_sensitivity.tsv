@@ -1,0 +1,25 @@
+tool	setting	queries	level	n_queries	mean_sensitivity_foldseek_script	note
+foldseek	default	real	family	5737	0.8074	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+foldseek	default	real	fold	5737	0.0942	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+foldseek	default	real	superfamily	5737	0.5617	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+foldseek	default	real	family	5737	0.8157	two-chain domains renamed d to g, same hit list rescored on the laptop
+foldseek	default	real	fold	5737	0.0988	two-chain domains renamed d to g, same hit list rescored on the laptop
+foldseek	default	real	superfamily	5737	0.5696	two-chain domains renamed d to g, same hit list rescored on the laptop
+foldseek_tm	default	real	family	5737	0.7488	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+foldseek_tm	default	real	fold	5737	0.077	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+foldseek_tm	default	real	superfamily	5737	0.5116	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+foldseek_tm	default	real	family	5737	0.7567	two-chain domains renamed d to g, same hit list rescored on the laptop
+foldseek_tm	default	real	fold	5737	0.0818	two-chain domains renamed d to g, same hit list rescored on the laptop
+foldseek_tm	default	real	superfamily	5737	0.5196	two-chain domains renamed d to g, same hit list rescored on the laptop
+3di_sensitive	default	real	family	5737	0.6582	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+3di_sensitive	default	real	fold	5737	0.0545	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+3di_sensitive	default	real	superfamily	5737	0.4193	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+3di_sensitive	default	real	family	5737	0.6656	two-chain domains renamed d to g, same hit list rescored on the laptop
+3di_sensitive	default	real	fold	5737	0.0568	two-chain domains renamed d to g, same hit list rescored on the laptop
+3di_sensitive	default	real	superfamily	5737	0.4251	two-chain domains renamed d to g, same hit list rescored on the laptop
+3di_exact	default	real	family	5737	0.3825	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+3di_exact	default	real	fold	5737	0.014	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+3di_exact	default	real	superfamily	5737	0.1916	as the run wrote them: hits to the 48 two-chain domains counted as false positives
+3di_exact	default	real	family	5737	0.3864	two-chain domains renamed d to g, same hit list rescored on the laptop
+3di_exact	default	real	fold	5737	0.0142	two-chain domains renamed d to g, same hit list rescored on the laptop
+3di_exact	default	real	superfamily	5737	0.1923	two-chain domains renamed d to g, same hit list rescored on the laptop

@@ -1,0 +1,251 @@
+pattern	level	rank	code	name	domains_matching	domains_in_group	holds_the_target_superfamily
+GK[ST]	fold	1	c.37	""	268	344	true
+GK[ST]	fold	2	c.1	""	62	533	false
+GK[ST]	fold	3	c.2	""	45	372	false
+GK[ST]	fold	4	b.1	""	40	597	false
+GK[ST]	fold	5	c.94	""	31	187	false
+GK[ST]	fold	6	d.58	""	26	470	false
+GK[ST]	fold	7	c.66	""	23	158	false
+GK[ST]	fold	8	e.3	""	21	49	false
+GK[ST]	fold	9	a.4	""	18	425	false
+GK[ST]	fold	10	c.55	""	18	183	false
+GK[ST]	fold	11	c.69	""	18	153	false
+GK[ST]	fold	12	d.144	""	18	131	false
+GK[ST]	fold	13	c.72	""	16	62	false
+GK[ST]	fold	14	b.69	""	15	64	false
+GK[ST]	fold	15	c.67	""	15	145	false
+GK[ST]	fold	16	c.82	""	14	35	false
+GK[ST]	fold	17	b.40	""	13	197	false
+GK[ST]	fold	18	b.82	""	13	146	false
+GK[ST]	fold	19	c.93	""	13	98	false
+GK[ST]	fold	20	a.118	""	12	179	false
+GK[ST]	fold	21	d.15	""	12	156	false
+GK[ST]	fold	22	c.26	""	11	94	false
+GK[ST]	fold	23	d.17	""	11	114	false
+GK[ST]	fold	24	c.23	""	10	243	false
+GK[ST]	fold	25	c.3	""	10	74	false
+GK[ST]	superfamily	1	c.37.1	P-loop containing nucleoside triphosphate hydrolases	268	344	true
+GK[ST]	superfamily	2	c.2.1	NAD(P)-binding Rossmann-fold domains	45	372	false
+GK[ST]	superfamily	3	c.94.1	Periplasmic binding protein-like II	31	187	false
+GK[ST]	superfamily	4	c.66.1	S-adenosyl-L-methionine-dependent methyltransferases	23	158	false
+GK[ST]	superfamily	5	e.3.1	beta-lactamase/transpeptidase-like	21	49	false
+GK[ST]	superfamily	6	c.69.1	alpha/beta-Hydrolases	18	153	false
+GK[ST]	superfamily	7	d.144.1	Protein kinase-like (PK-like)	18	131	false
+GK[ST]	superfamily	8	c.1.8	(Trans)glycosidases	16	135	false
+GK[ST]	superfamily	9	b.1.1	Immunoglobulin	15	239	false
+GK[ST]	superfamily	10	c.67.1	PLP-dependent transferases	15	143	false
+GK[ST]	superfamily	11	c.82.1	""	14	35	false
+GK[ST]	superfamily	12	c.93.1	""	13	98	false
+GK[ST]	superfamily	13	c.1.9	Metallo-dependent hydrolases	12	60	false
+GK[ST]	superfamily	14	c.55.1	""	12	102	false
+GK[ST]	superfamily	15	a.4.5	'Winged helix' DNA-binding domain	11	252	false
+GK[ST]	superfamily	16	c.3.1	FAD/NAD(P)-binding domain	10	74	false
+GK[ST]	superfamily	17	c.47.1	""	10	215	false
+GK[ST]	superfamily	18	c.72.1	Ribokinase-like	10	51	false
+GK[ST]	superfamily	19	a.104.1	""	9	73	false
+GK[ST]	superfamily	20	b.29.1	""	9	99	false
+GK[ST]	superfamily	21	c.26.1	""	9	53	false
+GK[ST]	superfamily	22	c.56.5	""	9	37	false
+GK[ST]	superfamily	23	c.92.2	""	9	38	false
+GK[ST]	superfamily	24	d.15.1	""	9	78	false
+GK[ST]	superfamily	25	d.17.4	""	9	76	false
+G.{4}GK[ST]	fold	1	c.37	""	209	344	true
+G.{4}GK[ST]	fold	2	e.3	""	7	49	false
+G.{4}GK[ST]	fold	3	b.36	""	5	88	false
+G.{4}GK[ST]	fold	4	b.1	""	4	597	false
+G.{4}GK[ST]	fold	5	c.2	""	4	372	false
+G.{4}GK[ST]	fold	6	c.91	""	4	5	false
+G.{4}GK[ST]	fold	7	a.118	""	3	179	false
+G.{4}GK[ST]	fold	8	c.1	""	3	533	false
+G.{4}GK[ST]	fold	9	a.4	""	2	425	false
+G.{4}GK[ST]	fold	10	a.93	""	2	8	false
+G.{4}GK[ST]	fold	11	b.62	""	2	9	false
+G.{4}GK[ST]	fold	12	c.117	""	2	4	false
+G.{4}GK[ST]	fold	13	c.66	""	2	158	false
+G.{4}GK[ST]	fold	14	c.69	""	2	153	false
+G.{4}GK[ST]	fold	15	d.58	""	2	470	false
+G.{4}GK[ST]	fold	16	a.102	""	1	55	false
+G.{4}GK[ST]	fold	17	a.111	""	1	4	false
+G.{4}GK[ST]	fold	18	a.124	""	1	4	false
+G.{4}GK[ST]	fold	19	a.138	""	1	22	false
+G.{4}GK[ST]	fold	20	a.2	""	1	54	false
+G.{4}GK[ST]	fold	21	a.25	""	1	69	false
+G.{4}GK[ST]	fold	22	a.39	""	1	89	false
+G.{4}GK[ST]	fold	23	b.106	""	1	14	false
+G.{4}GK[ST]	fold	24	b.121	""	1	70	false
+G.{4}GK[ST]	fold	25	b.144	""	1	1	false
+G.{4}GK[ST]	superfamily	1	c.37.1	P-loop containing nucleoside triphosphate hydrolases	209	344	true
+G.{4}GK[ST]	superfamily	2	e.3.1	beta-lactamase/transpeptidase-like	7	49	false
+G.{4}GK[ST]	superfamily	3	b.36.1	PDZ domain-like	5	88	false
+G.{4}GK[ST]	superfamily	4	c.2.1	NAD(P)-binding Rossmann-fold domains	4	372	false
+G.{4}GK[ST]	superfamily	5	c.91.1	PEP carboxykinase-like	4	5	false
+G.{4}GK[ST]	superfamily	6	a.118.8	TPR-like	2	63	false
+G.{4}GK[ST]	superfamily	7	a.4.5	'Winged helix' DNA-binding domain	2	252	false
+G.{4}GK[ST]	superfamily	8	a.93.1	Heme-dependent peroxidases	2	8	false
+G.{4}GK[ST]	superfamily	9	b.62.1	""	2	9	false
+G.{4}GK[ST]	superfamily	10	c.117.1	""	2	4	false
+G.{4}GK[ST]	superfamily	11	c.66.1	S-adenosyl-L-methionine-dependent methyltransferases	2	158	false
+G.{4}GK[ST]	superfamily	12	c.69.1	alpha/beta-Hydrolases	2	153	false
+G.{4}GK[ST]	superfamily	13	a.102.1	""	1	28	false
+G.{4}GK[ST]	superfamily	14	a.111.1	""	1	4	false
+G.{4}GK[ST]	superfamily	15	a.118.1	""	1	59	false
+G.{4}GK[ST]	superfamily	16	a.124.1	""	1	4	false
+G.{4}GK[ST]	superfamily	17	a.138.1	""	1	22	false
+G.{4}GK[ST]	superfamily	18	a.2.11	""	1	9	false
+G.{4}GK[ST]	superfamily	19	a.25.1	""	1	55	false
+G.{4}GK[ST]	superfamily	20	a.39.1	""	1	73	false
+G.{4}GK[ST]	superfamily	21	b.1.1	Immunoglobulin	1	239	false
+G.{4}GK[ST]	superfamily	22	b.1.14	""	1	7	false
+G.{4}GK[ST]	superfamily	23	b.1.15	""	1	4	false
+G.{4}GK[ST]	superfamily	24	b.1.2	Fibronectin type III	1	118	false
+G.{4}GK[ST]	superfamily	25	b.106.1	""	1	14	false
+[AG].{4}GK[ST]	fold	1	c.37	""	238	344	true
+[AG].{4}GK[ST]	fold	2	c.1	""	13	533	false
+[AG].{4}GK[ST]	fold	3	b.1	""	10	597	false
+[AG].{4}GK[ST]	fold	4	e.3	""	8	49	false
+[AG].{4}GK[ST]	fold	5	c.2	""	7	372	false
+[AG].{4}GK[ST]	fold	6	c.72	""	6	62	false
+[AG].{4}GK[ST]	fold	7	b.36	""	5	88	false
+[AG].{4}GK[ST]	fold	8	c.94	""	5	187	false
+[AG].{4}GK[ST]	fold	9	a.118	""	4	179	false
+[AG].{4}GK[ST]	fold	10	a.4	""	4	425	false
+[AG].{4}GK[ST]	fold	11	c.91	""	4	5	false
+[AG].{4}GK[ST]	fold	12	d.58	""	4	470	false
+[AG].{4}GK[ST]	fold	13	b.34	""	3	179	false
+[AG].{4}GK[ST]	fold	14	b.69	""	3	64	false
+[AG].{4}GK[ST]	fold	15	c.66	""	3	158	false
+[AG].{4}GK[ST]	fold	16	c.69	""	3	153	false
+[AG].{4}GK[ST]	fold	17	c.93	""	3	98	false
+[AG].{4}GK[ST]	fold	18	d.211	""	3	34	false
+[AG].{4}GK[ST]	fold	19	a.138	""	2	22	false
+[AG].{4}GK[ST]	fold	20	a.25	""	2	69	false
+[AG].{4}GK[ST]	fold	21	a.93	""	2	8	false
+[AG].{4}GK[ST]	fold	22	b.42	""	2	67	false
+[AG].{4}GK[ST]	fold	23	b.47	""	2	56	false
+[AG].{4}GK[ST]	fold	24	b.62	""	2	9	false
+[AG].{4}GK[ST]	fold	25	b.80	""	2	34	false
+[AG].{4}GK[ST]	superfamily	1	c.37.1	P-loop containing nucleoside triphosphate hydrolases	238	344	true
+[AG].{4}GK[ST]	superfamily	2	e.3.1	beta-lactamase/transpeptidase-like	8	49	false
+[AG].{4}GK[ST]	superfamily	3	c.2.1	NAD(P)-binding Rossmann-fold domains	7	372	false
+[AG].{4}GK[ST]	superfamily	4	c.72.1	Ribokinase-like	6	51	false
+[AG].{4}GK[ST]	superfamily	5	b.36.1	PDZ domain-like	5	88	false
+[AG].{4}GK[ST]	superfamily	6	c.94.1	Periplasmic binding protein-like II	5	187	false
+[AG].{4}GK[ST]	superfamily	7	b.1.2	Fibronectin type III	4	118	false
+[AG].{4}GK[ST]	superfamily	8	c.91.1	PEP carboxykinase-like	4	5	false
+[AG].{4}GK[ST]	superfamily	9	a.118.8	TPR-like	3	63	false
+[AG].{4}GK[ST]	superfamily	10	a.4.5	'Winged helix' DNA-binding domain	3	252	false
+[AG].{4}GK[ST]	superfamily	11	c.1.9	Metallo-dependent hydrolases	3	60	false
+[AG].{4}GK[ST]	superfamily	12	c.66.1	S-adenosyl-L-methionine-dependent methyltransferases	3	158	false
+[AG].{4}GK[ST]	superfamily	13	c.69.1	alpha/beta-Hydrolases	3	153	false
+[AG].{4}GK[ST]	superfamily	14	c.93.1	""	3	98	false
+[AG].{4}GK[ST]	superfamily	15	d.211.1	""	3	32	false
+[AG].{4}GK[ST]	superfamily	16	a.138.1	""	2	22	false
+[AG].{4}GK[ST]	superfamily	17	a.25.1	""	2	55	false
+[AG].{4}GK[ST]	superfamily	18	a.93.1	Heme-dependent peroxidases	2	8	false
+[AG].{4}GK[ST]	superfamily	19	b.1.18	E set domains	2	92	false
+[AG].{4}GK[ST]	superfamily	20	b.47.1	""	2	56	false
+[AG].{4}GK[ST]	superfamily	21	b.62.1	""	2	9	false
+[AG].{4}GK[ST]	superfamily	22	b.69.2	""	2	5	false
+[AG].{4}GK[ST]	superfamily	23	c.1.7	""	2	19	false
+[AG].{4}GK[ST]	superfamily	24	c.117.1	""	2	4	false
+[AG].{4}GK[ST]	superfamily	25	c.44.1	""	2	13	false
+G.G..G	fold	1	c.2	""	134	372	true
+G.G..G	fold	2	c.1	""	82	533	false
+G.G..G	fold	3	d.144	""	72	131	false
+G.G..G	fold	4	c.3	""	55	74	true
+G.G..G	fold	5	c.67	""	46	145	false
+G.G..G	fold	6	c.37	""	34	344	false
+G.G..G	fold	7	c.66	""	32	158	false
+G.G..G	fold	8	c.69	""	29	153	false
+G.G..G	fold	9	c.55	""	24	183	false
+G.G..G	fold	10	b.1	""	22	597	false
+G.G..G	fold	11	c.45	""	17	38	false
+G.G..G	fold	12	c.94	""	17	187	false
+G.G..G	fold	13	f.4	""	16	37	false
+G.G..G	fold	14	d.58	""	15	470	false
+G.G..G	fold	15	c.82	""	13	35	false
+G.G..G	fold	16	c.23	""	12	243	false
+G.G..G	fold	17	e.3	""	11	49	false
+G.G..G	fold	18	a.104	""	10	73	false
+G.G..G	fold	19	d.129	""	10	63	false
+G.G..G	fold	20	a.102	""	9	55	false
+G.G..G	fold	21	a.118	""	9	179	false
+G.G..G	fold	22	b.29	""	9	99	false
+G.G..G	fold	23	b.68	""	9	40	false
+G.G..G	fold	24	c.119	""	9	16	false
+G.G..G	fold	25	a.4	""	8	425	false
+G.G..G	superfamily	1	c.2.1	NAD(P)-binding Rossmann-fold domains	134	372	true
+G.G..G	superfamily	2	d.144.1	Protein kinase-like (PK-like)	72	131	false
+G.G..G	superfamily	3	c.3.1	FAD/NAD(P)-binding domain	55	74	true
+G.G..G	superfamily	4	c.67.1	PLP-dependent transferases	46	143	false
+G.G..G	superfamily	5	c.37.1	P-loop containing nucleoside triphosphate hydrolases	34	344	false
+G.G..G	superfamily	6	c.66.1	S-adenosyl-L-methionine-dependent methyltransferases	32	158	false
+G.G..G	superfamily	7	c.69.1	alpha/beta-Hydrolases	29	153	false
+G.G..G	superfamily	8	c.1.8	(Trans)glycosidases	25	135	false
+G.G..G	superfamily	9	c.55.1	""	21	102	false
+G.G..G	superfamily	10	c.45.1	""	17	38	false
+G.G..G	superfamily	11	c.94.1	Periplasmic binding protein-like II	17	187	false
+G.G..G	superfamily	12	c.82.1	""	13	35	false
+G.G..G	superfamily	13	e.3.1	beta-lactamase/transpeptidase-like	11	49	false
+G.G..G	superfamily	14	a.104.1	""	10	73	false
+G.G..G	superfamily	15	d.129.3	""	10	42	false
+G.G..G	superfamily	16	b.29.1	""	9	99	false
+G.G..G	superfamily	17	c.119.1	""	9	16	false
+G.G..G	superfamily	18	f.4.3	""	9	18	false
+G.G..G	superfamily	19	a.4.5	'Winged helix' DNA-binding domain	8	252	false
+G.G..G	superfamily	20	b.47.1	""	8	56	false
+G.G..G	superfamily	21	c.79.1	""	8	20	false
+G.G..G	superfamily	22	c.87.1	""	8	41	false
+G.G..G	superfamily	23	b.1.1	Immunoglobulin	7	239	false
+G.G..G	superfamily	24	c.1.10	Aldolase	7	65	false
+G.G..G	superfamily	25	c.1.9	Metallo-dependent hydrolases	7	60	false
+G.G..[GA]	fold	1	c.2	""	193	372	true
+G.G..[GA]	fold	2	c.1	""	147	533	false
+G.G..[GA]	fold	3	d.144	""	84	131	false
+G.G..[GA]	fold	4	c.66	""	64	158	false
+G.G..[GA]	fold	5	c.3	""	62	74	true
+G.G..[GA]	fold	6	c.37	""	60	344	false
+G.G..[GA]	fold	7	c.67	""	56	145	false
+G.G..[GA]	fold	8	c.69	""	54	153	false
+G.G..[GA]	fold	9	b.1	""	41	597	false
+G.G..[GA]	fold	10	c.94	""	40	187	false
+G.G..[GA]	fold	11	c.55	""	37	183	false
+G.G..[GA]	fold	12	d.58	""	34	470	false
+G.G..[GA]	fold	13	c.23	""	24	243	false
+G.G..[GA]	fold	14	a.104	""	21	73	false
+G.G..[GA]	fold	15	c.95	""	21	57	false
+G.G..[GA]	fold	16	c.82	""	20	35	false
+G.G..[GA]	fold	17	f.4	""	20	37	false
+G.G..[GA]	fold	18	b.82	""	19	146	false
+G.G..[GA]	fold	19	c.45	""	19	38	false
+G.G..[GA]	fold	20	c.14	""	18	69	false
+G.G..[GA]	fold	21	e.3	""	18	49	false
+G.G..[GA]	fold	22	a.118	""	17	179	false
+G.G..[GA]	fold	23	a.4	""	17	425	false
+G.G..[GA]	fold	24	b.121	""	17	70	false
+G.G..[GA]	fold	25	c.56	""	17	71	false
+G.G..[GA]	superfamily	1	c.2.1	NAD(P)-binding Rossmann-fold domains	193	372	true
+G.G..[GA]	superfamily	2	d.144.1	Protein kinase-like (PK-like)	84	131	false
+G.G..[GA]	superfamily	3	c.66.1	S-adenosyl-L-methionine-dependent methyltransferases	64	158	false
+G.G..[GA]	superfamily	4	c.3.1	FAD/NAD(P)-binding domain	62	74	true
+G.G..[GA]	superfamily	5	c.37.1	P-loop containing nucleoside triphosphate hydrolases	60	344	false
+G.G..[GA]	superfamily	6	c.67.1	PLP-dependent transferases	56	143	false
+G.G..[GA]	superfamily	7	c.69.1	alpha/beta-Hydrolases	54	153	false
+G.G..[GA]	superfamily	8	c.94.1	Periplasmic binding protein-like II	40	187	false
+G.G..[GA]	superfamily	9	c.1.8	(Trans)glycosidases	37	135	false
+G.G..[GA]	superfamily	10	c.55.1	""	28	102	false
+G.G..[GA]	superfamily	11	a.104.1	""	21	73	false
+G.G..[GA]	superfamily	12	c.95.1	""	21	57	false
+G.G..[GA]	superfamily	13	c.82.1	""	20	35	false
+G.G..[GA]	superfamily	14	c.45.1	""	19	38	false
+G.G..[GA]	superfamily	15	c.1.10	Aldolase	18	65	false
+G.G..[GA]	superfamily	16	c.14.1	""	18	69	false
+G.G..[GA]	superfamily	17	e.3.1	beta-lactamase/transpeptidase-like	18	49	false
+G.G..[GA]	superfamily	18	b.29.1	""	16	99	false
+G.G..[GA]	superfamily	19	c.87.1	""	14	41	false
+G.G..[GA]	superfamily	20	d.153.1	""	14	42	false
+G.G..[GA]	superfamily	21	a.4.5	'Winged helix' DNA-binding domain	13	252	false
+G.G..[GA]	superfamily	22	b.1.1	Immunoglobulin	13	239	false
+G.G..[GA]	superfamily	23	c.119.1	""	13	16	false
+G.G..[GA]	superfamily	24	c.124.1	""	13	35	false
+G.G..[GA]	superfamily	25	d.129.3	""	13	42	false
