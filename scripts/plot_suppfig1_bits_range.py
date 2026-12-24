@@ -113,23 +113,27 @@ def draw_bits(
     """Per alphabet, a grey bar from the smallest to the largest k to test, in bits."""
     table = tested_k_in_bits()
     by = {r["alphabet"]: r for r in table.to_dicts()}
-    ax.axvline(
-        REF_K * by["protein20"]["H_uniref50"], zorder=0.8, gid="bits-dashed", **DASHED
-    )
-    ax.axvline(
-        math.log2(N_RESIDUES), color=uniref50, zorder=0.8, gid="bits-dotted", **DOTTED
-    )
+    dashed, dotted = REF_K * by["protein20"]["H_uniref50"], math.log2(N_RESIDUES)
+    ax.set_xlim(0, X_MAX)  # before the numbers, which are measured below
+    ax.axvline(dashed, zorder=0.8, gid="bits-dashed", **DASHED)
+    ax.axvline(dotted, color=uniref50, zorder=0.8, gid="bits-dotted", **DOTTED)
 
     def label(k, x, y, where, gid):
-        # on white, so that the dashed and dotted lines do not run through a number
+        # on white: the numbers above two diamonds sit on the dashed line
         dx, dy, ha, va = {
             "left": (-2.6, 0, "right", "center_baseline"),
             "right": (2.6, 0, "left", "center_baseline"),
             "above": (0, 3.8, "center", "bottom"),
+            "above left": (1.4, 3.8, "right", "bottom"),
         }[where]
-        ax.annotate(str(k), (x, y), xytext=(dx, dy), textcoords="offset points",
-                    ha=ha, va=va, fontsize=5, zorder=3.5, gid=gid,
-                    bbox={"fc": "white", "lw": 0, "pad": 0.3})  # fmt: skip
+        return ax.annotate(str(k), (x, y), xytext=(dx, dy), textcoords="offset points",
+                           ha=ha, va=va, fontsize=5, zorder=3.5, gid=gid,
+                           bbox={"fc": "white", "lw": 0, "pad": 0.3})  # fmt: skip
+
+    def on_a_line(text):
+        at = text.get_window_extent()
+        xs = (ax.transData.transform((v, 0))[0] for v in (dashed, dotted))
+        return any(at.x0 - 1 < x < at.x1 + 1 for x in xs)
 
     for name, y in zip(names, ys):
         r = by[name]
@@ -151,13 +155,20 @@ def draw_bits(
                     gid=f"bits-k-open-{name}")  # fmt: skip
         x_ref = r["k_reaching_ref"] * r["H_uniref50"]
         past = name in MARKED and x_ref > hi  # its diamond is where the label would go
-        label(r["k_max"], hi, y, "above" if past else "right", f"bits-k-filled-{name}")
+        # a number on one of the lines would say that this k reaches it
+        places = ("above", "above left") if past else ("right", "above", "above left")
+        for where in places:
+            text = label(r["k_max"], hi, y, where, f"bits-k-filled-{name}")
+            if not on_a_line(text):
+                break
+            text.remove()
+        else:
+            check(False, f"no place for the k = {r['k_max']} of {name}")
         if name in MARKED:
             ax.plot(x_ref, y, zorder=4, ls="", gid=f"bits-diamond-{name}", **DIAMOND)
             label(r["k_reaching_ref"], x_ref, y, "right" if past else "above",
                   f"bits-k-diamond-{name}")  # fmt: skip
     check(table["bits_at_k_max"].max() < X_MAX - 2, "a bar runs off the axis")
-    ax.set_xlim(0, X_MAX)
     ax.set_xticks([0, 10, 20, 30])
     ax.set_xlabel("Bits per $\\mathit{k}$-mer")
     return table

@@ -332,7 +332,7 @@ def test_suppfig1_tested_k_in_bits():
     for a, r in table.items():
         assert abs(float(r["H_uniref50"]) - h[a]) < 1e-9
         for end in ("k_min", "k_max"):
-            assert r[end] == sizes[a][end]
+            assert r[end] == sizes[a][end], "run scripts/plot_suppfig1_bits_range.py"
             assert abs(float(r[f"bits_at_{end}"]) - int(r[end]) * h[a]) < 1e-9
         k = int(r["k_reaching_ref"])
         assert (k - 1) * h[a] < line - 1e-9 and k * h[a] >= line - 1e-9
