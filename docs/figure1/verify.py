@@ -617,9 +617,13 @@ def main():
         above_chance = {a: f"{agreement_pct(a, 'observed') - agreement_pct(a, 'chance'):.0f}" for a in ("hp_lehninger2", "protein20")}
         assert len(set(above_chance.values())) == 1, f"results.md gives one number of points above chance for both: {above_chance}"
         kappa_ratios = {a: float(by_bin[a, "(0.2, 0.3]"]["kappa"]) / float(by_bin["protein20", "(0.2, 0.3]"]["kappa"]) for a in hps}
-        assert all(1.9 < x < 2.4 for x in kappa_ratios.values()), f"results.md says an HP alphabet approximately doubles κ; the ratios are {kappa_ratios}"
+        assert all(round(x) == 2 for x in kappa_ratios.values()), f"results.md says an HP alphabet approximately doubles κ, but a ratio does not round to 2: {kappa_ratios}"
         identity20 = 100 * float(by_bin["protein20", "(0.2, 0.3]"]["mean_identity"])
         assert f"{identity20:.1f}" == f"{agreement_pct('protein20', 'observed'):.1f}", f"results.md calls amino acid agreement the mean identity, which is {identity20:.1f}%"
+        # How the pairs were chosen is in no table here, so it is read from the scripts that chose them.
+        scripts = ROOT.parents[1] / "scripts"
+        per_family = int(re.search(r'"--per-family", type=int, default=(\d+)', (scripts / "pfam_seed_pair_alignments.py").read_text(encoding="utf-8"))[1])
+        min_cols = int(re.search(r"(?m)^MIN_COLS = (\d+)", (scripts / "sf1_pfam_class_agreement.py").read_text(encoding="utf-8"))[1])
         gain_hp = [k - float(by_bin["protein20", "(0.2, 0.3]"]["kappa"]) for k in hp20]
         quoted = {
             "caption.md": {
@@ -647,18 +651,19 @@ def main():
                 f"the longest HP run there is {lehn['longest_run']} positions, not {len(seed)}": 1,
             },
             "results.md": {
-                f"{min(hp20):.3f} to {max(hp20):.3f}": 1, f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
+                f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
                 f"{int(by_bin['protein20', '(0.2, 0.3]']['n_pairs']):,} divergent": 2,
-                f"we compared {len({a for a, _ in by_bin})} amino acid alphabets on Pfam-A 38.2 seed alignments, using up to six random pairs per family": 1, "approximately doubles": 2,
-                "Each pair shared more than 20% and at most 30% sequence identity across at least 50 aligned standard-residue positions": 1,
+                f"we compared {len({a for a, _ in by_bin})} amino acid alphabets on Pfam-A 38.2 seed alignments. From up to {WORDS[per_family]} random pairs per family, we kept those that shared more than 20% and at most 30% sequence identity across at least {min_cols} aligned standard-residue positions": 1,
+                "approximately doubles": 2, "Merging amino acids into fewer classes makes chance matches more common": 1,
+                "We worked out chance agreement for each pair from the residues each sequence has at the aligned positions": 1,
+                "Cohen’s κ, the share of the possible agreement above chance that was reached": 1,
                 f"It averaged {agreement_pct('hp_lehninger2', 'chance'):.1f}% of positions in the Lehninger HP alphabet (hydrophobic: {''.join(sorted(LEHNINGER_H))}; polar: {''.join(sorted(LEHNINGER_P))}) and {agreement_pct('protein20', 'chance'):.1f}% for the 20 amino acids ([Fig. 1b])": 1,
                 f"Observed agreement was {agreement_pct('hp_lehninger2', 'observed'):.1f}% in Lehninger HP and {agreement_pct('protein20', 'observed'):.1f}% for amino acids, which is the pairs’ mean sequence identity ([Fig. 1b])": 1,
                 f"Both are about {above_chance['protein20']} percentage points above chance": 1,
                 f"chance leaves only {100 - agreement_pct('hp_lehninger2', 'chance'):.1f} points to gain in Lehninger HP, against {100 - agreement_pct('protein20', 'chance'):.1f} for amino acids ([Fig. 1b])": 1,
                 f"Calculated for each pair and then averaged, κ was {float(by_bin['hp_lehninger2', '(0.2, 0.3]']['kappa']):.3f} in Lehninger HP": 1,
-                f"Across all {WORDS[len(hps)]} HP alphabets, mean κ ranged from": 1,
-                f"which is {min(gain_hp):.2f} to {max(gain_hp):.2f} above that of amino acids ([Supplementary Fig. S2b])": 1,
-                f"When all {int(by_bin['protein20', 'all']['n_pairs']):,} sampled pairs, at any identity, were grouped into 10-point identity bins, Lehninger HP κ was higher than amino acid κ in every bin ([Supplementary Fig. S2b])": 1,
+                f"Across all {WORDS[len(hps)]} HP alphabets, mean κ ranged from {min(hp20):.3f} to {max(hp20):.3f}, which is {min(gain_hp):.2f} to {max(gain_hp):.2f} above that of amino acids ([Supplementary Fig. S2b])": 1,
+                f"When all {int(by_bin['protein20', 'all']['n_pairs']):,} sampled pairs with at least {min_cols} such positions, at any identity, were grouped into 10-point identity bins, mean κ was higher in Lehninger HP than for amino acids in every bin ([Supplementary Fig. S2b])": 1,
                 f"at {float(lehn['observed_agreement']) * 100:.0f}% of aligned Bcl-2 domain positions": 2,
                 f"only {float(p20['seqid_ali']) * 100:.0f}% of their amino acids": 2,
                 f"{round(float(lehn['observed_agreement']) * n_cols)} of {n_cols} positions": 1,
@@ -701,10 +706,14 @@ def main():
             alone = re.search(r".{0,40}[\[\]].{0,40}", re.sub(r"\[([^\[\]]*)\]", r"\1", words_))
             assert not alone, f"caption.md line {at_line} has a square bracket without its partner, or one pair inside another: {alone[0]!r}"
         caption = re.sub(r"[\[\]]", "", caption)
+        def unbracketed(text):
+            """The text without the square brackets round a provisional figure number, so that Olga can remove any pair of them."""
+            return re.sub(r"\[((?:Supplementary )?Fig\. [^\]]*)\]", r"\1", text)
+
         for name, phrases in quoted.items():
             text = caption if name == "caption.md" else (ROOT / name).read_text(encoding="utf-8")
             for phrase, expected_times in phrases.items():
-                found = times(phrase, text)
+                found = times(unbracketed(phrase), unbracketed(text))
                 assert found == expected_times, f"{name} says {phrase!r} {found} times, expected {expected_times}"
         legend = caption.splitlines()  # lines 1, 3 and 5 are panels a, b and c
         for line, start in ((1, "The drawing is worked out on this one pair"), (1, "Rose marks"), (3, "Each bar is all aligned positions"), (3, "Grey is the agreement expected by chance"), (3, "Cohen's κ is"),
