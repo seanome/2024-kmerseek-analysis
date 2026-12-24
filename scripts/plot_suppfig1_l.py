@@ -42,7 +42,7 @@ LEFT, AXIS_W, TOP, BOTTOM = 32.0, 132.0, 17.0, 9.0  # mm
 
 
 def draw(stem: Path = STEM) -> None:
-    occ = pl.read_csv(s1.OCCUPANCY, separator="\t")
+    occ = s1.read_occupancy()
     test = {r["alphabet"]: r for r in pl.read_csv(s1.KSIZES, separator="\t").to_dicts()}
     rows = s1.order_rows(occ.select("alphabet", "n_letters").unique())
     names = rows["alphabet"].to_list()

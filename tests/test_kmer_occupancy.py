@@ -664,13 +664,13 @@ def test_change_file_and_its_sentence(tmp_path):
         (old / name).write_text(good.replace("nullpeptide", "nullomer"))
         for script in (kmer_occupancy_change, kmer_occupancy_report):
             args = ["--old", str(new)] if script is kmer_occupancy_change else []
-            with pytest.raises(SystemExit, match=f"{name} is from before PR 287"):
+            with pytest.raises(SystemExit, match=rf"before PR 287[^$]*{name}"):
                 script.main([*args, "--results", str(old)])
         # Renamed only in part: every column name is looked at, not the first alone.
         half = good.replace("nullpeptides_random", "nullomers_random")
         half = half.replace("nullpeptide_random", "nullomer_random")
         (old / name).write_text(half)
-        with pytest.raises(SystemExit, match=f"{name} is from before PR 287"):
+        with pytest.raises(SystemExit, match=rf"before PR 287[^$]*{name}"):
             kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
         (old / name).write_text("")  # what a failed `git show` leaves
         with pytest.raises(SystemExit, match=f"{name} has no rows"):
@@ -678,10 +678,23 @@ def test_change_file_and_its_sentence(tmp_path):
         (old / name).write_text(good[: len(good) // 2].rsplit("\t", 3)[0])
         with pytest.raises(SystemExit, match=f"{name} has a row that is cut short"):
             kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+        (old / name).write_text("".join(good.splitlines(True)[:1]) + good[-9:-1])
+        with pytest.raises(SystemExit, match=f"{name} has a row that is cut short"):
+            kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
         (old / name).write_text(good)
+    whole = (old / names[1]).read_text()
+    (old / names[1]).write_text("".join(whole.splitlines(True)[:31]))
+    with pytest.raises(SystemExit, match="only one of the two tables has"):
+        kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+    (old / names[1]).write_text(whole)
     whole = (old / names[0]).read_text()
     (old / names[0]).write_text("".join(whole.splitlines(True)[:60]))
-    with pytest.raises(SystemExit, match="has no row for human"):
+    with pytest.raises(SystemExit, match="only one of the two tables has"):
+        kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+    (old / names[0]).write_text(
+        re.sub(r"(?m)^human\t.*\tprotein20\t20\t4\t.*\n", "", whole)
+    )
+    with pytest.raises(SystemExit, match="has no row for human protein20 at k = 4"):
         kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
     (old / names[0]).write_text(whole)
     now = next(r["database_release"] for r in read_tsv(new / names[0]))
@@ -705,7 +718,10 @@ def test_change_file_and_its_sentence(tmp_path):
         kmer_occupancy_report.change_section(out.append, change, summ, table, release)
         return out
 
-    assert len(said(now)) == 1 and "protein20 changed in" in said(now)[0]
+    assert len(said(now)) == 1 and (
+        "k values of section 2 changed in protein20 (k_first_nullpeptide 5 to 4)."
+        in said(now)[0]
+    )
     assert said("R1") == []
     change[0]["n_nullpeptides_old"] = "NA"  # the old count stopped before a nullpeptide
     assert "(none found to " in said(now)[0]

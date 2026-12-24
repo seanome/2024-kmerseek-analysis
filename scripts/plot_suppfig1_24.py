@@ -197,6 +197,15 @@ def row_positions(
     return ys, labels, y
 
 
+def read_occupancy() -> pl.DataFrame:
+    occ = pl.read_csv(OCCUPANCY, separator="\t")
+    check(
+        "k_first_nullpeptide" in occ.columns,
+        f"{OCCUPANCY} has no column k_first_nullpeptide; before PR 287 it was k_first_nullomer",
+    )
+    return occ
+
+
 def check_class_shares(t: pl.DataFrame) -> None:
     """Stop if a saved class share is not the share in the Swiss-Prot residue counts."""
     counts = dict(pl.read_csv(SWISSPROT_COUNTS).iter_rows())
@@ -301,7 +310,7 @@ def draw_databases(ax, ys, names, databases) -> None:
     circle), to the first k where under half of the possible k-mers appear (filled). The box is
     the k-mer sizes to test: from the human open circle to the UniRef50 filled circle.
     """
-    occ = pl.read_csv(OCCUPANCY, separator="\t")
+    occ = read_occupancy()
     test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
     first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
     check(
@@ -314,7 +323,7 @@ def draw_databases(ax, ys, names, databases) -> None:
         check(
             (test[name]["k_min"], test[name]["k_max"], test[name]["n_ksizes"])
             == (lo, hi, hi - lo + 1),
-            f"{name}: k-sizes to test differ from the counts",
+            f"{name}: k_min, k_max or n_ksizes in tables/ksizes_to_test_24_alphabets.tsv differs from the counts",
         )
         ax.add_patch(
             Rectangle((lo, y - 2.4), hi - lo, 4.8, facecolor=BAND, lw=0, zorder=0.5)
@@ -503,7 +512,7 @@ def draw(
     # c: k-mer occupancy, one line per database, from the first k with a nullpeptide (open) to
     # the first k where under half of the possible k-mers appear (filled).
     ax_c = axes["c"]
-    occ = pl.read_csv(OCCUPANCY, separator="\t")
+    occ = read_occupancy()
     test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
     check(set(occ["alphabet"]) == set(test) == set(names), "panel c alphabets differ")
     first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
@@ -553,7 +562,7 @@ def draw(
             check(
                 (saved["k_min"], saved["k_max"], saved["n_ksizes"])
                 == (lo, hi, hi - lo + 1),
-                f"{name}: k-sizes to test differ from the counts",
+                f"{name}: k_min, k_max or n_ksizes in tables/ksizes_to_test_24_alphabets.tsv differs from the counts",
             )
             ax_c.text(
                 1 + COUNT_X_MM / COLS["c"][1],

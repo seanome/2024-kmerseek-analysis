@@ -19,10 +19,12 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from kmer_occupancy_run import read_tsv, refuse_old_names  # noqa: E402
 
+OUT = "change_from_last_release.tsv"
+
 
 def read(folder):
     """The release of each database, its summary rows, and its nullpeptides at every k."""
-    refuse_old_names(folder)
+    refuse_old_names(folder, skip=[OUT])
     table = read_tsv(folder / "kmer_occupancy.tsv")
     summary = read_tsv(folder / "kmer_occupancy_summary.tsv")
     for name, rows in (
@@ -31,8 +33,18 @@ def read(folder):
     ):
         if not rows:
             sys.exit(f"{folder / name} has no rows; nothing written")
-        if any(len(r) < len(rows[0]) for r in rows):
+        with open(folder / name) as f:
+            header = next(x for x in f if not x.startswith("#"))
+        if any(len(r) < len(header.split("\t")) for r in rows):
             sys.exit(f"{folder / name} has a row that is cut short; nothing written")
+    differ = {(r["database"], r["alphabet"]) for r in table} ^ {
+        (r["database"], r["alphabet"]) for r in summary
+    }
+    if differ:
+        db, name = min(differ)
+        sys.exit(
+            f"{folder}: only one of the two tables has {db} {name}; nothing written"
+        )
     has = {(r["database"], r["alphabet"], r["k"]) for r in table}
     for r in summary:
         key = (r["database"], r["alphabet"], r["k_first_nullpeptide"])
@@ -58,6 +70,9 @@ def main(argv=None):
 
     old_release, old, old_nullpeptides = read(args.old)
     new_release, new, new_nullpeptides = read(args.results)
+    for db in new_release:
+        if db not in old_release:
+            print(f"{args.old} has no {db}, so it is not compared")
     k_columns = [c for c in next(iter(new.values())) if c.startswith("k_")]
     values = [f"{c}_{when}" for c in k_columns for when in ("old", "new")]
     header = ["database", "alphabet", "old_release", "new_release", *values]
@@ -79,7 +94,7 @@ def main(argv=None):
         rows.append(row)
     if not rows:
         sys.exit("no database changed its release; nothing written")
-    out = args.results / "change_from_last_release.tsv"
+    out = args.results / OUT
     out.write_text("".join("\t".join(r) + "\n" for r in [header, *rows]))
     print(f"wrote {len(rows)} rows to {out}")
     return 0

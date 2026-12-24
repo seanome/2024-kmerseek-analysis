@@ -112,8 +112,12 @@ def change_section(w, change, summ, table, release):
         for _, r in table.iterrows()
     }
 
-    def count(x):
-        return "none found" if x == "NA" else f"{int(x):,}"
+    def count(r, when):
+        n, first = r[f"n_nullpeptides_{when}"], "k_first_nullpeptide"
+        if n == "NA":
+            return "none found"
+        same = r[f"{first}_old"] == r[f"{first}_new"]
+        return f"{int(n):,}" + ("" if same else f" at k = {r[f'{first}_{when}']}")
 
     for db, t in summ.groupby("database", sort=False):
         rows = {r["alphabet"]: r for r in change if r["database"] == db}
@@ -127,24 +131,30 @@ def change_section(w, change, summ, table, release):
         ):
             continue
         old = {r["old_release"] for r in rows.values()}
-        moved = [
-            a
+        moved = {
+            a: [
+                f"{c} {r[f'{c}_old']} to {r[f'{c}_new']}"
+                for c in k_columns
+                if r[f"{c}_old"] != r[f"{c}_new"]
+            ]
             for a, r in rows.items()
-            if any(r[f"{c}_old"] != r[f"{c}_new"] for c in k_columns)
-        ]
+        }
+        moved = [f"{a} ({', '.join(ks)})" for a, ks in moved.items() if ks]
         fewer = [
             r
             for r in rows.values()
             if r["n_nullpeptides_old"] != r["n_nullpeptides_new"]
         ]
         text = f"Change in {db} from release {and_list(sorted(old))} to {release[db]}: "
-        text += f"{and_list(moved)} changed in" if moved else "no alphabet changed in"
-        text += " any of the k values of section 2."
+        if moved:
+            text += f"k values of section 2 changed in {'; '.join(moved)}."
+        else:
+            text += "no alphabet changed in any of the k values of section 2."
         if fewer:
             text += (
                 " The number of nullpeptides at the first k with one changed in "
                 + "; ".join(
-                    f"{r['alphabet']} ({count(r['n_nullpeptides_old'])} to {count(r['n_nullpeptides_new'])})"
+                    f"{r['alphabet']} ({count(r, 'old')} to {count(r, 'new')})"
                     for r in fewer
                 )
             )

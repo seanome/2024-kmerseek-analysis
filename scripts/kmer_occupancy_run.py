@@ -32,6 +32,7 @@ Example, which reuses the committed counts when they are finished:
 import argparse
 import hashlib
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -69,16 +70,27 @@ def read_tsv(path):
     return [dict(zip(lines[0], x)) for x in lines[1:]]
 
 
-def refuse_old_names(results):
-    """Stop when a results folder holds a table from before PR 287, which said nullomer."""
+def refuse_old_names(results, skip=()):
+    """Stop when a results folder holds a table from before PR 287, which said nullomer.
+    skip: names of files that the caller does not read."""
+    todo = []
     for path in sorted(results.glob("*.tsv")):
+        if path.name in skip:
+            continue
         with open(path) as f:
-            if "nullomer" in path.name or "nullomer" in f.readline():
-                sys.exit(
-                    f"{path} is from before PR 287: its column names, and perhaps its file name, "
-                    "say nullomer. Change them to nullpeptide, for the columns with\n"
-                    f"    sed -i.bak '1s/nullomer/nullpeptide/g' {path}"
+            if "nullomer" in f.readline():
+                todo.append(
+                    f"sed -i.bak '1s/nullomer/nullpeptide/g' {shlex.quote(str(path))}"
                 )
+        if "nullomer" in path.name:
+            new = path.with_name(path.name.replace("nullomer", "nullpeptide"))
+            todo.append(f"/bin/mv {shlex.quote(str(path))} {shlex.quote(str(new))}")
+    if todo:
+        sys.exit(
+            f"{results} has tables from before PR 287, which say nullomer in their column names "
+            "or file names. To change that to nullpeptide, run\n    "
+            + "\n    ".join(todo)
+        )
 
 
 def sha256(path):
