@@ -9,12 +9,26 @@ pairs that carry the label it got right:
 
 | family | Foldseek | phmmer | MMseqs2 | kmerseek, best of 150 alphabet-k combinations |
 |---|---|---|---|---|
-| globins (56) | 12.7%, 56 of 56 | 17.6%, 45 of 56 | 19.9%, 15 of 56 | 23.9% |
-| cystatins (24) | 12.5%, 24 of 24 | 12.5%, 18 of 24 | 14.0%, 13 of 24 | 14.0% |
+| globins (56) | 12.7%, 56 of 56 | 17.6%, 45 of 56 | 17.6%, 37 of 56 | 23.9% |
+| cystatins (24) | 12.5%, 24 of 24 | 12.5%, 18 of 24 | 12.5%, 17 of 24 | 14.0% |
 | lysozymes and alpha-lactalbumins, same-function pairs (4) | 56.8%, 4 of 4 | 56.8%, 4 of 4 | 56.8%, 4 of 4 | 56.8% |
 
 The kmerseek column is the best single combination for each family, picked after seeing
 the results, so it overstates what one fixed setting would do.
+
+MMseqs2 aligns every family protein to every database protein (`--prefilter-mode 2`,
+2026-12-20). The first version of this notebook used `--exhaustive-search 1`, which for a
+sequence search still runs MMseqs2's k-mer prefilter, so pairs the prefilter dropped had no
+call. With the prefilter off, MMseqs2 placed the label correctly on 37 globin pairs instead
+of 15 (lowest identity 17.6% instead of 19.9%) and on 17 cystatin pairs instead of 13 (12.5%
+instead of 14.0%). It now matches phmmer's lowest identity in both families, and kmerseek
+still stops above both. 28 pairs and labels went from no call or misplaced to correct. Two
+went the other way, because the search now runs from the family protein's side and finds a
+shorter alignment: human stefin A to human cystatin C (14.0%, reactive site) went from
+correct to no call, and bloodworm globin to soybean leghemoglobin (19.9%) from correct to
+misplaced. One more, human hemoglobin beta to barley hemoglobin (20.0%), went from no
+call to misplaced. Each pair and label, before and after, is in
+`tables/nb252_mmseqs2_prefilter_per_pair.tsv`.
 
 * Globins. Below 84% identity, kmerseek placed the heme iron histidine on only two pairs.
   Human hemoglobin alpha and beta (43.6%) were right with dayhoff6 k7 and k9, mmseqs12

@@ -1,0 +1,93 @@
+family	query	target	label	needle_identity_pct	target_has_label	outcome_before	evalue_before	outcome_after	evalue_after	changed
+cystatin	P01038	P01040	reactive site	12.5	true	no call		no call		false
+cystatin	P01038	P01040	secondary area of contact	12.5	true	no call		correct	149.0	true
+cystatin	P01040	P01038	reactive site	12.5	true	no call		no call		false
+cystatin	P01040	P01038	secondary area of contact	12.5	true	no call		no call		false
+cystatin	P01038	P04080	reactive site	13.5	true	no call		correct	2.408	true
+cystatin	P01038	P04080	secondary area of contact	13.5	true	no call		correct	2.408	true
+cystatin	P04080	P01038	reactive site	13.5	true	no call		no call		false
+cystatin	P04080	P01038	secondary area of contact	13.5	true	no call		correct	23.12	true
+cystatin	P01034	P01040	reactive site	14.0	true	no call		correct	0.1842	true
+cystatin	P01034	P01040	secondary area of contact	14.0	true	correct	13.44	correct	0.1842	false
+cystatin	P01040	P01034	reactive site	14.0	true	correct	0.05075	no call		true
+cystatin	P01040	P01034	secondary area of contact	14.0	true	correct	0.05075	correct	6.739	false
+cystatin	P01034	P04080	reactive site	15.5	true	no call		no call		false
+cystatin	P01034	P04080	secondary area of contact	15.5	true	correct	13.44	correct	4.809	false
+cystatin	P04080	P01034	reactive site	15.5	true	no call		no call		false
+cystatin	P04080	P01034	secondary area of contact	15.5	true	correct	2.632	correct	6.739	false
+cystatin	P01034	P01038	reactive site	41.8	true	correct	1.666e-34	correct	3.049e-34	false
+cystatin	P01034	P01038	secondary area of contact	41.8	true	correct	1.666e-34	correct	3.049e-34	false
+cystatin	P01038	P01034	reactive site	41.8	true	correct	2.748e-34	correct	1.203e-34	false
+cystatin	P01038	P01034	secondary area of contact	41.8	true	correct	2.748e-34	correct	1.203e-34	false
+cystatin	P01040	P04080	reactive site	53.1	true	correct	9.879e-27	correct	3.069e-26	false
+cystatin	P01040	P04080	secondary area of contact	53.1	true	correct	9.879e-27	correct	3.069e-26	false
+cystatin	P04080	P01040	reactive site	53.1	true	correct	2.203e-26	correct	8.647e-27	false
+cystatin	P04080	P01040	secondary area of contact	53.1	true	correct	2.203e-26	correct	8.647e-27	false
+globin	P02229	P02238	heme iron histidine	12.7	true	no call		no call		false
+globin	P02238	P02229	heme iron histidine	12.7	true	no call		no call		false
+globin	P02238	P69905	heme iron histidine	17.6	true	no call		correct	157.7	true
+globin	P69905	P02238	heme iron histidine	17.6	true	no call		correct	35.75	true
+globin	P02144	Q42831	heme iron histidine	17.9	true	no call		correct	2.963	true
+globin	Q42831	P02144	heme iron histidine	17.9	true	no call		correct	0.1293	true
+globin	P02144	P02238	heme iron histidine	18.1	true	no call		no call		false
+globin	P02185	P02238	heme iron histidine	18.1	true	no call		no call		false
+globin	P02229	P68871	heme iron histidine	18.1	true	no call		correct	0.148	true
+globin	P02238	P02144	heme iron histidine	18.1	true	no call		no call		false
+globin	P02238	P02185	heme iron histidine	18.1	true	no call		no call		false
+globin	P68871	P02229	heme iron histidine	18.1	true	no call		correct	0.2521	true
+globin	P69905	Q42831	heme iron histidine	18.9	true	no call		correct	882.2	true
+globin	Q42831	P69905	heme iron histidine	18.9	true	no call		correct	252.1	true
+globin	P02229	Q42831	heme iron histidine	19.0	true	no call		no call		false
+globin	Q42831	P02229	heme iron histidine	19.0	true	no call		no call		false
+globin	P02216	P02238	heme iron histidine	19.9	true	correct	6.468	misplaced	291.2	true
+globin	P02238	P02216	heme iron histidine	19.9	true	misplaced	253.3	correct	8.44	true
+globin	P68871	Q42831	heme iron histidine	20.0	true	no call		misplaced	2.011	true
+globin	Q42831	P68871	heme iron histidine	20.0	true	no call		no call		false
+globin	P02238	P68871	heme iron histidine	20.5	true	no call		correct	4.68	true
+globin	P68871	P02238	heme iron histidine	20.5	true	no call		correct	0.8277	true
+globin	P02144	P02216	heme iron histidine	20.6	true	no call		correct	2.963	true
+globin	P02216	P02144	heme iron histidine	20.6	true	correct	3.067	correct	291.2	false
+globin	P02144	P02229	heme iron histidine	20.8	true	correct	1.596	correct	41.05	false
+globin	P02229	P02144	heme iron histidine	20.8	true	no call		correct	1.582	true
+globin	P02185	P02229	heme iron histidine	21.1	true	correct	1.596	correct	54.9	false
+globin	P02229	P02185	heme iron histidine	21.1	true	no call		correct	1.178	true
+globin	P02216	P02229	heme iron histidine	21.2	true	no call		no call		false
+globin	P02229	P02216	heme iron histidine	21.2	true	no call		correct	127.1	true
+globin	P02216	P69905	heme iron histidine	21.3	true	no call		no call		false
+globin	P02229	P69905	heme iron histidine	21.3	true	no call		no call		false
+globin	P69905	P02216	heme iron histidine	21.3	true	no call		no call		false
+globin	P69905	P02229	heme iron histidine	21.3	true	no call		no call		false
+globin	P02216	P68871	heme iron histidine	21.5	true	no call		no call		false
+globin	P68871	P02216	heme iron histidine	21.5	true	misplaced	125.3	misplaced	0.01262	false
+globin	P02216	Q42831	heme iron histidine	21.6	true	no call		no call		false
+globin	Q42831	P02216	heme iron histidine	21.6	true	no call		correct	0.4199	true
+globin	P02185	P02216	heme iron histidine	22.4	true	correct	64.65	correct	1.646	false
+globin	P02216	P02185	heme iron histidine	22.4	true	no call		correct	50.83	true
+globin	P02185	Q42831	heme iron histidine	22.6	true	no call		correct	0.004304	true
+globin	Q42831	P02185	heme iron histidine	22.6	true	no call		correct	0.00004027	true
+globin	P02144	P68871	heme iron histidine	23.9	true	no call		correct	0.00001853	true
+globin	P68871	P02144	heme iron histidine	23.9	true	no call		correct	9.953e-7	true
+globin	P02185	P68871	heme iron histidine	24.5	true	no call		correct	0.0009551	true
+globin	P68871	P02185	heme iron histidine	24.5	true	no call		correct	0.00001578	true
+globin	P02185	P69905	heme iron histidine	25.5	true	correct	1.76e-6	correct	0.00001853	false
+globin	P69905	P02185	heme iron histidine	25.5	true	correct	0.00001352	correct	1.619e-6	false
+globin	P02144	P69905	heme iron histidine	26.5	true	correct	7.843e-8	correct	1.381e-7	false
+globin	P69905	P02144	heme iron histidine	26.5	true	correct	1.243e-7	correct	7.356e-8	false
+globin	P02238	Q42831	heme iron histidine	35.2	true	correct	7.847e-25	correct	1.325e-23	false
+globin	Q42831	P02238	heme iron histidine	35.2	true	correct	3.783e-23	correct	1.563e-24	false
+globin	P68871	P69905	heme iron histidine	43.6	true	correct	5.608e-30	correct	8.415e-31	false
+globin	P69905	P68871	heme iron histidine	43.6	true	correct	9.226e-31	correct	3.306e-30	false
+globin	P02144	P02185	heme iron histidine	84.4	true	correct	2.162e-85	correct	4.954e-86	false
+globin	P02185	P02144	heme iron histidine	84.4	true	correct	4.368e-86	correct	2.401e-85	false
+lysozyme_lactalbumin	P00698	P00709	catalytic residue	33.3	false	carried wrongly	2.34e-22	carried wrongly	2.527e-22	false
+lysozyme_lactalbumin	P00709	P00698	calcium-binding residue	33.3	false	carried wrongly	1.928e-22	carried wrongly	1.52e-22	false
+lysozyme_lactalbumin	P00698	P00711	catalytic residue	34.0	false	carried wrongly	1.055e-22	carried wrongly	7.184e-23	false
+lysozyme_lactalbumin	P00711	P00698	calcium-binding residue	34.0	false	carried wrongly	8.684e-23	carried wrongly	8.099e-23	false
+lysozyme_lactalbumin	P00709	P61626	calcium-binding residue	36.0	false	carried wrongly	8.684e-23	carried wrongly	4.315e-23	false
+lysozyme_lactalbumin	P00711	P61626	calcium-binding residue	36.0	false	carried wrongly	1.609e-24	carried wrongly	2.537e-24	false
+lysozyme_lactalbumin	P61626	P00709	catalytic residue	36.0	false	carried wrongly	4.943e-23	carried wrongly	1.023e-22	false
+lysozyme_lactalbumin	P61626	P00711	catalytic residue	36.0	false	carried wrongly	4.527e-24	carried wrongly	2.347e-24	false
+lysozyme_lactalbumin	P00698	P61626	catalytic residue	56.8	true	correct	1.272e-54	correct	8.861e-55	false
+lysozyme_lactalbumin	P61626	P00698	catalytic residue	56.8	true	correct	1.331e-54	correct	1.271e-54	false
+lysozyme_lactalbumin	P00709	P00711	calcium-binding residue	73.9	true	correct	1.167e-69	correct	1.499e-69	false
+lysozyme_lactalbumin	P00711	P00709	calcium-binding residue	73.9	true	correct	1.167e-69	correct	1.499e-69	false
