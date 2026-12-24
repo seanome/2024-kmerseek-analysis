@@ -320,7 +320,9 @@ def draw_databases(ax, ys, names, databases) -> None:
         for i, (db, _, ink) in enumerate(databases):
             r, yd = first[name, db], y + (i - 1) * DB3_DY_MM
             k1, kh = r["k_first_nullpeptide"], r["k_half_occupancy"]
-            check(k1 < kh, f"{name}, {db}: first nullpeptide is not before half occupancy")
+            check(
+                k1 < kh, f"{name}, {db}: first nullpeptide is not before half occupancy"
+            )
             ax.plot([k1, kh], [yd, yd], color=ink, lw=0.8, zorder=1)
             ax.plot(k1, yd, "o", ms=2.8, mfc="white", mec=ink, mew=0.6, zorder=2)
             ax.plot(kh, yd, "o", ms=2.8, mfc=ink, mec=ink, mew=0.6, zorder=3)
