@@ -1,4 +1,4 @@
-scop_class	class_name	domains	folds	fails_family	fails_superfamily	fails_fold	eligible
+scop_class	class_name	domains	folds	fails_family	fails_superfamily	fails_fold	can_be_queries
 a	all alpha	2644	290	583	559	1152	1018
 b	all beta	3059	180	463	294	944	1748
 c	alpha/beta	4463	148	432	146	2579	1635
