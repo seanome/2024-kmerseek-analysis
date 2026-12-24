@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draw the 24 amino-acid alphabets: panels a, c and d of the new Supplementary Fig. 1 with
---sf1 (from the saved table), or the older five-panel figure without it (not as committed; see LAYOUTS).
+"""Draw the 24 amino-acid alphabets: panels a, c, d and e of the new Supplementary Fig. 1 with
+--sf1 (from the saved tables), or the older five-panel figure without it (not as committed; see LAYOUTS).
 
 Layout adapted from plot_suppfig1_alphabets.py at 79a38a65.
 Panel c (k-mer occupancy) replaced the notebook 274 seed lengths on 2026-12-21; that panel is
@@ -82,7 +82,8 @@ DATABASES = [  # top to bottom within a row of c, smallest database first
     ("uniref50", "UniRef50", "#18495A"),
 ]
 DB_DY_MM = 1.8  # between the database lines of one row in c
-DB3_DY_MM = 1.6  # the same with three databases (draw_databases)
+BOX_MM = 4.8  # the grey box around a row's three database lines (draw_databases)
+CIRCLE = {"ms": 2.8, "mew": 0.6}  # its open and filled circles, in points
 BAND = "#E9E9E9"  # the k-mer sizes to test (draw_databases)
 KEY_GREY = "#7F7F7F"  # key marks that stand for every database
 
@@ -137,10 +138,10 @@ LAYOUTS = {
         "w": 7.2 * 25.4,
         "cols": {"a": (27.0, 49.0), "s": (80.5, 15.0), "c": (101.5, 31.0), "k": (145.0, 36.0)},
         "letter": {"s": "c", "c": "d", "k": "e"},
-        "row": 4.8, "gap": 2.6, "top": 26.2, "bar": 2.6,
+        "row": 4.8, "box": 4.5, "circle": {"ms": 1.9, "mew": 0.5}, "gap": 2.6, "top": 26.2, "bar": 2.6,
         "key_x": {"a": 27.0, "s": 80.5, "c": 101.5, "k": 145.0},
         "key_top": {"a": 14.0, "s": 6.8, "c": 6.8, "k": 4.6}, "a_title": 8.4,
-        "k_lim": (1, 37), "wrap": {"a": 99, "s": 21, "c": 44, "k": 43},
+        "k_lim": (1, 37), "wrap": {"a": 99, "s": 19, "c": 44, "k": 44},
     },
 }  # fmt: skip
 CHANCE = REPO / "figures/suppfig1_24_alphabets_f_by_identity_chance.csv"
@@ -222,6 +223,9 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
 
     A box is as wide as its class's share of residues. With colours (ShareColours) its
     colour shows the share too; without, the boxes alternate between two teals.
+    The letters of a class are printed in its box, or above it when they do not fit. With
+    colours they are printed in the box at 5 pt where 5.5 pt does not fit, and a letter above
+    the bar must stand over its own box.
     """
     mm_per_pct = axis_mm / 100
     char_mm = 5.5 / 72 * 25.4 * 0.6  # Courier New advance is 0.6 em
@@ -231,6 +235,7 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
         prev_right = -1.0  # right edge (in %) of the last label printed above this bar
         prev_label = None
         prev_room = 0.0  # how far (in %) that label can still move left
+        above = []  # the labels printed above this bar, each with the ends of its box
         for i, (c, q) in enumerate(zip(cls.split(), map(float, shares.split()))):
             w = 100 * q
             fill, ink = (TEAL_LIGHT if i % 2 == 0 else TEAL_DARK), "black"
@@ -246,7 +251,9 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
                     lw=0.4,
                 )
             )
-            if len(c) * char_mm + 0.3 <= w * mm_per_pct:
+            roomy = len(c) * char_mm + 0.3 <= w * mm_per_pct
+            tight = colours is not None and len(c) * out_char_mm <= w * mm_per_pct
+            if roomy or tight:
                 ax.text(
                     x + w / 2,
                     y,
@@ -254,7 +261,7 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
                     ha="center",
                     va="center",
                     family=MONO,
-                    fontsize=5.5,
+                    fontsize=5.5 if roomy else 5,
                     color=ink,
                 )
             else:
@@ -290,17 +297,30 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
                     cx -= shift
                 prev_label, prev_room = label, room
                 prev_right = cx + half
+                above.append((label, x, x + w))
             x += w
         check(abs(x - 100) < 1e-3, f"class shares do not sum to 100% in row {y}")
+        for label, left, right in above if colours is not None else []:
+            cx = label.get_position()[0]
+            off = max(left - cx, cx - right) * mm_per_pct
+            check(
+                off <= 0.1,
+                f"label {label.get_text()} in row {y} stands {off:.2f} mm outside its own box",
+            )
 
 
-def draw_databases(ax, ys, names, databases) -> None:
+def draw_databases(ax, ys, names, databases, box_mm=BOX_MM, circle=CIRCLE) -> None:
     """Three lines per alphabet, one for each database, over a grey box.
 
     A line runs from the first k with a nullomer (open circle) to the first k where under
     half of the possible k-mers appear (filled). The box is the k-mer sizes to test: from
-    the human open circle to the UniRef50 filled circle.
+    the human open circle to the UniRef50 filled circle. It is box_mm high,
+    which must be less than the row, or the boxes of two alphabets touch.
     """
+    check(
+        min(b - a for a, b in zip(ys, ys[1:])) - box_mm >= 0.15,
+        "the grey boxes of two rows touch",
+    )
     occ = pl.read_csv(OCCUPANCY, separator="\t")
     test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
     first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
@@ -317,15 +337,17 @@ def draw_databases(ax, ys, names, databases) -> None:
             f"{name}: k-sizes to test differ from the counts",
         )
         ax.add_patch(
-            Rectangle((lo, y - 2.4), hi - lo, 4.8, facecolor=BAND, lw=0, zorder=0.5)
+            Rectangle(
+                (lo, y - box_mm / 2), hi - lo, box_mm, facecolor=BAND, lw=0, zorder=0.5
+            )
         )
         for i, (db, _, ink) in enumerate(databases):
-            r, yd = first[name, db], y + (i - 1) * DB3_DY_MM
+            r, yd = first[name, db], y + (i - 1) * box_mm / 3
             k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
             check(k1 < kh, f"{name}, {db}: first nullomer is not before half occupancy")
             ax.plot([k1, kh], [yd, yd], color=ink, lw=0.8, zorder=1)
-            ax.plot(k1, yd, "o", ms=2.8, mfc="white", mec=ink, mew=0.6, zorder=2)
-            ax.plot(kh, yd, "o", ms=2.8, mfc=ink, mec=ink, mew=0.6, zorder=3)
+            ax.plot(k1, yd, "o", mfc="white", mec=ink, zorder=2, **circle)
+            ax.plot(kh, yd, "o", mfc=ink, mec=ink, zorder=3, **circle)
             for k, dx, ha in ((k1, -2.6, "right"), (kh, 2.6, "left")):
                 ax.annotate(str(k), (k, yd), xytext=(dx, 0), textcoords="offset points",
                             ha=ha, va="center_baseline", fontsize=5)  # fmt: skip
@@ -509,6 +531,11 @@ def draw(
         # The guide runs at Swiss-Prot's height, so it stops short of that line's numbers.
         k_per_mm = (lay["k_lim"][1] - lay["k_lim"][0]) / COLS["c"][1]
         pad = 3.4 * k_per_mm
+        circle_mm = sum(lay["circle"].values()) * 25.4 / 72  # with its edge
+        shortest = min(
+            r["k_half_occupancy"] - r["k_first_nullomer"] for r in first.values()
+        )
+        check(shortest / k_per_mm >= circle_mm, "two circles overlap in panel d")
         for y, name in zip(ys, names):
             sp = first[name, "swissprot"]
             left = min(sp["k_first_nullomer"] - pad, test[name]["k_min"])
@@ -518,7 +545,14 @@ def draw(
                     ends[1] - ends[0] > k_per_mm
                 ):  # under 1 mm it looks like a minus sign
                     ax_c.plot(ends, [y, y], color=GUIDE, lw=0.3, zorder=0)
-        draw_databases(ax_c, ys, names, [("human", "human", HUMAN), *DATABASES])
+        draw_databases(
+            ax_c,
+            ys,
+            names,
+            [("human", "human", HUMAN), *DATABASES],
+            lay["box"],
+            lay["circle"],
+        )
     else:
         for a, b in zip(ys, ys[1:]):
             if b - a < ROW_MM + 0.01:  # not across the gap between size groups
@@ -745,11 +779,11 @@ def draw(
         keys["c"] = [
             ("databases", ""),
             (
-                {"marker": "o", "ms": 2.8, "mfc": "white", "mec": KEY_GREY, "mew": 0.6},
+                {"marker": "o", "mfc": "white", "mec": KEY_GREY, **lay["circle"]},
                 "first <k>-mer size with 1+ nullomers",
             ),
             (
-                {"marker": "o", "ms": 2.8, "color": KEY_GREY},
+                {"marker": "o", "color": KEY_GREY, **lay["circle"]},
                 "first <k>-mer size with < 50% observed <k>-mers of theoretical limit",
             ),
             (
@@ -767,7 +801,9 @@ def draw(
                 "first <k> with < 50% seen in UniRef50",
             ),
             *bits_range.key_entries(
-                {"color": BAND, "lw": 5, "solid_capstyle": "butt"}, bits
+                {"color": BAND, "lw": 5, "solid_capstyle": "butt"},
+                bits,
+                DATABASES[1][2],
             ),
         ]
         del keys["a"]
@@ -1192,8 +1228,9 @@ def updated_table():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--sf1"]:
-        # Panels a, c, d and e of the new Supplementary Fig. 1, from the saved table: nothing is
-        # recomputed and the table is not rewritten.
+        # Panels a, c, d and e of the new Supplementary Fig. 1. a, c and d come from saved tables,
+        # which are not rewritten. e is worked out again from UniRef50's residue counts
+        # (plot_suppfig1_bits_range.py), and that script alone writes e's table.
         saved = order_rows(pl.read_csv(REPO / "tables/suppfig1_24_values.csv"))
         draw(saved, {}, "pfam", FIG / "suppfig1_acde", panels="asck")
     elif sys.argv[1:]:

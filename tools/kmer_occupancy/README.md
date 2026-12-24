@@ -78,6 +78,10 @@ for level in uniref50 uniref90 uniref100; do /bin/cp tools/kmer_occupancy/alphab
 - `scripts/kmer_occupancy_run.py`: `C2_FASTA`.
 - `scripts/kmer_occupancy_report.py`: `RUN_LOG` and the jobs named under "Run details"; `COMPARED` and
   `COMPARED_FASTA`, after comparing by hand again. Delete an entry that no longer holds.
+- `scripts/plot_suppfig1_bits_range.py`: `N_RESIDUES`, and the values it checks (4.17428, 2.25625 and
+  0.99946 bits per letter, 29.22 bits, and k = 7, 13 and 30). It also stops unless its bits per letter
+  equal those of `docs/figure1/bits_per_letter_wide.tsv` and `tables/sf3a_bits_per_letter.tsv`, so
+  update these two first.
 - The release in four legends: `docs/figure1/SuppFig1_caption.md`, `figures/SuppFig1_caption.md`,
   `figures/suppfig1_24_alphabets_caption.md` and `figures/suppfig1_24_alphabets_l_caption.md`.
 

@@ -5,7 +5,9 @@
 agreement expected by chance, 1 is every aligned position in the same class. Each line is an
 alphabet's mean κ over the Pfam seed pairs of one identity bin. The panel was Olga's Figure 1b
 of v15, which drew the gain over protein20 (Δκ). She moved it here and asked for κ itself on
-2026-12-24. Supplementary Fig. 2b still draws the gain. The colours are those of Figure 1 v16.
+2026-12-24. Supplementary Fig. 2b still draws the gain. The three named alphabets have their
+colours of Figure 1 v16. Each mark has an id in the SVG, which tests/test_suppfig_legends.py
+uses to compare it with the tables.
 
 Inputs, in tables/:
   sf1_pfam_class_agreement_by_identity.csv   mean κ of 24 alphabets in ten identity bins
@@ -42,9 +44,7 @@ W_MM, H_MM = 7.2 * 25.4 / 2, 81.2  # half the page, as tall as panels b and g to
 
 REF, HP = "protein20", "hp_lehninger2"
 MAIN = {REF: "#152d40", "dayhoff6": "#8B7A9F", HP: "#C4A5B5"}  # Figure 1 v16's colours
-OTHER = (
-    "#BCC3C8"  # chosen by Olga on 2026-12-23, to stand apart from dayhoff6 in greyscale
-)
+OTHER = "#BCC3C8"  # Olga's choice of 2026-12-23: apart from dayhoff6 in greyscale too
 HP_BAND = "#E7DBE1"  # the range of the HP alphabets, as in Supplementary Fig. 2b
 GRID = "#d1dce2"
 Y_MIN, Y_MAX = -0.02, 1.0
@@ -133,17 +133,21 @@ def main() -> None:
     x_mm, w_mm = 13.0, 75.0
     ax = axes_mm(x_mm, 21.4, w_mm, 41.6)
     low, high = ([f(kappa[a][i] for a in hp) for i in range(10)] for f in (min, max))
-    ax.fill_between(identity, low, high, color=HP_BAND, lw=0, zorder=0.4)
+    ax.fill_between(
+        identity, low, high, color=HP_BAND, lw=0, zorder=0.4, gid="kappa-band"
+    )
     ticks = [0, 0.2, 0.4, 0.6, 0.8, 1]
     for v in ticks:
         ax.axhline(v, color=GRID, lw=0.4, zorder=0.5)
     for a in others:
-        ax.plot(identity, kappa[a], color=OTHER, lw=0.6, zorder=1)
+        ax.plot(identity, kappa[a], color=OTHER, lw=0.6, zorder=1, gid=f"kappa-{a}")
     for z, a in enumerate(["dayhoff6", HP, REF]):
-        ax.plot(identity, kappa[a], color=MAIN[a], zorder=3 + z, **line)
+        ax.plot(
+            identity, kappa[a], color=MAIN[a], zorder=3 + z, gid=f"kappa-{a}", **line
+        )
     for a in MAIN:
         ax.plot(pair_identity, pair_kappa[a], ls="", marker="*", ms=6.5, mfc=MAIN[a],
-                mec="white", mew=0.4, zorder=8)  # fmt: skip
+                mec="white", mew=0.4, zorder=8, gid=f"star-{a}")  # fmt: skip
     ax.annotate("CED-9 vs BCL2", (pair_identity, pair_kappa[HP]), xytext=(0, 5),
                 textcoords="offset points", ha="center", fontsize=6)  # fmt: skip
     ax.annotate("gbmr4", (identity[4], kappa["gbmr4"][4]), xytext=(-14, 14),
@@ -163,7 +167,11 @@ def main() -> None:
     ax.spines["bottom"].set_visible(False)
 
     bars = axes_mm(x_mm, 65.2, w_mm, 8.2)
-    bars.bar(identity, pairs, width=4.8, facecolor="white", edgecolor="black", lw=0.5)
+    counted = bars.bar(
+        identity, pairs, width=4.8, facecolor="white", edgecolor="black", lw=0.5
+    )
+    for i, patch in enumerate(counted):
+        patch.set_gid(f"pairs-{i}")
     for x, n in zip(identity, pairs):
         bars.annotate(f"{n:,}", (x, n), xytext=(0, 1.2), textcoords="offset points",
                       ha="center", va="bottom", fontsize=5)  # fmt: skip

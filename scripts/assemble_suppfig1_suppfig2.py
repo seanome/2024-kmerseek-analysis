@@ -15,6 +15,7 @@ Each panel is drawn by its own script; this one only places them:
 
     python scripts/sf1_pfam_class_agreement_figure_by_identity.py
         its CSVs: Fig. 1 c (chance) and Fig. 2 a-b (kappa, gap, with its draw())
+    python scripts/plot_suppfig1_bits_range.py      Fig. 1 e's table, for its legend and test
     python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_acde.svg
     python scripts/plot_suppfig1_bottom.py --sf1    figures/suppfig1_hp_residues_half.svg
     python scripts/plot_suppfig1_kappa.py           figures/suppfig1_kappa.svg

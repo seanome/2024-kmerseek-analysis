@@ -7,7 +7,8 @@ alphabet's class shares in UniRef50 2026_04. It treats letters as independent.
     python scripts/plot_suppfig1_bits_range.py     writes tables/suppfig1_tested_k_in_bits.tsv
 
 draw_bits() draws the panel. It shares the 24 rows of panels a, c and d, so
-scripts/plot_suppfig1_24.py --sf1 calls it and saves all four as one drawing.
+scripts/plot_suppfig1_24.py --sf1 calls it and saves all four as one drawing. Each mark has an
+id in the SVG, which tests/test_suppfig_legends.py uses to compare it with the table.
 """
 
 from __future__ import annotations
@@ -87,21 +88,21 @@ def tested_k_in_bits() -> pl.DataFrame:
     return table
 
 
-def key_entries(band, table: pl.DataFrame) -> list:
+def key_entries(band, table: pl.DataFrame, uniref50: str) -> list:
     """The panel's key, in the form plot_suppfig1_24.draw() reads: (mark, text)."""
     h = dict(table.select("alphabet", "H_uniref50").iter_rows())
     k_a = dict(table.select("alphabet", "k_min").iter_rows())[FIG1A]
     return [
         (band, "<k>-mer sizes to test"),
         (DASHED, f"{REF_K * h['protein20']:.2f} bits: a {REF_K}-letter protein20 <k>-mer"),
-        (DIAMOND, "Fig. 1c alphabets: first <k> at the dashed line (past the bar: not to test)"),
+        (DIAMOND, "first <k> that reaches the dashed line; past the bar means that <k> is not tested"),
         (SQUARE, f"<k> = {k_a}, the <k>-mer size in Fig. 1a"),
-        (DOTTED, f"{math.log2(N_RESIDUES):.2f} bits: log2 of UniRef50's residues"),
+        ({**DOTTED, "color": uniref50}, f"{math.log2(N_RESIDUES):.2f} bits: log2 of UniRef50's residues"),
     ]  # fmt: skip
 
 
 DASHED = {"color": "black", "lw": 0.7, "ls": (0, (3, 1.6))}
-DOTTED = {"color": "black", "lw": 0.8, "ls": (0, (1, 1.4))}
+DOTTED = {"lw": 1.0, "ls": (0, (1, 1.2))}  # in UniRef50's colour, whose size it shows
 DIAMOND = {"marker": "D", "ms": 2.8, "mfc": "white", "mec": "black", "mew": 0.6}
 SQUARE = {"marker": "s", "ms": 5.0, "mfc": "none", "mec": "black", "mew": 0.6}
 
@@ -112,10 +113,14 @@ def draw_bits(
     """Per alphabet, a grey bar from the smallest to the largest k to test, in bits."""
     table = tested_k_in_bits()
     by = {r["alphabet"]: r for r in table.to_dicts()}
-    ax.axvline(REF_K * by["protein20"]["H_uniref50"], zorder=0.8, **DASHED)
-    ax.axvline(math.log2(N_RESIDUES), zorder=0.8, **DOTTED)
+    ax.axvline(
+        REF_K * by["protein20"]["H_uniref50"], zorder=0.8, gid="bits-dashed", **DASHED
+    )
+    ax.axvline(
+        math.log2(N_RESIDUES), color=uniref50, zorder=0.8, gid="bits-dotted", **DOTTED
+    )
 
-    def label(k, x, y, where):
+    def label(k, x, y, where, gid):
         # on white, so that the dashed and dotted lines do not run through a number
         dx, dy, ha, va = {
             "left": (-2.6, 0, "right", "center_baseline"),
@@ -123,7 +128,7 @@ def draw_bits(
             "above": (0, 3.8, "center", "bottom"),
         }[where]
         ax.annotate(str(k), (x, y), xytext=(dx, dy), textcoords="offset points",
-                    ha=ha, va=va, fontsize=5, zorder=3.5,
+                    ha=ha, va=va, fontsize=5, zorder=3.5, gid=gid,
                     bbox={"fc": "white", "lw": 0, "pad": 0.3})  # fmt: skip
 
     for name, y in zip(names, ys):
@@ -131,21 +136,26 @@ def draw_bits(
         lo, hi = r["bits_at_k_min"], r["bits_at_k_max"]
         ax.axhline(y, color=guide, lw=0.3, zorder=0)
         ax.add_patch(
-            Rectangle((lo, y - 1.2), hi - lo, 2.4, facecolor=band, lw=0, zorder=0.5)
-        )
-        ax.plot(lo, y, "o", ms=2.8, mfc="white", mec=human, mew=0.6, zorder=2)
-        ax.plot(hi, y, "o", ms=2.8, mfc=uniref50, mec=uniref50, mew=0.6, zorder=3)
+            Rectangle((lo, y - 1.2), hi - lo, 2.4, facecolor=band, lw=0, zorder=0.5,
+                      gid=f"bits-bar-{name}")
+        )  # fmt: skip
+        ax.plot(lo, y, "o", ms=2.8, mfc="white", mec=human, mew=0.6, zorder=2,
+                gid=f"bits-open-{name}")  # fmt: skip
+        ax.plot(hi, y, "o", ms=2.8, mfc=uniref50, mec=uniref50, mew=0.6, zorder=3,
+                gid=f"bits-filled-{name}")  # fmt: skip
         square = name == FIG1A
         if square:
-            ax.plot(lo, y, zorder=4, ls="", **SQUARE)
+            ax.plot(lo, y, zorder=4, ls="", gid=f"bits-square-{name}", **SQUARE)
         ax.annotate(str(r["k_min"]), (lo, y), xytext=(-3.8 if square else -2.6, 0),
-                    textcoords="offset points", ha="right", va="center_baseline", fontsize=5)  # fmt: skip
+                    textcoords="offset points", ha="right", va="center_baseline", fontsize=5,
+                    gid=f"bits-k-open-{name}")  # fmt: skip
         x_ref = r["k_reaching_ref"] * r["H_uniref50"]
         past = name in MARKED and x_ref > hi  # its diamond is where the label would go
-        label(r["k_max"], hi, y, "above" if past else "right")
+        label(r["k_max"], hi, y, "above" if past else "right", f"bits-k-filled-{name}")
         if name in MARKED:
-            ax.plot(x_ref, y, zorder=4, ls="", **DIAMOND)
-            label(r["k_reaching_ref"], x_ref, y, "right" if past else "above")
+            ax.plot(x_ref, y, zorder=4, ls="", gid=f"bits-diamond-{name}", **DIAMOND)
+            label(r["k_reaching_ref"], x_ref, y, "right" if past else "above",
+                  f"bits-k-diamond-{name}")  # fmt: skip
     check(table["bits_at_k_max"].max() < X_MAX - 2, "a bar runs off the axis")
     ax.set_xlim(0, X_MAX)
     ax.set_xticks([0, 10, 20, 30])

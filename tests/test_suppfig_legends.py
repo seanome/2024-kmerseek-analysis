@@ -1,6 +1,7 @@
 """The measured numbers in the legends of Supplementary Figs. 1 and 2 are those of the tables
-(not commits, PR numbers or file names), the occupancy copy is the one in results/, and both
-pages hold what their panels and tables hold now.
+(not commits, PR numbers or file names), the occupancy copy is the one in results/, the marks of
+Supplementary Fig. 1e and f stand where their tables say, and both pages hold what their panels and
+tables hold now.
 Standard library only; about a tenth of a second."""
 
 import csv
@@ -8,7 +9,9 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from statistics import median
 
@@ -27,6 +30,54 @@ def missing(name, phrases, folder=F1):
     return [p for p in phrases if p not in text]
 
 
+SVG = "{http://www.w3.org/2000/svg}"
+
+
+def groups(name):
+    """The groups of a panel's SVG, by id. The plotting scripts name the marks."""
+    root = ET.parse(FIG / name).getroot()
+    return {g.get("id"): g for g in root.iter(f"{SVG}g") if g.get("id")}
+
+
+def points(group):
+    """The corners of a line or a box, or the place of a single mark, in the SVG's points."""
+    path = group.find(f"{SVG}path")
+    if path is None:
+        return [(float(u.get("x")), float(u.get("y"))) for u in group.iter(f"{SVG}use")]
+    n = [float(v) for v in re.findall(r"-?[\d.]+", path.get("d"))]
+    return list(zip(n[::2], n[1::2]))
+
+
+def box(group):
+    """Left, top, right and bottom of a bar."""
+    corners = points(group)
+    (left, right), (top, bottom) = (sorted(set(side)) for side in zip(*corners))
+    assert len(corners) == 4
+    return left, top, right, bottom
+
+
+def text_of(group):
+    return "".join(group.find(f".//{SVG}text").itertext())
+
+
+def axis(drawn, which, keep):
+    """From a place in the SVG to a value on an axis, by its tick marks and their labels."""
+    ticks = []
+    for name, g in drawn.items():
+        if re.fullmatch(rf"{which}tick_\d+", name) and keep(
+            *points(g.find(f"{SVG}g"))[0]
+        ):
+            at = points(g.find(f"{SVG}g"))[0]["xy".index(which)]
+            ticks.append((at, float(text_of(g).replace(",", ""))))
+    (p0, v0), (p1, v1) = ticks[0], ticks[-1]
+
+    def value(place):
+        return v0 + (place - p0) * (v1 - v0) / (p1 - p0)
+
+    assert len(ticks) > 2 and all(abs(value(p) - v) < 1e-3 * abs(v1) for p, v in ticks)
+    return value
+
+
 def test_occupancy_copy_is_the_result():
     cols = ("alphabet", "n_letters", "database", "k_first_nullomer", "k_half_occupancy")
     copy = {
@@ -42,7 +93,8 @@ def test_occupancy_copy_is_the_result():
 
 def test_figure1_copies_are_the_originals():
     """Figure 1 draws from copies of the tables. When an original changes, copy it to docs/figure1, change its
-    sha256 in docs/figure1/verify.py and redraw Figure 1, or two figures show different values."""
+    sha256 in docs/figure1/verify.py and redraw Figure 1, or two figures show different values.
+    """
     originals = {
         p.name: folder / p.name
         for folder in (TABLES, REPO / "docs/figure1b")
@@ -313,6 +365,49 @@ def test_suppfig1_tested_k_in_bits():
     assert longest == "hp_lehninger2"
 
 
+def test_suppfig1_tested_k_in_bits_drawn():
+    """Panel e: every bar, circle, diamond, line and k in the drawing is that of the table."""
+    table = {r["alphabet"]: r for r in rows(TABLES / "suppfig1_tested_k_in_bits.tsv")}
+    drawn = groups("suppfig1_acde.svg")
+    bits = axis(drawn, "x", lambda x, y: x > 400)  # d's axis ends before 380
+    height = {}
+    for a, r in table.items():
+        lo, hi = float(r["bits_at_k_min"]), float(r["bits_at_k_max"])
+        left, top, right, bottom = box(drawn[f"bits-bar-{a}"])
+        height[a] = y = (top + bottom) / 2
+        assert abs(bits(left) - lo) < 1e-3 and abs(bits(right) - hi) < 1e-3, a
+        marks = {"open": lo, "filled": hi}
+        if a == "hp_lehninger2":
+            marks["square"] = lo
+        if a in ("protein20", "dayhoff6", "hp_lehninger2"):
+            marks["diamond"] = int(r["k_reaching_ref"]) * float(r["H_uniref50"])
+        for mark, value in marks.items():
+            [(px, py)] = points(drawn[f"bits-{mark}-{a}"])
+            assert abs(bits(px) - value) < 1e-3 and abs(py - y) < 0.01, (a, mark)
+        ks = {"open": "k_min", "filled": "k_max", "diamond": "k_reaching_ref"}
+        for mark, column in ks.items():
+            if mark in marks:
+                assert text_of(drawn[f"bits-k-{mark}-{a}"]) == r[column], (a, mark)
+    assert sum(i.startswith("bits-diamond-") for i in drawn) == 3
+    assert sum(i.startswith("bits-square-") for i in drawn) == 1
+    # each bar stands in the row that has its alphabet's name
+    names = {}
+    for t in ET.parse(FIG / "suppfig1_acde.svg").getroot().iter(f"{SVG}text"):
+        if "".join(t.itertext()) in table:
+            assert names.setdefault("".join(t.itertext()), t) is t
+    below = [float(names[a].get("y")) - height[a] for a in table]
+    assert max(below) - min(below) < 0.1 and 0 < min(below) < 3
+    total = sum(
+        int(r["count"])
+        for r in rows(REPO / "results/kmer_occupancy/residue_counts_uniref50.tsv")
+    )
+    line = 7 * float(table["protein20"]["H_uniref50"])
+    for name, value in (("dashed", line), ("dotted", math.log2(total))):
+        assert all(
+            abs(bits(x) - value) < 1e-3 for x, _ in points(drawn[f"bits-{name}"])
+        )
+
+
 def test_suppfig1_kappa():
     """Panel f: what the legend and the drawing say follows from the two tables."""
     by = {
@@ -368,6 +463,55 @@ def test_suppfig1_kappa():
         ">Mean κ<",
     ]
     assert not missing("suppfig1_kappa.svg", drawn, FIG)
+
+
+def test_suppfig1_kappa_drawn():
+    """Panel f: every line, star, bar and the band in the drawing are those of the tables."""
+    by = {}
+    for r in rows(TABLES / "sf1_pfam_class_agreement_by_identity.csv", ","):
+        if r["identity_bin"] != "all":
+            by.setdefault(r["alphabet"], []).append(r)
+    drawn = groups("suppfig1_kappa.svg")
+    x = axis(drawn, "x", lambda *_: True)
+    kappa = axis(drawn, "y", lambda _, y: y < 180)  # the bars' axis starts below 184
+    pairs = axis(drawn, "y", lambda _, y: y > 180)
+
+    def close(got, wanted):
+        assert len(got) == len(wanted)
+        for (a, b), (c, d) in zip(sorted(got), sorted(wanted)):
+            assert abs(a - c) < 1e-2 and abs(b - d) < 1e-4, ((a, b), (c, d))
+
+    line = {}
+    for a, rs in by.items():
+        line[a] = [(100 * float(r["mean_identity"]), float(r["kappa"])) for r in rs]
+        if a[:3] != "hp_" or a == "hp_lehninger2":  # the band shows the other seven
+            close([(x(p), kappa(q)) for p, q in points(drawn[f"kappa-{a}"])], line[a])
+    assert sum(i.startswith("kappa-") for i in drawn) == 17 + 1  # and the band
+    # the band's outline: the lowest and highest HP alphabet in each bin
+    band = drawn["kappa-band"].find(f"{SVG}defs")
+    [(dx, dy)] = points(drawn["kappa-band"])
+    outline = {(round(x(p + dx), 2), round(kappa(q + dy), 4)) for p, q in points(band)}
+    hp = [sorted(b) for b in zip(*(sorted(line[a]) for a in line if a[:3] == "hp_"))]
+    assert len(hp) == 10 and all(len(b) == 8 for b in hp)
+    ends = {(round(p, 2), round(q, 4)) for b in hp for p, q in (b[0], b[-1])}
+    assert outline == ends
+    stars = [i for i in drawn if i.startswith("star-")]
+    assert set(stars) == {"star-protein20", "star-dayhoff6", "star-hp_lehninger2"}
+    for r in rows(TABLES / "sf1_ced9_bcl2_pfam_pair.csv", ","):
+        if f"star-{r['alphabet']}" in stars:
+            [(p, q)] = points(drawn[f"star-{r['alphabet']}"])
+            close([(x(p), kappa(q))], [(2100 / 99, float(r["kappa"]))])
+    for i, r in enumerate(
+        sorted(by["protein20"], key=lambda r: float(r["mean_identity"]))
+    ):
+        left, top, right, bottom = box(drawn[f"pairs-{i}"])
+        assert abs(x((left + right) / 2) - 100 * float(r["mean_identity"])) < 1e-2
+        assert abs(pairs(top) - int(r["n_pairs"])) < 1 and abs(pairs(bottom)) < 1
+    # the three named alphabets have their colours of Figure 1
+    figure1 = (F1 / "Figure1-v16.svg").read_text(encoding="utf-8").lower()
+    for a in ("protein20", "dayhoff6", "hp_lehninger2"):
+        style = drawn[f"kappa-{a}"].find(f"{SVG}path").get("style")
+        assert re.search(r"stroke: (#[0-9a-f]{6})", style).group(1) in figure1, a
 
 
 def test_suppfig2_legend():

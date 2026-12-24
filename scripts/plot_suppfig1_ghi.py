@@ -496,13 +496,14 @@ def draw_evalue_only() -> None:
         ),
         (  # drawn over each other: a point with its interval through it
             (
-                Line2D([], [], color="none", marker="|", ms=8, mec="black", mew=0.5),
+                Line2D([], [], color="none", marker="|", ms=6, mec="black", mew=0.5),
                 Line2D([], [], color="none", marker="^", ms=3, mfc="black", mec="black"),
             ),
             "95% interval",
         ),
     ]  # fmt: skip
-    leg = [entry for column in zip(lines, notes) for entry in column]  # lines on top
+    columns = zip(lines, notes, strict=True)
+    leg = [entry for column in columns for entry in column]  # lines on top
     fig.legend(
         [h for h, _ in leg], [t for _, t in leg], loc="upper left", ncol=3,
         bbox_to_anchor=(6 / w_mm, 1 - 10.9 / h_mm), frameon=False, fontsize=5.5,
