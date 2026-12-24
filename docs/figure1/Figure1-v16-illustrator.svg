@@ -489,7 +489,7 @@
 <text x="0" y="36" font-family="Arial" font-size="18.5" font-weight="700" fill="#152d40" text-anchor="start">c</text>
 <text x="22" y="36" font-family="Arial" font-size="16" font-weight="700" fill="#152d40" text-anchor="start">[title: Olga]</text>
 <text x="0" y="60" font-family="Arial" font-size="15" font-weight="400" fill="#465d6e" text-anchor="start">148,482 pairs from hand-curated Pfam-A 38.2 alignments, in 10-point identity bins</text>
-<rect x="0" y="81" width="28" height="14" fill="#152d40" fill-opacity="0.25"/>
+<rect x="0" y="81" width="28" height="14" fill="#2b7bb9" fill-opacity="0.25"/>
 <line x1="0" y1="81" x2="28" y2="81" stroke="#152d40" stroke-width="2" stroke-dasharray="none"/>
 <line x1="0" y1="95" x2="28" y2="95" stroke="#152d40" stroke-width="2" stroke-dasharray="none"/>
 <text x="36" y="93" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="start">Amino acids (protein20)</text>
@@ -526,7 +526,7 @@
 <text x="0" y="18" font-family="Arial" font-size="15" font-weight="400" fill="#152d40" text-anchor="middle">of at least k (%)</text>
 </g>
 <polygon points="110.74,356.01 150.09,252.38 191.11,186.44 237.34,156.87 285.2,149.38 333.25,148.02 380.78,148.07 427.9,148 473.9,148 528.57,148 528.57,148 473.9,148.8 427.9,151.9 380.78,169.02 333.25,210.99 285.2,282.58 237.34,360.91 191.11,407.84 150.09,421.61 110.74,422.85" fill="#8B7A9F" fill-opacity="0.25"/>
-<polygon points="110.74,419.97 150.09,376.63 191.11,287.13 237.34,198.43 285.2,158.47 333.25,148.84 380.78,148 427.9,148 473.9,148 528.57,148 528.57,148 473.9,148 427.9,152.36 380.78,176.44 333.25,237.91 285.2,319.94 237.34,387.37 191.11,417.96 150.09,423.62 110.74,424" fill="#152d40" fill-opacity="0.25"/>
+<polygon points="110.74,419.97 150.09,376.63 191.11,287.13 237.34,198.43 285.2,158.47 333.25,148.84 380.78,148 427.9,148 473.9,148 528.57,148 528.57,148 473.9,148 427.9,152.36 380.78,176.44 333.25,237.91 285.2,319.94 237.34,387.37 191.11,417.96 150.09,423.62 110.74,424" fill="#2b7bb9" fill-opacity="0.25"/>
 <polygon points="110.74,423.42 150.09,418.46 191.11,403.11 237.34,365.92 285.2,309.74 333.25,246.39 380.78,196.56 427.9,165.1 473.9,152.01 528.57,148 528.57,162.42 473.9,203.36 427.9,274.77 380.78,339.05 333.25,387.87 285.2,412.98 237.34,421.63 191.11,423.73 150.09,423.93 110.74,424" fill="#C4A5B5" fill-opacity="0.25"/>
 <polyline points="110.74,356.01 150.09,252.38 191.11,186.44 237.34,156.87 285.2,149.38 333.25,148.02 380.78,148.07 427.9,148 473.9,148 528.57,148" fill="none" stroke="#8B7A9F" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none"/>
 <polyline points="110.74,422.85 150.09,421.61 191.11,407.84 237.34,360.91 285.2,282.58 333.25,210.99 380.78,169.02 427.9,151.9 473.9,148.8 528.57,148" fill="none" stroke="#8B7A9F" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none"/>
@@ -534,17 +534,17 @@
 <polyline points="110.74,424 150.09,423.62 191.11,417.96 237.34,387.37 285.2,319.94 333.25,237.91 380.78,176.44 427.9,152.36 473.9,148 528.57,148" fill="none" stroke="#152d40" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none"/>
 <polyline points="110.74,423.42 150.09,418.46 191.11,403.11 237.34,365.92 285.2,309.74 333.25,246.39 380.78,196.56 427.9,165.1 473.9,152.01 528.57,148" fill="none" stroke="#C4A5B5" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none"/>
 <polyline points="110.74,424 150.09,423.93 191.11,423.73 237.34,421.63 285.2,412.98 333.25,387.87 380.78,339.05 427.9,274.77 473.9,203.36 528.57,162.42" fill="none" stroke="#C4A5B5" stroke-width="2" stroke-linejoin="round" stroke-dasharray="none"/>
-<line x1="129.33" y1="286" x2="117.33" y2="286" stroke="#8B7A9F" stroke-width="3" stroke-dasharray="none"/>
+<line x1="137.33" y1="286" x2="117.33" y2="286" stroke="#8B7A9F" stroke-width="2" stroke-dasharray="none"/>
 <text x="112.33" y="291" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">k = 5</text>
-<line x1="225.59" y1="236.32" x2="237.59" y2="236.32" stroke="#152d40" stroke-width="3" stroke-dasharray="none"/>
+<line x1="217.59" y1="236.32" x2="237.59" y2="236.32" stroke="#152d40" stroke-width="2" stroke-dasharray="none"/>
 <text x="242.59" y="241.32" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="start">k = 4</text>
-<line x1="271.73" y1="291.52" x2="259.73" y2="291.52" stroke="#8B7A9F" stroke-width="3" stroke-dasharray="none"/>
+<line x1="279.73" y1="291.52" x2="259.73" y2="291.52" stroke="#8B7A9F" stroke-width="2" stroke-dasharray="none"/>
 <text x="254.73" y="296.52" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="end">k = 12</text>
-<line x1="240.04" y1="390.88" x2="252.04" y2="390.88" stroke="#152d40" stroke-width="3" stroke-dasharray="none"/>
+<line x1="232.04" y1="390.88" x2="252.04" y2="390.88" stroke="#152d40" stroke-width="2" stroke-dasharray="none"/>
 <text x="257.04" y="395.88" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="start">k = 8</text>
-<line x1="361.38" y1="225.28" x2="373.38" y2="225.28" stroke="#C4A5B5" stroke-width="3" stroke-dasharray="none"/>
+<line x1="353.38" y1="225.28" x2="373.38" y2="225.28" stroke="#C4A5B5" stroke-width="2" stroke-dasharray="none"/>
 <text x="378.38" y="230.28" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="start">k = 19</text>
-<line x1="370.56" y1="357.76" x2="382.56" y2="357.76" stroke="#C4A5B5" stroke-width="3" stroke-dasharray="none"/>
+<line x1="362.56" y1="357.76" x2="382.56" y2="357.76" stroke="#C4A5B5" stroke-width="2" stroke-dasharray="none"/>
 <text x="387.56" y="362.76" font-family="Arial" font-size="15" font-weight="700" fill="#152d40" text-anchor="start">k = 34</text>
 </g>
 </g>

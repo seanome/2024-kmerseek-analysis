@@ -91,6 +91,7 @@ TABLE = REPO / "tables/sf1_pfam_class_agreement.csv"
 TABLE_BY_IDENTITY = REPO / "tables/sf1_pfam_class_agreement_by_identity.csv"
 TABLE_ENTROPY = REPO / "tables/sf1_alphabet_entropy_seed_length.csv"
 TABLE_RUNS = REPO / "tables/fig1c_pairs_with_run_by_identity.tsv"
+TABLE_RUNS_FAMILIES = REPO / "tables/fig1c_family_intervals.tsv"
 KSIZES = REPO / "tables/ksizes_to_test_24_alphabets.tsv"
 PER_PAIR_SHA256 = "cb424180a07d565ed344e01ac9ec037d4c0679ea6727276058bfc26bc0cdde64"
 RUN_ALPHABETS = ["protein20", "dayhoff6", "hp_lehninger2"]  # the three of Figure 1c
@@ -521,6 +522,10 @@ def cmd_runs(a: argparse.Namespace) -> None:
     is at least k, per identity bin, for every k to test of three alphabets.
 
     The denominator is every pair in the bin with at least MIN_COLS aligned positions.
+
+    Wilson's intervals count pairs as independent, but up to six come from one family. A second
+    table, TABLE_RUNS_FAMILIES, has the intervals from resampling whole families instead, and
+    how many times as wide they are.
     """
     sys.path.insert(0, str(REPO / "scripts"))
     from plot_suppfig1_24 import wilson
@@ -552,7 +557,9 @@ def cmd_runs(a: argparse.Namespace) -> None:
         .select("identity_bin", "alphabet", "mean_identity", "n_pairs")
     )
     counts = kept.group_by("identity_bin", "alphabet").agg(pl.len().alias("n"))
-    both = saved.join(counts, on=["identity_bin", "alphabet"], how="full", coalesce=True)
+    both = saved.join(
+        counts, on=["identity_bin", "alphabet"], how="full", coalesce=True
+    )
     check(
         both.height == 30
         and both.null_count().sum_horizontal().item() == 0
@@ -576,7 +583,10 @@ def cmd_runs(a: argparse.Namespace) -> None:
         .iter_rows(named=True)
     ):
         n_with_run = round(r["frac"] * r["n"])
-        check(abs(n_with_run / r["n"] - r["frac"]) < 1e-9, "a share is not a count of pairs")
+        check(
+            abs(n_with_run / r["n"] - r["frac"]) < 1e-9,
+            "a share is not a count of pairs",
+        )
         lo, hi = wilson(n_with_run, r["n"])
         rows.append(
             dict(
@@ -598,6 +608,34 @@ def cmd_runs(a: argparse.Namespace) -> None:
     check(table.height == expected, f"{table.height} rows, expected {expected}")
     table.write_csv(a.out, separator="\t")
     print(f"wrote {a.out}: {table.height} rows")
+
+    groups = {
+        key: (g["longest_run"].to_numpy(), g["family"].to_list())
+        for key, g in kept.sort("pair_id").group_by("alphabet", "identity_bin")
+    }
+    families = []
+    for r in rows:
+        run, family = groups[r["alphabet"], r["identity_bin"]]
+        share, lo, hi = hc.cluster_bootstrap_mean_ci(run >= r["k"], family)
+        check(
+            abs(share - r["n_with_run"] / r["n_pairs"]) < 1e-9,
+            "a share differs from the first table",
+        )
+        wide = wilson(r["n_with_run"], r["n_pairs"])
+        families.append(
+            dict(
+                {c: r[c] for c in ("identity_bin", "alphabet", "k", "n_pairs")},
+                n_families=len(set(family)),
+                family_lo=round(lo, 6),
+                family_hi=round(hi, 6),
+                times_as_wide=round((hi - lo) / (wide[1] - wide[0]), 3),
+            )
+        )
+    widest = pl.DataFrame(families)
+    widest.write_csv(a.out_families, separator="\t")
+    print(
+        f"wrote {a.out_families}: at most {widest['times_as_wide'].max()} times as wide"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -645,6 +683,7 @@ def main() -> None:
     r = sub.add_parser("runs")
     r.add_argument("--per-pair", required=True)
     r.add_argument("--out", default=str(TABLE_RUNS))
+    r.add_argument("--out-families", type=Path, default=TABLE_RUNS_FAMILIES)
     r.set_defaults(func=cmd_runs)
     f = sub.add_parser("figure")
     f.add_argument("--table", default=str(TABLE))

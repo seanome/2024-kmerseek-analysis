@@ -106,7 +106,7 @@ HP, OTHERS = GROUPS["2–3 letters"], GROUPS["4–18 letters"]
 TD = "hp_thomas_dill2"
 FIG1_HP = "hp_lehninger2"  # the HP alphabet of Figure 1, in its dusty rose (hpc in docs/figure1/figure.py)
 FIG1_ROSE = "#C4A5B5"
-HP_BAND = "#E7DBE1"  # the range of the 8 HP alphabets, as in Figure 1b
+HP_BAND = "#E7DBE1"  # the range of the 8 HP alphabets, as in Supplementary Fig. 1f
 WITH_INTERVAL = ["protein20", "hp_thomas_dill2", "cys2"]
 
 
