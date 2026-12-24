@@ -3,6 +3,7 @@ C3	all	pass	0 of 2235 rows break it
 C4	all	pass	0 rises: []
 C5	all	pass	0 of 2235 rows differ from windows.tsv
 C6	swissprot	pass	n_observed = 20
-C7	swissprot	pass	20 counts vs results/kmer_occupancy/reference/swissprot_2026_03_residue_counts.csv; differences: none
+C7	swissprot	pass	20 counts vs results/kmer_occupancy/reference/swissprot_2026_04_residue_counts.csv; differences: none
 C8	all	pass	120 of 120 counts found
 C9	all	pass	0 differ
+C10	all	pass	2026_04

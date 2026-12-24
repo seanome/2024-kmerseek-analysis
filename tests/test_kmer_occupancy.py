@@ -34,7 +34,7 @@ from kmer_occupancy_run import (  # noqa: E402
     read_tsv,
 )
 
-SWISSPROT = Path("~/data/uniprot/uniprot_sprot.2026_03.fasta.gz").expanduser()
+SWISSPROT = Path(kmer_occupancy_run.C2_FASTA).expanduser()
 STANDARD = set("ACDEFGHIKLMNPQRSTVWY")
 ALPHABETS = {name: classes for name, _n, classes in read_alphabets(DEFAULT_ALPHABETS)}
 
@@ -156,7 +156,7 @@ def read_first_records(path, n):
 
 
 @pytest.mark.skipif(
-    not SWISSPROT.exists(), reason="Swiss-Prot 2026_03 FASTA not on this machine"
+    not SWISSPROT.exists(), reason="Swiss-Prot 2026_04 FASTA not on this machine"
 )
 @needs_binary
 def test_c2_first_2000_swissprot_records(tmp_path):
@@ -455,7 +455,7 @@ def test_merge_writes_nothing_when_something_is_wrong(tmp_path):
     assert len(summary) == 2 * len(ALPHABETS)
     status = {c["check"]: c["status"] for c in read_tsv(out / "checks.tsv")}
     assert status == {
-        **dict.fromkeys(["C3", "C4", "C5", "C8", "C9"], "pass"),
+        **dict.fromkeys(["C3", "C4", "C5", "C8", "C9", "C10"], "pass"),
         **dict.fromkeys(["C6", "C7"], "not run"),
     }
     seqs = random_proteins(20, 100)
@@ -549,6 +549,142 @@ def test_c7_compares_the_residue_counts(tmp_path, monkeypatch):
         assert (tmp_path / "out/checks.tsv").exists() == (code == 0)
 
 
+def test_c7_reference_is_the_committed_release():
+    """The committed reference table, label and Swiss-Prot counts belong together."""
+    source = REPO / kmer_occupancy_merge.C7_SOURCE
+    release = kmer_occupancy_merge.C7_RELEASE
+    assert release in source.name
+    results = REPO / "results/kmer_occupancy"
+    assert read_tsv(results / "raw/swissprot/input.tsv")[0]["release"] == release
+    lines = source.read_text().split()
+    assert lines[0] == "residue,count"
+    reference = dict(x.split(",") for x in lines[1:])
+    rows = read_tsv(results / "residue_counts_swissprot.tsv")
+    assert reference == {r["residue"]: r["count"] for r in rows}
+    assert set(reference) == STANDARD
+
+
+@needs_binary
+def test_merge_refuses_mixed_releases(tmp_path):
+    for db, release in [("human", "R1"), ("uniref50", "R2")]:
+        write_fasta(tmp_path / f"{db}.fasta", random_proteins(20, 100))
+        run_db(tmp_path, db, release)
+    assert merge(tmp_path) == 1
+    assert not (tmp_path / "out/kmer_occupancy.tsv").exists()
+    assert merge(tmp_path, "--allow-mixed-releases") == 0
+    c10 = [c for c in read_tsv(tmp_path / "out/checks.tsv") if c["check"] == "C10"]
+    assert (c10[0]["status"], c10[0]["detail"]) == (
+        "mixed, allowed",
+        "human R1, uniref50 R2",
+    )
+
+
+@needs_binary
+def test_numpy_check_of_the_nullomers(tmp_path, capsys):
+    pytest.importorskip("numpy")
+    pytest.importorskip("screed")
+    pytest.importorskip("pandas")
+    import kmer_occupancy_check_nullomers as check
+    import kmer_occupancy_report
+
+    count_all(tmp_path, ["human", "swissprot"])
+    assert merge(tmp_path) == 0
+    fasta, out = tmp_path / "human.fasta", tmp_path / "out/nullomers_numpy_check.tsv"
+    results = ["--results", str(tmp_path / "out")]
+    args = ["--fasta", f"human={fasta}", *results]
+    assert (
+        check.main(["--fasta", f"swissprot={tmp_path / 'swissprot.fasta'}", *results])
+        == 0
+    )
+    assert check.main([*args, "--threads", "0"]) == 0  # keeps the Swiss-Prot rows
+    n = len(ALPHABETS)
+    assert [r["database"] for r in read_tsv(out)] == ["human"] * n + ["swissprot"] * n
+    for bad in ["human", f"uniref50={fasta}", "human=/no/such/file"]:
+        with pytest.raises(SystemExit) as e:
+            check.main(["--fasta", bad, *results])
+        assert e.value.code == 2
+
+    def report():
+        where = ["--raw", str(tmp_path / "raw"), "--figures", str(tmp_path / "figures")]
+        kmer_occupancy_report.main([*results, *where])
+        return (tmp_path / "out/REPORT.md").read_text()
+
+    text, full = report(), out.read_text()
+    assert f"human ({n} of {n} alphabets) and swissprot ({n} of {n} alphabets)" in text
+    assert f"equal the tables in {2 * n} of {2 * n} cases" in text
+    lines = full.splitlines()
+    wrong = lines[1].split("\t")
+    wrong[check.COLUMNS.index("n_nullomers")] = "1000000000"
+    other_k = lines[2].split("\t")
+    other_k[check.COLUMNS.index("k")] = "1"
+    changed = [lines[0], "\t".join(wrong), "\t".join(other_k), lines[3]]
+    out.write_text("\n".join(changed) + "\n")
+    text = report()
+    assert f"covers human (2 of {n} alphabets), at" in text
+    assert "equal the tables in 1 of 2 cases" in text
+    assert "no numpy count of the present files of swissprot" in text
+    out.write_text(full)
+
+    rows = [r for r in read_tsv(out) if r["database"] == "human"]
+    seqs = [s.upper() for s in random_proteins(20, 100)]
+    for r in rows:
+        assert int(r["n_nullomers"]) > 0
+        groups, k = ALPHABETS[r["alphabet"]].split(), int(r["k"])
+        n_windows, n_observed = brute(seqs, ALPHABETS[r["alphabet"]], k)
+        assert int(r["n_windows"]) == n_windows
+        assert int(r["n_nullomers"]) == len(groups) ** k - n_observed
+        to_first = {aa: g[0] for g in groups for aa in g}
+        spelled = {"".join(to_first.get(c, "*") for c in s) for s in seqs}
+        assert len(r["first_nullomers"].split()) == min(20, int(r["n_nullomers"]))
+        for word in r["first_nullomers"].split():
+            assert len(word) == k and not any(word in s for s in spelled)
+    # One protein fewer: the counts no longer equal the tables.
+    write_fasta(fasta, random_proteins(20, 100)[1:])
+    assert check.main(args) == 1
+    assert out.read_text() == full
+
+
+def test_change_file_and_its_sentence(tmp_path):
+    """The file compares every k value, and the report quotes it only for the present tables."""
+    pytest.importorskip("pandas")
+    import kmer_occupancy_change
+    import kmer_occupancy_report
+    import pandas as pd
+
+    old, new = tmp_path / "old", tmp_path / "new"
+    names = ["kmer_occupancy.tsv", "kmer_occupancy_summary.tsv"]
+    for folder in (old, new):
+        folder.mkdir()
+        for name in names:
+            shutil.copy(REPO / "results/kmer_occupancy" / name, folder)
+    with pytest.raises(SystemExit, match="no database changed"):
+        kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+    text = (old / names[0]).read_text()
+    text = re.sub(r"(?m)^human\t2026_04", "human\tR0", text)
+    (old / names[0]).write_text(text)
+    text = (old / names[1]).read_text()
+    (old / names[1]).write_text(
+        text.replace("human\tprotein20\t20\t4\t", "human\tprotein20\t20\t5\t")
+    )
+    assert kmer_occupancy_change.main(["--old", str(old), "--results", str(new)]) == 0
+    change = read_tsv(new / "change_from_last_release.tsv")
+    assert {r["database"] for r in change} == {"human"} and len(change) == len(
+        ALPHABETS
+    )
+    table, summ = (pd.read_csv(new / name, sep="\t") for name in names)
+
+    def said(release):
+        out = []
+        release = dict.fromkeys(kmer_occupancy_run.DATABASES, release)
+        kmer_occupancy_report.change_section(out.append, change, summ, table, release)
+        return out
+
+    assert len(said("2026_04")) == 1 and "protein20 changed in" in said("2026_04")[0]
+    assert said("2027_01") == []
+    change[0]["n_nullomers_old"] = "NA"  # the old count stopped before a nullomer
+    assert "(none found to " in said("2026_04")[0]
+
+
 @pytest.mark.parametrize(
     "databases, more",
     [
@@ -585,7 +721,11 @@ def test_figures_and_report_with_some_databases(tmp_path, databases, more, monke
     report = (tmp_path / "out/REPORT.md").read_text()
     for db in databases:
         assert f"- {db}: {len(ALPHABETS)} count runs" in report
-    assert "2026_03)" not in report  # releases come from the tables, here R1
+    # Releases come from the tables, here R1, and these counts are from no known job.
+    assert not re.search(r"\d{4}_\d\d\)", report)
+    assert "56836062" not in report and "Stanford" not in report
+    assert "no record of which job or computer" in report
+    assert f"counted {databases[0]}" in report
     assert "| Figures | drawn" in report
     has_compare = bool({"human", "swissprot", "uniref50"} & set(databases))
     assert ("kmer_occupancy_compare_databases.png" in report) == has_compare
@@ -700,7 +840,28 @@ def test_report_compares_with_the_present_residue_counts():
 
     for db, digest in kmer_occupancy_report.COMPARED.items():
         path = REPO / f"results/kmer_occupancy/residue_counts_{db}.tsv"
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, db
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, (
+            f"{db} was recounted. Compare it by hand with docs/figure1b/counts/ again, then "
+            "change COMPARED and the date and commit in the report's sentence, or delete the entry"
+        )
+    raw = REPO / "results/kmer_occupancy/raw"
+    for db, digest in kmer_occupancy_report.COMPARED_FASTA.items():
+        assert read_tsv(raw / db / "input.tsv")[0]["sha256"] == digest, db
+    for db, digest in kmer_occupancy_report.RUN_LOG.items():
+        assert (
+            kmer_occupancy_report.run_log_sum(raw / db, ALPHABETS) == digest
+        ), f"{db} was recounted: change RUN_LOG and the job named in the report, or delete the entry"
+
+
+def test_run_log_sum_covers_every_alphabet(tmp_path):
+    pytest.importorskip("pandas")
+    from kmer_occupancy_report import run_log_sum
+
+    for name in ALPHABETS:
+        (tmp_path / f"log_{name}.tsv").write_text("1")
+    before = run_log_sum(tmp_path, ALPHABETS)
+    (tmp_path / "log_cys2.tsv").write_text("2")
+    assert run_log_sum(tmp_path, ALPHABETS) != before
 
 
 @needs_binary
@@ -732,6 +893,18 @@ def test_sherlock_dry_run(tmp_path, monkeypatch, capsys):
     assert all("--kill-on-invalid-dep=yes" in x and "singleton" in x for x in jobs)
     assert not any("None" in x for x in jobs)
     assert not outdir.exists()
+
+    # The merge job would stop on another release, so nothing is submitted.
+    monkeypatch.setattr(kmer_occupancy_sherlock, "RELEASE", "2027_01")
+    args = ["submit", "--dry-run", "--outdir", str(outdir)]
+    with pytest.raises(SystemExit, match=r"human \S+, swissprot \S+ and stop"):
+        kmer_occupancy_sherlock.main(args)
+    assert "+ sbatch" not in capsys.readouterr().out
+    kmer_occupancy_sherlock.main([*args, "--allow-mixed-releases"])
+    jobs = [x for x in capsys.readouterr().out.splitlines() if x.startswith("+ sbatch")]
+    assert ["--allow-mixed-releases" in x for x in jobs] == [False] * (
+        len(jobs) - 1
+    ) + [True]
 
 
 def test_sherlock_refused_job_lists_what_is_queued(tmp_path, monkeypatch, capfd):

@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-aro_hyd_arg_chg_pol5	5	13	0.177636	209017843	1.708	8	15295043.1
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+aro_hyd_arg_chg_pol5	5	13	0.177636	209202719	6.175	16	2117360.1	1

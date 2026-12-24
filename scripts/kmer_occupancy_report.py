@@ -4,8 +4,10 @@ The counts, k values, releases, run times and check results are read from files:
 kmer_occupancy.tsv, kmer_occupancy_summary.tsv, checks.tsv, alphabets_24.tsv, and input.tsv
 and log_*.tsv in the raw folders. These parts are typed into this script instead:
 
-* the comparison with PR 257's checksums and counts, made by hand on 2026-12-22 and printed
+* the comparison with PR 286's checksums and counts, made by hand on 2026-12-23 and printed
   only for databases whose counts and FASTA are still the ones compared (COMPARED);
+* the job, commit, date and compiler that made the counts, printed only for databases whose
+  logs, of every alphabet, are still the ones from that job (RUN_LOG);
 * the numbers about notebook 24 in section 7;
 * the statuses of the cargo and pytest checks (C1, C2, M1-M5, clippy, the mutated counter).
   They were run by hand, and the report says so. This script does not re-run them.
@@ -22,6 +24,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from kmer_occupancy_merge import CHECKS, find_folder, read_tsv  # noqa: E402
 from kmer_occupancy_run import (  # noqa: E402
+    C2_FASTA,
     COMPARE,
     DATABASES,
     DEFAULT_ALPHABETS,
@@ -29,7 +32,7 @@ from kmer_occupancy_run import (  # noqa: E402
     read_alphabets,
 )
 
-LAPTOP = ["human", "swissprot"]
+SMALL_DATABASES = ["human", "swissprot"]
 UNIREF = ["uniref50", "uniref90", "uniref100"]
 NAME = {
     "human": "Human (UniProt UP000005640, {})",
@@ -38,19 +41,28 @@ NAME = {
     "uniref90": "UniRef90 ({})",
     "uniref100": "UniRef100 ({})",
 }
-# What was compared by hand on 2026-12-22 with PR 257's files (docs/figure1b/counts/ at commit
-# 87989bf8), and was equal: the sha256 of the human and Swiss-Prot FASTA files, and the 20
+# What was compared by hand on 2026-12-23 with PR 286's files (docs/figure1b/counts/ at commit
+# 46d9287d), and was equal: the sha256 of the human and Swiss-Prot FASTA files, and the 20
 # residue counts of all five databases (kept here as the sha256 of residue_counts_<db>.tsv).
 COMPARED_FASTA = {
-    "human": "64299d01e8f41fb6ef03cdf7ec051d3d4e5f041003b6b0fa75b09d439af79dce",
-    "swissprot": "a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536",
+    "human": "9ff6719ed2f8cd86614277fec86e729d26c3cd1f8edd95e8f8d44b219f9bee01",
+    "swissprot": "ee99d69f61547d4730fb5e3f71fa574447fbf51f7e841704a3b0f18b98321ac5",
 }
 COMPARED = {
-    "human": "b8e501457d811416ecb81abf3e455958679eacfa7d785f9ff783add3d8e52a67",
-    "swissprot": "a0fefbadcdf654da37bc7933ab07cea107f164e3e206c5332fcb69f02280a6c4",
+    "human": "6c0df3c3bfd228c7d5b8a2e5b1001371fb8147c781ed136edbd2bed93ce0147b",
+    "swissprot": "b8ae7121a93e9af590ef8583c704186e70e2103a727f25eb903abc4097b3fcb0",
     "uniref50": "759ddbfdba34c2ea25c50d15cd793f5c5e3a62eca9cee5616065e777a8981ec1",
     "uniref90": "b7f1d1b8099c6902d7c18a9850e9d8b1fff50bca9c7762f26369d68fee2dce0d",
     "uniref100": "dfa8f4cfd381b5a07e28ddd51090566c34880e7084054f03f77519189d2de51e",
+}
+# run_log_sum() of the logs, which hold the run times, for the counts whose job is known. After a
+# recount, replace the sum and the job's facts in the "Run details" section, or delete the entry.
+RUN_LOG = {
+    "human": "b33fde5983fb53f22cc626656cf966ea6fde0e13f99bd07f73bc140abf1fd241",
+    "swissprot": "90ebe33eb0b8ca54ede18928c0d969b7f325fb3d2d58b9c56799850d077bd435",
+    "uniref50": "e79023feb3a7dd29738942701d11da4b42c5eacacd58d1d40c08f88a0b78b7d3",
+    "uniref90": "6a9ba8879ccd853e9b40982f1d66d34c2ca732e71dc98b5122c3e9def84bfaec",
+    "uniref100": "d34cfb4cec4f92400ce2952d9c229b0311f92f35fdad98812da08469dc2147e5",
 }
 # Alphabets that the text uses as examples.
 EXAMPLES = ["protein20", "dayhoff6", "hp_lehninger2", "cys2"]
@@ -60,6 +72,14 @@ WINDOW = (
 )
 BY_HAND = "done; run by hand, status not read from a file"
 PASS_BY_HAND = "pass when run by hand"
+
+
+def run_log_sum(folder, names):
+    """One sha256 over the logs of all these alphabets."""
+    total = hashlib.sha256()
+    for name in sorted(names):
+        total.update(f"{name}\n".encode() + (folder / f"log_{name}.tsv").read_bytes())
+    return total.hexdigest()
 
 
 def k(x):
@@ -81,6 +101,52 @@ def half_gone(half, k_max):
     if pd.isna(half):
         return f"at least half still appear at k = {k_max}, the largest k counted"
     return f"at k = {int(half)} fewer than half appear"
+
+
+def change_section(w, change, summ, table, release):
+    """What the last recount changed, for databases whose tables are still that recount."""
+    k_columns = [c for c in summ.columns if c.startswith("k_")]
+    nullomers = {
+        (r["database"], r["alphabet"], str(r["k"])): str(r["n_nullomers"])
+        for _, r in table.iterrows()
+    }
+
+    def count(x):
+        return "none found" if x == "NA" else f"{int(x):,}"
+
+    for db, t in summ.groupby("database", sort=False):
+        rows = {r["alphabet"]: r for r in change if r["database"] == db}
+        now = {r["alphabet"]: r for _, r in t.iterrows()}
+        if set(rows) != set(now) or any(
+            r["new_release"] != release[db]
+            or any(r[f"{c}_new"] != k(now[a][c]) for c in k_columns)
+            or r["n_nullomers_new"]
+            != nullomers.get((db, a, r["k_first_nullomer_new"]), "NA")
+            for a, r in rows.items()
+        ):
+            continue
+        old = {r["old_release"] for r in rows.values()}
+        moved = [
+            a
+            for a, r in rows.items()
+            if any(r[f"{c}_old"] != r[f"{c}_new"] for c in k_columns)
+        ]
+        fewer = [
+            r for r in rows.values() if r["n_nullomers_old"] != r["n_nullomers_new"]
+        ]
+        text = f"Change in {db} from release {and_list(sorted(old))} to {release[db]}: "
+        text += f"{and_list(moved)} changed in" if moved else "no alphabet changed in"
+        text += " any of the k values of section 2."
+        if fewer:
+            text += (
+                " The number of nullomers at the first k with one changed in "
+                + "; ".join(
+                    f"{r['alphabet']} ({count(r['n_nullomers_old'])} to {count(r['n_nullomers_new'])})"
+                    for r in fewer
+                )
+            )
+            text += "."
+        w(text + " Every alphabet is in `change_from_last_release.tsv`.\n")
 
 
 def compare_with_raw(folder, db, table):
@@ -224,7 +290,7 @@ def main(argv=None):
         ["database", "n_letters", "alphabet"], ascending=[True, False, True]
     )
     dbs = [d for d in DATABASES if d in set(summ["database"])]
-    no_laptop = [d for d in LAPTOP if d not in dbs]
+    no_small = [d for d in SMALL_DATABASES if d not in dbs]
     no_uniref = [d for d in UNIREF if d not in dbs]
     n_alphabets = summ["alphabet"].nunique()
     lacking = set(EXAMPLES) - set(summ["alphabet"])
@@ -250,7 +316,7 @@ def main(argv=None):
     )
     release = dict(zip(table["database"], table["database_release"]))
     label = {d: NAME[d].format(release[d]) for d in dbs}
-    logs, inputs, downloads = {}, {}, set()
+    logs, inputs, downloads, known_run = {}, {}, set(), set()
     for db in dbs:
         folder = find_folder(raw, db, list(summ["alphabet"].unique()))
         if folder is None:
@@ -265,6 +331,8 @@ def main(argv=None):
         if (folder / "download_record.tsv").exists():
             downloads.add(db)
         names_here = summ[summ["database"] == db]["alphabet"]
+        if run_log_sum(folder, names_here) == RUN_LOG.get(db):
+            known_run.add(db)
         logs[db] = pd.concat(
             [pd.read_csv(folder / f"log_{a}.tsv", sep="\t") for a in names_here]
         )
@@ -282,7 +350,7 @@ def main(argv=None):
     w = out.append
     w(f"# k-mer occupancy and nullomers for kmerseek's {n_alphabets} alphabets\n")
     w(
-        "Occupancy: the share of possible k-mers that appear in the database. "
+        "A k-mer is a run of k letters. Occupancy: the share of possible k-mers that appear in the database. "
         "Nullomers: possible k-mers that never appear in the database. "
         'The literature uses "nullomers" for DNA and "nullpeptides" for proteins; here the word '
         "is used for k-mers in any alphabet. "
@@ -333,11 +401,11 @@ def main(argv=None):
             BY_HAND,
         ),
         (
-            f"Stage A: Swiss-Prot and human, all {n_alphabets} alphabets, on the laptop",
-            f"no results for {and_list(no_laptop)}" if no_laptop else "done",
+            f"Counts of Swiss-Prot and human, all {n_alphabets} alphabets",
+            f"no results for {and_list(no_small)}" if no_small else "done",
         ),
         (
-            "Merge tables, checks C3 to C9",
+            "Merge tables, checks C3 to C10",
             merge_status,
         ),
         (
@@ -349,7 +417,7 @@ def main(argv=None):
             ),
         ),
         (
-            "Stage B: UniRef50, UniRef90, UniRef100 on Sherlock",
+            f"Counts of UniRef50, UniRef90 and UniRef100, all {n_alphabets} alphabets",
             f"no results for {and_list(no_uniref)}" if no_uniref else "done",
         ),
     ]
@@ -390,7 +458,9 @@ def main(argv=None):
 
     w("## 4. Measured minus model occupancy at the measured k_half_occupancy\n")
     w(
-        "Negative: fewer k-mers appear than random letters would give at the same number of windows.\n"
+        "Negative: fewer k-mers appear than random letters would give at the same number of windows. "
+        "The difference is taken before rounding, so it can differ by 0.0001 from the "
+        "difference of the two printed values.\n"
     )
     w(
         "| Database | Alphabet | k | Measured occupancy | Model occupancy | Measured minus model |"
@@ -427,7 +497,7 @@ def main(argv=None):
     w("| Check | What | Status | Detail |\n|---|---|---|---|")
     what = {
         "C1": "Hand example MKVLA + MKVXLA, hp_lehninger2, k = 2: 7 windows, 3 observed, 1 nullomer",
-        "C2": "First 2,000 Swiss-Prot records: Python set count equals Rust count (protein20 k 1-3, hp_lehninger2 k 5, 10, 15, dayhoff6 k 3, 5, 7)",
+        "C2": f"First 2,000 records of Swiss-Prot {Path(C2_FASTA).parent.name}: Python set count equals Rust count (protein20 k 1-3, hp_lehninger2 k 5, 10, 15, dayhoff6 k 3, 5, 7)",
         "M1-M5": "Random-letters model tests in cargo; also a Python sum over every one of the a^k k-mers matches",
     }
     w(f"| C1 | {what['C1']} | {PASS_BY_HAND} | cargo test `c1_hand_example` |")
@@ -451,11 +521,57 @@ def main(argv=None):
         "residue) fails the tests.\n"
     )
     w(
-        "C3 to C9 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the "
+        "C3 to C10 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the "
         "tests in the paragraph above were run by hand; this report does not re-run them or read "
         "their result from a file. C2 needs the Swiss-Prot file "
-        "(`~/data/uniprot/uniprot_sprot.2026_03.fasta.gz`) and is skipped on a machine without it.\n"
+        f"(`{C2_FASTA}`) and is skipped on a machine without it, "
+        "which includes GitHub's.\n"
     )
+    numpy_file = args.results / "nullomers_numpy_check.tsv"
+    small = [d for d in SMALL_DATABASES if d in dbs]
+    if numpy_file.exists() and small:
+        # The present tables at the first k with a nullomer; the only k the numpy count is for.
+        want = {}
+        for _, r in table[table["n_nullomers"] > 0].sort_values("k").iterrows():
+            key = (r["database"], r["alphabet"])
+            want.setdefault(key, (r["k"], r["n_windows"], r["n_nullomers"]))
+        checked = {}
+        for r in read_tsv(numpy_file):
+            key = (r["database"], r["alphabet"])
+            got = tuple(int(r[c]) for c in ("k", "n_windows", "n_nullomers"))
+            if (
+                r["database"] in small
+                and r["fasta_sha256"] == inputs[r["database"]]["sha256"]
+                and key in want
+                and got[0] == want[key][0]
+            ):
+                checked[key] = got
+        covered = {d: sum(key[0] == d for key in checked) for d in small}
+        n_names = {d: int((summ["database"] == d).sum()) for d in small}
+        if checked:
+            where = and_list(
+                f"{d} ({covered[d]} of {n_names[d]} alphabets)"
+                for d in small
+                if covered[d]
+            )
+            equal = sum(got == want[key] for key, got in checked.items())
+            w(
+                f"A second count, made with numpy from the same FASTA files, covers {where}, at each "
+                "alphabet's first k with a nullomer. The number of windows and the number of "
+                f"nullomers equal the tables in {equal} of {len(checked)} cases. "
+                "`nullomers_numpy_check.tsv`, from `scripts/kmer_occupancy_check_nullomers.py`, has "
+                "the counts and the first 20 nullomers. In those, each letter is the first amino "
+                "acid of its group and stands for the whole group.\n"
+            )
+        if not all(covered.values()):
+            w(
+                "There is no numpy count of the present files of "
+                f"{and_list(d for d in small if not covered[d])}.\n"
+            )
+
+    change_file = args.results / "change_from_last_release.tsv"
+    if change_file.exists():
+        change_section(w, read_tsv(change_file), summ, table, release)
 
     w('## 7. The old "negative space" figure\n')
     w(
@@ -555,8 +671,8 @@ def main(argv=None):
     w("- The model is a reference line, not a test of protein function.\n")
 
     w("## 9. Not computed, and why\n")
-    if no_laptop:
-        w(f"- {and_list(no_laptop)}: no results under the folders merged.")
+    if no_small:
+        w(f"- {and_list(no_small)}: no results under the folders merged.")
     if no_uniref:
         w(
             f"- {and_list(no_uniref)}: no results under the folders merged. The Sherlock jobs are "
@@ -574,10 +690,28 @@ def main(argv=None):
 
     w("## Run details\n")
     w(
-        "- Cargo.lock is committed in `tools/kmer_occupancy/`. The Sherlock build job, whose binary "
-        "made the UniRef counts, loads `rust/1.90.0`. The compiler of the laptop runs (human, "
-        "Swiss-Prot) was not recorded."
+        "- Cargo.lock is committed in `tools/kmer_occupancy/`. The bitmaps below are the counter's "
+        "memory: one bit per possible k-mer, saying whether it was seen."
     )
+    known_uniref = [d for d in UNIREF if d in known_run]
+    if known_uniref:
+        w(
+            f"- The counts of {and_list(known_uniref)} were made on Sherlock, Stanford's computing "
+            "cluster, by the program from the build job, which loads `rust/1.90.0`."
+        )
+    known_small = [d for d in SMALL_DATABASES if d in known_run]
+    if known_small:
+        w(
+            f"- The counts of {and_list(known_small)} were made in job 56836062 on Sherlock"
+            + ("" if known_uniref else ", Stanford's computing cluster,")
+            + " on 2026-12-23, by the program built in that job from commit b3e744fa with `rust/1.90.0`."
+        )
+    unknown_run = [d for d in dbs if d not in known_run]
+    if unknown_run:
+        w(
+            f"- This script has no record of which job or computer counted {and_list(unknown_run)} "
+            "(`RUN_LOG` in `scripts/kmer_occupancy_report.py`)."
+        )
     for db in dbs:
         lg = logs[db]
         threads = and_list(str(t) for t in sorted(set(lg["threads"])))
@@ -599,13 +733,24 @@ def main(argv=None):
     same = []
     for d in dbs:
         counted = (args.results / f"residue_counts_{d}.tsv").read_bytes()
-        if hashlib.sha256(counted).hexdigest() == COMPARED[d]:
+        if hashlib.sha256(counted).hexdigest() == COMPARED.get(d):
             same.append(d)
     if same:
-        note = "- Compared by hand on 2026-12-22 with the files of PR 257 (commit 87989bf8): "
+        note = (
+            "- Compared by hand on 2026-12-23 with the files of PR 286 (commit 46d9287d), which were "
+            f"counted with seqkit: the 20 residue counts of {and_list(same)} are the same."
+        )
         if same_fasta:
-            note += f"the sha256 of {and_list(same_fasta)} is the same, and "
-        w(note + f"the 20 residue counts of {and_list(same)} are the same.")
+            note += (
+                f" Both PRs read the same downloaded files of {and_list(same_fasta)}, so this "
+                "checks the counting, not the download."
+            )
+        if "swissprot" in same_fasta:
+            note += (
+                " The md5 (a checksum) of the Swiss-Prot file is the one in UniProt's `RELEASE.metalink`; "
+                "for the human file no published md5 was compared."
+            )
+        w(note)
     uniref = [d for d in dbs if d in UNIREF]
     if uniref:
         note = "- UniRef: the download job stops unless the md5 of the .gz is the one PR 257 recorded."
@@ -628,7 +773,7 @@ def main(argv=None):
     cap1 = (
         f"**Supplementary Fig. (k-mer occupancy).** For each of kmerseek's {n_alphabets} alphabets (rows, most "
         "letters at the top; letters in parentheses) and each database (panels), the open circle is "
-        "the first k with a nullomer (nullomers: possible k-mers that never appear in the database), "
+        "the first k with a nullomer (nullomers: possible k-mers, runs of k letters, that never appear in the database), "
         "and the filled circle is the first k where fewer than half of the possible k-mers appear "
         "(occupancy: the share of possible k-mers that appear in the database, below 0.5). The "
         "numbers beside the circles are those k values; the line joins them. The k axis is spaced by "
@@ -654,7 +799,8 @@ def main(argv=None):
         rest = two.drop("cys2")
         if not two.isna().any():
             cap1 += (
-                " This k depends on the letter shares as well as on the number of letters: cys2, with "
+                " This k depends on the letter shares (the fraction of the residues that each letter "
+                "covers) as well as on the number of letters: cys2, with "
                 f"2 letters, first misses a k-mer at k = {k(two['cys2'])}, and the {len(rest)} other "
                 f"alphabets with 2 letters at k = {k(rest.min())} to {k(rest.max())}."
             )
@@ -674,7 +820,7 @@ def main(argv=None):
     cap3 = (
         f"**Supplementary Fig. (k-mer occupancy across databases).** Rows are kmerseek's {n_alphabets} alphabets, "
         "with the number of letters in parentheses. Each row has one line per database, in the colour "
-        f"of that database{top_to_bottom}. Open circle: the first k with a nullomer (nullomers: possible k-mers that "
+        f"of that database{top_to_bottom}. Open circle: the first k with a nullomer (nullomers: possible k-mers, runs of k letters, that "
         "never appear in the database). Filled circle: the first k where occupancy (the share of "
         "possible k-mers that appear in the database) is below half. The numbers are those k values. "
         "The k axis is spaced by ratio: the step from 5 to 10 is as wide as the step from 10 to 20. "
@@ -686,7 +832,7 @@ def main(argv=None):
         captions["kmer_occupancy_compare_databases"] = cap3
     cap2 = (
         "**Supplementary Fig. (occupancy curves).** One panel per alphabet (letters in parentheses). "
-        "Each line is the occupancy (the share of possible k-mers that appear in the database, in "
+        "Each line is the occupancy (the share of possible k-mers, runs of k letters, that appear in the database, in "
         "percent) against k, one colour per database. Solid lines are measured. Dashed lines, in a "
         "paler shade of the same colour, are a random-letters model, not measured: letters drawn "
         "independently with the alphabet's letter shares (the fraction of the residues that each "

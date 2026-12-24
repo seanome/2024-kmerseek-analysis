@@ -22,8 +22,8 @@ def rows(path, delimiter="\t"):
         return list(csv.DictReader(f, delimiter=delimiter))
 
 
-def missing(name, phrases):
-    text = (F1 / name).read_text(encoding="utf-8")
+def missing(name, phrases, folder=F1):
+    text = (folder / name).read_text(encoding="utf-8")
     return [p for p in phrases if p not in text]
 
 
@@ -70,6 +70,22 @@ def test_suppfig1_legend_counts_and_residues():
         db: rows(REPO / f"results/kmer_occupancy/raw/{db}/input.tsv")[0]["release"]
         for db in ("human", "swissprot", "uniref50")
     }
+    # The release of the k-mer counts, in all four legends that give it.
+    all_three = (
+        f"(UP000005640, release {release['human']}), Swiss-Prot ({release['swissprot']}) "
+        f"and UniRef50 ({release['uniref50']})"
+    )
+    residue_counts = REPO / "results/kmer_occupancy/residue_counts_swissprot.tsv"
+    n_residues = sum(int(r["count"]) for r in rows(residue_counts))
+    later = f"in the later release {release['swissprot']}, which has {n_residues:,}."
+    panel_c = [
+        f"Swiss-Prot (release {release['swissprot']}) and UniRef50 ({release['uniref50']})",
+        f"(UP000005640, release {release['human']}; counted the same way",
+        later,
+    ]
+    assert not missing("suppfig1_24_alphabets_caption.md", panel_c, FIG)
+    assert not missing("suppfig1_24_alphabets_l_caption.md", [all_three], FIG)
+    assert not missing("SuppFig1_caption.md", [*panel_c, all_three], FIG)
     meta = json.loads(
         (REPO / "analysis/figure1d-v7/results/tables/analysis_meta.json").read_text(
             encoding="utf-8"
@@ -90,8 +106,8 @@ def test_suppfig1_legend_counts_and_residues():
             f"{words(always_p)} are polar in all eight",
             f"differ only in {words(differ)}",
             f"a mean over {pairs:,} Pfam-A",
-            f"(UP000005640, release {release['human']}), Swiss-Prot ({release['swissprot']}) "
-            f"and UniRef50 ({release['uniref50']})",
+            all_three,
+            later,
             f"The queries are {meta['n_queries']:,} of these domains, each shuffled three times",
             f"against all {n_domains:,} real ones",
             f"the median over {len(meta['settings_used']['primary'])} Kmerseek settings",

@@ -1,2 +1,2 @@
-alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread
-protein20	20	7	0.156854	209017843	1.408	8	18551646.3
+alphabet	n_letters	k_max	bitmap_gib	residues	seconds	threads	residues_per_second_per_thread	counting_version
+protein20	20	7	0.156854	209202719	4.987	16	2621705.4	1
