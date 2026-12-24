@@ -28,8 +28,6 @@ from pathlib import Path
 
 import sys
 
-from PIL import Image
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 REPO = Path(__file__).resolve().parents[1]
@@ -91,6 +89,8 @@ def legend() -> str:
 
 
 def main() -> None:
+    from PIL import Image  # here, so that the tests can import legend() without Pillow
+
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         pdfs = [page1(tmp)] + [p.with_suffix(".pdf") for p in PAGES[1:]]

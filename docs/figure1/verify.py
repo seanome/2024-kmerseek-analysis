@@ -38,6 +38,9 @@ SOURCES = {
     "ksizes_to_test_24_alphabets.tsv": "a8235f76f20b128956c8ac4a11b16f21038c7ec30916b6d89192fd3c42be1fbe",  # cd0c99a3:tables/
     "fig1c_pairs_with_run_by_identity.tsv": "d18ae5d4ef7ecabf007e332e04ce411b5363bc32be1c8443feba9d4ae4fd6797",  # tables/, from scripts/sf1_pfam_class_agreement.py runs
 }
+# How the pairs of panels b and c were chosen. No table here holds it, so it is typed, from the run that made the tables: Sherlock job
+# 56446214 (scripts/sf1_pfam_class_agreement.py, docstring and MIN_COLS; pairs from scripts/pfam_seed_pair_alignments.py --per-family 6).
+PER_FAMILY, MIN_POSITIONS = 6, 50
 PDF_FONTS = {b"ArialMT", b"Arial-BoldMT", b"CourierNewPSMT", b"CourierNewPS-BoldMT", b"CourierNewPS-ItalicMT", b"Arial-ItalicMT"}
 SANS = "Liberation Sans, Arial, Helvetica, sans-serif"
 MONO = "Liberation Mono, Courier New, monospace"
@@ -565,6 +568,7 @@ def main():
         run_rows = {(r["alphabet"], int(r["k"]), r["identity_bin"]): r for r in rows(ROOT / "fig1c_pairs_with_run_by_identity.tsv")}
         k_of = {r["alphabet"]: (int(r["k_min"]), int(r["k_max"])) for r in rows(ROOT / "ksizes_to_test_24_alphabets.tsv")}
         order = (("dayhoff6", purple), ("protein20", ink), ("hp_lehninger2", rose))
+        band_fill = {ink: "#2b7bb9"}  # the amino-acid band is blue: a tint of its navy edges is grey, which means chance in b
         share = {(a, k): [100 * int(run_rows[a, k, b]["n_with_run"]) / int(run_rows[a, k, b]["n_pairs"]) for b in bins] for a, _ in order for k in k_of[a]}
         for (a, k), shares in share.items():
             assert all(abs(q - 100 * float(run_rows[a, k, b]["share"])) < 1e-3 for q, b in zip(shares, bins)), (a, k)
@@ -575,7 +579,7 @@ def main():
         want_c = [words_at(0, 36, "c", weight="700", size="18.5"), words_at(22, 36, "[title: Olga]", weight="700", size="16"),
                   words_at(0, 60, f"{sum(int(by_bin['protein20', b]['n_pairs']) for b in bins):,} pairs from hand-curated Pfam-A 38.2 alignments, in 10-point identity bins", grey)]
         for x, a, fill, name in ((0, "protein20", ink, "Amino acids (protein20)"), (228, "dayhoff6", purple, f"dayhoff6 ({len(groups['dayhoff6'])} substitution groups)"), (507, "hp_lehninger2", rose, "HP")):
-            want_c += [mark("rect", x=str(x), y="81", width="28", height="14", fill=fill, fill_opacity="0.25"), line_at(x, 81, x + 28, 81, fill, "2"), line_at(x, 95, x + 28, 95, fill, "2"),
+            want_c += [mark("rect", x=str(x), y="81", width="28", height="14", fill=band_fill.get(fill, fill), fill_opacity="0.25"), line_at(x, 81, x + 28, 81, fill, "2"), line_at(x, 95, x + 28, 95, fill, "2"),
                        words_at(x + 36, 93, name)]
         want_c.append(words_at(0, 121, "Upper edge: smallest k to test; lower edge: largest. Darker where bands overlap"))
         for q in range(0, 101, 20):
@@ -583,17 +587,17 @@ def main():
         want_c += [words_at(x_c(p), 446, str(p), grey, "middle") for p in range(0, 101, 20)] + [words_at(310, 468, "Sequence identity of the pair (%)", anchor="middle")]
         want_c += in_group([words_at(0, 0, "Pairs with a same-class run", anchor="middle"), words_at(0, 18, "of at least k (%)", anchor="middle")], transform=f"translate(8,{y_c(50)}) rotate(-90)")
         for a, fill in order:
-            want_c.append(mark("polygon", points=xy(points[a, k_of[a][0]] + points[a, k_of[a][1]][::-1]), fill=fill, fill_opacity="0.25"))
+            want_c.append(mark("polygon", points=xy(points[a, k_of[a][0]] + points[a, k_of[a][1]][::-1]), fill=band_fill.get(fill, fill), fill_opacity="0.25"))
         want_c += [mark("polyline", points=xy(points[a, k]), fill="none", stroke=fill, stroke_width="2", stroke_linejoin="round", stroke_dasharray="none") for a, fill in order for k in k_of[a]]
-        # Each k label sits beside its own edge, after a 12-unit line in its band's colour.
+        # Each k label sits at the end of a 20-unit line from its own edge, in the edge's colour.
         for a, end, height_, side in (("dayhoff6", 0, 50, -1), ("protein20", 0, 68, 1), ("dayhoff6", 1, 48, -1), ("protein20", 1, 12, 1), ("hp_lehninger2", 0, 72, 1), ("hp_lehninger2", 1, 24, 1)):
             pts, y = points[a, k_of[a][end]], y_c(height_)
             step = next(((p, q) for p, q in zip(pts, pts[1:]) if q[1] <= y <= p[1]), None)
             assert step, f"the {a} curve for k = {k_of[a][end]} never crosses {height_}%, the height of its label"
             (x1, y1), (x2, y2) = step
-            at = x1 + (y1 - y) / (y1 - y2) * (x2 - x1) + 8 * side
-            want_c.append(line_at(at, y, at + 12 * side, y, dict(order)[a], "3"))
-            want_c.append(words_at(at + 17 * side, y + 5, f"k = {k_of[a][end]}", anchor="start" if side > 0 else "end", weight="700"))
+            at = x1 + (y1 - y) / (y1 - y2) * (x2 - x1)
+            want_c.append(line_at(at, y, at + 20 * side, y, dict(order)[a], "2"))
+            want_c.append(words_at(at + 25 * side, y + 5, f"k = {k_of[a][end]}", anchor="start" if side > 0 else "end", weight="700"))
         for got, want in zip_longest(drawn_marks(panel_c), want_c):
             assert got == want, f"Figure 1c draws {got}, expected {want}"
         # The values table holds every plotted value of b and c, and nothing else.
@@ -644,49 +648,47 @@ def main():
         assert all(round(x) == 2 for x in kappa_ratios.values()), f"results.md says an HP alphabet approximately doubles κ, but a ratio does not round to 2: {kappa_ratios}"
         identity20 = 100 * float(by_bin["protein20", "(0.2, 0.3]"]["mean_identity"])
         assert f"{identity20:.1f}" == f"{agreement_pct('protein20', 'observed'):.1f}", f"results.md calls amino acid agreement the mean identity, which is {identity20:.1f}%"
-        # How the pairs were chosen is in no table here, so it is read from the scripts that chose them.
-        scripts = ROOT.parents[1] / "scripts"
-        per_family = int(re.search(r'"--per-family", type=int, default=(\d+)', (scripts / "pfam_seed_pair_alignments.py").read_text(encoding="utf-8"))[1])
-        min_cols = int(re.search(r"(?m)^MIN_COLS = (\d+)", (scripts / "sf1_pfam_class_agreement.py").read_text(encoding="utf-8"))[1])
         gain_hp = [k - float(by_bin["protein20", "(0.2, 0.3]"]["kappa"]) for k in hp20]
         quoted = {
             "caption.md": {
                 "CED-9 163–181 and BCL2 139–157": 1, "CED-9 163–188 and BCL2 139–164": 1, "CED-9 160–179 and BCL2 136–155": 1,
+                f"{n_match} matches minus two for each of the {WORDS[n_mismatch]} mismatches": 1, f"with the {WORDS[len(hps)]} HP alphabets as one shaded range and a line for each of the others": 2,
                 "24 share their HP class": 1, "five share their amino acid": 1, "the extension adds seven more": 1, "In the kept region the HP letters are bold on their class colour, H dark on gold and P white on teal.": 1, "5 of the 20 positions (25%) have the same amino acid in both proteins and 18 (90%) have the same HP class": 1,
                 f"at most {ceil3(width_pairs)} wide": 1, f"at most {ceil3(width_family)} wide": 1,
                 f"level at {len(seed)} across the seed": 1, f"kept {len(kept)}-residue region": 1, "each mismatch subtracts two": 1,
                 f"the last {179 - seed[0] + 1} residues of each BH1 motif and the {WORDS[seed[-1] - 179]} after it": 1,
                 ", ".join(sorted(LEHNINGER_H))[:-3] + " and Y are hydrophobic": 1,
                 ", ".join(sorted(LEHNINGER_P))[:-3] + " and T are polar": 1,
-                f"Here one {k_of['hp_lehninger2'][0]}-residue HP k-mer matches exactly": 1, "This pair is found by a single shared k-mer": 1,
+                f"Here one {k_of['hp_lehninger2'][0]}-residue HP k-mer matches exactly": 1, 
                 f"from the one {k_of['hp_lehninger2'][0]}-residue stretch (k-mer) that matches in the hydrophobic–polar (HP) alphabet, with k = {k_of['hp_lehninger2'][0]}, the smallest k to test for this alphabet": 1,
-                # Typed here, from kmerseek v0.6.0: README.md (300 human proteins, k = 19), scripts/evalue_columns_ced9.sbatch (cut-offs off), src/rust/main.rs (defaults).
+                # Typed here, from kmerseek v0.6.0: README.md (300 human proteins, k = 19; BCL2_HUMAN extended: region_evalue 32.1), scripts/evalue_columns_ced9.sbatch (cut-offs off), src/rust/main.rs (defaults).
                 f"The Kmerseek 0.6.0 README reports the same kept region, CED-9 {kept[0]['CED9']}–{kept[-1]['CED9']}, from a search at k = 19 of 300 human proteins (UniProt's results for BCL2), run with Kmerseek's cut-offs off": 1,
-                "Kmerseek's defaults ask for at least two and would leave BCL2 out": 1,
+                "This pair is found by a single shared k-mer, and its E-value in that search is 32.1": 1,
+                "Kmerseek's defaults ask for at least two shared k-mers and for an E-value of at most 10, so either one alone would leave BCL2 out": 1,
                 "Rose marks the Lehninger HP alphabet in all three panels": 1,
                 "**b, Hydrophobic–polar classes agree beyond chance more than amino acids do.**": 1,
-                f"the {int(by_bin['protein20', bin_b]['n_pairs']):,} pairs of sequences that have at least 50 aligned positions and are more than 20% and at most 30% identical": 1,
-                "The pairs are from Pfam-A 38.2 seed alignments": 1, "up to six random pairs per family": 1, "0 is the agreement expected by chance, and 1 is every aligned position in the same class": 1,
+                f"the {int(by_bin['protein20', bin_b]['n_pairs']):,} pairs of sequences that have at least {MIN_POSITIONS} aligned positions and are more than 20% and at most 30% identical": 1,
+                "The pairs are from Pfam-A 38.2 seed alignments": 1, f"up to {WORDS[PER_FAMILY]} random pairs per family": 1, "0 is the agreement expected by chance, and 1 is every aligned position in the same class": 1,
                 f"{AA['chance']:.1f} and {AA['beyond chance']:.1f} do not add up to {AA['observed']:.1f}": 1,
                 f"{HP['chance']:.1f}% for Lehninger HP and {AA['chance']:.1f}% for the 20 amino acids": 1,
                 f"{HP['beyond chance']:.1f} points for HP and {AA['beyond chance']:.1f} for amino acids": 1,
                 f"{HP['beyond chance']:.1f} / {HP['possible beyond chance']:.1f} = {HP['beyond chance'] / HP['possible beyond chance']:.2f} for HP and {AA['beyond chance']:.1f} / {AA['possible beyond chance']:.1f} = {AA['beyond chance'] / AA['possible beyond chance']:.2f} for amino acids": 1,
                 f"for HP the mean over pairs is {float(by_bin['hp_lehninger2', bin_b]['kappa']):.3f} and the ratio of the two means drawn here is {HP['beyond chance'] / HP['possible beyond chance']:.3f}": 1,
-                f"The two ways to average differ by less than 0.003 in every identity bin for every alphabet but cys2, the control ({cys_20_30[0]:.3f} against {cys_20_30[1]:.3f} in this bin)": 1,  # apart, above
-                f"the {int(by_bin['protein20', 'all']['n_pairs']):,} seed-alignment pairs with at least 50 aligned positions": 1,
+                f"The two ways to average differ by less than 0.003 in every identity bin for every alphabet but cys2, the control, which only separates cysteine from the other 19 amino acids ({cys_20_30[0]:.3f} against {cys_20_30[1]:.3f} in this bin)": 1,  # apart, above
+                f"the {int(by_bin['protein20', 'all']['n_pairs']):,} seed-alignment pairs with at least {MIN_POSITIONS} aligned positions": 1,
                 "Share of the pairs in an identity bin that have a run of at least k": 1,
                 "Each line joins ten 10-point identity bins, each placed at the mean identity of its pairs": 1,
                 f"{int(by_bin['protein20', bins[0]]['n_pairs'])} at 10% identity or less, {int(by_bin['protein20', bins[8]]['n_pairs'])} above 80% and at most 90%, and {int(by_bin['protein20', bins[9]]['n_pairs'])} above 90%": 1,
                 "from the smallest k to test for an alphabet (upper edge) to the largest (lower edge)": 1,
                 "CED-9 and BCL2 are not among these pairs": 1, f"Pfam's Bcl-2 model ({p20['family'].split('.')[0]}) with hmmalign": 1,
                 f"{k_of['protein20'][0]} to {k_of['protein20'][1]} for protein20 (the 20 amino acids), {k_of['dayhoff6'][0]} to {k_of['dayhoff6'][1]} for dayhoff6 (Dayhoff's {WORDS[len(groups['dayhoff6'])]} substitution groups) and {k_of['hp_lehninger2'][0]} to {k_of['hp_lehninger2'][1]} for Lehninger HP": 1,
-                f"{share['hp_lehninger2', k_of['hp_lehninger2'][0]][2]:.1f}% of pairs have an HP run of at least {k_of['hp_lehninger2'][0]}. By comparison, {share['protein20', k_of['protein20'][0]][2]:.1f}% have an identical run of at least {k_of['protein20'][0]} amino acids and {share['dayhoff6', k_of['dayhoff6'][0]][2]:.1f}% have a dayhoff6 run of at least {k_of['dayhoff6'][0]}": 1,
+                f"At more than 20% and at most 30% identity, {share['hp_lehninger2', k_of['hp_lehninger2'][0]][2]:.1f}% of pairs have an HP run of at least {k_of['hp_lehninger2'][0]}. By comparison, {share['protein20', k_of['protein20'][0]][2]:.1f}% have an identical run of at least {k_of['protein20'][0]} amino acids and {share['dayhoff6', k_of['dayhoff6'][0]][2]:.1f}% have a dayhoff6 run of at least {k_of['dayhoff6'][0]}": 1,
                 f"the longest HP run there is {lehn['longest_run']} positions, not {len(seed)}": 1,
             },
             "results.md": {
                 f"{float(by_bin['protein20', '(0.2, 0.3]']['kappa']):.3f} for amino acid": 1,
                 f"{int(by_bin['protein20', '(0.2, 0.3]']['n_pairs']):,} divergent": 2,
-                f"we compared {len({a for a, _ in by_bin})} amino acid alphabets on Pfam-A 38.2 seed alignments. From up to {WORDS[per_family]} random pairs per family, we kept those that shared more than 20% and at most 30% sequence identity across at least {min_cols} aligned standard-residue positions": 1,
+                f"we compared {len({a for a, _ in by_bin})} amino acid alphabets on Pfam-A 38.2 seed alignments. From up to {WORDS[PER_FAMILY]} random pairs per family, we kept those that shared more than 20% and at most 30% sequence identity across at least {MIN_POSITIONS} aligned standard-residue positions": 1,
                 "approximately doubles": 2, "Merging amino acids into fewer classes makes chance matches more common": 1,
                 "We worked out chance agreement for each pair from the residues each sequence has at the aligned positions": 1,
                 "Cohen’s κ, the share of the possible agreement above chance that was reached": 1,
@@ -696,7 +698,7 @@ def main():
                 f"chance leaves only {100 - agreement_pct('hp_lehninger2', 'chance'):.1f} points to gain in Lehninger HP, against {100 - agreement_pct('protein20', 'chance'):.1f} for amino acids ([Fig. 1b])": 1,
                 f"Calculated for each pair and then averaged, κ was {float(by_bin['hp_lehninger2', '(0.2, 0.3]']['kappa']):.3f} in Lehninger HP": 1,
                 f"Across all {WORDS[len(hps)]} HP alphabets, mean κ ranged from {min(hp20):.3f} to {max(hp20):.3f}, which is {min(gain_hp):.2f} to {max(gain_hp):.2f} above that of amino acids ([Supplementary Fig. S1f] and [Supplementary Fig. S2b])": 1,
-                f"When all {int(by_bin['protein20', 'all']['n_pairs']):,} sampled pairs with at least {min_cols} such positions, at any identity, were grouped into 10-point identity bins, mean κ was higher in Lehninger HP than for amino acids in every bin ([Supplementary Fig. S1f])": 1,
+                f"When all {int(by_bin['protein20', 'all']['n_pairs']):,} sampled pairs with at least {MIN_POSITIONS} such positions, at any identity, were grouped into 10-point identity bins, mean κ was higher in Lehninger HP than for amino acids in every bin ([Supplementary Fig. S1f])": 1,
                 f"at {float(lehn['observed_agreement']) * 100:.0f}% of aligned Bcl-2 domain positions": 2,
                 f"only {float(p20['seqid_ali']) * 100:.0f}% of their amino acids": 2,
                 f"{round(float(lehn['observed_agreement']) * n_cols)} of {n_cols} positions": 1,
@@ -717,6 +719,8 @@ def main():
                 f"gbmr4 (k = 13) from {gbmr_run['gbmr4']:.2f} to {gbmr['gbmr4']:.2f}": 1,
                 f"between {min(step_flat):.2f} and {max(step_flat):.2f} of the expected": 1,
                 f"{len(agreed)} of the 20": 2, f"{WORDS[n_mismatch]} HP mismatches": 1, f"{n_match} positions share": 1,
+                f"one {len(seed)}-residue HP k-mer": 1, f"extends this match by {WORDS[len(kept) - len(seed)]} residues": 1, f"In the resulting {len(kept)}-residue region": 1,
+                f"a {len(seed)}-residue seed extended by {WORDS[len(kept) - len(seed)]} residues always has at least {n_match} matching positions": 1,
                 f"ends {WORDS[kept_ends[1] - 179]} residues beyond": 1,
                 f"at {first_u50['hp_lehninger2'] - 1} residues": 1, "nearly tenfold": 2,
                 f"HP {collision['hp_lehninger2']:.3f} and cys2 {collision['cys2']:.3f} chance-match bits per letter": 1,
