@@ -5,9 +5,9 @@ kmer_occupancy.tsv and kmer_occupancy_summary.tsv) with those in --results. One 
 database whose release differs and alphabet: the k values before and after, and the number of
 nullpeptides (possible k-mers that never appear) at the first k that has one. The report quotes it.
 
-The committed file compares with main before PR 284:
+The committed file compares with main before PR 284, whose column names say nullomer:
     mkdir old_tables
-    for f in kmer_occupancy kmer_occupancy_summary; do git show 44a73202:results/kmer_occupancy/$f.tsv > old_tables/$f.tsv; done
+    for f in kmer_occupancy kmer_occupancy_summary; do git show 44a73202:results/kmer_occupancy/$f.tsv | sed '1s/nullomer/nullpeptide/g' > old_tables/$f.tsv; done
     python scripts/kmer_occupancy_change.py --old old_tables
 """
 
