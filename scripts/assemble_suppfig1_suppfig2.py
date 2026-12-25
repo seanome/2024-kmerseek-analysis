@@ -31,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -128,12 +129,17 @@ def write_page(parts: list[str], height: float, out: Path, name: str) -> None:
         f'<text x="2" y="{height - 3:.3f}" font-family="Arial" font-size="7px" '
         f'font-weight="bold">{name}</text>'
     )
-    out.write_text(
-        "\n".join([head, white, *parts, label, "</svg>\n"]), encoding="utf-8"
-    )
-    inkscape(out, out.with_suffix(".pdf"), "--export-type=pdf")
-    inkscape(out, out.with_suffix(".png"), "--export-type=png", "--export-dpi=300")
-    shrink(out.with_suffix(".png"))
+    # Made in a temporary folder, so that a step that fails leaves the old files.
+    with tempfile.TemporaryDirectory() as d:
+        svg = Path(d) / out.name
+        svg.write_text(
+            "\n".join([head, white, *parts, label, "</svg>\n"]), encoding="utf-8"
+        )
+        inkscape(svg, svg.with_suffix(".pdf"), "--export-type=pdf")
+        inkscape(svg, svg.with_suffix(".png"), "--export-type=png", "--export-dpi=300")
+        shrink(svg.with_suffix(".png"))
+        for ext in (".svg", ".pdf", ".png"):
+            out.with_suffix(ext).write_bytes(svg.with_suffix(ext).read_bytes())
     print(f"wrote {out} .pdf .png ({PAGE_W / 72:.2f} x {height / 72:.2f} inches)")
 
 
@@ -180,6 +186,10 @@ def supp_fig_2() -> None:
 
 
 if __name__ == "__main__":
+    import plot_suppfig1_24
+
+    plot_suppfig1_24.check_matplotlib()  # Fig. 2 needs both; stop before Fig. 1 is written
+    plot_suppfig1_24.check_fonts()
     supp_fig_1()
     supp_fig_2()
     # tests/test_suppfig_legends.py compares the six committed files with these

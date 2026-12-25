@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Draw the 24 amino-acid alphabets: panels a, c and d of the new Supplementary Fig. 1 with
---sf1 (from the saved table), or the older five-panel figure without it (not as committed; see LAYOUTS).
+--sf1 (from the saved table), or the older five-panel figure without it, in a later design than
+the committed one (see LAYOUTS), as figures/suppfig1_24_alphabets_redrawn.
 
 Layout adapted from plot_suppfig1_alphabets.py at 79a38a65.
 Panel c (k-mer occupancy) replaced the notebook 274 seed lengths on 2026-12-21; that panel is
@@ -118,7 +119,8 @@ KEY_GAP_MM = 0.45
 A_TITLE_MM = 21.0
 KEY_TOP_MM = {"a": 26.6, "b": 6.8, "c": 6.8, "d": 13.2, "e": 13.2}
 # Two layouts. "abcde" is the older five-column table, with later colours, row order and
-# marks; the committed figure is from commit dadfd970. "asc" is the top row of the new
+# marks; the committed figure is from commit dadfd970, with nullomer changed to nullpeptide
+# in its SVG (see assemble_suppfig1.py). "asc" is the top row of the new
 # Supplementary Fig. 1 (2026-12-22): 7.2 inches wide. "a" is coloured by class share
 # (share_colours.py). "s" is the same-class share expected by chance, which only this layout
 # has. "c" has human, Swiss-Prot and UniRef50 (draw_databases), with the number of k-mer
@@ -193,6 +195,15 @@ def row_positions(
         ys.append(y + row_mm / 2)
         y += row_mm
     return ys, labels, y
+
+
+def read_occupancy() -> pl.DataFrame:
+    occ = pl.read_csv(OCCUPANCY, separator="\t")
+    check(
+        "k_first_nullpeptide" in occ.columns,
+        f"{OCCUPANCY} has no column k_first_nullpeptide; before PR 287 it was k_first_nullomer",
+    )
+    return occ
 
 
 def check_class_shares(t: pl.DataFrame) -> None:
@@ -295,11 +306,11 @@ def draw_class_boxes(ax, t, ys, axis_mm, bar_mm, colours=None) -> None:
 def draw_databases(ax, ys, names, databases) -> None:
     """Three lines per alphabet, one for each database, over a grey box.
 
-    A line runs from the first k with a nullomer (open circle) to the first k where under
-    half of the possible k-mers appear (filled). The box is the k-mer sizes to test: from
-    the human open circle to the UniRef50 filled circle.
+    A line runs from the first k with a nullpeptide, a possible k-mer that never appears (open
+    circle), to the first k where under half of the possible k-mers appear (filled). The box is
+    the k-mer sizes to test: from the human open circle to the UniRef50 filled circle.
     """
-    occ = pl.read_csv(OCCUPANCY, separator="\t")
+    occ = read_occupancy()
     test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
     first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
     check(
@@ -307,20 +318,22 @@ def draw_databases(ax, ys, names, databases) -> None:
         "expected 24 alphabets in three databases",
     )
     for name, y in zip(names, ys):
-        lo = first[name, "human"]["k_first_nullomer"]
+        lo = first[name, "human"]["k_first_nullpeptide"]
         hi = first[name, "uniref50"]["k_half_occupancy"]
         check(
             (test[name]["k_min"], test[name]["k_max"], test[name]["n_ksizes"])
             == (lo, hi, hi - lo + 1),
-            f"{name}: k-sizes to test differ from the counts",
+            f"{name}: k_min, k_max or n_ksizes in tables/ksizes_to_test_24_alphabets.tsv differs from the counts",
         )
         ax.add_patch(
             Rectangle((lo, y - 2.4), hi - lo, 4.8, facecolor=BAND, lw=0, zorder=0.5)
         )
         for i, (db, _, ink) in enumerate(databases):
             r, yd = first[name, db], y + (i - 1) * DB3_DY_MM
-            k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
-            check(k1 < kh, f"{name}, {db}: first nullomer is not before half occupancy")
+            k1, kh = r["k_first_nullpeptide"], r["k_half_occupancy"]
+            check(
+                k1 < kh, f"{name}, {db}: first nullpeptide is not before half occupancy"
+            )
             ax.plot([k1, kh], [yd, yd], color=ink, lw=0.8, zorder=1)
             ax.plot(k1, yd, "o", ms=2.8, mfc="white", mec=ink, mew=0.6, zorder=2)
             ax.plot(kh, yd, "o", ms=2.8, mfc=ink, mec=ink, mew=0.6, zorder=3)
@@ -496,10 +509,10 @@ def draw(
         ax_b.set_xticks([0, 1, 2, 3, 4])
         ax_b.set_xlabel("Chance-match bits")
 
-    # c: k-mer occupancy, one line per database, from the first k with a nullomer (open) to
+    # c: k-mer occupancy, one line per database, from the first k with a nullpeptide (open) to
     # the first k where under half of the possible k-mers appear (filled).
     ax_c = axes["c"]
-    occ = pl.read_csv(OCCUPANCY, separator="\t")
+    occ = read_occupancy()
     test = {r["alphabet"]: r for r in pl.read_csv(KSIZES, separator="\t").to_dicts()}
     check(set(occ["alphabet"]) == set(test) == set(names), "panel c alphabets differ")
     first = {(r["alphabet"], r["database"]): r for r in occ.to_dicts()}
@@ -509,7 +522,7 @@ def draw(
         pad = 3.4 * k_per_mm
         for y, name in zip(ys, names):
             sp = first[name, "swissprot"]
-            left = min(sp["k_first_nullomer"] - pad, test[name]["k_min"])
+            left = min(sp["k_first_nullpeptide"] - pad, test[name]["k_min"])
             right = max(sp["k_half_occupancy"] + pad, test[name]["k_max"])
             for ends in ((lay["k_lim"][0], left), (right, lay["k_lim"][1])):
                 if (
@@ -524,7 +537,7 @@ def draw(
         for y, name in zip(ys, names):
             for i, (db, _, colour) in enumerate(DATABASES):
                 r, yy = first[name, db], y + (i - (len(DATABASES) - 1) / 2) * DB_DY_MM
-                k1, kh = r["k_first_nullomer"], r["k_half_occupancy"]
+                k1, kh = r["k_first_nullpeptide"], r["k_half_occupancy"]
                 ax_c.plot([k1, kh], [yy, yy], color=colour, lw=0.8, zorder=1)
                 ax_c.plot(
                     k1, yy, "o", ms=2.6, mfc="white", mec=colour, mew=0.6, zorder=2
@@ -543,13 +556,13 @@ def draw(
                         fontsize=5,
                     )
             # The k-sizes to test start at the human value, drawn as a diamond below.
-            lo = first[name, "human"]["k_first_nullomer"]
+            lo = first[name, "human"]["k_first_nullpeptide"]
             hi = first[name, "uniref50"]["k_half_occupancy"]
             saved = test[name]
             check(
                 (saved["k_min"], saved["k_max"], saved["n_ksizes"])
                 == (lo, hi, hi - lo + 1),
-                f"{name}: k-sizes to test differ from the counts",
+                f"{name}: k_min, k_max or n_ksizes in tables/ksizes_to_test_24_alphabets.tsv differs from the counts",
             )
             ax_c.text(
                 1 + COUNT_X_MM / COLS["c"][1],
@@ -584,7 +597,7 @@ def draw(
                 fontsize=6,
             )
     check(
-        lay["k_lim"][0] < occ["k_first_nullomer"].min()
+        lay["k_lim"][0] < occ["k_first_nullpeptide"].min()
         and occ["k_half_occupancy"].max() < lay["k_lim"][1],
         "a k-mer size lies outside the k-mer size axis",
     )
@@ -708,7 +721,7 @@ def draw(
             *[({"color": c, "lw": 1.2}, label) for _, label, c in DATABASES],
             (
                 {"marker": "o", "ms": 3, "mfc": "white", "mec": "black", "mew": 0.6},
-                "first k with a nullomer, a possible k-mer that never appears",
+                "first k with a nullpeptide, a possible k-mer that never appears",
             ),
             (
                 {"marker": "o", "ms": 3, "color": "black"},
@@ -716,7 +729,7 @@ def draw(
             ),
             (
                 {"marker": "D", "ms": 3.2, "mfc": HUMAN, "mec": "white", "mew": 0.3},
-                "smallest k to test: first k with a nullomer in human",
+                "smallest k to test: first k with a nullpeptide in human",
             ),
             (None, "largest k to test: the UniRef50 filled circle"),
         ],
@@ -737,7 +750,7 @@ def draw(
             ("databases", ""),
             (
                 {"marker": "o", "ms": 2.8, "mfc": "white", "mec": KEY_GREY, "mew": 0.6},
-                "first <k>-mer size with 1+ nullomers",
+                "first <k>-mer size with 1+ nullpeptides",
             ),
             (
                 {"marker": "o", "ms": 2.8, "color": KEY_GREY},
@@ -937,6 +950,7 @@ def save(fig, stem: Path) -> None:
     import shrink_png
 
     check_fonts()
+    check_matplotlib()
     stem = Path(stem)
     stem.parent.mkdir(parents=True, exist_ok=True)
     # Same bytes from the same inputs: fixed ids and no date in the SVG and PDF.
@@ -951,6 +965,13 @@ def save(fig, stem: Path) -> None:
     small = shrink_png.shrink_png_bytes(png.read_bytes())
     if small is not None:
         png.write_bytes(small)
+
+
+def check_matplotlib() -> None:
+    """Stop on matplotlib 3.9: join_letters cannot read its labels, and the committed SVGs were
+    written by 3.10, so this holds for figures without such a label too."""
+    version = tuple(int(x) for x in mpl.__version__.split(".")[:2])
+    check(version >= (3, 10), f"needs matplotlib 3.10 or later, not {mpl.__version__}")
 
 
 def check_fonts() -> None:
@@ -1177,5 +1198,9 @@ if __name__ == "__main__":
     elif sys.argv[1:]:
         raise SystemExit(f"STOP: unknown arguments {sys.argv[1:]}; use --sf1 or none")
     else:
+        # Before updated_table() rewrites tables/suppfig1_24_values.csv.
+        check_matplotlib()
+        read_occupancy()
+        check_fonts()
         t, meta = updated_table()
-        draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets")
+        draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets_redrawn")

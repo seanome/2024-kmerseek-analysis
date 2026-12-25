@@ -15,6 +15,8 @@ Figure 1 has three panels (2026-12-21): a, kmerseek's steps; b, Δκ, each alpha
 
 ## Rebuild
 
+After `python figure.py` (below), run `python scripts/assemble_suppfig1.py` from the repository root: it joins SuppFig-alphabets and SuppFig-same-class, which `figure.py` writes, into the older figure, figures/SuppFig1.pdf, and `tests/test_suppfig_legends.py` fails until then if those files changed. The script needs Inkscape, and pdfunite from poppler.
+
 From this directory, run these with Python 3.8 or later. The check uses only the standard library. The export (`python figure.py` without `--svg-only`) also needs Inkscape, Arial and Courier New, and Pillow and numpy for the repository's `scripts/shrink_png.py`: run it with the 2025-kmerseek-analysis environment's Python.
 
 ```sh

@@ -32,6 +32,7 @@ Example, which reuses the committed counts when they are finished:
 import argparse
 import hashlib
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -67,6 +68,35 @@ def read_tsv(path):
     with open(path) as f:
         lines = [x.rstrip("\n").split("\t") for x in f if not x.startswith("#")]
     return [dict(zip(lines[0], x)) for x in lines[1:]]
+
+
+# The two tables that every script after the merge reads.
+TABLES = ("kmer_occupancy.tsv", "kmer_occupancy_summary.tsv")
+
+
+def refuse_old_names(results, names=TABLES):
+    """Stop when one of the tables that the caller reads (names) is from before PR 287, which
+    said nullomer in column names and in one file name."""
+    todo = []
+    for name in names:
+        new = path = results / name
+        if not new.exists():
+            path = results / name.replace("nullpeptide", "nullomer")
+        if not path.exists():
+            continue
+        with open(path, errors="replace") as f:
+            if "nullomer" in next((x for x in f if not x.startswith("#")), ""):
+                todo.append(
+                    f"perl -pi -e 's/nullomer/nullpeptide/g unless /^#/ || $n++' {shlex.quote(str(path))}"
+                )
+        if path != new:
+            todo.append(f"/bin/mv {shlex.quote(str(path))} {shlex.quote(str(new))}")
+    if todo:
+        sys.exit(
+            f"{results} has tables from before PR 287, which say nullomer in their column names "
+            "or file names. To change that to nullpeptide, run\n    "
+            + "\n    ".join(todo)
+        )
 
 
 def sha256(path):

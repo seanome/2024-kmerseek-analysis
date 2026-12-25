@@ -1,21 +1,21 @@
 """Count the missing k-mers of a database a second way, with numpy, and compare.
 
-For every alphabet this takes the first k at which the merged tables have a nullomer (a
+For every alphabet this takes the first k at which the merged tables have a nullpeptide (a
 possible k-mer that never appears in the database). It counts the windows (k residues in a row
-inside one protein, all among the 20 standard amino acids) and the nullomers at that k without
+inside one protein, all among the 20 standard amino acids) and the nullpeptides at that k without
 the Rust counter, and compares both with the tables. When all are equal it writes one row per
-alphabet to nullomers_numpy_check.tsv: both counts and the first 20 nullomers. The report
+alphabet to nullpeptides_numpy_check.tsv: both counts and the first 20 nullpeptides. The report
 quotes the result. When a count differs, nothing is written. Rows of a database that is not
 named in --fasta are kept.
 
-In the first_nullomers column each letter is the first amino acid of its group in
+In the first_nullpeptides column each letter is the first amino acid of its group in
 alphabets_24.tsv and stands for the whole group: for hp_lehninger2, A is any hydrophobic and C
 any polar residue.
 
 Only for human and swissprot: the whole file is held in memory (2.8 GB for Swiss-Prot).
 
 Example, on the two files the committed Human and Swiss-Prot counts were made from:
-    python scripts/kmer_occupancy_check_nullomers.py \
+    python scripts/kmer_occupancy_check_nullpeptides.py \
         --fasta human=~/data/uniprot/2026_04/UP000005640_9606.fasta.gz \
         swissprot=~/data/uniprot/2026_04/uniprot_sprot.fasta.gz
 """
@@ -32,8 +32,10 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from kmer_occupancy_run import (  # noqa: E402
     DEFAULT_ALPHABETS,
+    TABLES,
     read_alphabets,
     read_tsv,
+    refuse_old_names,
     sha256,
 )
 
@@ -44,8 +46,8 @@ COLUMNS = [
     "alphabet",
     "k",
     "n_windows",
-    "n_nullomers",
-    "first_nullomers",
+    "n_nullpeptides",
+    "first_nullpeptides",
 ]
 SKIP = (
     255  # marks a residue that is not one of the 20, and the gap between two proteins
@@ -119,12 +121,13 @@ def main(argv=None):
             )
         fastas[db] = path
 
+    refuse_old_names(args.results, [*TABLES, "nullpeptides_numpy_check.tsv"])
     tables = {
         (r["database"], r["alphabet"], r["k"]): r
         for r in read_tsv(args.results / "kmer_occupancy.tsv")
     }
     first = {
-        (r["database"], r["alphabet"]): r["k_first_nullomer"]
+        (r["database"], r["alphabet"]): r["k_first_nullpeptide"]
         for r in read_tsv(args.results / "kmer_occupancy_summary.tsv")
     }
     alphabets = read_alphabets(args.alphabets_file)
@@ -144,7 +147,7 @@ def main(argv=None):
             want = tables[db, name, k]
             if [n_windows, len(missing)] != [
                 int(want["n_windows"]),
-                int(want["n_nullomers"]),
+                int(want["n_nullpeptides"]),
             ]:
                 differ.append(f"{db} {name}")
             words = " ".join(spell(m, groups, int(k)) for m in missing[:20])
@@ -160,10 +163,10 @@ def main(argv=None):
 
         with ThreadPool(args.threads or None) as pool:
             rows += [r for r in pool.map(check, alphabets, chunksize=1) if r]
-    out = args.results / "nullomers_numpy_check.tsv"
+    out = args.results / "nullpeptides_numpy_check.tsv"
     if not rows:
         sys.exit(
-            f"no alphabet has a nullomer, so nothing was checked; {out} not changed"
+            f"no alphabet has a nullpeptide, so nothing was checked; {out} not changed"
         )
     print(f"{len(rows) - len(differ)} of {len(rows)} equal the tables")
     if differ:

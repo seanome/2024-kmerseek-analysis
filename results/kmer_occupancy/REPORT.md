@@ -1,12 +1,12 @@
-# k-mer occupancy and nullomers for kmerseek's 24 alphabets
+# k-mer occupancy and nullpeptides for kmerseek's 24 alphabets
 
-A k-mer is a run of k letters. Occupancy: the share of possible k-mers that appear in the database. Nullomers: possible k-mers that never appear in the database. The literature uses "nullomers" for DNA and "nullpeptides" for proteins; here the word is used for k-mers in any alphabet. An alphabet sorts the 20 standard amino acids into groups and writes every residue as the letter of its group. hp_lehninger2, for example, has two letters: hydrophobic (AFGILMPVWY) and polar (CDEHKNQRST). The groups of every alphabet are in `tools/kmer_occupancy/alphabets_24.tsv`. An alphabet with `a` letters has `a^k` possible k-mers. A window is k residues in a row inside one protein, all among the 20 standard amino acids; windows never cross two proteins, and any window holding B, J, O, U, X, Z, `*` or another non-standard character is skipped, so it adds nothing to n_windows or to the observed k-mers.
+A k-mer is a run of k letters. Occupancy: the share of possible k-mers that appear in the database. Nullpeptides: possible k-mers that never appear in the database. Georgakopoulos-Soares and others (2021, doi:10.1186/s13059-021-02459-z) use this word for proteins and "nullomer" for DNA; some papers say "nullomer" for proteins too. Here "nullpeptide" is used for k-mers in any alphabet, also when a letter stands for a group of amino acids. An alphabet sorts the 20 standard amino acids into groups and writes every residue as the letter of its group. hp_lehninger2, for example, has two letters: hydrophobic (AFGILMPVWY) and polar (CDEHKNQRST). The groups of every alphabet are in `tools/kmer_occupancy/alphabets_24.tsv`. An alphabet with `a` letters has `a^k` possible k-mers. A window is k residues in a row inside one protein, all among the 20 standard amino acids; windows never cross two proteins, and any window holding B, J, O, U, X, Z, `*` or another non-standard character is skipped, so it adds nothing to n_windows or to the observed k-mers.
 
 `n_windows` is the number of windows in the database at one k. `n_observed` is the number of different k-mers seen in them. `k_max` is the largest k counted: the first k where the database has fewer windows than half of the possible k-mers, so that occupancy must be below half there, or an earlier k if the memory limit was reached.
 
-`k_first_nullomer` is the smallest k with at least one nullomer. `k_half_occupancy` is the smallest k where fewer than half of the possible k-mers appear. Values ending in `_random` come from a random-letters model, not from counting: letters drawn independently with the alphabet's letter shares (the fraction of the residues that each letter covers) in the same database, in as many independent windows as the database has. `k_first_nullomer_random` is the smallest k where the model expects at least one nullomer; `k_half_occupancy_random` is the smallest k where the model's expected occupancy is below 0.5. These are model definitions, not the measured ones.
+`k_first_nullpeptide` is the smallest k with at least one nullpeptide. `k_half_occupancy` is the smallest k where fewer than half of the possible k-mers appear. Values ending in `_random` come from a random-letters model, not from counting: letters drawn independently with the alphabet's letter shares (the fraction of the residues that each letter covers) in the same database, in as many independent windows as the database has. `k_first_nullpeptide_random` is the smallest k where the model expects at least one nullpeptide; `k_half_occupancy_random` is the smallest k where the model's expected occupancy is below 0.5. These are model definitions, not the measured ones.
 
-Figures: [Human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupancy_compare_databases.png), [first nullomer and half occupancy](../../figures/kmer_occupancy_first_nullomer_and_half.png), [occupancy curves](../../figures/kmer_occupancy_curves.png).
+Figures: [Human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupancy_compare_databases.png), [first nullpeptide and half occupancy](../../figures/kmer_occupancy_first_nullpeptide_and_half.png), [occupancy curves](../../figures/kmer_occupancy_curves.png).
 
 ## 1. Checklist
 
@@ -23,7 +23,7 @@ Figures: [Human, Swiss-Prot and UniRef50 in one plot](../../figures/kmer_occupan
 
 Measured values first, model values (`_random`) after. NA: not reached within the k range counted.
 
-| Database | Alphabet | Letters | k_first_nullomer | k_half_occupancy | k_first_nullomer_random | k_half_occupancy_random | k_max | n_windows at k = 1 |
+| Database | Alphabet | Letters | k_first_nullpeptide | k_half_occupancy | k_first_nullpeptide_random | k_half_occupancy_random | k_max | n_windows at k = 1 |
 |---|---|---|---|---|---|---|---|---|
 | human | protein20 | 20 | 4 | 6 | 4 | 6 | 6 | 11,455,041 |
 | human | massspec18 | 18 | 4 | 6 | 4 | 6 | 6 | 11,455,041 |
@@ -148,11 +148,11 @@ Measured values first, model values (`_random`) after. NA: not reached within th
 
 ## 3. What the table shows, with hp_lehninger2 as the example
 
-- **Human (UniProt UP000005640, 2026_04).** Measured: every possible k-mer appears up to k = 18; at k = 24 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 19; at k = 24 fewer than half appear.
-- **Swiss-Prot (2026_04).** Measured: every possible k-mer appears up to k = 22; at k = 28 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 22; at k = 29 fewer than half appear.
-- **UniRef50 (2026_04).** Measured: every possible k-mer appears up to k = 28; at k = 34 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 28; at k = 34 fewer than half appear.
-- **UniRef90 (2026_04).** Measured: every possible k-mer appears up to k = 29; at k = 36 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 29; at k = 36 fewer than half appear.
-- **UniRef100 (2026_04).** Measured: every possible k-mer appears up to k = 29; at k = 36 fewer than half appear. In the random-letters model: less than one nullomer is expected up to k = 30; at k = 37 fewer than half appear.
+- **Human (UniProt UP000005640, 2026_04).** Measured: every possible k-mer appears up to k = 18; at k = 24 fewer than half appear. In the random-letters model: less than one nullpeptide is expected up to k = 19; at k = 24 fewer than half appear.
+- **Swiss-Prot (2026_04).** Measured: every possible k-mer appears up to k = 22; at k = 28 fewer than half appear. In the random-letters model: less than one nullpeptide is expected up to k = 22; at k = 29 fewer than half appear.
+- **UniRef50 (2026_04).** Measured: every possible k-mer appears up to k = 28; at k = 34 fewer than half appear. In the random-letters model: less than one nullpeptide is expected up to k = 28; at k = 34 fewer than half appear.
+- **UniRef90 (2026_04).** Measured: every possible k-mer appears up to k = 29; at k = 36 fewer than half appear. In the random-letters model: less than one nullpeptide is expected up to k = 29; at k = 36 fewer than half appear.
+- **UniRef100 (2026_04).** Measured: every possible k-mer appears up to k = 29; at k = 36 fewer than half appear. In the random-letters model: less than one nullpeptide is expected up to k = 30; at k = 37 fewer than half appear.
 
 ## 4. Measured minus model occupancy at the measured k_half_occupancy
 
@@ -302,7 +302,7 @@ n_observed(UniRef50) <= n_observed(UniRef90) <= n_observed(UniRef100) at every k
 
 | Check | What | Status | Detail |
 |---|---|---|---|
-| C1 | Hand example MKVLA + MKVXLA, hp_lehninger2, k = 2: 7 windows, 3 observed, 1 nullomer | pass when run by hand | cargo test `c1_hand_example` |
+| C1 | Hand example MKVLA + MKVXLA, hp_lehninger2, k = 2: 7 windows, 3 observed, 1 nullpeptide | pass when run by hand | cargo test `c1_hand_example` |
 | C2 | First 2,000 records of Swiss-Prot 2026_04: Python set count equals Rust count (protein20 k 1-3, hp_lehninger2 k 5, 10, 15, dayhoff6 k 3, 5, 7) | pass when run by hand | pytest `test_c2_first_2000_swissprot_records` |
 | C3 | n_observed is at most the number of possible k-mers and at most n_windows, in every row (all databases) | pass | 0 of 2235 rows break it |
 | C4 | As k grows, occupancy never rises, and n_observed never grows by more than a factor of the number of letters (all databases) | pass | 0 rises: [] |
@@ -318,11 +318,11 @@ Also tested: random proteins with lower case and non-standard residues, 2- and 2
 
 C3 to C10 are read from `checks.tsv`, which the merge script writes. C1, C2, M1-M5 and the tests in the paragraph above were run by hand; this report does not re-run them or read their result from a file. C2 needs the Swiss-Prot file (`~/data/uniprot/2026_04/uniprot_sprot.fasta.gz`) and is skipped on a machine without it, which includes GitHub's.
 
-A second count, made with numpy from the same FASTA files, covers human (24 of 24 alphabets) and swissprot (24 of 24 alphabets), at each alphabet's first k with a nullomer. The number of windows and the number of nullomers equal the tables in 48 of 48 cases. `nullomers_numpy_check.tsv`, from `scripts/kmer_occupancy_check_nullomers.py`, has the counts and the first 20 nullomers. In those, each letter is the first amino acid of its group and stands for the whole group.
+A second count, made with numpy from the same FASTA files, covers human (24 of 24 alphabets) and swissprot (24 of 24 alphabets), at each alphabet's first k with a nullpeptide. The number of windows and the number of nullpeptides equal the tables in 48 of 48 cases. `nullpeptides_numpy_check.tsv`, from `scripts/kmer_occupancy_check_nullpeptides.py`, has the counts and the first 20 nullpeptides. In those, each letter is the first amino acid of its group and stands for the whole group.
 
-Change in human from release 2026_03 to 2026_04: no alphabet changed in any of the k values of section 2. The number of nullomers at the first k with one changed in funcgroups8 (7,124 to 7,125); wwmj5 (4,464 to 4,461). Every alphabet is in `change_from_last_release.tsv`.
+Change in human from release 2026_03 to 2026_04: no alphabet changed in any of the k values of section 2. The number of nullpeptides at the first k with one changed in funcgroups8 (7,124 to 7,125); wwmj5 (4,464 to 4,461). Every alphabet is in `change_from_last_release.tsv`.
 
-Change in swissprot from release 2026_03 to 2026_04: no alphabet changed in any of the k values of section 2. The number of nullomers at the first k with one changed in wass14 (572 to 570); mmseqs12 (2,465 to 2,460); sdm12 (4,110 to 4,103); gbmr7 (508 to 503); wwmj5 (11,337 to 11,291); hp_lehninger2 (981 to 970); hp_thomas_dill_no_c2 (60 to 59); massspec18 (45,801 to 45,685). Every alphabet is in `change_from_last_release.tsv`.
+Change in swissprot from release 2026_03 to 2026_04: no alphabet changed in any of the k values of section 2. The number of nullpeptides at the first k with one changed in wass14 (572 to 570); mmseqs12 (2,465 to 2,460); sdm12 (4,110 to 4,103); gbmr7 (508 to 503); wwmj5 (11,337 to 11,291); hp_lehninger2 (981 to 970); hp_thomas_dill_no_c2 (60 to 59); massspec18 (45,801 to 45,685). Every alphabet is in `change_from_last_release.tsv`.
 
 ## 7. The old "negative space" figure
 
@@ -333,7 +333,7 @@ The figure "How much of HP space is negative space? (hp alphabet, Swiss-Prot)" i
 - Related and duplicated proteins lower n_observed below what the same number of unrelated windows would give. This pushes the measured line below the model's.
 - Overlapping windows are not independent, and letters in proteins are not drawn independently. The model treats both as independent. How much of the gap between measured and model comes from this was not measured.
 - The measured line is not always below the model. Alphabets where measured occupancy exceeds the model by more than 0.05 at some k (largest gap in brackets): human: cys2 (+0.36), gbmr4 (+0.14), hp_lehninger_hpc3 (+0.12), hp_pbotc_1st_ed_hpc3 (+0.12); swissprot: cys2 (+0.44), gbmr4 (+0.07), hp_lehninger_hpc3 (+0.17), hp_pbotc_1st_ed_hpc3 (+0.16); uniref50: cys2 (+0.73), dayhoff6 (+0.07), gbmr4 (+0.19), gbmr7 (+0.08), hp_kyte_doolittle2 (+0.06), hp_lehninger_hpc3 (+0.27), hp_pbotc_1st_ed_hpc3 (+0.27), polarity4 (+0.08); uniref90: cys2 (+0.74), gbmr4 (+0.14), hp_lehninger_hpc3 (+0.28), hp_pbotc_1st_ed_hpc3 (+0.28); uniref100: cys2 (+0.71), gbmr4 (+0.10), hp_lehninger_hpc3 (+0.26), hp_pbotc_1st_ed_hpc3 (+0.26). C is a letter on its own in 11 of the 24 alphabets. 3 of them pass 0.05 in every database (cys2, hp_lehninger_hpc3, hp_pbotc_1st_ed_hpc3; 2 or 3 letters each), 1 in some databases only (dayhoff6), and 7 in none. If C clusters inside proteins, k-mers with several copies of it are seen more often than independent letters would allow. That was not tested here, and it cannot explain every alphabet listed: gbmr4 has no letter that is C alone and passes 0.05 in every database (largest gap +0.19, in uniref50); gbmr7, hp_kyte_doolittle2, polarity4 also have no letter that is C alone.
-- A nullomer is not shown to be forbidden by biology. A k-mer can be absent because the database is too small; section 4 shows how far each alphabet is from the model.
+- A nullpeptide is not shown to be forbidden by biology. A k-mer can be absent because the database is too small; section 4 shows how far each alphabet is from the model.
 - The k values belong to an (alphabet, database) pair, not to the alphabet alone: a larger database fills more of the space.
 - The model is a reference line, not a test of protein function.
 

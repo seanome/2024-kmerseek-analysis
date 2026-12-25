@@ -5,8 +5,8 @@ Reads the classes with scripts/plot_sf1.py's checks (tables/suppfig1_24_values.c
 kmerseek's alphabets.rs snapshot). Panel n, a placeholder for k-mer occupancy, was removed at
 Olga's request (2026-12-21): panel c shows the measured occupancy.
 
-Writes figures/suppfig1_24_alphabets_m.{svg,pdf,png}; scripts/assemble_suppfig1.py puts
-it under page 1. With --sf1: panel b of the new Supplementary Fig. 1,
+Writes figures/suppfig1_24_alphabets_m.{svg,pdf,png}; run scripts/assemble_suppfig1.py
+afterwards, which puts it under page 1 and lists its checksums. With --sf1: panel b of the new Supplementary Fig. 1,
 figures/suppfig1_hp_residues_half.{svg,pdf,png}, which
 scripts/assemble_suppfig1_suppfig2.py places.
 """
@@ -126,6 +126,7 @@ def draw() -> int:
         txt(count_x, y, str(sum(v == "h" for v in hp[n].values())), ha="center", va="center_baseline")
 
     s1.check_fonts()
+    s1.check_matplotlib()
     s1.assert_no_text_collisions(fig)
     for ext in ("pdf", "svg", "png"):
         fig.savefig(STEM.parent / f"{STEM.name}.{ext}")

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT"
-description = "Exact k-mer occupancy and nullomer counts for reduced amino-acid alphabets"
+description = "Exact k-mer occupancy and nullpeptide counts for reduced amino-acid alphabets"
 
 [dependencies]
 anyhow = "1.0"

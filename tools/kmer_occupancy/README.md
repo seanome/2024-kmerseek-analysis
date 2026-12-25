@@ -1,7 +1,7 @@
 # kmer_occupancy
 
 Exact counts of how many of the `a^k` possible k-mers of a reduced amino-acid alphabet appear
-in a protein database (occupancy), and how many never appear (nullomers). One presence bitmap
+in a protein database (occupancy), and how many never appear (nullpeptides). One presence bitmap
 per k, no hashing or sampling. Windows with a non-standard residue (B, J, O, U, X, Z, `*`, ...)
 are skipped and never cross two proteins.
 
@@ -25,7 +25,7 @@ driver then makes `windows.tsv` and the counts again, and the merge refuses coun
 - Driver for one database, all 24 alphabets (`alphabets_24.tsv`): `scripts/kmer_occupancy_run.py`
 - Tables and checks: `scripts/kmer_occupancy_merge.py`; figures: `scripts/kmer_occupancy_figures.py`;
   report and captions: `scripts/kmer_occupancy_report.py`
-- A second count of the missing k-mers, with numpy: `scripts/kmer_occupancy_check_nullomers.py`
+- A second count of the missing k-mers, with numpy: `scripts/kmer_occupancy_check_nullpeptides.py`
 - What a new release changed: `scripts/kmer_occupancy_change.py`
 - UniRef on Sherlock (Stanford's computing cluster): `scripts/kmer_occupancy_sherlock.py plan|submit` with the jobs in `sherlock/`
 - Results: `results/kmer_occupancy/REPORT.md`
@@ -76,29 +76,81 @@ for level in uniref50 uniref90 uniref100; do /bin/cp tools/kmer_occupancy/alphab
   table in `results/kmer_occupancy/reference/` with the seqkit command beside them: a first line
   `residue,count`, then one line per amino acid.
 - `scripts/kmer_occupancy_run.py`: `C2_FASTA`.
-- `scripts/kmer_occupancy_report.py`: `RUN_LOG` and the jobs named under "Run details"; `COMPARED` and
-  `COMPARED_FASTA`, after comparing by hand again. Delete an entry that no longer holds.
-- The release in four legends: `docs/figure1/SuppFig1_caption.md`, `figures/SuppFig1_caption.md`,
-  `figures/suppfig1_24_alphabets_caption.md` and `figures/suppfig1_24_alphabets_l_caption.md`.
 
-`tests/test_kmer_occupancy.py` and `tests/test_suppfig_legends.py` fail while one of these is out of
-date, except `C2_FASTA`.
+`tests/test_kmer_occupancy.py` fails while `C7_RELEASE` or `C7_SOURCE` is out of date. No test notices an
+out-of-date `C2_FASTA`.
 
 ### 4. Copy the counts back and merge
 
-On the laptop, as one command: a step that fails stops the ones after it. `--delete` removes files
+On the laptop, as one command that can be run again until the new tables are committed, because it reads
+the last release's tables from the last commit. A step that fails stops the ones after it. `--delete` removes files
 from the copied `uniref*` folders that Sherlock does not have, so old and new counts are never mixed.
 `sherlock-dtn` is an alias in `~/.ssh/config`. Put the paths of the two downloaded files after `human=`
 and `swissprot=`.
 
 ```bash
-mkdir -p old_tables && /bin/cp -f results/kmer_occupancy/kmer_occupancy.tsv results/kmer_occupancy/kmer_occupancy_summary.tsv old_tables/ &&
 cargo build --release --locked --manifest-path tools/kmer_occupancy/Cargo.toml &&
 pixi exec rsync -av --delete --exclude '*.partial' 'sherlock-dtn:/home/users/olgabot/kmer_occupancy/raw/uniref*' results/kmer_occupancy/raw/ &&
 python scripts/kmer_occupancy_merge.py &&
+mkdir -p old_tables &&
+git show HEAD:results/kmer_occupancy/kmer_occupancy.tsv > old_tables/kmer_occupancy.tsv &&
+git show HEAD:results/kmer_occupancy/kmer_occupancy_summary.tsv > old_tables/kmer_occupancy_summary.tsv &&
 python scripts/kmer_occupancy_change.py --old old_tables &&
-python scripts/kmer_occupancy_check_nullomers.py --fasta human=UP000005640_9606.fasta.gz swissprot=uniprot_sprot.fasta.gz &&
+python scripts/kmer_occupancy_check_nullpeptides.py --fasta human=UP000005640_9606.fasta.gz swissprot=uniprot_sprot.fasta.gz &&
 python scripts/kmer_occupancy_figures.py &&
 python scripts/shrink_png.py figures/kmer_occupancy_*.png &&
 python scripts/kmer_occupancy_report.py
 ```
+
+If `kmer_occupancy_change.py` stops because `old_tables/` has old column names, run the commands it prints, then
+this command from `python scripts/kmer_occupancy_change.py` on: the `git show` lines would bring the old names
+back.
+
+The report also has typed-in facts about the counts of steps 1 and 2 and the tables made here. Correct them in
+`scripts/kmer_occupancy_report.py`, then run that script again: `RUN_LOG` and the jobs named under "Run
+details"; `COMPARED` and `COMPARED_FASTA`, after comparing by hand again. Delete an entry that no longer
+holds. `tests/test_kmer_occupancy.py` fails while a checksum there is out of date. It does not read the job,
+date and commit typed beside them.
+
+### 5. Update the paper's figure
+
+Change by hand, in the legends `docs/figure1/SuppFig1_caption.md` and
+`figures/suppfig1_24_alphabets_l_caption.md`:
+
+- the release of the k-mer counts, and in the first legend the number of Swiss-Prot residues in it, the sum of
+  `results/kmer_occupancy/residue_counts_swissprot.tsv`;
+- where the counts are from: "(PR 271; human and Swiss-Prot recounted on release 2026_04 in PR 284)". Replace all
+  of it, for example with "(PR 271; all databases recounted on release 2027_01 in PR 300)", because UniRef50 is
+  then recounted too. No test reads this.
+
+If `k_first_nullpeptide` (the first k with a nullpeptide) or `k_half_occupancy` (the first k where under
+half of the possible k-mers appear) changed in Human, Swiss-Prot or UniRef50, which section 6 of `REPORT.md`
+says (`kmer_occupancy_report.py` prints which databases it leaves out), also:
+
+- copy the new values to `tables/suppfig1_kmer_occupancy.tsv`, and to
+  `tables/ksizes_to_test_24_alphabets.tsv`: `k_min` is Human's `k_first_nullpeptide`, `k_max` is
+  UniRef50's `k_half_occupancy`, and `n_ksizes` is `k_max` - `k_min` + 1;
+- correct the k values in the first legend, and the counts made from them: the settings (an alphabet with one k
+  and one mismatch penalty) that use a k outside the k-sizes to test, and in the second legend the pairs of
+  alphabet and k;
+- check the second legend's sentence that begins "In every alphabet";
+- check `figures/sf3cd_notes.md`, which says for which alphabets these k-sizes agree with those of an older
+  rule. No test reads it.
+
+Then draw Supplementary Fig. 1d and panel l of the older figure (`figures/SuppFig1.pdf`, which is not in the
+paper), and join the pages. Use the 2025-kmerseek-analysis environment, because the drawing needs matplotlib
+3.10 or later. Inkscape, and pdfunite from poppler, must also be installed:
+
+```bash
+python scripts/plot_suppfig1_24.py --sf1 &&
+python scripts/plot_suppfig1_l.py &&
+python scripts/assemble_suppfig1_suppfig2.py &&
+python scripts/assemble_suppfig1.py
+```
+
+`tests/test_suppfig_legends.py` fails while one of these is out of date, except where this step says that
+no test reads it. No test reads `figures/suppfig1_acd.pdf` and `figures/suppfig1_acd.png`: commit them together
+with the SVG. The last command writes
+`figures/SuppFig1_caption.md` from the legends of the older figure's panels, which do not include
+`docs/figure1/SuppFig1_caption.md`. Leave `figures/suppfig1_24_alphabets_caption.md` as it is: panel c keeps
+the k values it was drawn with, because no script draws that design now. They are those of release 2026_04.

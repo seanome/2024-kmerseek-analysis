@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Older figures/SuppFig1.pdf, panel l: k-mer occupancy in human, Swiss-Prot and UniRef50.
 
-Panel c of that figure draws Swiss-Prot and UniRef50 only. This panel adds the human proteome, whose first
-k with a nullomer is the smallest k to test, and shades the k-sizes to test (Olga,
-2026-12-21). Rows and row order come from scripts/plot_suppfig1_24.py.
+Panel c of that figure draws Swiss-Prot and UniRef50 only. This panel adds the human proteome,
+whose first k with a nullpeptide (a possible k-mer that never appears) is the smallest k to
+test, and shades the k-sizes to test (Olga, 2026-12-21). Rows and row order come from scripts/plot_suppfig1_24.py.
 
 Inputs (tables/): suppfig1_kmer_occupancy.tsv, exact counts from tools/kmer_occupancy
 (PR 271), and ksizes_to_test_24_alphabets.tsv.
@@ -42,7 +42,7 @@ LEFT, AXIS_W, TOP, BOTTOM = 32.0, 132.0, 17.0, 9.0  # mm
 
 
 def draw(stem: Path = STEM) -> None:
-    occ = pl.read_csv(s1.OCCUPANCY, separator="\t")
+    occ = s1.read_occupancy()
     test = {r["alphabet"]: r for r in pl.read_csv(s1.KSIZES, separator="\t").to_dicts()}
     rows = s1.order_rows(occ.select("alphabet", "n_letters").unique())
     names = rows["alphabet"].to_list()
@@ -62,6 +62,10 @@ def draw(stem: Path = STEM) -> None:
     fig = plt.figure(figsize=(w * pf.MM, h * pf.MM))
     ax = fig.add_axes((LEFT / w, BOTTOM / h, AXIS_W / w, y / h))
     ax.set_xlim(2.5, 35.5)
+    s1.check(
+        occ["k_first_nullpeptide"].min() > 2.5 and occ["k_half_occupancy"].max() < 35.5,
+        "panel l: a k-mer size lies outside the k-mer size axis",
+    )
     ax.set_ylim(y, 0)
     left = {"transform": ax.get_yaxis_transform(), "ha": "right", "va": "center"}
     for text, yy in groups:
@@ -94,7 +98,7 @@ def draw(stem: Path = STEM) -> None:
     )
     mark = {"color": s1.KEY_GREY, "marker": "o", "ms": 2.8, "ls": "none", "mew": 0.6}
     leg = [(Line2D([], [], color=ink, lw=1.2), name) for _, name, ink in DATABASES] + [
-        (Line2D([], [], **mark, mfc="white"), f"first {s1.K}-mer size with a nullomer, a possible {s1.K}-mer that never appears"),
+        (Line2D([], [], **mark, mfc="white"), f"first {s1.K}-mer size with a nullpeptide, a possible {s1.K}-mer that never appears"),
         (Line2D([], [], **mark), f"first {s1.K}-mer size where under half of the possible {s1.K}-mers appear"),
         (Patch(facecolor=s1.BAND, lw=0), f"{s1.K}-mer sizes to test: human open circle to UniRef50 filled circle"),
     ]  # fmt: skip

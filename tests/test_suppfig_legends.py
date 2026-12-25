@@ -1,18 +1,22 @@
 """The measured numbers in the legends of Supplementary Figs. 1 and 2 are those of the tables
-(not commits, PR numbers or file names), the occupancy copy is the one in results/, and both
-pages hold what their panels and tables hold now.
+(not commits, PR numbers or file names), the occupancy copy is the one in results/, the page
+of Supplementary Fig. 1 holds its present panels (that of Supplementary Fig. 2 is read only for its
+pair counts and its checksum), and the k values printed in Supplementary Fig. 1d and the older panel l
+are those of the tables. For the older figure, figures/SuppFig1_caption.md and page 1 are what
+assemble_suppfig1.py writes, and its other files match two sha256 lists, which show that a
+file changed but not what is drawn in it.
 Standard library only; about a tenth of a second."""
 
 import csv
 import hashlib
 import json
 import math
-import os
+import re
 import sys
 from pathlib import Path
 from statistics import median
 
-REPO = Path(os.environ.get("REPO", Path(__file__).resolve().parent.parent))
+REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 F1, TABLES, FIG = REPO / "docs/figure1", REPO / "tables", REPO / "figures"
 
@@ -28,7 +32,13 @@ def missing(name, phrases, folder=F1):
 
 
 def test_occupancy_copy_is_the_result():
-    cols = ("alphabet", "n_letters", "database", "k_first_nullomer", "k_half_occupancy")
+    cols = (
+        "alphabet",
+        "n_letters",
+        "database",
+        "k_first_nullpeptide",
+        "k_half_occupancy",
+    )
     copy = {
         tuple(r[c] for c in cols) for r in rows(TABLES / "suppfig1_kmer_occupancy.tsv")
     }
@@ -38,6 +48,75 @@ def test_occupancy_copy_is_the_result():
         if r["database"] in ("human", "swissprot", "uniref50")
     }
     assert len(copy) == 72 and copy == source
+
+
+def test_k_sizes_to_test_follow_from_the_counts():
+    k = {
+        (r["alphabet"], r["database"]): r
+        for r in rows(TABLES / "suppfig1_kmer_occupancy.tsv")
+    }
+    sizes = rows(TABLES / "ksizes_to_test_24_alphabets.tsv")
+    assert len(sizes) == 24
+    for r in sizes:
+        lo = int(k[r["alphabet"], "human"]["k_first_nullpeptide"])
+        hi = int(k[r["alphabet"], "uniref50"]["k_half_occupancy"])
+        got = [int(r[c]) for c in ("k_min", "k_max", "n_ksizes")]
+        assert got == [lo, hi, hi - lo + 1], r["alphabet"]
+    pairs = sum(int(r["n_ksizes"]) for r in sizes)
+    phrase = f"{pairs} pairs of alphabet and k over the 24 alphabets"
+    longer = (
+        "In every alphabet both k values are the same or longer in Swiss-Prot than in human, "
+        "and longer in UniRef50 than in Swiss-Prot."
+    )
+    assert not missing("suppfig1_24_alphabets_l_caption.md", [phrase, longer], FIG)
+    for r in sizes:
+        for c in ("k_first_nullpeptide", "k_half_occupancy"):
+            human, swissprot, uniref50 = (
+                int(k[r["alphabet"], db][c])
+                for db in ("human", "swissprot", "uniref50")
+            )
+            assert human <= swissprot < uniref50, f"{r['alphabet']}: not as '{longer}'"
+
+
+def test_printed_k_values_are_those_of_the_tables():
+    """The numbers beside the circles, and the right column, in both drawings of the counts."""
+    table = {
+        (r["alphabet"], r["database"]): (
+            r["k_first_nullpeptide"],
+            r["k_half_occupancy"],
+        )
+        for r in rows(TABLES / "suppfig1_kmer_occupancy.tsv")
+    }
+    sizes = {r["alphabet"]: r for r in rows(TABLES / "ksizes_to_test_24_alphabets.tsv")}
+    for name, script in (("acd", "24.py --sf1"), ("24_alphabets_l", "l.py")):
+        svg = (FIG / f"suppfig1_{name}.svg").read_text(encoding="utf-8")
+        texts = [
+            (float(y), float(x), size, text)
+            for size, x, y, text in re.findall(
+                r'<text style="font-size: ([\d.]+)px[^"]*" x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</text>',
+                svg,
+            )
+        ]
+        names = {text: y for y, _, _, text in texts if text in sizes}
+        again = f"suppfig1_{name}.svg: run plot_suppfig1_{script}"
+        assert set(names) == set(sizes), again
+        lines = {}
+        for y, x, size, text in texts:
+            if size == "5" and text.isdigit():
+                lines.setdefault(y, []).append((x, text))
+        lines = [tuple(t for _, t in sorted(v)) for _, v in sorted(lines.items())]
+        by_row = sorted(names, key=names.get)
+        dbs = ("human", "swissprot", "uniref50")
+        want = [table[a, db] for a in by_row for db in dbs]
+        assert lines == want, again
+        right = {
+            a: max((x, t) for y, x, _, t in texts if abs(y - names[a]) < 1)[1]
+            for a in by_row
+        }
+        assert right == {
+            a: r["n_ksizes"] if name == "acd" else f"{r['k_min']}–{r['k_max']}"
+            for a, r in sizes.items()
+        }, again
 
 
 def words(items):
@@ -70,7 +149,7 @@ def test_suppfig1_legend_counts_and_residues():
         db: rows(REPO / f"results/kmer_occupancy/raw/{db}/input.tsv")[0]["release"]
         for db in ("human", "swissprot", "uniref50")
     }
-    # The release of the k-mer counts, in all four legends that give it.
+    # The release of the k-mer counts, in the legends of the panels that follow it.
     all_three = (
         f"(UP000005640, release {release['human']}), Swiss-Prot ({release['swissprot']}) "
         f"and UniRef50 ({release['uniref50']})"
@@ -78,10 +157,12 @@ def test_suppfig1_legend_counts_and_residues():
     residue_counts = REPO / "results/kmer_occupancy/residue_counts_swissprot.tsv"
     n_residues = sum(int(r["count"]) for r in rows(residue_counts))
     later = f"in the later release {release['swissprot']}, which has {n_residues:,}."
+    # The older panel c is kept as drawn. Its k values are those of release 2026_04 (it was
+    # drawn when Human and Swiss-Prot were 2026_03, with the same k values).
     panel_c = [
-        f"Swiss-Prot (release {release['swissprot']}) and UniRef50 ({release['uniref50']})",
-        f"(UP000005640, release {release['human']}; counted the same way",
-        later,
+        "Swiss-Prot (release 2026_04) and UniRef50 (2026_04)",
+        "(UP000005640, release 2026_04; counted the same way",
+        "in the later release 2026_04, which has 209,193,658.",
     ]
     assert not missing("suppfig1_24_alphabets_caption.md", panel_c, FIG)
     assert not missing("suppfig1_24_alphabets_l_caption.md", [all_three], FIG)
@@ -113,7 +194,6 @@ def test_suppfig1_legend_counts_and_residues():
             f"the median over {len(meta['settings_used']['primary'])} Kmerseek settings",
             f"from {meta['bootstrap']['draws']:,} bootstrap draws that resample the "
             f"{meta['n_folds']['primary']} SCOP folds",
-            "six two-letter HP alphabets at k = 15 to 17 (ranges start at 18 to 20)",
             "keep only pairs that share at least two *k*-mers",
         ],
     )
@@ -159,13 +239,27 @@ def test_suppfig1_legend():
         for r in rows(TABLES / "ksizes_to_test_24_alphabets.tsv")
     }
     outside = {a: k for a, k in ks.items() if not sizes[a][0] <= k <= sizes[a][1]}
-    assert len(ks) == 22 and len(outside) == 9
-    hp_out = {a for a in outside if a.startswith("hp_")}
-    assert len(hp_out) == 6 and {outside[a] for a in hp_out} == {15, 16, 17}
-    assert {sizes[a][0] for a in hp_out} == {18, 19, 20} or {
-        min(sizes[a][0] for a in hp_out),
-        max(sizes[a][0] for a in hp_out),
-    } == {18, 20}
+    assert len(ks) == 22
+    # The whole sentence, so that an entry which no longer belongs there is noticed too.
+    hp_out = [a for a in outside if a.startswith("hp_") and a.endswith("2")]
+    assert hp_out and all(outside[a] < sizes[a][0] for a in hp_out), "reword it"
+    hp_k, hp_low = [outside[a] for a in hp_out], [sizes[a][0] for a in hp_out]
+    count = dict(enumerate("zero one two three four five six seven eight nine".split()))
+
+    def span(ks):
+        return " to ".join(str(k) for k in sorted({min(ks), max(ks)}))
+
+    settings_outside = (
+        f"{str(count.get(len(outside), len(outside))).capitalize()} of the {len(ks)} settings "
+        "use a k outside the *k*-mer sizes to test in panel d for their alphabet: "
+        + "".join(
+            f"{a} at k = {outside[a]} ({sizes[a][0]} to {sizes[a][1]}), "
+            for a in sorted(set(outside) - set(hp_out))
+        )
+        + f"and {count.get(len(hp_out), len(hp_out))} two-letter HP "
+        f"alphabet{'s' if len(hp_out) > 1 else ''} at k = {span(hp_k)} "
+        f"(ranges start at {span(hp_low)})."
+    )
 
     ka = {a: float(get["ka", a, 0.0]["R"]) for a in ks}
     # settings above 1 anywhere: the legend must name every one
@@ -193,11 +287,7 @@ def test_suppfig1_legend():
             f"(k = {ks['aro_hyd_arg_chg_pol5']}) at {ratio('step', 'aro_hyd_arg_chg_pol5', -2.75)} (E ≤ 0.0018, {hits('aro_hyd_arg_chg_pol5', -2.75)})",
             f"has {float(get['ka', 'gbmr4', 0.0]['hits']):.0f} chance hits at E ≤ 1 against {float(get['ka', 'gbmr4', 0.0]['expected']):,.0f} predicted",
             f"is {median(v for a, v in ka.items() if a != 'gbmr4'):.3f}, against {median(ka.values()):.3f} with it",
-            "Nine of the 22 settings",
-            *(
-                f"{a} at k = {outside[a]} ({sizes[a][0]} to {sizes[a][1]})"
-                for a in ("gbmr7", "wass14", "wwmj5")
-            ),
+            settings_outside,
         ],
     )
 
@@ -335,3 +425,76 @@ def test_suppfig1_page_holds_the_current_panels():
         assert (
             hashlib.sha256((F1 / name).read_bytes()).hexdigest() == digest
         ), f"{name} is not the one that assemble_suppfig1_suppfig2.py wrote"
+
+
+def test_suppfig1_says_nullpeptide():
+    drawings = [F1 / "SuppFig1.svg", *sorted(FIG.glob("suppfig1_*.svg"))]
+    texts = {
+        p.name: p.read_text(encoding="utf-8")
+        for p in [*drawings, F1 / "SuppFig1_caption.md"]
+    }
+    assert all(
+        "nullpeptide" in texts[p] for p in ("SuppFig1.svg", "SuppFig1_caption.md")
+    )
+    assert not [name for name, text in texts.items() if "nullomer" in text]
+
+
+def test_older_legend_is_what_its_script_writes():
+    import assemble_suppfig1
+
+    assert (FIG / "SuppFig1_caption.md").read_text(
+        encoding="utf-8"
+    ) == assemble_suppfig1.legend(), "run assemble_suppfig1.py"
+
+
+def test_older_figure_is_joined_from_its_present_pages():
+    import assemble_suppfig1
+
+    page = (FIG / "SuppFig1-page1.svg").read_text(encoding="utf-8")
+    assert page == assemble_suppfig1.page1_svg(), "run assemble_suppfig1.py"
+    listed = (FIG / "SuppFig1.sha256").read_text()
+    assert listed == assemble_suppfig1.checksums(), "run assemble_suppfig1.py"
+
+
+def test_older_panels_a_to_e_match_their_checksum_list():
+    """Notices when one of the three files changed alone; it cannot see what is drawn in them."""
+    listed = [
+        line.split("  ")
+        for line in (FIG / "suppfig1_24_alphabets.sha256").read_text().splitlines()
+    ]
+    assert [f for _, f in listed] == [
+        f"suppfig1_24_alphabets.{e}" for e in ("svg", "pdf", "png")
+    ]
+    for digest, name in listed:
+        assert (
+            hashlib.sha256((FIG / name).read_bytes()).hexdigest() == digest
+        ), f"{name} changed: export it again as assemble_suppfig1.py says"
+
+
+def test_older_figure_stops_before_it_replaces_a_file(tmp_path, monkeypatch):
+    """A listed file is missing: only the legend is written."""
+    import pytest
+    import assemble_suppfig1
+
+    names = [p.name for p in assemble_suppfig1.joined_files()]
+    monkeypatch.setattr(assemble_suppfig1, "FIG", tmp_path)
+    monkeypatch.setattr(assemble_suppfig1, "OUT", tmp_path / "SuppFig1")
+    monkeypatch.setattr(assemble_suppfig1, "legend", lambda: "legend")
+    for name in names:
+        if name != "suppfig1_24_alphabets_m.png":
+            (tmp_path / name).write_bytes(b"old")
+    with pytest.raises(SystemExit, match="missing .*suppfig1_24_alphabets_m.png"):
+        assemble_suppfig1.main()
+    assert {p.read_bytes() for p in tmp_path.iterdir()} == {b"old", b"legend"}
+
+
+def test_older_figure_has_a_file_id_made_from_its_content(tmp_path):
+    import assemble_suppfig1
+
+    committed = (FIG / "SuppFig1.pdf").read_bytes()
+    copy = tmp_path / "SuppFig1.pdf"
+    copy.write_bytes(committed)
+    assemble_suppfig1.fix_pdf_id(copy)
+    assert (
+        copy.read_bytes() == committed
+    ), "assemble_suppfig1.py did not call fix_pdf_id()"

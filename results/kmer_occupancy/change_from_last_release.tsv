@@ -1,4 +1,4 @@
-database	alphabet	old_release	new_release	k_first_nullomer_old	k_first_nullomer_new	k_half_occupancy_old	k_half_occupancy_new	k_first_nullomer_random_old	k_first_nullomer_random_new	k_half_occupancy_random_old	k_half_occupancy_random_new	k_max_old	k_max_new	n_nullomers_old	n_nullomers_new
+database	alphabet	old_release	new_release	k_first_nullpeptide_old	k_first_nullpeptide_new	k_half_occupancy_old	k_half_occupancy_new	k_first_nullpeptide_random_old	k_first_nullpeptide_random_new	k_half_occupancy_random_old	k_half_occupancy_random_new	k_max_old	k_max_new	n_nullpeptides_old	n_nullpeptides_new
 human	protein20	2026_03	2026_04	4	4	6	6	4	4	6	6	6	6	326	326
 human	uniprot18	2026_03	2026_04	4	4	6	6	4	4	6	6	6	6	197	197
 human	hsdm17	2026_03	2026_04	4	4	6	6	4	4	6	6	6	6	256	256

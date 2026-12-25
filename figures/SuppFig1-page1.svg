@@ -5142,7 +5142,7 @@ L 471.11811 47.707087
    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="315.779528" y="30.497427" transform="rotate(-0 315.779528 30.497427)">UniRef50</text>
   </g>
   <g id="text_423">
-   <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(315.779528 37.782466)">first k with a nullomer, a</text>
+   <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(315.779528 37.782466)">first k with a nullpeptide, a</text>
    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(315.779528 43.009228)">possible k-mer that never</text>
    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(315.779528 48.23599)">appears</text>
   </g>
@@ -5151,7 +5151,7 @@ L 471.11811 47.707087
    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(315.779528 62.313165)">the possible k-mers appear</text>
   </g>
   <g id="text_425">
-   <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(306.141732 70.380891)">k to test: first k with a nullomer</text>
+   <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(306.141732 70.380891)">k to test: first k with a nullpeptide</text>
    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(306.141732 75.678036)">in human (not drawn), to the</text>
    <text style="font-size: 5.5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(306.141732 80.969251)">UniRef50 filled circle</text>
   </g>

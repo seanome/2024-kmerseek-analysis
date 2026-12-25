@@ -8,7 +8,8 @@ use std::io::Write;
 use std::path::Path;
 use std::time::Instant;
 
-/// Exact k-mer occupancy and nullomer counts for reduced amino-acid alphabets.
+/// Exact k-mer occupancy and nullpeptide counts for reduced amino-acid alphabets.
+/// Nullpeptides are possible k-mers that never appear in the database.
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
@@ -51,7 +52,7 @@ enum Cmd {
         #[arg(long)]
         log: Option<String>,
     },
-    /// Random-letters model: expected observed k-mers and nullomers for n_windows
+    /// Random-letters model: expected observed k-mers and nullpeptides for n_windows
     /// independent windows of letters drawn with the given shares.
     Expected {
         /// Letter shares, space-separated; they must sum to 1.
@@ -229,7 +230,7 @@ fn main() -> Result<()> {
             match expected_random(&f, k, n_windows) {
                 Some(e) => println!(
                     "{k}\t{n_windows}\t{:.10e}\t{:.10e}\t",
-                    e.expected_observed_random, e.expected_nullomers_random
+                    e.expected_observed_random, e.expected_nullpeptides_random
                 ),
                 None => {
                     debug_assert!(n_count_vectors(f.len(), k) > MAX_COUNT_VECTORS);
