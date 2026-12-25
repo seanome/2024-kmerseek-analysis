@@ -187,6 +187,17 @@ def test_smoke_and_seed_pilot_launch_folders_name_the_version(target, folder, km
     assert f"mkdir -p {launch} && cd {launch} &&" in output
 
 
+@pytest.mark.parametrize(
+    "km,max_evalue", [("", ""), ("-kmerseek0.6", ""), ("-kmerseek0.6.1", "10")]
+)
+def test_launch_passes_the_hit_filter_its_kmerseek_version_has(km, max_evalue):
+    # 0.6.1 has --max-evalue; 0.4.0-rc5 and 0.6.0-rc1 have the two filters it replaced.
+    command = ["make", "-n", "-f", str(PIPELINE / "Makefile"), "pilot"]
+    command += ["RUN_DIR=/tmp/demo", f"KM={km}", "PILOT_RESOURCE_TRACE=/dev/null"]
+    output = subprocess.run(command, capture_output=True, text=True, check=True).stdout
+    assert f'--max_evalue "{max_evalue}"' in output
+
+
 def test_unknown_kmerseek_version_is_refused():
     command = ["make", "-n", "-f", str(PIPELINE / "Makefile"), "pilot", "KM=-x"]
     result = subprocess.run(command, capture_output=True, text=True)

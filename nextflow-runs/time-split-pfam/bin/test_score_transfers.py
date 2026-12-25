@@ -33,15 +33,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 KM_HEADER = (
     "query\tqstart\tqend\ttarget\ttstart\ttend\tpfam_acc\tdstart\tdend\tregion_length\t"
-    "region_n_shared_kmers\tregion_poisson_score\tregion_tfidf\tregion_mean_idf\t"
-    "region_n_mismatches\tregion_ka_bits\tregion_evalue\tquery_poisson_pvalue\n"
+    "region_n_shared_kmers\tregion_tfidf\tregion_mean_idf\t"
+    "region_n_mismatches\tregion_ka_bits\tregion_evalue\n"
 )
 
 
-def km_row(q, s, e, fam, poisson, evalue):
-    # The exact arm is scored on region_tfidf, so tf-idf carries the same value as the
-    # Poisson score here: the worked-out answers above stay the same.
-    return f"{q}\t{s}\t{e}\tP9\t1\t20\t{fam}\t1\t50\t20\t3\t{poisson}\t{poisson}\t1\t0\t10\t{evalue}\t0.01\n"
+def km_row(q, s, e, fam, tfidf, evalue):
+    return (
+        f"{q}\t{s}\t{e}\tP9\t1\t20\t{fam}\t1\t50\t20\t3\t{tfidf}\t1\t0\t10\t{evalue}\n"
+    )
 
 
 def write_gz(path: Path, text: str) -> None:
@@ -323,11 +323,10 @@ def check_seed_reference(d: Path) -> None:
     assert sorted(transfer_by_overlap(hits, dom)["pfam_acc"]) == ["PF00001", "PF00002"]
     km = (
         "query_name,target_name,region_start,region_end,target_start,target_end,"
-        "region_length,region_n_shared_kmers,region_poisson_score,region_tfidf,"
-        "region_mean_idf,region_n_mismatches,region_ka_bits,region_evalue,"
-        "query_poisson_pvalue\n"
-        "R1,PF00001__P11111_11_40,9,25,4,20,16,3,2.5,1,1,0,9,0.01,0.001\n"
-        "R1,OTHER,9,25,4,20,16,3,2.5,1,1,0,9,0.01,0.001\n"
+        "region_length,region_n_shared_kmers,region_tfidf,"
+        "region_mean_idf,region_n_mismatches,region_ka_bits,region_evalue\n"
+        "R1,PF00001__P11111_11_40,9,25,4,20,16,3,1,1,0,9,0.01\n"
+        "R1,OTHER,9,25,4,20,16,3,1,1,0,9,0.01\n"
     )
     out = subprocess.run(
         [

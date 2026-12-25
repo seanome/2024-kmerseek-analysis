@@ -37,16 +37,19 @@ SB            = sbatch --account=ayeletv --partition=hns,normal --chdir=$(RUN_DI
 #   KM = (empty)       0.4.0-rc5, the October runs (reading them; to rerun, no Pr(same) flag)
 #   KM = -kmerseek0.6   0.6.0-rc1, the December 15 pilot; its indexes are in kmerseek_index
 #   KM = -kmerseek0.6.1 0.6.1, the default
+# MAX_EVALUE is --max-evalue, which 0.6.0 added; empty passes the two filters it replaced.
 KM ?= -kmerseek0.6.1
 ifeq ($(KM),)
 KMERSEEK_VERSION ?= 0.4.0-rc5
 KMERSEEK_IMAGE ?= docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb
 PR_SAME_FROM ?=
+MAX_EVALUE ?=
 INDEX_CACHE ?= $(RUN_DIR)/kmerseek_index
 else ifeq ($(KM),-kmerseek0.6)
 KMERSEEK_VERSION ?= 0.6.0-rc1
 KMERSEEK_IMAGE ?= docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2
 PR_SAME_FROM ?= region-length-scaled
+MAX_EVALUE ?=
 INDEX_CACHE ?= $(RUN_DIR)/kmerseek_index
 else ifeq ($(KM),-kmerseek0.6.1)
 # olgabot/kmerseek:0.6.1-py: tag v0.6.1 (84cda78) built with
@@ -54,6 +57,7 @@ else ifeq ($(KM),-kmerseek0.6.1)
 KMERSEEK_VERSION ?= 0.6.1
 KMERSEEK_IMAGE ?= docker.io/olgabot/kmerseek@sha256:84bdc40b2ff28328a53e3c5e81a52e9aeba2720b71b3dc37e0c389b56673ad77
 PR_SAME_FROM ?= region-length-scaled
+MAX_EVALUE ?= 10
 INDEX_CACHE ?= $(RUN_DIR)/kmerseek_index$(KM)
 else
 $(error KM=$(KM) is not a known kmerseek version: use (empty), -kmerseek0.6 or -kmerseek0.6.1)
@@ -61,7 +65,8 @@ endif
 QUERY_CHUNK_SIZE ?= 2000
 REFERENCE_TAG ?= sprot2019_08
 LEADERBOARD_PROVENANCE = --kmerseek-version $(KMERSEEK_VERSION) --reference-tag $(REFERENCE_TAG) --pr-same-from '$(PR_SAME_FROM)'
-NF_RUN = --query_chunk_size $(QUERY_CHUNK_SIZE) --kmerseek_image $(KMERSEEK_IMAGE) --pr_same_from "$(PR_SAME_FROM)"
+NF_RUN = --query_chunk_size $(QUERY_CHUNK_SIZE) --kmerseek_image $(KMERSEEK_IMAGE) --pr_same_from "$(PR_SAME_FROM)" \
+         --max_evalue "$(MAX_EVALUE)"
 NF_COMMON = $(MAKEFILE_DIR)/main.nf -profile sherlock $(NF_RUN) --reference_tag $(REFERENCE_TAG) \
             --reference_dir $(RUN_DIR)/inputs/reference \
             --pfam_hmm $(RUN_DIR)/data/Pfam33.1/Pfam-A.hmm.gz \

@@ -64,9 +64,13 @@ params.pr_same_from = 'region-length-scaled'
 HMMER  = 'quay.io/biocontainers/hmmer@sha256:7a2b317b8d2fd3650b4924a8482cddeb940d4a0746c6a1501ff03ac1b7439e0c'
 MMSEQS = 'quay.io/biocontainers/mmseqs2@sha256:3503bfe576d560e550df2872af86a1ad1bcc1c06cfb7caadd3e7a95649f5f0ef'
 
-// kmerseek search filters: the dark-set run's values, so the two Figure 4 experiments match.
+// kmerseek search filters. 0.6.0 replaced --max-query-pvalue and --min-region-score by
+// --max-evalue: a query-target pair is kept, with all its regions, when its lowest
+// region_evalue is at most this (10 is kmerseek's default). '' passes the two old filters
+// (the dark-set run's values) instead: only for images before 0.6.0, 0.6.0-rc1 included.
 params.threshold        = 0.0
 params.min_shared_kmers = 2
+params.max_evalue       = 10
 params.max_query_pvalue = 0.05
 params.min_region_score = 1.3
 params.kmerseek_extend_xdrop_per_penalty = 4
@@ -215,6 +219,10 @@ def searchHours(String alphabet, int ksize, String arm, int attempt) {
 
 // The --pr-same-from flag, and the index-name segment that says which rule an index holds.
 def prSameFlag() { params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : '' }
+def hitFilterFlags() {
+    params.max_evalue ? "--max-evalue ${params.max_evalue}" :
+        "--max-query-pvalue ${params.max_query_pvalue} --min-region-score ${params.min_region_score}"
+}
 def indexName(alphabet, ksize) {
     def rule = params.pr_same_from ? ".pr-same-from-${params.pr_same_from}" : ''
     "${params.reference_tag}.${alphabet}.k${ksize}${rule}.kmerseek.rocksdb"
@@ -305,7 +313,7 @@ process kmerseekSearch {
     kmerseek search --alphabet ${alphabet} --ksize ${ksize} \\
         --query ${chunk} --target ${index_dir} ${flags} ${prSameFlag()} \\
         --threshold ${params.threshold} --min-shared-kmers ${params.min_shared_kmers} \\
-        --max-query-pvalue ${params.max_query_pvalue} --min-region-score ${params.min_region_score} \\
+        ${hitFilterFlags()} \\
         2> ${slug}.log \\
       | tee >(wc -l > raw_rows.txt) \\
       | awk -F, -v domains=${domains} -f ${compact_awk} \\
