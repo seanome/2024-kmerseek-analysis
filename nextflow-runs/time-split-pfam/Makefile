@@ -130,7 +130,7 @@ stub:
 
 # Wiring check: two sample queries and their decoys, one cheap alphabet-k.
 smoke:
-	cd $(RUN_DIR) && mkdir -p launch-smoke && cd launch-smoke && \
+	cd $(RUN_DIR) && mkdir -p launch-smoke$(KM) && cd launch-smoke$(KM) && \
 	  printf 'alphabet\tksize\tc_opt\nhp_pbotc_1st_ed2\t29\t1.59\n' > settings.smoke.tsv && \
 	  $(subst HEAD_TIME=7-00:00:00,HEAD_TIME=8:00:00,$(HEAD)) HEAD_SESSION=nf280smoke HEAD_JOBNAME=nfdrv-280-smoke \
 	  $(MAKEFILE_DIR)/../../scripts/nf-head bash -lc 'ml load biology nextflow && nextflow run $(NF_COMMON) --settings settings.smoke.tsv \
@@ -278,7 +278,7 @@ seed-spectrum:
 	    --check inputs/reference/reference.fasta hp_pbotc_1st_ed2 29 hashcheck/kmerseek_index/sprot2019_08.hp_pbotc_1st_ed2.k29.kmerseek.rocksdb/spectrum.csv.gz'
 
 seed-pilot:
-	cd $(RUN_DIR) && mkdir -p launch-pilot-$(SEED) && cd launch-pilot-$(SEED) && \
+	cd $(RUN_DIR) && mkdir -p launch-pilot$(KM)-$(SEED) && cd launch-pilot$(KM)-$(SEED) && \
 	  $(HEAD) HEAD_SESSION=nf280seedpilot HEAD_JOBNAME=nfdrv-280-seed-pilot \
 	  $(MAKEFILE_DIR)/../../scripts/nf-head bash -lc 'ml load biology nextflow && nextflow run $(NF_SEED) \
 	    --settings $(RUN_DIR)/inputs/settings.tsv --skip_settings $(SKIP_SETTINGS) --inputs $(RUN_DIR)/inputs/pilot --outdir $(RUN_DIR)/results-pilot$(KM)-$(SEED) \

@@ -173,6 +173,20 @@ def test_each_kmerseek_version_has_its_own_index_cache():
     assert cache("") == "/tmp/demo/kmerseek_index"
 
 
+@pytest.mark.parametrize("km", ["", "-kmerseek0.6", "-kmerseek0.6.1"])
+@pytest.mark.parametrize(
+    "target, folder",
+    [("smoke", "launch-smoke{}"), ("seed-pilot", "launch-pilot{}-pfamseed33_1")],
+)
+def test_smoke_and_seed_pilot_launch_folders_name_the_version(target, folder, km):
+    """Each run overwrites its trace, so versions must not share a launch folder."""
+    command = ["make", "-n", "-f", str(PIPELINE / "Makefile"), target]
+    command += ["RUN_DIR=/tmp/demo", f"KM={km}"]
+    output = subprocess.check_output(command, text=True)
+    launch = folder.format(km)
+    assert f"mkdir -p {launch} && cd {launch} &&" in output
+
+
 def test_unknown_kmerseek_version_is_refused():
     command = ["make", "-n", "-f", str(PIPELINE / "Makefile"), "pilot", "KM=-x"]
     result = subprocess.run(command, capture_output=True, text=True)
