@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Put together Supplementary Fig. 1 (one page, panels a-e) and Supplementary Fig. 2 (a, b).
+
+Layout, both 7.2 inches wide (2026-12-22, the order Olga set):
+
+    Fig. 1, row 1   a classes   c same class by chance   d k-mers in three databases, sizes to test
+            row 2   b the eight HP alphabets residue by residue (left half)
+            row 3   e chance hits, observed / expected from the E-value
+    Fig. 2          a pairs per bin, above b gain over the 20 amino acids, on one sequence
+                    identity axis
+
+Each panel is drawn by its own script; this one only places them:
+
+    python scripts/sf1_pfam_class_agreement_figure_by_identity.py
+        its CSVs: Fig. 1 c (chance) and Fig. 2 a-b (kappa, gap, with its draw())
+    python scripts/plot_suppfig1_24.py --sf1        figures/suppfig1_acd.svg
+    python scripts/plot_suppfig1_bottom.py --sf1    figures/suppfig1_hp_residues_half.svg
+    python scripts/plot_suppfig1_ghi.py --sf1       figures/suppfig1_evalue_full_width.svg
+
+The by-identity script comes first, because panel c reads its chance CSV.
+
+Writes docs/figure1/SuppFig1.{svg,pdf,png} and docs/figure1/SuppFig2.{svg,pdf,png}, the PNGs
+at 300 dpi. Needs inkscape. No input file is changed.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+FIG = REPO / "figures"
+F1 = REPO / "docs/figure1"
+PT = 72 / 25.4  # points per mm
+PAGE_W = 7.2 * 72  # points
+MAX_H = 9.7 * 72
+ROW_GAP_MM = 2.5
+
+
+def size_pt(svg: str) -> tuple[float, float]:
+    """Width and height of an SVG whose root gives them in pt or mm."""
+    root = re.search(r"<svg[^>]*>", svg).group(0)
+    out = []
+    for name in ("width", "height"):
+        value, unit = re.search(rf'\b{name}="([\d.]+)(pt|mm)"', root).groups()
+        out.append(float(value) * (PT if unit == "mm" else 1))
+    return out[0], out[1]
+
+
+def nest(svg: str, x: float, y: float, w: float, h: float, prefix: str) -> str:
+    """The SVG as a nested <svg> at x, y (pt) with size w x h. Its ids get a prefix, so
+    two panels cannot share a clip path."""
+    root = re.search(r"<svg[^>]*>", svg).group(0)
+    view = re.search(r'viewBox="([^"]+)"', root).group(1)
+    body = svg[svg.index(root) + len(root) : svg.rindex("</svg>")]
+    body = re.sub(r'\bid="([^"]+)"', rf'id="{prefix}\1"', body)
+    body = re.sub(r"url\(#([^)]+)\)", rf"url(#{prefix}\1)", body)
+    body = re.sub(r'xlink:href="#([^"]+)"', rf'xlink:href="#{prefix}\1"', body)
+    return (
+        f'<svg x="{x:.3f}" y="{y:.3f}" width="{w:.3f}" height="{h:.3f}" viewBox="{view}">'
+        f"{body}</svg>"
+    )
+
+
+def inkscape(svg: Path, out: Path, *options: str) -> None:
+    # A fixed date, so that two exports are the same file. Inkscape ignores "0".
+    env = dict(os.environ, SOURCE_DATE_EPOCH="1")
+    # Inkscape can fail and still exit 0, so an older file must not be left to pass as new.
+    out.unlink(missing_ok=True)
+    subprocess.run(
+        ["inkscape", str(svg), *options, f"--export-filename={out}"],
+        check=True,
+        env=env,
+    )
+    if not out.exists():
+        raise SystemExit(f"STOP: Inkscape wrote no {out}")
+
+
+def shrink(png: Path) -> None:
+    import shrink_png  # the repo's pre-commit hook quantises PNGs the same way
+
+    small = shrink_png.shrink_png_bytes(png.read_bytes())
+    if small is not None:
+        png.write_bytes(small)
+
+
+def supp_fig_1() -> None:
+    top, b, e = (
+        (FIG / f"suppfig1_{name}.svg").read_text(encoding="utf-8")
+        for name in ("acd", "hp_residues_half", "evalue_full_width")
+    )
+    w_top, h_top = size_pt(top)
+    w_b, h_b = size_pt(b)
+    w_e, h_e = size_pt(e)
+    for name, w in [("a, c, d", w_top), ("b", 2 * w_b), ("e", w_e)]:
+        if abs(w - PAGE_W) > 0.01:
+            raise SystemExit(
+                f"STOP: panel {name} is {w:.2f} pt wide, the page is {PAGE_W} pt"
+            )
+    y_b = h_top + ROW_GAP_MM * PT
+    y_e = y_b + h_b + ROW_GAP_MM * PT
+    parts = [
+        nest(top, 0, 0, w_top, h_top, "acd_"),
+        nest(b, 0, y_b, w_b, h_b, "b_"),
+        nest(e, 0, y_e, w_e, h_e, "e_"),
+    ]
+    write_page(parts, y_e + h_e, F1 / "SuppFig1.svg", "Supplementary Figure 1")
+
+
+def write_page(parts: list[str], height: float, out: Path, name: str) -> None:
+    """One 7.2 inch wide page as .svg, .pdf and .png (300 dpi), its name at the lower left."""
+    if height > MAX_H:
+        raise SystemExit(
+            f"STOP: {out.name} is {height / 72:.2f} inches tall, the limit is 9.7"
+        )
+    head = (
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'width="{PAGE_W:.3f}pt" height="{height:.3f}pt" viewBox="0 0 {PAGE_W:.3f} {height:.3f}">'
+    )
+    white = '<rect width="100%" height="100%" fill="white"/>'
+    label = (
+        f'<text x="2" y="{height - 3:.3f}" font-family="Arial" font-size="7px" '
+        f'font-weight="bold">{name}</text>'
+    )
+    out.write_text(
+        "\n".join([head, white, *parts, label, "</svg>\n"]), encoding="utf-8"
+    )
+    inkscape(out, out.with_suffix(".pdf"), "--export-type=pdf")
+    inkscape(out, out.with_suffix(".png"), "--export-type=png", "--export-dpi=300")
+    shrink(out.with_suffix(".png"))
+    print(f"wrote {out} .pdf .png ({PAGE_W / 72:.2f} x {height / 72:.2f} inches)")
+
+
+def by_identity_svg() -> str:
+    """Panels a-b of Fig. 2, drawn from the CSVs their script wrote (its own output is PDF
+    and PNG only)."""
+    import matplotlib as mpl
+    import plot_suppfig1_24 as s1
+    import polars as pl
+    import sf1_pfam_class_agreement_figure_by_identity as by_id
+
+    kappa, gap = (
+        pl.read_csv(f"{by_id.STEM}_{name}.csv", infer_schema_length=None)
+        for name in ("kappa", "gap")
+    )
+    s1.check_fonts()
+    buffer = io.StringIO()
+    with by_id.five_point_subscripts():
+        fig = by_id.draw(kappa, gap, by_id.choose_texts(kappa, gap))
+        with mpl.rc_context(
+            {"savefig.bbox": "standard", "svg.fonttype": "none", "svg.hashsalt": "sf2"}
+        ):
+            fig.savefig(buffer, format="svg", metadata={"Date": None})
+    svg = s1.join_letters(buffer.getvalue())
+    smallest = min(float(px) for px in re.findall(r"font[^;\"]*?([\d.]+)px", svg))
+    if smallest < 4.999:
+        raise SystemExit(f"STOP: Supplementary Fig. 2 has text at {smallest:g} pt")
+    return svg
+
+
+def supp_fig_2() -> None:
+    ab = by_identity_svg()
+    w_ab, h_ab = size_pt(ab)
+    if w_ab > PAGE_W:
+        raise SystemExit(
+            f"STOP: panels a-b are {w_ab:.2f} pt wide, the page is {PAGE_W} pt"
+        )
+    write_page(
+        [nest(ab, 0, 0, w_ab, h_ab, "ab_")],
+        h_ab,
+        F1 / "SuppFig2.svg",
+        "Supplementary Figure 2",
+    )
+
+
+if __name__ == "__main__":
+    supp_fig_1()
+    supp_fig_2()
+    # tests/test_suppfig_legends.py compares the six committed files with these
+    names = [f"SuppFig{i}.{ext}" for i in "12" for ext in ("svg", "pdf", "png")]
+    (F1 / "SuppFig-pages.sha256").write_text(
+        "".join(
+            f"{hashlib.sha256((F1 / n).read_bytes()).hexdigest()}  {n}\n" for n in names
+        )
+    )

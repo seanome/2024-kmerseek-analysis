@@ -112,8 +112,8 @@ process downloadScopeFasta {
     script:
     """
     curl -sfL \
-        "http://scop.berkeley.edu/downloads/scopseq-2.08/astral-scopedom-seqres-gd-sel-gs-bib-40-2.08.fa.gz" \
-    | gunzip > astral-scopedom-seqres-gd-sel-gs-bib-40-2.08.fa
+        "https://scop.berkeley.edu/downloads/scopeseq-2.08/astral-scopedom-seqres-gd-sel-gs-bib-40-2.08.fa" \
+        > astral-scopedom-seqres-gd-sel-gs-bib-40-2.08.fa
     n=\$(grep -c '^>' astral-scopedom-seqres-gd-sel-gs-bib-40-2.08.fa)
     echo "Downloaded \${n} SCOPe40 domains"
     """

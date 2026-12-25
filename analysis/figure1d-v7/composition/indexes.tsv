@@ -1,0 +1,17 @@
+setting	alphabet	ksize	penalty	xdrop	rule
+hp_lehninger2.k15.c2	hp_lehninger2	15	2.000	8.000	pair
+hp_lehninger2.k15.c2	hp_lehninger2	15	2.000	8.000	region
+hp_lehninger2.k15.c2	hp_lehninger2	15	2.000	8.000	region-scaled
+hp_lehninger2.k15.c2	hp_lehninger2	15	2.000	8.000	region-length-scaled
+gbmr4.k13.c_max	gbmr4	13	1.662	6.648	pair
+gbmr4.k13.c_max	gbmr4	13	1.662	6.648	region
+gbmr4.k13.c_max	gbmr4	13	1.662	6.648	region-scaled
+gbmr4.k13.c_max	gbmr4	13	1.662	6.648	region-length-scaled
+protein20.k4.c_max	protein20	4	0.211	0.844	pair
+protein20.k4.c_max	protein20	4	0.211	0.844	region
+protein20.k4.c_max	protein20	4	0.211	0.844	region-scaled
+protein20.k4.c_max	protein20	4	0.211	0.844	region-length-scaled
+dayhoff6.k6.c_max	dayhoff6	6	0.757	3.028	pair
+dayhoff6.k6.c_max	dayhoff6	6	0.757	3.028	region
+dayhoff6.k6.c_max	dayhoff6	6	0.757	3.028	region-scaled
+dayhoff6.k6.c_max	dayhoff6	6	0.757	3.028	region-length-scaled

@@ -1,0 +1,11 @@
+alphabet	n_letters	k	possible_kmers	n_windows	n_observed	stop_reason
+dayhoff6	6	1	6	11455041	6	
+dayhoff6	6	2	36	11434351	36	
+dayhoff6	6	3	216	11413667	216	
+dayhoff6	6	4	1296	11392986	1296	
+dayhoff6	6	5	7776	11372306	7775	
+dayhoff6	6	6	46656	11351627	45354	
+dayhoff6	6	7	279936	11330949	229024	
+dayhoff6	6	8	1679616	11310274	881421	
+dayhoff6	6	9	10077696	11289604	2447622	
+dayhoff6	6	10	60466176	11268935	4903768	windows_below_half_of_possible

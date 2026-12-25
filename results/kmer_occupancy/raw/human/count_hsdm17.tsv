@@ -1,0 +1,7 @@
+alphabet	n_letters	k	possible_kmers	n_windows	n_observed	stop_reason
+hsdm17	17	1	17	11455041	17	
+hsdm17	17	2	289	11434351	289	
+hsdm17	17	3	4913	11413667	4913	
+hsdm17	17	4	83521	11392986	83265	
+hsdm17	17	5	1419857	11372306	1055723	
+hsdm17	17	6	24137569	11351627	4597837	windows_below_half_of_possible

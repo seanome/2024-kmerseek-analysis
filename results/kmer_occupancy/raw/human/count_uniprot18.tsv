@@ -1,0 +1,7 @@
+alphabet	n_letters	k	possible_kmers	n_windows	n_observed	stop_reason
+uniprot18	18	1	18	11455041	18	
+uniprot18	18	2	324	11434351	324	
+uniprot18	18	3	5832	11413667	5832	
+uniprot18	18	4	104976	11392986	104779	
+uniprot18	18	5	1889568	11372306	1479086	
+uniprot18	18	6	34012224	11351627	6278860	windows_below_half_of_possible

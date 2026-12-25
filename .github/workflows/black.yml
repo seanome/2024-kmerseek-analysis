@@ -50,8 +50,9 @@ jobs:
       # matplotlib for its finish_figure test; pyarrow for
       # scripts/tests/test_time_split_leaderboard_provenance.py, which loads
       # nextflow-runs/time-split-pfam/bin/leaderboard_rows.py, which imports score_transfers.py.
+      # pandas and seaborn for scripts/tests/test_scope40_benchmark_queries.py.
       # Versions match the 2025-kmerseek-analysis env.
-      - run: pip install pre-commit pytest 'numpy==2.3.5' 'polars==1.34.0' 'pyarrow==21.0.0' numba 'biopython==1.88' 'scipy==1.16.3' 'matplotlib==3.10.8'
+      - run: pip install pre-commit pytest 'numpy==2.3.5' 'polars==1.34.0' 'pyarrow==21.0.0' numba 'biopython==1.88' 'scipy==1.16.3' 'matplotlib==3.10.8' 'pandas==3.0.1' 'seaborn==0.13.2'
         if: steps.has.outputs.checker == 'yes'
       - name: Tests for the notebook checker and the notebook scoring helpers
         if: steps.has.outputs.checker == 'yes'

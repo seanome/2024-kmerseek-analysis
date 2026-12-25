@@ -1,0 +1,129 @@
+{
+  "written": "2026-12-19",
+  "source_selection": "PR 249 docs/scope40-v060/selections.json at 0e27721 (content e7f1a4a3)",
+  "image": "olgabot/kmerseek:0.6.0@sha256:9f804041d62c3b5663b6b7fcb6b2ed62d21c0c18a53c1f186466028f9aecb8d6",
+  "kmerseek_tag": "v0.6.0 (7adb89a)",
+  "database": "SCOPe 2.08 ASTRAL 40%, 15177 domains",
+  "queries": {
+    "ids": "data/tea_scope40_rocx_files/foldseek.rocx",
+    "n": 5713
+  },
+  "shuffle": {
+    "kind": "dipeptide",
+    "seeds_now": [
+      1
+    ],
+    "seeds_if_affordable": [
+      2,
+      3
+    ]
+  },
+  "pr_same_from": "region-length-scaled",
+  "max_evalue": "inf",
+  "primary_settings": [
+    "aro_hyd_arg_chg_pol5.k8.c_min_x1.1",
+    "aro_hyd_chg_pol4.k8.c_min_x1.1",
+    "dayhoff6.k6.c_max",
+    "funcgroups8.k7.c_min_x1.1",
+    "gbmr4.k13.c_max",
+    "gbmr7.k11.c_min_x1.1",
+    "hp_kyte_doolittle2.k17.c2",
+    "hp_lehninger2.k15.c2",
+    "hp_lehninger_c_nonpolar2.k15.c_max",
+    "hp_lehninger_hpc3.k15.c2",
+    "hp_pbotc_1st_ed2.k17.c_opt",
+    "hp_pbotc_1st_ed_hpc3.k15.c2",
+    "hp_thomas_dill2.k16.c2",
+    "hp_thomas_dill_no_c2.k16.c2",
+    "hsdm17.k4.c_max",
+    "mmseqs12.k5.c_max",
+    "polarity4.k9.c_max",
+    "protein20.k4.c_max",
+    "sdm12.k5.c_max",
+    "uniprot18.k4.c_max",
+    "wass14.k4.c_max",
+    "wwmj5.k7.c_max"
+  ],
+  "dropped": {
+    "massspec18.k4.exact": "exact-only search, no extension"
+  },
+  "robustness_settings": [
+    "dayhoff6.k8.c_max",
+    "hp_thomas_dill2.k18.c2",
+    "hsdm17.k5.c_max",
+    "mmseqs12.k6.c_max",
+    "protein20.k5.c_max",
+    "sdm12.k7.c_max",
+    "uniprot18.k5.c_max",
+    "wwmj5.k9.c_max"
+  ],
+  "composition_rule_study": {
+    "settings": [
+      "hp_lehninger2.k15.c2",
+      "gbmr4.k13.c_max",
+      "protein20.k4.c_max",
+      "dayhoff6.k6.c_max"
+    ],
+    "rules": [
+      "pair",
+      "region",
+      "region-scaled",
+      "region-length-scaled"
+    ]
+  },
+  "cutoffs_log10": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "table_cutoffs": [
+    0.001,
+    0.01,
+    0.1,
+    1,
+    10
+  ],
+  "bootstrap": {
+    "draws": 1000,
+    "cluster": "SCOPe fold of source domain",
+    "seed": 20261219
+  },
+  "matched_burden_per_query": [
+    0.01,
+    0.1,
+    1
+  ],
+  "cv_folds": 5,
+  "seg": {
+    "tool": "segmasker (BLAST+)",
+    "window": 12,
+    "locut": 2.2,
+    "hicut": 2.5
+  },
+  "overlap_bins": [
+    "0",
+    "(0,0.5)",
+    ">=0.5"
+  ],
+  "length_bins": [
+    "<1",
+    "[1,1.25)",
+    "[1.25,2)",
+    "[2,4)",
+    ">=4"
+  ]
+}

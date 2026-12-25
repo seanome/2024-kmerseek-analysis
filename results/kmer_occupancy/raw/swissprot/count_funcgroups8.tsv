@@ -1,0 +1,11 @@
+alphabet	n_letters	k	possible_kmers	n_windows	n_observed	stop_reason
+funcgroups8	8	1	8	209193658	8	
+funcgroups8	8	2	64	208612807	64	
+funcgroups8	8	3	512	208032399	512	
+funcgroups8	8	4	4096	207452343	4096	
+funcgroups8	8	5	32768	206872579	32768	
+funcgroups8	8	6	262144	206293059	262098	
+funcgroups8	8	7	2097152	205713746	1993324	
+funcgroups8	8	8	16777216	205134656	10463179	
+funcgroups8	8	9	134217728	204555843	31109698	
+funcgroups8	8	10	1073741824	203977447	58584268	windows_below_half_of_possible

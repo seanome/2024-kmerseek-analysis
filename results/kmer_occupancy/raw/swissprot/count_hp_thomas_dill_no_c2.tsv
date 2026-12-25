@@ -1,0 +1,30 @@
+alphabet	n_letters	k	possible_kmers	n_windows	n_observed	stop_reason
+hp_thomas_dill_no_c2	2	1	2	209193658	2	
+hp_thomas_dill_no_c2	2	2	4	208612807	4	
+hp_thomas_dill_no_c2	2	3	8	208032399	8	
+hp_thomas_dill_no_c2	2	4	16	207452343	16	
+hp_thomas_dill_no_c2	2	5	32	206872579	32	
+hp_thomas_dill_no_c2	2	6	64	206293059	64	
+hp_thomas_dill_no_c2	2	7	128	205713746	128	
+hp_thomas_dill_no_c2	2	8	256	205134656	256	
+hp_thomas_dill_no_c2	2	9	512	204555843	512	
+hp_thomas_dill_no_c2	2	10	1024	203977447	1024	
+hp_thomas_dill_no_c2	2	11	2048	203399494	2048	
+hp_thomas_dill_no_c2	2	12	4096	202822034	4096	
+hp_thomas_dill_no_c2	2	13	8192	202245132	8192	
+hp_thomas_dill_no_c2	2	14	16384	201668564	16384	
+hp_thomas_dill_no_c2	2	15	32768	201092314	32768	
+hp_thomas_dill_no_c2	2	16	65536	200516379	65536	
+hp_thomas_dill_no_c2	2	17	131072	199940835	131072	
+hp_thomas_dill_no_c2	2	18	262144	199365538	262144	
+hp_thomas_dill_no_c2	2	19	524288	198790556	524288	
+hp_thomas_dill_no_c2	2	20	1048576	198215765	1048576	
+hp_thomas_dill_no_c2	2	21	2097152	197641205	2097093	
+hp_thomas_dill_no_c2	2	22	4194304	197066957	4185886	
+hp_thomas_dill_no_c2	2	23	8388608	196492990	8192879	
+hp_thomas_dill_no_c2	2	24	16777216	195919197	15118081	
+hp_thomas_dill_no_c2	2	25	33554432	195345621	25534339	
+hp_thomas_dill_no_c2	2	26	67108864	194772290	39060171	
+hp_thomas_dill_no_c2	2	27	134217728	194199205	54068793	
+hp_thomas_dill_no_c2	2	28	268435456	193626274	68280041	
+hp_thomas_dill_no_c2	2	29	536870912	193053529	80011578	windows_below_half_of_possible
