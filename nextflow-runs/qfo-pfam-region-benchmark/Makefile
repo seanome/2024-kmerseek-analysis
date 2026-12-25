@@ -2642,6 +2642,7 @@ M061_VARS = M06_IMAGE=docker.io/olgabot/kmerseek@sha256:84bdc40b2ff28328a53e3c5e
             M06_NAME=$(subst midi-plus-0.6-,midi-plus-0.6.1-,$(M06_NAME))
 run-midi-plus-0.6.1:   ; $(MAKE) run-midi-plus-0.6 $(M061_VARS)
 watch-midi-plus-0.6.1: ; $(MAKE) watch-midi-plus-0.6 $(M061_VARS)
+attach-midi-plus-0.6.1: ; $(MAKE) attach-midi-plus-0.6 $(M061_VARS)
 stop-midi-plus-0.6.1:  ; $(MAKE) stop-midi-plus-0.6 $(M061_VARS)
 
 # Same code path as the real run, scoped down. Do this before `make run`.
