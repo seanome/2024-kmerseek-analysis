@@ -95,7 +95,9 @@ NF_RUN = $(NEXTFLOW) run $(MAKEFILE_DIR)/main.nf -profile $(PROFILE) -resume \
         run-v050-controls-reversed-sbatch watch-v050-controls-reversed stop-v050-controls-reversed \
         run-v060-all-sbatch watch-v060-all stop-v060-all \
         run-v060-controls-shuffled-sbatch watch-v060-controls-shuffled stop-v060-controls-shuffled \
-        run-v060-controls-reversed-sbatch watch-v060-controls-reversed stop-v060-controls-reversed
+        run-v060-controls-reversed-sbatch watch-v060-controls-reversed stop-v060-controls-reversed \
+        run-v061-all-sbatch watch-v061-all stop-v061-all \
+        run-v061-controls-shuffled-sbatch watch-v061-controls-shuffled stop-v061-controls-shuffled
 
 # ---- follow-up of notebook 277: k below k_min, and every search split by identity --------
 # The 16 alphabets whose best family or superfamily AUC (region_evalue; jaccard for exact)
@@ -359,7 +361,8 @@ watch-v060-controls-reversed:
 stop-v060-controls-reversed:
 	$(MAKE) stop $(V060_CTRL_REV_VARS)
 
-# ---- kmerseek 0.6.1: the v060 searches and controls again, in their own folders ---------------
+# ---- kmerseek 0.6.1: the v060 searches and shuffled control again, in their own folders -------
+# The reversed control is not repeated.
 # Same searches and flags as run-v060-*, with the released 0.6.1 (tag v0.6.1, 84cda78) built
 # with ../qfo-pfam-region-benchmark/Dockerfile. Own OUTDIR, so own indexes folder: index names
 # carry the Pr(same) rule but not the kmerseek version, and storeDir returns any index whose
@@ -388,6 +391,12 @@ stop-v061-all:
 run-v061-controls-shuffled-sbatch: v050-control-searches-listed
 	$(MAKE) run-sbatch $(V061_CTRL_SHUF_VARS) NF_ARGS="$(V061_CTRL_ARGS) --shuffle_queries true \
 	  --shuffle_k $(SHUFFLE_K) --shuffle_seed $(SHUFFLE_SEED)"
+
+watch-v061-controls-shuffled:
+	$(MAKE) watch $(V061_CTRL_SHUF_VARS)
+
+stop-v061-controls-shuffled:
+	$(MAKE) stop $(V061_CTRL_SHUF_VARS)
 
 # ---- masked cys2: pilot first, then five k-sizes in a separate output folder -----------------
 # cys_hp3 is already included as hp_pbotc_1st_ed_hpc3. Only cys2 is missing.
