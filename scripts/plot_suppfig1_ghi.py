@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Older figures/SuppFig1.pdf, panels g-i: the old Figure 1 panels b-d (PR 248).
 
+Run scripts/assemble_suppfig1.py afterwards: it joins the pages and lists their checksums.
+
 With --sf1 it draws panel e of the new Supplementary Fig. 1 instead.
 
 Olga chose to move them as they were (2026-12-20). The drawing code is a matplotlib port

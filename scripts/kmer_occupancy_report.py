@@ -120,7 +120,17 @@ def change_section(w, change, summ, table, release):
         same = r[f"{first}_old"] == r[f"{first}_new"]
         return f"{int(n):,}" + ("" if same else f" at k = {r[f'{first}_{when}']}")
 
+    absent = [
+        d for d in summ["database"].unique() if d not in {r["database"] for r in change}
+    ]
+    if absent:
+        print(
+            f"change_from_last_release.tsv has no rows for {and_list(absent)}. That is right for a "
+            "database whose release did not change; the report says nothing about a change in it"
+        )
     for db, t in summ.groupby("database", sort=False):
+        if db in absent:
+            continue
         rows = {r["alphabet"]: r for r in change if r["database"] == db}
         now = {r["alphabet"]: r for _, r in t.iterrows()}
         if set(rows) != set(now) or any(
@@ -130,11 +140,10 @@ def change_section(w, change, summ, table, release):
             != nullpeptides.get((db, a, r["k_first_nullpeptide_new"]), "NA")
             for a, r in rows.items()
         ):
-            if rows:  # none for a database whose release did not change
-                print(
-                    f"the rows of {db} in change_from_last_release.tsv are not those of the "
-                    "present tables: the report leaves them out"
-                )
+            print(
+                f"the rows of {db} in change_from_last_release.tsv are not those of the "
+                "present tables: the report leaves them out"
+            )
             continue
         old = {r["old_release"] for r in rows.values()}
         moved = {
@@ -165,6 +174,17 @@ def change_section(w, change, summ, table, release):
                 )
             )
             text += "."
+        same = [
+            f"{r['alphabet']} ({count(r, 'old')} and {count(r, 'new')})"
+            for r in rows.values()
+            if r["n_nullpeptides_old"] == r["n_nullpeptides_new"]
+            and r["k_first_nullpeptide_old"] != r["k_first_nullpeptide_new"]
+        ]
+        if same:
+            text += (
+                " The number of nullpeptides at the first k with one is the same in "
+                f"{'; '.join(same)}."
+            )
         w(text + " Every alphabet is in `change_from_last_release.tsv`.\n")
 
 
@@ -782,7 +802,10 @@ def main(argv=None):
         w(note)
     uniref = [d for d in dbs if d in UNIREF]
     if uniref:
-        note = "- UniRef: the download job stops unless the md5 of the .gz is the one PR 257 recorded."
+        source = "typed into `tools/kmer_occupancy/sherlock/fetch_uniref.sbatch`"
+        if {release[d] for d in uniref} == {"2026_04"}:
+            source = "PR 257 recorded"
+        note = f"- UniRef: the download job stops unless the md5 of the .gz is the one {source}."
         with_record = [d for d in uniref if d in downloads]
         without = [d for d in uniref if d not in downloads]
         if with_record:

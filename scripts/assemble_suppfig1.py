@@ -36,7 +36,8 @@ preview made from all pages.
 tests/test_suppfig_legends.py compares both sha256 lists with the files.
 
 The legend is written first, so it is made even where Inkscape or pdfunite is missing. The other
-files are written at the end, so a step that fails leaves them as they were.
+files are written at the end, and only if every listed file is there, so a step that fails
+leaves them as they were.
 """
 from __future__ import annotations
 
@@ -141,6 +142,9 @@ def checksums() -> str:
 
 def main() -> None:
     (FIG / "SuppFig1_caption.md").write_text(legend(), encoding="utf-8")
+    missing = [str(f) for f in joined_files()[:-3] if not f.exists()]
+    if missing:
+        raise SystemExit(f"STOP: missing {', '.join(missing)}; only the legend was written")
     from PIL import Image  # not at the top: the test of legend() runs without Pillow
 
     with tempfile.TemporaryDirectory() as d:

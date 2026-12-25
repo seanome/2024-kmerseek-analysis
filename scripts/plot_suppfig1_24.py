@@ -1201,5 +1201,6 @@ if __name__ == "__main__":
         # Before updated_table() rewrites tables/suppfig1_24_values.csv.
         check_matplotlib()
         read_occupancy()
+        check_fonts()
         t, meta = updated_table()
         draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets_redrawn")

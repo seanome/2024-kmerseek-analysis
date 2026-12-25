@@ -388,6 +388,8 @@ def main() -> None:
             not (STEM.parent / f"{STEM.name}.{stem_ext}").exists() or ARGS.overwrite,
             f"{STEM.name}.{stem_ext} exists; pass --overwrite to redraw",
         )
+    s1.check_matplotlib()  # before the table is written
+    s1.check_fonts()
     write_table(t)
     names = draw(t)
     print("row order:", ", ".join(names))

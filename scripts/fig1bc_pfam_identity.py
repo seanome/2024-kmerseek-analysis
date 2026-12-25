@@ -508,6 +508,8 @@ def main() -> None:
         help="tables/random_two_class_summary.tsv: draw the random-alphabet band",
     )
     a = p.parse_args()
+    s1.check_matplotlib()  # before the tables are written
+    s1.check_fonts()
 
     by_id, pair, spread = load(a.by_identity, a.ced9_bcl2, a.per_pair)
     t = value_table(by_id, spread)

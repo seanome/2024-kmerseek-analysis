@@ -18,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 import pytest
@@ -691,16 +692,56 @@ def test_scripts_refuse_the_old_names_of_the_tables_they_read(tmp_path):
             assert [x.name for x in folder.iterdir()] == [old.name]
 
 
+def plot_folder(tmp_path, first_column):
+    """The two scripts that draw the counts, with a table of our own and no other table."""
+    for folder in ("scripts", "notebooks", "tables"):
+        (tmp_path / folder).mkdir()
+    for f in ("plot_suppfig1_24.py", "plot_suppfig1_l.py", "share_colours.py"):
+        shutil.copy(REPO / "scripts" / f, tmp_path / "scripts")
+    for f in (
+        "hp_conservation_utils.py",
+        "figure_utils.py",
+        "pubfig.py",
+        "nature.mplstyle",
+    ):
+        shutil.copy(REPO / "notebooks" / f, tmp_path / "notebooks")
+    table = tmp_path / "tables/suppfig1_kmer_occupancy.tsv"
+    table.write_text(f"alphabet\t{first_column}\n")
+    return tmp_path
+
+
 def test_plot_scripts_refuse_the_old_column_name(tmp_path, monkeypatch):
     for module in ("polars", "matplotlib", "seaborn"):
         pytest.importorskip(module)
     import plot_suppfig1_24
 
-    old = tmp_path / "old.tsv"
-    old.write_text("alphabet\tk_first_nullomer\n")
+    message = "has no column k_first_nullpeptide"
+    folder = plot_folder(tmp_path, "k_first_nullomer")
+    old = folder / "tables/suppfig1_kmer_occupancy.tsv"
     monkeypatch.setattr(plot_suppfig1_24, "OCCUPANCY", old)
-    with pytest.raises(SystemExit, match="has no column k_first_nullpeptide"):
-        plot_suppfig1_24.read_occupancy()
+    with pytest.raises(SystemExit, match=message):
+        plot_suppfig1_24.draw_databases(None, [], [], [])
+    # The first table each script needs is the counts, so nothing is written before the stop.
+    for name in ("plot_suppfig1_24.py", "plot_suppfig1_l.py"):
+        script = [sys.executable, str(folder / "scripts" / name)]
+        run = subprocess.run(script, capture_output=True, text=True)
+        assert run.returncode and message in run.stderr, f"{name}: {run.stderr[-500:]}"
+
+
+def test_figures_are_not_saved_with_matplotlib_3_9(tmp_path, monkeypatch):
+    for module in ("polars", "matplotlib", "seaborn"):
+        pytest.importorskip(module)
+    import matplotlib
+    import plot_suppfig1_24
+
+    monkeypatch.setattr(matplotlib, "__version__", "3.9.4")
+    monkeypatch.setattr(
+        plot_suppfig1_24, "check_fonts", lambda: None
+    )  # no Arial on GitHub
+    fig = matplotlib.figure.Figure()
+    with pytest.raises(SystemExit, match="needs matplotlib 3.10"):
+        plot_suppfig1_24.save(fig, tmp_path / "x")
+    assert not list(tmp_path.iterdir())
 
 
 def test_committed_drawings_do_not_say_nullomer():
@@ -709,7 +750,30 @@ def test_committed_drawings_do_not_say_nullomer():
     assert not [x.name for x in drawings if "nullomer" in x.read_text(encoding="utf-8")]
 
 
-def test_change_file_and_its_sentence(tmp_path):
+def pdf_words(path):
+    """The text matplotlib wrote in a PDF: two bytes a letter, with spacing numbers between."""
+    text = b""
+    for part in re.findall(rb"stream\r?\n(.*?)\r?\nendstream", path.read_bytes(), re.S):
+        try:
+            part = zlib.decompress(part)
+        except zlib.error:
+            continue
+        for shown in re.findall(rb"\[(.*?)\] TJ", part, re.S):
+            text += b"".join(re.findall(rb"\(((?:\\.|[^\\)])*)\)", shown, re.S)) + b"\n"
+    return text.replace(b"\0", b"").decode("latin-1")
+
+
+def test_committed_pdfs_say_nullpeptide():
+    pdfs = sorted((REPO / "figures").glob("kmer_occupancy_*.pdf"))
+    assert len(pdfs) == 3
+    texts = {p.name: pdf_words(p) for p in pdfs}
+    assert all("k-mer" in t for t in texts.values())
+    assert not [name for name, t in texts.items() if "nullomer" in t]
+    # the curves have no key with this word
+    assert sum("nullpeptide" in t for t in texts.values()) == 2
+
+
+def test_change_file_and_its_sentence(tmp_path, capsys):
     """The file compares every k value, and the report quotes it only for the present tables."""
     pytest.importorskip("pandas")
     import kmer_occupancy_change
@@ -738,6 +802,13 @@ def test_change_file_and_its_sentence(tmp_path):
             args = ["--old", str(new)] if script is kmer_occupancy_change else []
             with pytest.raises(SystemExit, match=rf"(?s)before PR 287.*{name}"):
                 script.main([*args, "--results", str(old)])
+        (old / name).write_text("# a note\n" + good.replace("nullpeptide", "nullomer"))
+        with pytest.raises(SystemExit, match=rf"(?s)before PR 287.*{name}") as stop:
+            kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+        # The printed command changes the header and leaves the note.
+        command = next(x for x in str(stop.value).splitlines() if "perl" in x)
+        subprocess.run(command, shell=True, check=True)
+        assert (old / name).read_text() == "# a note\n" + good
         # Renamed only in part: every column name is looked at, not the first alone.
         half = good.replace("nullpeptides_random", "nullomers_random")
         half = half.replace("nullpeptide_random", "nullomer_random")
@@ -815,7 +886,11 @@ def test_change_file_and_its_sentence(tmp_path):
     }
     phrase = f"protein20 (7 at k = {later} to {counts[k]:,} at k = {k})"
     assert phrase in said(now)[0]
+    capsys.readouterr()
     assert said("R1") == []
+    out = capsys.readouterr().out
+    assert "the rows of human in change_from_last_release.tsv are not those" in out
+    assert "has no rows for swissprot, uniref50, uniref90 and uniref100" in out
     whole = change
     change = whole[1:]  # an alphabet is missing
     assert said(now) == []
@@ -823,6 +898,9 @@ def test_change_file_and_its_sentence(tmp_path):
         change = [{**whole[0], column: "1"}, *whole[1:]]
         assert said(now) == [], column
     change = whole
+    change[0]["n_nullpeptides_old"] = str(counts[k])  # the k moved, the number did not
+    same = f"is the same in protein20 ({counts[k]:,} at k = {later} and {counts[k]:,} at k = {k})."
+    assert same in said(now)[0] and "with one changed in" not in said(now)[0]
     change[0]["n_nullpeptides_old"] = "NA"  # the old count stopped before a nullpeptide
     assert "(none found to " in said(now)[0]
 

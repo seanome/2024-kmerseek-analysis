@@ -370,6 +370,7 @@ def draw(kappa: pl.DataFrame, gap: pl.DataFrame, texts: dict) -> plt.Figure:
                     textcoords="offset points", va="bottom", fontweight="bold",
                     fontsize=8)  # fmt: skip
     s1.check_fonts()
+    s1.check_matplotlib()
     s1.assert_no_text_collisions(fig)
     return fig
 

@@ -6,8 +6,8 @@
 #
 # Writes $SCRATCH/uniprot/2026_04/uniref/<level>/{<level>.fasta.gz, <level>.fasta,
 # RELEASE.metalink, download_record.tsv}. Never reads or writes $GROUP_SCRATCH.
-# A .gz already here with the md5 PR 257 recorded for the same file on 2026-12-19 is used as
-# it is. Otherwise the job continues or starts the download. Before downloading it stops if
+# A .gz already here with the md5 typed in below (PR 257 recorded these three on 2026-12-19) is
+# used as it is. Otherwise the job continues or starts the download. Before downloading it stops if
 # UniProt's current release is no longer 2026_04, or if UniProt lists another md5 for the file.
 # If the finished file has another md5, it is deleted, so the next submission starts clean.
 # Partition, time and memory are set by scripts/kmer_occupancy_sherlock.py.

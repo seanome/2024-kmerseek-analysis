@@ -11,13 +11,12 @@ import csv
 import hashlib
 import json
 import math
-import os
 import re
 import sys
 from pathlib import Path
 from statistics import median
 
-REPO = Path(os.environ.get("REPO", Path(__file__).resolve().parent.parent))
+REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 F1, TABLES, FIG = REPO / "docs/figure1", REPO / "tables", REPO / "figures"
 
@@ -470,3 +469,32 @@ def test_older_panels_a_to_e_match_their_checksum_list():
         assert (
             hashlib.sha256((FIG / name).read_bytes()).hexdigest() == digest
         ), f"{name} changed: export it again as assemble_suppfig1.py says"
+
+
+def test_older_figure_stops_before_it_replaces_a_file(tmp_path, monkeypatch):
+    """A listed file is missing: only the legend is written."""
+    import pytest
+    import assemble_suppfig1
+
+    names = [p.name for p in assemble_suppfig1.joined_files()]
+    monkeypatch.setattr(assemble_suppfig1, "FIG", tmp_path)
+    monkeypatch.setattr(assemble_suppfig1, "OUT", tmp_path / "SuppFig1")
+    monkeypatch.setattr(assemble_suppfig1, "legend", lambda: "legend")
+    for name in names:
+        if name != "suppfig1_24_alphabets_m.png":
+            (tmp_path / name).write_bytes(b"old")
+    with pytest.raises(SystemExit, match="missing .*suppfig1_24_alphabets_m.png"):
+        assemble_suppfig1.main()
+    assert {p.read_bytes() for p in tmp_path.iterdir()} == {b"old", b"legend"}
+
+
+def test_older_figure_has_a_file_id_made_from_its_content(tmp_path):
+    import assemble_suppfig1
+
+    committed = (FIG / "SuppFig1.pdf").read_bytes()
+    copy = tmp_path / "SuppFig1.pdf"
+    copy.write_bytes(committed)
+    assemble_suppfig1.fix_pdf_id(copy)
+    assert (
+        copy.read_bytes() == committed
+    ), "assemble_suppfig1.py did not call fix_pdf_id()"

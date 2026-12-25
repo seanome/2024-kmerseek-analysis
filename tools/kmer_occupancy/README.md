@@ -119,11 +119,13 @@ Change by hand, in the legends `docs/figure1/SuppFig1_caption.md` and
 
 - the release of the k-mer counts, and in the first legend the number of Swiss-Prot residues in it, the sum of
   `results/kmer_occupancy/residue_counts_swissprot.tsv`;
-- "recounted on release 2026_04 in PR 284": the new release and its pull request. No test reads this.
+- where the counts are from: "(PR 271; human and Swiss-Prot recounted on release 2026_04 in PR 284)". Replace all
+  of it, for example with "(PR 271; all databases recounted on release 2027_01 in PR 300)", because UniRef50 is
+  then recounted too. No test reads this.
 
 If `k_first_nullpeptide` (the first k with a nullpeptide) or `k_half_occupancy` (the first k where under
 half of the possible k-mers appear) changed in Human, Swiss-Prot or UniRef50, which section 6 of `REPORT.md`
-says (`kmer_occupancy_report.py` prints a line for a database that it had to leave out), also:
+says (`kmer_occupancy_report.py` prints which databases it leaves out), also:
 
 - copy the new values to `tables/suppfig1_kmer_occupancy.tsv`, and to
   `tables/ksizes_to_test_24_alphabets.tsv`: `k_min` is Human's `k_first_nullpeptide`, `k_max` is
@@ -137,7 +139,7 @@ says (`kmer_occupancy_report.py` prints a line for a database that it had to lea
 
 Then draw Supplementary Fig. 1d and panel l of the older figure (`figures/SuppFig1.pdf`, which is not in the
 paper), and join the pages. Use the 2025-kmerseek-analysis environment, because the drawing needs matplotlib
-3.10 or later:
+3.10 or later. Inkscape, and pdfunite from poppler, must also be installed:
 
 ```bash
 python scripts/plot_suppfig1_24.py --sf1 &&

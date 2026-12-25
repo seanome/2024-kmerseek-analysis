@@ -85,9 +85,9 @@ def refuse_old_names(results, names=TABLES):
         if not path.exists():
             continue
         with open(path, errors="replace") as f:
-            if "nullomer" in f.readline():
+            if "nullomer" in next((x for x in f if not x.startswith("#")), ""):
                 todo.append(
-                    f"perl -pi -e 's/nullomer/nullpeptide/g if $. == 1' {shlex.quote(str(path))}"
+                    f"perl -pi -e 's/nullomer/nullpeptide/g unless /^#/ || $n++' {shlex.quote(str(path))}"
                 )
         if path != new:
             todo.append(f"/bin/mv {shlex.quote(str(path))} {shlex.quote(str(new))}")
