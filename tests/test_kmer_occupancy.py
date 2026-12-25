@@ -662,6 +662,47 @@ def test_old_names_are_refused_only_where_they_are_read(tmp_path):
     refuse(folder, [new.name])  # the newer table is there, so the old one is not read
 
 
+def test_scripts_refuse_the_old_names_of_the_tables_they_read(tmp_path):
+    for module in ("pandas", "matplotlib", "seaborn", "numpy", "screed"):
+        pytest.importorskip(module)
+    import kmer_occupancy_check_nullpeptides as check
+    import kmer_occupancy_figures as figures
+    import kmer_occupancy_report as report
+
+    fasta = tmp_path / "human.fasta"
+    write_fasta(fasta, random_proteins(20, 100))
+    tables, numpy_check, change = (
+        list(kmer_occupancy_run.TABLES),
+        "nullpeptides_numpy_check.tsv",
+        "change_from_last_release.tsv",
+    )
+    for script, names, args in (
+        (figures, tables, ["--figures", str(tmp_path)]),
+        (check, [*tables, numpy_check], ["--fasta", f"human={fasta}"]),
+        (report, [*tables, numpy_check, change], ["--figures", str(tmp_path)]),
+    ):
+        for name in names:
+            folder = tmp_path / f"{script.__name__}_{name}"
+            folder.mkdir()
+            old = folder / name.replace("nullpeptide", "nullomer")
+            old.write_text("database\tn_nullomers\n")
+            with pytest.raises(SystemExit, match="before PR 287"):
+                script.main([*args, "--results", str(folder)])
+            assert [x.name for x in folder.iterdir()] == [old.name]
+
+
+def test_plot_scripts_refuse_the_old_column_name(tmp_path, monkeypatch):
+    for module in ("polars", "matplotlib", "seaborn"):
+        pytest.importorskip(module)
+    import plot_suppfig1_24
+
+    old = tmp_path / "old.tsv"
+    old.write_text("alphabet\tk_first_nullomer\n")
+    monkeypatch.setattr(plot_suppfig1_24, "OCCUPANCY", old)
+    with pytest.raises(SystemExit, match="has no column k_first_nullpeptide"):
+        plot_suppfig1_24.read_occupancy()
+
+
 def test_committed_drawings_do_not_say_nullomer():
     drawings = sorted((REPO / "figures").glob("kmer_occupancy_*.svg"))
     assert len(drawings) == 3
@@ -683,6 +724,13 @@ def test_change_file_and_its_sentence(tmp_path):
             shutil.copy(REPO / "results/kmer_occupancy" / name, folder)
     with pytest.raises(SystemExit, match="no database changed"):
         kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+    row = next(
+        r
+        for r in read_tsv(new / names[1])
+        if r["database"] == "human" and r["alphabet"] == "protein20"
+    )
+    k = row["k_first_nullpeptide"]
+    later = str(int(k) + 1)
     for name in names:
         good = (old / name).read_text()
         (old / name).write_text(good.replace("nullpeptide", "nullomer"))
@@ -716,19 +764,33 @@ def test_change_file_and_its_sentence(tmp_path):
     with pytest.raises(SystemExit, match="only one of the two tables has"):
         kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
     (old / names[0]).write_text(
-        re.sub(r"(?m)^human\t.*\tprotein20\t20\t4\t.*\n", "", whole)
+        re.sub(rf"(?m)^human\t.*\tprotein20\t20\t{k}\t.*\n", "", whole)
     )
-    with pytest.raises(SystemExit, match="has no row for human protein20 at k = 4"):
+    with pytest.raises(SystemExit, match=f"has no row for human protein20 at k = {k}"):
         kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
     (old / names[0]).write_text(whole)
     now = next(r["database_release"] for r in read_tsv(new / names[0]))
     text = (old / names[0]).read_text()
     text = re.sub(rf"(?m)^human\t{now}", "human\tR0", text)
+    # The old count differs, so reading it from the wrong folder is noticed.
+    cells = rf"(?m)^(human\tR0\tprotein20\t20\t{later}(?:\t\d+){{3}}\t)\d+"
+    text, n = re.subn(cells, r"\g<1>7", text)
+    assert n == 1
     (old / names[0]).write_text(text)
     text = (old / names[1]).read_text()
     (old / names[1]).write_text(
-        text.replace("human\tprotein20\t20\t4\t", "human\tprotein20\t20\t5\t")
+        text.replace(f"human\tprotein20\t20\t{k}\t", f"human\tprotein20\t20\t{later}\t")
     )
+    kept = {name: (old / name).read_text() for name in names}
+    for name in names:
+        lines = kept[name].splitlines(True)
+        fewer = [x for x in lines if not re.match(r"human\t(R0\t)?protein20\t", x)]
+        assert len(fewer) < len(lines)
+        (old / name).write_text("".join(fewer))
+    with pytest.raises(SystemExit, match="has no protein20 for human"):
+        kmer_occupancy_change.main(["--old", str(old), "--results", str(new)])
+    for name in names:
+        (old / name).write_text(kept[name])
     assert kmer_occupancy_change.main(["--old", str(old), "--results", str(new)]) == 0
     change = read_tsv(new / "change_from_last_release.tsv")
     assert {r["database"] for r in change} == {"human"} and len(change) == len(
@@ -743,7 +805,7 @@ def test_change_file_and_its_sentence(tmp_path):
         return out
 
     assert len(said(now)) == 1 and (
-        "k values of section 2 changed in protein20 (k_first_nullpeptide 5 to 4)."
+        f"k values of section 2 changed in protein20 (k_first_nullpeptide {later} to {k})."
         in said(now)[0]
     )
     counts = {
@@ -751,9 +813,16 @@ def test_change_file_and_its_sentence(tmp_path):
         for r in read_tsv(new / names[0])
         if (r["database"], r["alphabet"]) == ("human", "protein20")
     }
-    phrase = f"protein20 ({counts['5']:,} at k = 5 to {counts['4']:,} at k = 4)"
+    phrase = f"protein20 (7 at k = {later} to {counts[k]:,} at k = {k})"
     assert phrase in said(now)[0]
     assert said("R1") == []
+    whole = change
+    change = whole[1:]  # an alphabet is missing
+    assert said(now) == []
+    for column in ("k_half_occupancy_new", "n_nullpeptides_new"):
+        change = [{**whole[0], column: "1"}, *whole[1:]]
+        assert said(now) == [], column
+    change = whole
     change[0]["n_nullpeptides_old"] = "NA"  # the old count stopped before a nullpeptide
     assert "(none found to " in said(now)[0]
 

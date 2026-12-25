@@ -20,6 +20,8 @@ dependencies:
   - upsetplot
   - bioservices
   - pandas
+  # kmer_occupancy_check_nullpeptides.py reads FASTA files with it
+  - screed
   - mygene
   - requests
   - r-msigdbr

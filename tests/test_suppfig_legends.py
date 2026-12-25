@@ -1,6 +1,7 @@
 """The measured numbers in the legends of Supplementary Figs. 1 and 2 are those of the tables
-(not commits, PR numbers or file names), the occupancy copy is the one in results/, both pages
-hold their present panels, and the k values printed in Supplementary Fig. 1d and the older panel l
+(not commits, PR numbers or file names), the occupancy copy is the one in results/, the page
+of Supplementary Fig. 1 holds its present panels (that of Supplementary Fig. 2 is read only for its
+pair counts and its checksum), and the k values printed in Supplementary Fig. 1d and the older panel l
 are those of the tables. For the older figure, figures/SuppFig1_caption.md and page 1 are what
 assemble_suppfig1.py writes, and its other files match two sha256 lists, which show that a
 file changed but not what is drawn in it.
@@ -245,6 +246,10 @@ def test_suppfig1_legend():
     assert hp_out and all(outside[a] < sizes[a][0] for a in hp_out), "reword it"
     hp_k, hp_low = [outside[a] for a in hp_out], [sizes[a][0] for a in hp_out]
     count = dict(enumerate("zero one two three four five six seven eight nine".split()))
+
+    def span(ks):
+        return " to ".join(str(k) for k in sorted({min(ks), max(ks)}))
+
     settings_outside = (
         f"{str(count.get(len(outside), len(outside))).capitalize()} of the {len(ks)} settings "
         "use a k outside the *k*-mer sizes to test in panel d for their alphabet: "
@@ -252,8 +257,9 @@ def test_suppfig1_legend():
             f"{a} at k = {outside[a]} ({sizes[a][0]} to {sizes[a][1]}), "
             for a in sorted(set(outside) - set(hp_out))
         )
-        + f"and {count.get(len(hp_out), len(hp_out))} two-letter HP alphabets at k = {min(hp_k)} "
-        f"to {max(hp_k)} (ranges start at {min(hp_low)} to {max(hp_low)})."
+        + f"and {count.get(len(hp_out), len(hp_out))} two-letter HP "
+        f"alphabet{'s' if len(hp_out) > 1 else ''} at k = {span(hp_k)} "
+        f"(ranges start at {span(hp_low)})."
     )
 
     ka = {a: float(get["ka", a, 0.0]["R"]) for a in ks}
@@ -420,6 +426,18 @@ def test_suppfig1_page_holds_the_current_panels():
         assert (
             hashlib.sha256((F1 / name).read_bytes()).hexdigest() == digest
         ), f"{name} is not the one that assemble_suppfig1_suppfig2.py wrote"
+
+
+def test_suppfig1_says_nullpeptide():
+    drawings = [F1 / "SuppFig1.svg", *sorted(FIG.glob("suppfig1_*.svg"))]
+    texts = {
+        p.name: p.read_text(encoding="utf-8")
+        for p in [*drawings, F1 / "SuppFig1_caption.md"]
+    }
+    assert all(
+        "nullpeptide" in texts[p] for p in ("SuppFig1.svg", "SuppFig1_caption.md")
+    )
+    assert not [name for name, text in texts.items() if "nullomer" in text]
 
 
 def test_older_legend_is_what_its_script_writes():

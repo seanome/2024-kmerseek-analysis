@@ -130,6 +130,11 @@ def change_section(w, change, summ, table, release):
             != nullpeptides.get((db, a, r["k_first_nullpeptide_new"]), "NA")
             for a, r in rows.items()
         ):
+            if rows:  # none for a database whose release did not change
+                print(
+                    f"the rows of {db} in change_from_last_release.tsv are not those of the "
+                    "present tables: the report leaves them out"
+                )
             continue
         old = {r["old_release"] for r in rows.values()}
         moved = {
@@ -594,6 +599,8 @@ def main(argv=None):
     change_file = args.results / "change_from_last_release.tsv"
     if change_file.exists():
         change_section(w, read_tsv(change_file), summ, table, release)
+    else:
+        print(f"no {change_file}: the report does not say what changed")
 
     w('## 7. The old "negative space" figure\n')
     w(

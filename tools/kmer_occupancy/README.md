@@ -77,7 +77,8 @@ for level in uniref50 uniref90 uniref100; do /bin/cp tools/kmer_occupancy/alphab
   `residue,count`, then one line per amino acid.
 - `scripts/kmer_occupancy_run.py`: `C2_FASTA`.
 
-`tests/test_kmer_occupancy.py` fails while `C7_RELEASE` or `C7_SOURCE` is out of date.
+`tests/test_kmer_occupancy.py` fails while `C7_RELEASE` or `C7_SOURCE` is out of date. No test notices an
+out-of-date `C2_FASTA`.
 
 ### 4. Copy the counts back and merge
 
@@ -101,7 +102,11 @@ python scripts/shrink_png.py figures/kmer_occupancy_*.png &&
 python scripts/kmer_occupancy_report.py
 ```
 
-The report also has typed-in facts about files that this command brings back or writes. Correct them in
+If `kmer_occupancy_change.py` stops because `old_tables/` has old column names, run the commands it prints, then
+this command from `python scripts/kmer_occupancy_change.py` on: the `git show` lines would bring the old names
+back.
+
+The report also has typed-in facts about the counts of steps 1 and 2 and the tables made here. Correct them in
 `scripts/kmer_occupancy_report.py`, then run that script again: `RUN_LOG` and the jobs named under "Run
 details"; `COMPARED` and `COMPARED_FASTA`, after comparing by hand again. Delete an entry that no longer
 holds. `tests/test_kmer_occupancy.py` fails while a checksum there is out of date. It does not read the job,
@@ -118,7 +123,7 @@ Change by hand, in the legends `docs/figure1/SuppFig1_caption.md` and
 
 If `k_first_nullpeptide` (the first k with a nullpeptide) or `k_half_occupancy` (the first k where under
 half of the possible k-mers appear) changed in Human, Swiss-Prot or UniRef50, which section 6 of `REPORT.md`
-says, also:
+says (`kmer_occupancy_report.py` prints a line for a database that it had to leave out), also:
 
 - copy the new values to `tables/suppfig1_kmer_occupancy.tsv`, and to
   `tables/ksizes_to_test_24_alphabets.tsv`: `k_min` is Human's `k_first_nullpeptide`, `k_max` is
@@ -142,7 +147,8 @@ python scripts/assemble_suppfig1.py
 ```
 
 `tests/test_suppfig_legends.py` fails while one of these is out of date, except where this step says that
-no test reads it. The last command writes
+no test reads it. No test reads `figures/suppfig1_acd.pdf` and `figures/suppfig1_acd.png`: commit them together
+with the SVG. The last command writes
 `figures/SuppFig1_caption.md` from the legends of the older figure's panels, which do not include
 `docs/figure1/SuppFig1_caption.md`. Leave `figures/suppfig1_24_alphabets_caption.md` as it is: panel c keeps
 the k values it was drawn with, because no script draws that design now. They are those of release 2026_04.

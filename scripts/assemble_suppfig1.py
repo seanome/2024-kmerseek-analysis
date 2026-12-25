@@ -31,15 +31,16 @@ The rm is there because Inkscape can fail without an error status and leave the 
 The parentheses keep the folder and the date out of your shell.
 Panel m redraws the same but for a 0.4 mm shift of its count column.
 
-figures/SuppFig1.sha256 lists the files of the other panels and the files made from all pages.
+figures/SuppFig1.sha256 lists the files of the other panels, page 1 as joined, and the PDF and
+preview made from all pages.
 tests/test_suppfig_legends.py compares both sha256 lists with the files.
 
-The legend is written first, so it is made even where Inkscape or pdfunite is missing.
+The legend is written first, so it is made even where Inkscape or pdfunite is missing. The other
+files are written at the end, so a step that fails leaves them as they were.
 """
 from __future__ import annotations
 
 import hashlib
-import os
 import re
 import subprocess
 import tempfile
@@ -73,7 +74,8 @@ def page1_svg() -> str:
     top = (FIG / "suppfig1_24_alphabets.svg").read_text(encoding="utf-8")
     bottom = (FIG / "suppfig1_24_alphabets_m.svg").read_text(encoding="utf-8")
     (w1, h1), (w2, h2) = svg_size(top), svg_size(bottom)
-    assert abs(w1 - w2) < 0.5, (w1, w2)
+    if abs(w1 - w2) >= 0.5:
+        raise SystemExit(f"STOP: panels a-e are {w1:g} pt wide and panel m {w2:g} pt; no page joined")
     # Nested sizes in plain user units (= pt here): a "pt" unit inside would be scaled again by 4/3.
     def place(t, y):
         t = re.sub(r'(<svg[^>]*?\s(?:width|height)=")([\d.]+)pt"', r'\1\2"', inner(t), count=1)
@@ -85,15 +87,13 @@ def page1_svg() -> str:
 
 
 def page1(tmp: Path) -> Path:
-    out = FIG / "SuppFig1-page1.svg"
-    out.write_text(page1_svg(), encoding="utf-8")
-    pdf = tmp / "page1.pdf"
-    # A fixed date, so that two exports are the same file. Inkscape ignores "0".
-    env = dict(os.environ, SOURCE_DATE_EPOCH="1")
-    subprocess.run(["inkscape", str(out), "--export-type=pdf", f"--export-filename={pdf}"], check=True, env=env)
-    subprocess.run(["inkscape", str(out), "--export-type=png", "--export-dpi=300",
-                    f"--export-filename={tmp / 'page1.png'}"], check=True, env=env)  # fmt: skip
-    return pdf
+    from assemble_suppfig1_suppfig2 import inkscape  # stops when Inkscape writes no file
+
+    svg = tmp / "page1.svg"
+    svg.write_text(page1_svg(), encoding="utf-8")
+    inkscape(svg, tmp / "page1.pdf", "--export-type=pdf")
+    inkscape(svg, tmp / "page1.png", "--export-type=png", "--export-dpi=300")
+    return tmp / "page1.pdf"
 
 
 def legend() -> str:
@@ -129,7 +129,7 @@ def preview(page: Path) -> Path:
 
 
 def joined_files() -> list[Path]:
-    """The panels of every page but a-e, which have their own list, then the files made from all pages."""
+    """The panels of every page but a-e, which have their own list, then page 1 as joined, and the PDF and preview."""
     m = FIG / "suppfig1_24_alphabets_m"
     pages = [f for p in [m, *PAGES[1:]] for f in (p.with_suffix(".svg"), p.with_suffix(".pdf"), preview(p))]
     return [*pages, FIG / "SuppFig1-page1.svg", OUT.with_suffix(".pdf"), FIG / "SuppFig1-preview.png"]
@@ -148,7 +148,6 @@ def main() -> None:
         pdfs = [page1(tmp)] + [p.with_suffix(".pdf") for p in PAGES[1:]]
         subprocess.run(["pdfunite", *map(str, pdfs), str(tmp / "joined.pdf")], check=True)
         fix_pdf_id(tmp / "joined.pdf")
-        OUT.with_suffix(".pdf").write_bytes((tmp / "joined.pdf").read_bytes())
         pngs = [tmp / "page1.png"] + [preview(p) for p in PAGES[1:]]
         ims = [Image.open(p).convert("RGB") for p in pngs]
         width = max(i.width for i in ims)
@@ -163,13 +162,14 @@ def main() -> None:
         for i in scaled:
             sheet.paste(i, (0, y))
             y += i.height + gap
-        sheet.save(OUT.parent / f"{OUT.name}-preview.png", optimize=True)
+        sheet.save(tmp / "preview.png", optimize=True)
         import shrink_png  # the repo pre-commit hook quantises PNGs the same way
 
-        png = OUT.parent / f"{OUT.name}-preview.png"
-        small = shrink_png.shrink_png_bytes(png.read_bytes())
-        if small is not None:
-            png.write_bytes(small)
+        png = (tmp / "preview.png").read_bytes()
+        png = shrink_png.shrink_png_bytes(png) or png
+        (FIG / "SuppFig1-page1.svg").write_bytes((tmp / "page1.svg").read_bytes())
+        OUT.with_suffix(".pdf").write_bytes((tmp / "joined.pdf").read_bytes())
+        (FIG / "SuppFig1-preview.png").write_bytes(png)
     OUT.with_suffix(".sha256").write_text(checksums())
     print("wrote", *joined_files()[-3:], OUT.with_suffix(".sha256"), FIG / "SuppFig1_caption.md")
 

@@ -62,6 +62,10 @@ def draw(stem: Path = STEM) -> None:
     fig = plt.figure(figsize=(w * pf.MM, h * pf.MM))
     ax = fig.add_axes((LEFT / w, BOTTOM / h, AXIS_W / w, y / h))
     ax.set_xlim(2.5, 35.5)
+    s1.check(
+        occ["k_first_nullpeptide"].min() > 2.5 and occ["k_half_occupancy"].max() < 35.5,
+        "panel l: a k-mer size lies outside the k-mer size axis",
+    )
     ax.set_ylim(y, 0)
     left = {"transform": ax.get_yaxis_transform(), "ha": "right", "va": "center"}
     for text, yy in groups:

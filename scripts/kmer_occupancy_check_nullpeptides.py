@@ -32,6 +32,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from kmer_occupancy_run import (  # noqa: E402
     DEFAULT_ALPHABETS,
+    TABLES,
     read_alphabets,
     read_tsv,
     refuse_old_names,
@@ -120,7 +121,7 @@ def main(argv=None):
             )
         fastas[db] = path
 
-    refuse_old_names(args.results)
+    refuse_old_names(args.results, [*TABLES, "nullpeptides_numpy_check.tsv"])
     tables = {
         (r["database"], r["alphabet"], r["k"]): r
         for r in read_tsv(args.results / "kmer_occupancy.tsv")

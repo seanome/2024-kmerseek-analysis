@@ -180,6 +180,9 @@ def supp_fig_2() -> None:
 
 
 if __name__ == "__main__":
+    import plot_suppfig1_24
+
+    plot_suppfig1_24.check_matplotlib()  # Fig. 2 needs it; stop before Fig. 1 is written
     supp_fig_1()
     supp_fig_2()
     # tests/test_suppfig_legends.py compares the six committed files with these

@@ -950,9 +950,7 @@ def save(fig, stem: Path) -> None:
     import shrink_png
 
     check_fonts()
-    # Before anything is written: join_letters cannot read the labels of matplotlib 3.9.
-    version = tuple(int(x) for x in mpl.__version__.split(".")[:2])
-    check(version >= (3, 10), f"needs matplotlib 3.10 or later, not {mpl.__version__}")
+    check_matplotlib()
     stem = Path(stem)
     stem.parent.mkdir(parents=True, exist_ok=True)
     # Same bytes from the same inputs: fixed ids and no date in the SVG and PDF.
@@ -967,6 +965,13 @@ def save(fig, stem: Path) -> None:
     small = shrink_png.shrink_png_bytes(png.read_bytes())
     if small is not None:
         png.write_bytes(small)
+
+
+def check_matplotlib() -> None:
+    """Stop on matplotlib 3.9: join_letters cannot read its labels, and the committed SVGs were
+    written by 3.10, so this holds for figures without such a label too."""
+    version = tuple(int(x) for x in mpl.__version__.split(".")[:2])
+    check(version >= (3, 10), f"needs matplotlib 3.10 or later, not {mpl.__version__}")
 
 
 def check_fonts() -> None:
@@ -1193,5 +1198,8 @@ if __name__ == "__main__":
     elif sys.argv[1:]:
         raise SystemExit(f"STOP: unknown arguments {sys.argv[1:]}; use --sf1 or none")
     else:
+        # Before updated_table() rewrites tables/suppfig1_24_values.csv.
+        check_matplotlib()
+        read_occupancy()
         t, meta = updated_table()
         draw(t, meta, "pfam", FIG / "suppfig1_24_alphabets_redrawn")
