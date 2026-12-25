@@ -377,6 +377,13 @@ params.kmerseek_extend = false
 // --extend-mismatch-penalty 0. Builds before 0.4 do not know either flag, so this is off
 // unless a run target for a 0.5 image turns it on. It adds nothing to a command when off.
 params.kmerseek_exact_flags = false
+// How kmerseek 0.6.0 counts Pr(same), the chance two positions fall in the same class, for its
+// E-values (--pr-same-from; region-length-scaled is kmerseek's default). Passed to every
+// kmerseek index, calibrate and search call. '' passes no flag: images before 0.6.0 lack it.
+// The index name does not carry the rule, so a 0.6 run needs its own --kmerseek_index_cache
+// (the Makefile's run-midi-plus-0.6 uses kmerseek_index_0.6).
+params.pr_same_from = ''
+def prSameFlag() { params.pr_same_from ? "--pr-same-from ${params.pr_same_from}" : '' }
 params.kmerseek_extend_xdrop_per_penalty = 4
 params.kmerseek_ka_queries = 500
 // More fit queries for a large keyspace: 500 up to 30 bits per seed, doubling every 3 bits
@@ -859,7 +866,11 @@ def HHBLITS_SPECIES = HHBLITS_KINGDOMS == null
 // flags 47 of the 184 alphabet x ksize combos, including every low-ksize case in the
 // non-HP alphabets that a name-based rule cannot see.
 def DB_CACHE = params.db_cache ?: params.outdir
-def KMERSEEK_INDEX_CACHE = params.kmerseek_index_cache ?: "${DB_CACHE}/kmerseek_index"
+// Index stores are separate for each probability rule, including exact searches.
+// Empty rule preserves the pre-0.6 paths. Old unscoped 0.6 results are not reused.
+def KMERSEEK_INDEX_CACHE = FitCache.ruleDirectory(
+    (params.kmerseek_index_cache ?: "${DB_CACHE}/kmerseek_index").toString(), params.pr_same_from.toString())
+def KMERSEEK_SEARCH_CACHE = "${params.outdir}/kmerseek"
 
 // Three runs have now died on the same unstage failure, on three different directory
 // outputs under storeDir (foldseekDb, prostt5Db, kmerseekIndex), and each time it had to
@@ -1897,7 +1908,7 @@ process kmerseekIndex {
         --alphabet ${cli_flag} \\
         --ksize    ${ksize} \\
         --input    ${species_fasta} \\
-        --output   ${index_dir} \\
+        --output   ${index_dir} ${prSameFlag()} \\
         ${lc_flag} \\
         --kmer-stats-out ${spectrum} \\
         ${ka_flags} \\
@@ -1951,7 +1962,7 @@ process kmerseekSearch {
     // beats a process directive, so a `container = params.kmerseek_image` there would
     // silently put every task back on one image and this line would never be consulted.
     container { image }
-    storeDir "${params.outdir}/kmerseek"
+    storeDir "${KMERSEEK_SEARCH_CACHE}"
 
     memory { kmerseekSearchMemory(label, ksize, target_bytes, task.attempt) }
     // Retry cluster kills, ignore a kill that has used up its retries, stop on anything
@@ -2036,7 +2047,7 @@ process kmerseekSearch {
         --min-shared-kmers  ${params.min_shared_kmers} \\
         --max-query-pvalue  ${params.max_query_pvalue} \\
         --min-region-score  ${params.min_region_score} \\
-        ${ext_flags} ${exact_flag} \\
+        ${ext_flags} ${exact_flag} ${prSameFlag()} \\
         2>> ${log_file} \\
         | zstd -T2 -o ${out_zst}
     rc=(\${PIPESTATUS[@]})
@@ -2058,7 +2069,7 @@ process kmerseekSearch {
             --threshold         ${params.threshold} \\
             --min-shared-kmers  ${params.min_shared_kmers} \\
             --max-query-pvalue  ${params.max_query_pvalue} \\
-            --min-region-score  ${params.min_region_score} \\
+            --min-region-score  ${params.min_region_score} ${prSameFlag()} \\
             2>> ${log_file} \\
             | zstd -T2 -f -o ${out_zst}
         rc=(\${PIPESTATUS[@]})
@@ -2225,7 +2236,7 @@ process kmerseekExtendIndex {
     def pens = extendPenalties()
     def nq   = params.extra_encoded_ka_queries
     def more = pens.drop(1).collect { c ->
-        "kmerseek calibrate --target ${idx} --extend-mismatch-penalty ${c} " +
+        "kmerseek calibrate --target ${idx} ${prSameFlag()} --extend-mismatch-penalty ${c} " +
         "--extend-xdrop ${extraEncodedXdrop(c)} --ka-queries ${nq} " +
         "--ka-survival-out ${idx}/ka_survival.C${c}.csv 2>&1 | tee -a index.log"
     }.join('\n    ')
@@ -2233,7 +2244,7 @@ process kmerseekExtendIndex {
     set -euo pipefail
     kmerseek index \\
         --alphabet ${cli_flag} --ksize ${ksize} \\
-        --input  ${species_fasta} --output ${idx} \\
+        --input  ${species_fasta} --output ${idx} ${prSameFlag()} \\
         --extend-mismatch-penalty ${pens[0]} --extend-xdrop ${extraEncodedXdrop(pens[0])} \\
         --ka-queries ${nq} --ka-survival-out ${idx}/ka_survival.C${pens[0]}.csv \\
         --kmer-stats-out ${idx}/spectrum.csv.gz 2>&1 | tee index.log
@@ -2256,7 +2267,7 @@ process kmerseekExtendSearch {
      */
     tag "${species}_${label}_k${ksize}_C${penalty}"
     container params.kmerseek_image
-    storeDir "${params.outdir}/kmerseek"
+    storeDir "${KMERSEEK_SEARCH_CACHE}"
     memory { kmerseekSearchMemory(label, ksize, target_bytes, task.attempt) }
     errorStrategy { task.exitStatus == 3 ? 'ignore' : retryOnKillElseIgnore(task) }
     maxRetries 2
@@ -2275,7 +2286,7 @@ process kmerseekExtendSearch {
     set +e
     kmerseek search \\
         --alphabet ${cli_flag} --ksize ${ksize} \\
-        --query  ${human_fasta} --target ${index_dir} \\
+        --query  ${human_fasta} --target ${index_dir} ${prSameFlag()} \\
         --extend-mismatch-penalty ${penalty} --extend-xdrop ${extraEncodedXdrop(penalty)} \\
         --ka-queries 0 \\
         --chain-max-gap ${params.extra_encoded_chain_max_gap} \\
@@ -4320,6 +4331,9 @@ workflow {
     // --gpu_benchmark implies --skip_kmerseek. It measures the baselines' GPU path, and
     // forgetting the flag would queue the 3294-job sweep behind a timing run.
     if (!params.skip_kmerseek && !params.gpu_benchmark) {
+    FitCache.checkRule(java.nio.file.Paths.get(KMERSEEK_SEARCH_CACHE.toString()),
+        params.pr_same_from.toString())
+
         // Which alphabets this run sweeps. Default is the matrix; --kmerseek_encodings
         // picks rows out of it BY NAME and keeps each row's kmin..kmax, so an alphabet
         // scoped in this way is swept over exactly the ksizes the full sweep would have
@@ -4408,11 +4422,11 @@ workflow {
             // The same path kmerseekSearch's storeDir and output name resolve to. An
             // ignored search leaves nothing here, so exists() is "finished".
             def stored = { sp, label, k, lc ->
-                file("${params.outdir}/kmerseek/human_vs_${sp}.${label}.k${k}.lc${lc}.regions.parquet").exists()
+                file("${KMERSEEK_SEARCH_CACHE}/human_vs_${sp}.${label}.k${k}.lc${lc}.regions.parquet").exists()
             }
             (cells, skipped) = cells.split { sp, _cli, label, k, lc -> stored(sp, label, k, lc) }
             if (!cells) {
-                error "--kmerseek_stored_only, but ${params.outdir}/kmerseek holds none of the " +
+                error "--kmerseek_stored_only, but ${KMERSEEK_SEARCH_CACHE} holds none of the " +
                       "${skipped.size()} searches this sweep names. The flag finishes a run " +
                       "that already searched; it cannot start one."
             }
@@ -4469,14 +4483,14 @@ workflow {
                     def indexName = "${species}.${label}.k${ksize}.lc${lowcomp}" +
                         FitCache.indexSuffix(ka, extendXdrop(ka), kaQueries(label, ksize), imageFor(cli_flag)) +
                         '.kmerseek.rocksdb'
-                    FitCache.checkSearch(java.nio.file.Paths.get("${params.outdir}/kmerseek"),
+                    FitCache.checkSearch(java.nio.file.Paths.get("${KMERSEEK_SEARCH_CACHE}"),
                         "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}",
                         FitCache.searchSettings(indexName, params.threshold, params.min_shared_kmers,
                             params.max_query_pvalue, params.min_region_score))
                 } else {
                     // The parquet name does not say whether the search was extended, so a
                     // stored extended result must not be reused as an unextended one.
-                    FitCache.checkUnextendedSearch(java.nio.file.Paths.get("${params.outdir}/kmerseek"),
+                    FitCache.checkUnextendedSearch(java.nio.file.Paths.get("${KMERSEEK_SEARCH_CACHE}"),
                         "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}")
                 }
                 tuple(species, fasta, cli_flag, label, ksize, lowcomp, imageFor(cli_flag),
@@ -4518,10 +4532,10 @@ workflow {
                 if (ka) {
                     def settings = FitCache.searchSettings(d.name, params.threshold,
                         params.min_shared_kmers, params.max_query_pvalue, params.min_region_score)
-                    FitCache.checkSearch(java.nio.file.Paths.get("${params.outdir}/kmerseek"),
+                    FitCache.checkSearch(java.nio.file.Paths.get("${KMERSEEK_SEARCH_CACHE}"),
                         "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}", settings)
                 } else {
-                    FitCache.checkUnextendedSearch(java.nio.file.Paths.get("${params.outdir}/kmerseek"),
+                    FitCache.checkUnextendedSearch(java.nio.file.Paths.get("${KMERSEEK_SEARCH_CACHE}"),
                         "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}")
                 }
                 tuple(species, cli_flag, label, ksize, lowcomp, target_bytes, d, human_fasta,
@@ -5041,6 +5055,9 @@ workflow {
 // alphabetClasses).
 // ---------------------------------------------------------------------------
 workflow randomAlphabets {
+    FitCache.checkRule(java.nio.file.Paths.get(KMERSEEK_SEARCH_CACHE.toString()),
+        params.pr_same_from.toString())
+
     if (!params.extra_encoded_alphabets) {
         error "-entry randomAlphabets needs --extra_encoded_alphabets <manifest.tsv>"
     }
@@ -5222,7 +5239,7 @@ workflow report {
     // parquet they describe, which is the whole reason they survive a run that executed
     // nothing: `-entry report` reads exactly the files a store hit would have served.
     //
-    // Per SOURCE outdir, not per run: kmerseekSearch's storeDir is "${params.outdir}/kmerseek",
+    // Per SOURCE outdir, not per run: kmerseekSearch's storeDir is "${KMERSEEK_SEARCH_CACHE}",
     // so two runs with different outdirs each hold only their own arm's records.
     def timing_dirs = source_dirs ?: [outdir]
     def ks_timings = timing_dirs.collectMany { d ->
