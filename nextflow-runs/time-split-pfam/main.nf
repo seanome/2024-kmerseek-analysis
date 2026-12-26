@@ -52,7 +52,7 @@ params.hmmscan_dir     = null
 // the 0.5.0 image. The Makefile picks the image per version (KM); earlier ones were
 // 0.6.0-rc1-py, docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2,
 // and 0.4.0-rc5, docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb
-// (rerun that one with --pr_same_from ''). A new version needs its own --index_cache: index
+// (rerun that one with --pr_same_from=''). A new version needs its own --index_cache: index
 // names do not carry the kmerseek version, and storeDir returns any index it already holds.
 params.kmerseek_image = 'docker.io/olgabot/kmerseek@sha256:84bdc40b2ff28328a53e3c5e81a52e9aeba2720b71b3dc37e0c389b56673ad77'  // 0.6.1-py
 // How kmerseek counts Pr(same), the chance two positions fall in the same class, for its

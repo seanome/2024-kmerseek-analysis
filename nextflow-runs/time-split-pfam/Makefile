@@ -65,8 +65,10 @@ endif
 QUERY_CHUNK_SIZE ?= 2000
 REFERENCE_TAG ?= sprot2019_08
 LEADERBOARD_PROVENANCE = --kmerseek-version $(KMERSEEK_VERSION) --reference-tag $(REFERENCE_TAG) --pr-same-from '$(PR_SAME_FROM)'
-NF_RUN = --query_chunk_size $(QUERY_CHUNK_SIZE) --kmerseek_image $(KMERSEEK_IMAGE) --pr_same_from "$(PR_SAME_FROM)" \
-         --max_evalue "$(MAX_EVALUE)"
+# The "=" matters: Nextflow reads `--max_evalue ""` as --max_evalue=true, but keeps
+# `--max_evalue=""` empty.
+NF_RUN = --query_chunk_size $(QUERY_CHUNK_SIZE) --kmerseek_image $(KMERSEEK_IMAGE) --pr_same_from="$(PR_SAME_FROM)" \
+         --max_evalue="$(MAX_EVALUE)"
 NF_COMMON = $(MAKEFILE_DIR)/main.nf -profile sherlock $(NF_RUN) --reference_tag $(REFERENCE_TAG) \
             --reference_dir $(RUN_DIR)/inputs/reference \
             --pfam_hmm $(RUN_DIR)/data/Pfam33.1/Pfam-A.hmm.gz \

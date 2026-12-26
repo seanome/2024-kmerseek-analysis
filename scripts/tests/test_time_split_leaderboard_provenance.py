@@ -154,7 +154,7 @@ def test_launch_uses_export_configuration(historical):
         command += ["KM="]
     output = subprocess.check_output(command, text=True)
     assert "--reference_tag custom" in output
-    assert '--pr_same_from "region"' in output
+    assert '--pr_same_from="region"' in output
     assert "--query_chunk_size 3" in output
     assert ("785582657" if historical else "84bdc40b2") in output
 
@@ -188,14 +188,23 @@ def test_smoke_and_seed_pilot_launch_folders_name_the_version(target, folder, km
 
 
 @pytest.mark.parametrize(
-    "km,max_evalue", [("", ""), ("-kmerseek0.6", ""), ("-kmerseek0.6.1", "10")]
+    "km,max_evalue,pr_same_from",
+    [
+        ("", "", ""),
+        ("-kmerseek0.6", "", "region-length-scaled"),
+        ("-kmerseek0.6.1", "10", "region-length-scaled"),
+    ],
 )
-def test_launch_passes_the_hit_filter_its_kmerseek_version_has(km, max_evalue):
+def test_launch_passes_the_options_its_kmerseek_version_has(
+    km, max_evalue, pr_same_from
+):
     # 0.6.1 has --max-evalue; 0.4.0-rc5 and 0.6.0-rc1 have the two filters it replaced.
     command = ["make", "-n", "-f", str(PIPELINE / "Makefile"), "pilot"]
     command += ["RUN_DIR=/tmp/demo", f"KM={km}", "PILOT_RESOURCE_TRACE=/dev/null"]
     output = subprocess.run(command, capture_output=True, text=True, check=True).stdout
-    assert f'--max_evalue "{max_evalue}"' in output
+    # Joined by "=": Nextflow turns an option followed by an empty word into "true".
+    assert f'--max_evalue="{max_evalue}"' in output
+    assert f'--pr_same_from="{pr_same_from}"' in output
 
 
 def test_unknown_kmerseek_version_is_refused():
