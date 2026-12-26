@@ -29,18 +29,58 @@ SBATCH_ENV    = --chdir=$(RUN_DIR) --export=ALL,TIME_SPLIT_BIN=$(MAKEFILE_DIR)/b
 PY            = apptainer exec --bind /scratch $(RUN_DIR)/images/kmerseek-0.4.0-rc5.sif python3
 SB            = sbatch --account=ayeletv --partition=hns,normal --chdir=$(RUN_DIR) --output=%x-%j.log
 
-NF_COMMON = $(MAKEFILE_DIR)/main.nf -profile sherlock \
+# Each kmerseek version writes to its own results-<run>$(KM), launch-<run>$(KM) and index
+# cache, so no run reads or overwrites another version's files. The index cache matters
+# most: index names carry the Pr(same) rule but not the kmerseek version, and storeDir hands
+# back any index whose name it already holds, so a shared cache would give 0.6.1 the indexes
+# 0.6.0-rc1 built.
+#   KM = (empty)       0.4.0-rc5, the October runs (reading them; to rerun, no Pr(same) flag)
+#   KM = -kmerseek0.6   0.6.0-rc1, the December 15 pilot; its indexes are in kmerseek_index
+#   KM = -kmerseek0.6.1 0.6.1, the default
+# MAX_EVALUE is --max-evalue, which 0.6.0 added; empty passes the two filters it replaced.
+KM ?= -kmerseek0.6.1
+ifeq ($(KM),)
+KMERSEEK_VERSION ?= 0.4.0-rc5
+KMERSEEK_IMAGE ?= docker.io/olgabot/kmerseek@sha256:7855826572644933e0c71926102b90174e650c144ae90b3641b760bd9f463afb
+PR_SAME_FROM ?=
+MAX_EVALUE ?=
+INDEX_CACHE ?= $(RUN_DIR)/kmerseek_index
+else ifeq ($(KM),-kmerseek0.6)
+KMERSEEK_VERSION ?= 0.6.0-rc1
+KMERSEEK_IMAGE ?= docker.io/olgabot/kmerseek@sha256:f7fc3df48e1cb434e41a8b67d5031c32e01c6f68435761937201bfb10371c7a2
+PR_SAME_FROM ?= region-length-scaled
+MAX_EVALUE ?=
+INDEX_CACHE ?= $(RUN_DIR)/kmerseek_index
+else ifeq ($(KM),-kmerseek0.6.1)
+# olgabot/kmerseek:0.6.1-py: tag v0.6.1 (84cda78) built with
+# nextflow-runs/qfo-pfam-region-benchmark/Dockerfile, so it has python3, polars and zstd.
+KMERSEEK_VERSION ?= 0.6.1
+KMERSEEK_IMAGE ?= docker.io/olgabot/kmerseek@sha256:84bdc40b2ff28328a53e3c5e81a52e9aeba2720b71b3dc37e0c389b56673ad77
+PR_SAME_FROM ?= region-length-scaled
+MAX_EVALUE ?= 10
+INDEX_CACHE ?= $(RUN_DIR)/kmerseek_index$(KM)
+else
+$(error KM=$(KM) is not a known kmerseek version: use (empty), -kmerseek0.6 or -kmerseek0.6.1)
+endif
+QUERY_CHUNK_SIZE ?= 2000
+REFERENCE_TAG ?= sprot2019_08
+LEADERBOARD_PROVENANCE = --kmerseek-version $(KMERSEEK_VERSION) --reference-tag $(REFERENCE_TAG) --pr-same-from '$(PR_SAME_FROM)'
+# The "=" matters: Nextflow reads `--max_evalue ""` as --max_evalue=true, but keeps
+# `--max_evalue=""` empty.
+NF_RUN = --query_chunk_size $(QUERY_CHUNK_SIZE) --kmerseek_image $(KMERSEEK_IMAGE) --pr_same_from="$(PR_SAME_FROM)" \
+         --max_evalue="$(MAX_EVALUE)"
+NF_COMMON = $(MAKEFILE_DIR)/main.nf -profile sherlock $(NF_RUN) --reference_tag $(REFERENCE_TAG) \
             --reference_dir $(RUN_DIR)/inputs/reference \
             --pfam_hmm $(RUN_DIR)/data/Pfam33.1/Pfam-A.hmm.gz \
-            --index_cache $(RUN_DIR)/kmerseek_index --hmm_cache $(RUN_DIR)/hmm
+            --index_cache $(INDEX_CACHE) --hmm_cache $(RUN_DIR)/hmm
 # The seed reference: its own reference dir, index tag, index cache and outdirs, so no
 # index or output of the Swiss-Prot runs can be read as a seed one. hmmscan is read from
 # the Swiss-Prot run of the same queries.
 SEED      = pfamseed33_1
-NF_SEED   = $(MAKEFILE_DIR)/main.nf -profile sherlock \
+NF_SEED   = $(MAKEFILE_DIR)/main.nf -profile sherlock $(NF_RUN) \
             --reference_dir $(RUN_DIR)/inputs/reference-$(SEED) --reference_tag $(SEED) \
             --pfam_hmm $(RUN_DIR)/data/Pfam33.1/Pfam-A.hmm.gz \
-            --index_cache $(RUN_DIR)/kmerseek_index_$(SEED) --hmm_cache $(RUN_DIR)/hmm
+            --index_cache $(RUN_DIR)/kmerseek_index_$(SEED)$(KM) --hmm_cache $(RUN_DIR)/hmm
 
 # The head runs on hns alone: the normal partition caps a job at 2 days, and with
 # "hns,normal" sbatch refuses a 7-day head (QOSMaxWallDurationPerJobLimit), as the dark set found.
@@ -97,41 +137,54 @@ stub:
 
 # Wiring check: two sample queries and their decoys, one cheap alphabet-k.
 smoke:
-	cd $(RUN_DIR) && mkdir -p launch-smoke && cd launch-smoke && \
+	cd $(RUN_DIR) && mkdir -p launch-smoke$(KM) && cd launch-smoke$(KM) && \
 	  printf 'alphabet\tksize\tc_opt\nhp_pbotc_1st_ed2\t29\t1.59\n' > settings.smoke.tsv && \
 	  $(subst HEAD_TIME=7-00:00:00,HEAD_TIME=8:00:00,$(HEAD)) HEAD_SESSION=nf280smoke HEAD_JOBNAME=nfdrv-280-smoke \
 	  $(MAKEFILE_DIR)/../../scripts/nf-head bash -lc 'ml load biology nextflow && nextflow run $(NF_COMMON) --settings settings.smoke.tsv \
-	    --inputs $(RUN_DIR)/inputs/smoke --outdir $(RUN_DIR)/results-smoke --run_tag smoke -resume'
+	    --inputs $(RUN_DIR)/inputs/smoke --outdir $(RUN_DIR)/results-smoke$(KM) --run_tag smoke -resume'
 
 # Settings the pilot and the full run leave out. Their searches ask 396-477 GB, more than
 # any hns or normal node has, so they pended with BadConstraints (2026-10-13). The dark-set
 # run drops the same five.
 SKIP_SETTINGS = funcgroups8:7,gbmr4:13,hsdm17:5,polarity4:11,dayhoff6:8
 
-pilot:
-	cd $(RUN_DIR) && mkdir -p launch-pilot && cd launch-pilot && \
-	  $(HEAD) HEAD_SESSION=nf280pilot HEAD_JOBNAME=nfdrv-280-pilot \
+# Read the earlier pilot trace before each launch; keep generated measurements and
+# the new Nextflow trace outside the earlier launch directory.
+PILOT_LAUNCH_DIR ?= $(RUN_DIR)/launch-pilot$(KM)
+# The 0.6.1 pilot is sized from the 0.6.0-rc1 pilot, the closest earlier run.
+PILOT_RESOURCE_TRACE ?= $(if $(filter -kmerseek0.6.1,$(KM)),$(RUN_DIR)/launch-pilot-kmerseek0.6/trace.pilot.txt,$(RUN_DIR)/launch-pilot/trace.pilot.txt)
+PILOT_MEASURED = $(PILOT_LAUNCH_DIR)/pilot_search_measured.csv
+
+.PHONY: measure-pilot-resources
+measure-pilot-resources:
+	@test -s "$(PILOT_RESOURCE_TRACE)" || { echo "Missing pilot resource trace: $(PILOT_RESOURCE_TRACE)"; exit 1; }
+	mkdir -p $(PILOT_LAUNCH_DIR)
+	$(PY) $(MAKEFILE_DIR)/bin/pilot_search_measured.py $(PILOT_RESOURCE_TRACE) $(PILOT_MEASURED)
+
+pilot: measure-pilot-resources
+	cd $(PILOT_LAUNCH_DIR) && \
+	  $(HEAD) HEAD_SESSION=nf280pilot$(KM) HEAD_JOBNAME=nfdrv-280-pilot$(KM) \
 	  $(MAKEFILE_DIR)/../../scripts/nf-head bash -lc 'ml load biology nextflow && nextflow run $(NF_COMMON) \
-	    --settings $(RUN_DIR)/inputs/settings.tsv --skip_settings $(SKIP_SETTINGS) --inputs $(RUN_DIR)/inputs/pilot --outdir $(RUN_DIR)/results-pilot --run_tag pilot --queue_size 100 -resume'
+	    --settings $(RUN_DIR)/inputs/settings.tsv --skip_settings $(SKIP_SETTINGS) --inputs $(RUN_DIR)/inputs/pilot --outdir $(RUN_DIR)/results-pilot$(KM) --pilot_measured $(PILOT_MEASURED) --run_tag pilot --queue_size 100 -resume'
 
 # Score the pilot searches that have finished, while the rest still run. Reads what the
-# pilot published to results-pilot/ (kmerseek search outputs and their stats files, MMseqs2,
-# phmmer, hmmscan) and writes results-pilot/scores-partial/. The test half is dropped, as
+# pilot published to results-pilot$(KM)/ (kmerseek search outputs and their stats files, MMseqs2,
+# phmmer, hmmscan) and writes results-pilot$(KM)/scores-partial/. The test half is dropped, as
 # in the pilot's own scoring step. Sizing: the scorer holds one search output at a time;
 # the largest pilot file is 1.1 GB gzipped (~27 million rows). The first try (64 GB, job
 # 47666740) read all 185 files and was killed holding every decoy-family pair; those now
 # go to disk. 100 GB fits a normal node (128,000 MB; 128G does not). The log prints peak
 # memory per step: read it before changing the ask.
 # MMSEQS2_DIR and SCORE_OUT pick the MMseqs2 output and the output folder (both under
-# results-pilot/), e.g. MMSEQS2_DIR=mmseqs2-one-round SCORE_OUT=scores-partial-projected.
+# results-pilot$(KM)/), e.g. MMSEQS2_DIR=mmseqs2-one-round SCORE_OUT=scores-partial-projected.
 MMSEQS2_DIR ?= mmseqs2
 SCORE_OUT   ?= scores-partial
 score-partial:
 	$(SB) --job-name=280-score-partial --cpus-per-task=4 --mem=100G --time=4:00:00 \
-	  --wrap 'set -e; R=$(RUN_DIR)/results-pilot; O=$$R/$(SCORE_OUT); command rm -rf $$O; mkdir -p $$O; \
+	  --wrap 'set -e; R=$(RUN_DIR)/results-pilot$(KM); O=$$R/$(SCORE_OUT); command rm -rf $$O; mkdir -p $$O; \
 	  $(PY) $(MAKEFILE_DIR)/bin/score_transfers.py --kmerseek $$R/kmerseek --stats $$R/kmerseek \
 	    --mmseqs2 $$R/$(MMSEQS2_DIR) --phmmer $$R/phmmer --hmmscan $$R/hmmscan --inputs $(RUN_DIR)/inputs/pilot \
-	    --reference $(RUN_DIR)/inputs/reference --settings $(RUN_DIR)/inputs/settings.tsv --out $$O'
+	    --reference $(RUN_DIR)/inputs/reference --settings $(RUN_DIR)/inputs/settings.tsv --query-chunk-size $(QUERY_CHUNK_SIZE) --out $$O'
 
 # Does MMseqs2's 3-round profile search give shuffled decoys strong hits? One tune decoy
 # (DECOY_A0A2P4ZFP6) reaches E 1e-22, which set MMseqs2's tune cutoff at E 1.5e-22. This
@@ -143,7 +196,7 @@ score-partial:
 MMSEQS_IMG = $(SCRATCH)/apptainer-cache/quay.io-biocontainers-mmseqs2@sha256-3503bfe576d560e550df2872af86a1ad1bcc1c06cfb7caadd3e7a95649f5f0ef.img
 mmseqs-one-round:
 	$(SB) --job-name=280-mmseqs-one-round --cpus-per-task=4 --mem=32G --time=2:00:00 \
-	  --wrap 'set -euo pipefail; R=$(RUN_DIR)/results-pilot; W=$$R/mmseqs2-one-round; command rm -rf $$W; mkdir -p $$W/tmp; \
+	  --wrap 'set -euo pipefail; R=$(RUN_DIR)/results-pilot$(KM); W=$$R/mmseqs2-one-round; command rm -rf $$W; mkdir -p $$W/tmp; \
 	  awk -F"\t" "NR>1 && !(\$$6==\"sample\" && \$$5==\"test\") {print \$$1}" $(RUN_DIR)/inputs/pilot/queries.tsv > $$W/names.txt; \
 	  awk "NR==FNR{k[\$$1]=1; next} /^>/{p=(substr(\$$1,2) in k)} p" $$W/names.txt $(RUN_DIR)/inputs/pilot/queries.fasta > $$W/queries.fasta; \
 	  echo "queries: $$(grep -c ">" $$W/queries.fasta) of $$(wc -l < $$W/names.txt) wanted"; \
@@ -151,30 +204,40 @@ mmseqs-one-round:
 	  $$M createdb $$W/queries.fasta qdb > /dev/null; $$M createdb $(RUN_DIR)/inputs/reference/reference.fasta tdb > /dev/null; \
 	  $$M search qdb tdb res tmp -s 7 --num-iterations 1 -e 10.0 --threads 4 > search.log; \
 	  $$M convertalis qdb tdb res out.tsv --format-output "query,target,qstart,qend,tstart,tend,pident,bits,evalue" > /dev/null; \
-	  gzip -c out.tsv > $$W/chunk.mmseqs2.tsv.gz; cd $$W; command rm -rf tmp; \
+	  gzip -c out.tsv > $$W/chunk001.mmseqs2.tsv.gz; cd $$W; command rm -rf tmp; \
 	  O=$$R/scores-partial-mmseqs-one-round; command rm -rf $$O; mkdir -p $$O; \
 	  $(PY) $(MAKEFILE_DIR)/bin/score_transfers.py --kmerseek $$R/kmerseek --stats $$R/kmerseek \
 	    --mmseqs2 $$W --phmmer $$R/phmmer --hmmscan $$R/hmmscan --inputs $(RUN_DIR)/inputs/pilot \
-	    --reference $(RUN_DIR)/inputs/reference --settings $(RUN_DIR)/inputs/settings.tsv --out $$O'
+	    --reference $(RUN_DIR)/inputs/reference --settings $(RUN_DIR)/inputs/settings.tsv --query-chunk-size $(QUERY_CHUNK_SIZE) --out $$O'
 
 # The full run searches one alphabet-k pair per alphabet, extend and exact: 19 pairs, 38
 # kmerseek settings (assets/leaderboard_settings.tsv, from `make choose-settings` on the
 # pilot's tune half). None of the five SKIP_SETTINGS is in it: they were never searched in
 # the pilot, so choose_leaderboard_settings.py cannot pick them. All 19 indexes are already
-# in the index cache, so the full run builds none.
+# in the index cache after the pilot for this kmerseek version has finished.
 LEADERBOARD_SETTINGS = $(MAKEFILE_DIR)/assets/leaderboard_settings.tsv
-full:
-	cd $(RUN_DIR) && mkdir -p launch-full && cd launch-full && \
-	  $(HEAD) HEAD_SESSION=nf280full HEAD_JOBNAME=nfdrv-280-full \
+FULL_LAUNCH_DIR ?= $(RUN_DIR)/launch-full$(KM)
+FULL_RESOURCE_TRACE ?= $(PILOT_LAUNCH_DIR)/trace.pilot.txt
+FULL_MEASURED ?= $(FULL_LAUNCH_DIR)/pilot_search_measured.csv
+
+.PHONY: measure-full-resources
+measure-full-resources:
+	@test -s "$(FULL_RESOURCE_TRACE)" || { echo "Missing pilot resource trace: $(FULL_RESOURCE_TRACE)"; exit 1; }
+	mkdir -p $(FULL_LAUNCH_DIR)
+	$(PY) $(MAKEFILE_DIR)/bin/pilot_search_measured.py $(FULL_RESOURCE_TRACE) $(FULL_MEASURED)
+
+full: measure-full-resources
+	mkdir -p $(FULL_LAUNCH_DIR) && cd $(FULL_LAUNCH_DIR) && \
+	  $(HEAD) HEAD_SESSION=nf280full$(KM) HEAD_JOBNAME=nfdrv-280-full$(KM) \
 	  $(MAKEFILE_DIR)/../../scripts/nf-head bash -lc 'ml load biology nextflow && nextflow run $(NF_COMMON) \
-	    --settings $(LEADERBOARD_SETTINGS) --inputs $(RUN_DIR)/inputs/full --outdir $(RUN_DIR)/results-full --run_tag full --read_test_half true -resume'
+	    --settings $(LEADERBOARD_SETTINGS) --inputs $(RUN_DIR)/inputs/full --outdir $(RUN_DIR)/results-full$(KM) --pilot_measured $(FULL_MEASURED) --run_tag full --read_test_half true -resume'
 
 # Re-derive assets/leaderboard_settings.tsv from the pilot's scores (tune half only; the
 # pilot scorer never read the test half). Writes to RUN_DIR/leaderboard-settings; copy the
 # two files into assets/ and tables/leaderboard_settings/ by hand if they ever change.
 choose-settings:
 	$(SB) --job-name=280-choose-settings --cpus-per-task=1 --mem=8G --time=0:30:00 \
-	  --wrap '$(PY) $(MAKEFILE_DIR)/bin/choose_leaderboard_settings.py --scores results-pilot/scores \
+	  --wrap '$(PY) $(MAKEFILE_DIR)/bin/choose_leaderboard_settings.py --scores results-pilot$(KM)/scores \
 	    --inputs inputs/pilot --settings inputs/settings.tsv --skip $(SKIP_SETTINGS) --out leaderboard-settings'
 
 # Seed members of every Pfam 33.1 family, gaps removed, one entry per distinct sequence.
@@ -222,10 +285,10 @@ seed-spectrum:
 	    --check inputs/reference/reference.fasta hp_pbotc_1st_ed2 29 hashcheck/kmerseek_index/sprot2019_08.hp_pbotc_1st_ed2.k29.kmerseek.rocksdb/spectrum.csv.gz'
 
 seed-pilot:
-	cd $(RUN_DIR) && mkdir -p launch-pilot-$(SEED) && cd launch-pilot-$(SEED) && \
+	cd $(RUN_DIR) && mkdir -p launch-pilot$(KM)-$(SEED) && cd launch-pilot$(KM)-$(SEED) && \
 	  $(HEAD) HEAD_SESSION=nf280seedpilot HEAD_JOBNAME=nfdrv-280-seed-pilot \
 	  $(MAKEFILE_DIR)/../../scripts/nf-head bash -lc 'ml load biology nextflow && nextflow run $(NF_SEED) \
-	    --settings $(RUN_DIR)/inputs/settings.tsv --skip_settings $(SKIP_SETTINGS) --inputs $(RUN_DIR)/inputs/pilot --outdir $(RUN_DIR)/results-pilot-$(SEED) \
+	    --settings $(RUN_DIR)/inputs/settings.tsv --skip_settings $(SKIP_SETTINGS) --inputs $(RUN_DIR)/inputs/pilot --outdir $(RUN_DIR)/results-pilot$(KM)-$(SEED) \
 	    --hmmscan_dir $(RUN_DIR)/results-pilot/hmmscan --run_tag seed-pilot --queue_size 100 -resume'
 
 # Mean pLDDT of each instance's query residues inside its t1 domain, from the query's
@@ -241,19 +304,19 @@ plddt:
 	    --inputs inputs/pilot inputs/full --out $$P/instance_plddt.tsv'
 
 # Leaderboard rows of the full run (bin/leaderboard_rows.py). It reads the test half once,
-# logging the read in results-full/scores/TEST_HALF_READ, so the script is first run on the
+# logging the read in results-full$(KM)/scores/TEST_HALF_READ, so the script is first run on the
 # pilot's scores in tune mode (no test half there) and the test-half read is chained to
 # start only if that check succeeded.
 leaderboard:
 	@c=$$(cd $(MAKEFILE_DIR) && git rev-parse HEAD); \
 	  check=$$($(SB) --parsable --job-name=280-leaderboard-check --cpus-per-task=2 --mem=16G --time=1:00:00 \
-	    --wrap "$(PY) $(MAKEFILE_DIR)/bin/leaderboard_rows.py --scores results-pilot/scores --inputs inputs/pilot \
-	      --settings inputs/settings.tsv --commit $$c --half tune --out leaderboard-check"); \
+	    --wrap "$(PY) $(MAKEFILE_DIR)/bin/leaderboard_rows.py --scores results-pilot$(KM)/scores --inputs inputs/pilot \
+	      --settings inputs/settings.tsv --skip-settings $(SKIP_SETTINGS) $(LEADERBOARD_PROVENANCE) --commit $$c --half tune --out leaderboard-check"); \
 	  echo "check $$check"; \
 	  $(SB) --parsable --dependency=afterok:$$check --job-name=280-leaderboard --cpus-per-task=2 --mem=32G --time=2:00:00 \
-	    --wrap "$(PY) $(MAKEFILE_DIR)/bin/leaderboard_rows.py --scores results-full/scores --inputs inputs/full \
-	      --trace launch-full/trace.full.txt --index-cache kmerseek_index --settings $(LEADERBOARD_SETTINGS) \
-	      --commit $$c --half test --out leaderboard"
+	    --wrap "$(PY) $(MAKEFILE_DIR)/bin/leaderboard_rows.py --scores results-full$(KM)/scores --inputs inputs/full \
+	      --trace $(FULL_LAUNCH_DIR)/trace.full.txt --index-cache kmerseek_index --settings $(LEADERBOARD_SETTINGS) \
+	      $(LEADERBOARD_PROVENANCE) --commit $$c --half test --out leaderboard"
 
 ## Read TIME carefully. squeue formats it [DD-[HH:]]MM:SS, so `4:03` is four minutes.
 running:
