@@ -1,0 +1,27 @@
+{
+  "0.5.0": {
+    "sha256": "3c116ea7592c2737e56a80ffef787b07ccf35884965555b3eb8da8304b164f68",
+    "source": "/Users/olga/data/scope/results-scope40-alphabet-ksize-v050/scope40_v050_auc.tsv"
+  },
+  "0.6.0-rc1": {
+    "sha256": "71d51f367481d1c46648fc3fef536c849dee5baa34a7a433265677e56e2d10e4",
+    "source": "$SCRATCH/2024-kmerseek-analysis-k06-scope40/nextflow-runs/scope40-alphabet-ksize-v040/runs/v060-all/work/2e/8d6865aed6b7f2e5cac51f84c46d74/scope40_v060_auc.tsv"
+  },
+  "Foldseek": {
+    "source": "data/tea_scope40_rocx_files/foldseek.rocx",
+    "sha256": "b47e64c15d3ad21875795adbe04a8ddc41166242df5cf5cbd71fa1529b8c1a16",
+    "n_queries": 5713,
+    "integer_reconstruction_max_error": 0.001,
+    "published_count_mismatches": {
+      "family": 38,
+      "superfamily": 252,
+      "fold": 1131
+    },
+    "limitation": "Published Foldseek search database differs from current 15177-domain database. Numerators reconstructed from published file; denominators use current database. Not a fresh matched-database search."
+  },
+  "database": {
+    "source": "astral-scopedom-seqres-gd-sel-gs-bib-40-2.08.fa",
+    "sha256": "e6d3213b38225f617966686809fa5531f0de6a7d00d01692477476a1493ab037",
+    "n_domains": 15177
+  }
+}
