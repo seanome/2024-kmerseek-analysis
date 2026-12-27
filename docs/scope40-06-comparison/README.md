@@ -30,6 +30,8 @@ The comparator is `data/tea_scope40_rocx_files/foldseek.rocx`, not an unverified
 
 For every query, multiplying the published sensitivities by their original denominators recovers integer hit counts within 0.001. The original denominators are FAMCNT minus one, SFAMCNT minus FAMCNT plus one, and FOLDCNT minus SFAMCNT plus one. We then divide those recovered counts by the current database's possible relatives, excluding self and the closer hierarchical group. No additional Foldseek hits are inferred. The published sensitivities are retained in `foldseek_per_query.tsv.gz`; input hashes and count differences are in `sources.json`.
 
+In `sources.json`, the 0.5.0 path is on the author's computer and the 0.6 path is on cluster scratch, so readers cannot open them. Use the SHA-256 hashes to check that a copy is the same file.
+
 ## Rebuild and checks
 
 Run `python scripts/compare_scope40_versions.py` from a plotting environment with NumPy, matplotlib and seaborn. The committed compressed inputs are sufficient. To recollect them, run `scripts/collect_scope40_version_comparison.py --v050 <table> --v060 <table> --fasta <SCOPe40 FASTA>`.
