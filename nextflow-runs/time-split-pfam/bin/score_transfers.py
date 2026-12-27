@@ -27,9 +27,9 @@ the test half was read). kmerseek 0.4.0-rc5 computes the Poisson tail as 1 - CDF
 for any p below about 1e-16 and is then floored at the smallest double, so every such region
 scores 307.65 and no score between about 16 and 307 occurs. In the pilot's tune half, 102 of
 107 exact settings had two or more decoy pairs at 307.65, which put the matched cutoff above
-every possible score. Exact rows carry no E-value (region_evalue is inf: the Karlin-Altschul
-fit is for extension only). region_tfidf, the summed IDF of the region's shared k-mers, has
-no ceiling.
+every possible score. In 0.4.0-rc5, exact rows carry no E-value either (region_evalue is inf:
+its Karlin-Altschul fit is for extension only); in 0.6.1 they do, and --max-evalue filters
+them. region_tfidf, the summed IDF of the region's shared k-mers, has no ceiling.
 
 Rules, fixed before any result (notebook 280, first cell):
 - found: a call of the same family whose residues lie at least half inside the t1 domain
@@ -59,6 +59,7 @@ from pathlib import Path
 
 import polars as pl
 import pyarrow.parquet as pq
+from search_coverage import search_coverage, comparator_coverage
 
 LANDING_MIN = 0.5
 DECOY_RATE_MAX = 0.01  # family transfers per decoy query
@@ -413,7 +414,7 @@ def unique_per_query(
         .group_by("setting", "query")
         .agg(n_unique=pl.len())
     )
-    grid = pl.DataFrame({"setting": kmerseek}).join(
+    grid = pl.DataFrame({"setting": kmerseek}, schema={"setting": pl.String}).join(
         p4_inst.select("query").unique(), how="cross"
     )
     return grid.join(uniq, on=["setting", "query"], how="left").with_columns(
@@ -520,7 +521,19 @@ def main() -> None:
         default=BATCH_ROWS,
         help="kmerseek output rows read at once",
     )
+    ap.add_argument("--query-chunk-size", type=int, default=2000)
     a = ap.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    comparator_cover = comparator_coverage(
+        a.inputs,
+        [
+            ("MMseqs2", a.mmseqs2, ".mmseqs2.tsv.gz"),
+            ("phmmer", a.phmmer, ".phmmer.domtbl.gz"),
+            ("hmmscan", a.hmmscan, ".hmmscan.domtbl.gz"),
+        ],
+        a.query_chunk_size,
+    )
+    comparator_cover.write_csv(a.out / "comparator_coverage.csv")
     q = pl.read_csv(a.inputs / "queries.tsv", separator="\t")
     inst = pl.read_csv(a.inputs / "instances.tsv", separator="\t")
     dom = pl.read_csv(a.reference / "sprot_domains.tsv", separator="\t")
@@ -540,33 +553,15 @@ def main() -> None:
     st = (
         pl.read_csv(a.settings, separator="\t") if a.settings.suffix == ".tsv" else None
     )
+    completed_kmerseek = set()
     if st is not None and {"alphabet", "ksize"} <= set(st.columns):
-        stats = [
-            pl.read_csv(f, separator="\t", infer_schema_length=0)
-            for f in sorted(a.stats.glob("*.stats.tsv"))
-        ]
-        got = (
-            pl.concat(stats).select("alphabet", "ksize", "arm", "chunk", "fitted")
-            if stats
-            else pl.DataFrame(
-                schema={
-                    c: pl.String
-                    for c in ("alphabet", "ksize", "arm", "chunk", "fitted")
-                }
-            )
-        )
-        want = st.select("alphabet", pl.col("ksize").cast(pl.String)).join(
-            pl.DataFrame({"arm": ["exact", "extend"]}), how="cross"
-        )
-        cover = want.join(
-            got.group_by("alphabet", "ksize", "arm").agg(
-                chunks=pl.len(), unfitted_chunks=(pl.col("fitted") == "no").sum()
-            ),
-            on=["alphabet", "ksize", "arm"],
-            how="left",
-        ).with_columns(
-            pl.col("chunks").fill_null(0), pl.col("unfitted_chunks").fill_null(0)
-        )
+        cover = search_coverage(a.inputs, a.stats, a.kmerseek, st, a.query_chunk_size)
+        completed_kmerseek = {
+            f"kmerseek {alphabet} k{k} {arm}"
+            for alphabet, k, arm in cover.filter("complete")
+            .select("alphabet", "ksize", "arm")
+            .iter_rows()
+        }
         cover.write_csv(a.out / "setting_coverage.csv")
         print(
             f"settings with no search output: {cover.filter(pl.col('chunks') == 0).height}; "
@@ -676,7 +671,15 @@ def main() -> None:
         )
     )
 
-    settings = counts["setting"].sort().to_list()
+    # A completed search with no calls still has zero recall and zero decoy
+    # transfers. A missing search stays absent and blocks leaderboard export.
+    completed_comparators = {
+        "hmmscan Pfam 33.1" if tool == "hmmscan" else tool
+        for tool in comparator_cover.filter("complete")["tool"]
+    }
+    settings = sorted(
+        set(counts["setting"]) | completed_comparators | completed_kmerseek
+    )
     n_dec = {
         h: q.filter(
             pl.col("is_decoy") & (pl.col("half") == h) & (pl.col("role") == "sample")
@@ -688,7 +691,16 @@ def main() -> None:
     )
     rows, cutoffs, dec_by_setting = [], {}, {}
     for s in settings:
-        cnt = counts.filter(pl.col("setting") == s).row(0, named=True)
+        count_rows = counts.filter(pl.col("setting") == s)
+        cnt = (
+            count_rows.row(0, named=True)
+            if count_rows.height
+            else {
+                "n_calls": 0,
+                "real_queries_with_call": 0,
+                "decoy_queries_with_call": 0,
+            }
+        )
         # One row per decoy-family pair: a pair can come from two batches of one file.
         dec_s = (
             dec_scan.filter(pl.col("setting") == s)

@@ -59,7 +59,10 @@ def main() -> None:
     cov = pl.read_csv(
         a.scores / "setting_coverage.csv", schema_overrides={"ksize": pl.String}
     )
-    n_chunks = cov["chunks"].max()
+    if "complete" not in cov.columns:
+        raise ValueError(
+            "Coverage lacks expected chunks; rescore before choosing settings"
+        )
     cutoffs = dict(zip(summ["setting"], summ["cutoff_tune"]))
     ic = pl.read_parquet(a.scores / "instance_calls.parquet")
     found = found_at_cutoff(ic, cutoffs).join(
@@ -83,7 +86,7 @@ def main() -> None:
             pl.col("found_p4").fill_null(0),
             k=pl.col("ksize").cast(pl.Int64),
             candidate=(~pl.col("skipped"))
-            & (pl.col("chunks") == n_chunks)
+            & pl.col("complete")
             & (pl.col("unfitted_chunks") == 0)
             & pl.col("setting").is_in(list(cutoffs)),
         )

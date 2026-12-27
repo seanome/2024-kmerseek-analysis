@@ -33,15 +33,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 KM_HEADER = (
     "query\tqstart\tqend\ttarget\ttstart\ttend\tpfam_acc\tdstart\tdend\tregion_length\t"
-    "region_n_shared_kmers\tregion_poisson_score\tregion_tfidf\tregion_mean_idf\t"
-    "region_n_mismatches\tregion_ka_bits\tregion_evalue\tquery_poisson_pvalue\n"
+    "region_n_shared_kmers\tregion_tfidf\tregion_mean_idf\t"
+    "region_n_mismatches\tregion_ka_bits\tregion_evalue\n"
 )
 
 
-def km_row(q, s, e, fam, poisson, evalue):
-    # The exact arm is scored on region_tfidf, so tf-idf carries the same value as the
-    # Poisson score here: the worked-out answers above stay the same.
-    return f"{q}\t{s}\t{e}\tP9\t1\t20\t{fam}\t1\t50\t20\t3\t{poisson}\t{poisson}\t1\t0\t10\t{evalue}\t0.01\n"
+def km_row(q, s, e, fam, tfidf, evalue):
+    return (
+        f"{q}\t{s}\t{e}\tP9\t1\t20\t{fam}\t1\t50\t20\t3\t{tfidf}\t1\t0\t10\t{evalue}\n"
+    )
 
 
 def write_gz(path: Path, text: str) -> None:
@@ -67,6 +67,9 @@ def build(d: Path) -> None:
             f"DECOY_{name}\ty\ttrue\t{name}\t{half}\tsample\t300",
         ]
     (d / "inputs/queries.tsv").write_text("\n".join(q) + "\n")
+    (d / "inputs/queries.fasta").write_text(
+        "".join(f">{row.split(chr(9))[0]}\n{'A' * 300}\n" for row in q[1:])
+    )
     (d / "inputs/instances.tsv").write_text(
         "query\trole\tpfam_acc\tpfam_id\tpfam_type\tclan_t1\tt1_start\tt1_end\tlength\tlength_bin\tkingdom\tuncharacterized_t0\n"
         "R1\tsample\tPF1\tf1\tMotif\tNA\t10\t30\t21\t<60 aa\tBacteria\ttrue\n"
@@ -74,11 +77,21 @@ def build(d: Path) -> None:
         "R3\tsample\tPF1\tf1\tRepeat\tNA\t10\t50\t41\t<60 aa\tBacteria\ttrue\n"
         "R4\tsample\tPF3\tf3\tDomain\tNA\t5\t40\t36\t<60 aa\tBacteria\ttrue\n"
     )
+    (d / "inputs/settings.tsv").write_text(
+        "alphabet\tksize\tc_opt\nhp_pbotc_1st_ed2\t19\t1.0\nprotein20\t5\t1.0\n"
+    )
+    for alphabet, k, arm in [
+        ("hp_pbotc_1st_ed2", 19, "extend"),
+        ("protein20", 5, "exact"),
+    ]:
+        (d / f"stats/{alphabet}.k{k}.{arm}.chunk001.stats.tsv").write_text(
+            f"alphabet\tksize\tarm\tchunk\tfitted\n{alphabet}\t{k}\t{arm}\tchunk001\tyes\n"
+        )
     (d / "reference/sprot_domains.tsv").write_text(
         "sp_acc\tpfam_acc\tsp_start\tsp_end\n"
     )
     write_gz(
-        d / "kmerseek/hp_pbotc_1st_ed2.k19.extend.chunk.transfers.tsv.gz",
+        d / "kmerseek/hp_pbotc_1st_ed2.k19.extend.chunk001.transfers.tsv.gz",
         KM_HEADER
         + km_row("R1", 12, 28, "PF1", 3, "1e-5")
         + km_row("R3", 12, 40, "PF1", 3, "1e-4")
@@ -91,15 +104,15 @@ def build(d: Path) -> None:
         + km_row("R1", 14, 30, "PF1", 3, "1e-2"),
     )
     write_gz(
-        d / "kmerseek/protein20.k5.exact.chunk.transfers.tsv.gz",
+        d / "kmerseek/protein20.k5.exact.chunk001.transfers.tsv.gz",
         KM_HEADER
         + km_row("R1", 12, 28, "PF1", 5, "inf")
         + km_row("DECOY_R2", 1, 20, "PF8", 2, "inf"),
     )
-    write_gz(d / "mmseqs2/chunk.mmseqs2.tsv.gz", "")
-    write_gz(d / "phmmer/chunk.phmmer.domtbl.gz", "")
+    write_gz(d / "mmseqs2/chunk001.mmseqs2.tsv.gz", "")
+    write_gz(d / "phmmer/chunk001.phmmer.domtbl.gz", "")
     write_gz(
-        d / "hmmscan/chunk.hmmscan.domtbl.gz",
+        d / "hmmscan/chunk001.hmmscan.domtbl.gz",
         "f3 PF3.5 36 R4 - 300 1e-8 30.0 0.0 1 1 1e-9 1e-9 30.0 0.0 1 36 6 38 5 40 0.9 desc\n",
     )
 
@@ -117,7 +130,13 @@ def run(d: Path, out: str, *extra: str) -> dict:
         "reference",
     ):
         args += [f"--{a}", str(d / a)]
-    args += ["--settings", str(d / "inputs/queries.tsv"), "--out", str(d / out), *extra]
+    args += [
+        "--settings",
+        str(d / "inputs/settings.tsv"),
+        "--out",
+        str(d / out),
+        *extra,
+    ]
     subprocess.run(args, check=True, capture_output=True)
     return json.loads((d / out / "p4.json").read_text())
 
@@ -159,6 +178,13 @@ def main() -> None:
         d = Path(tmp)
         build(d)
         full = run(d, "full", "--read-test-half")
+        import polars as pl
+
+        coverage = pl.read_csv(d / "full/setting_coverage.csv")
+        # This fixture deliberately searches two of four arms; diagnostics preserve that.
+        assert coverage["complete"].sum() == 2
+        assert coverage["expected_chunks"].to_list() == [1] * 4
+        assert pl.read_csv(d / "full/comparator_coverage.csv")["complete"].all()
         assert full["chosen"] == "kmerseek hp_pbotc_1st_ed2 k19 extend", full
         assert full["tune_unique_finds"] == 1 and full["tune_expected"] == 0.0, full
         assert full["test_unique_finds"] == 1 and full["test_p4_queries"] == 2, full
@@ -297,11 +323,10 @@ def check_seed_reference(d: Path) -> None:
     assert sorted(transfer_by_overlap(hits, dom)["pfam_acc"]) == ["PF00001", "PF00002"]
     km = (
         "query_name,target_name,region_start,region_end,target_start,target_end,"
-        "region_length,region_n_shared_kmers,region_poisson_score,region_tfidf,"
-        "region_mean_idf,region_n_mismatches,region_ka_bits,region_evalue,"
-        "query_poisson_pvalue\n"
-        "R1,PF00001__P11111_11_40,9,25,4,20,16,3,2.5,1,1,0,9,0.01,0.001\n"
-        "R1,OTHER,9,25,4,20,16,3,2.5,1,1,0,9,0.01,0.001\n"
+        "region_length,region_n_shared_kmers,region_tfidf,"
+        "region_mean_idf,region_n_mismatches,region_ka_bits,region_evalue\n"
+        "R1,PF00001__P11111_11_40,9,25,4,20,16,3,1,1,0,9,0.01\n"
+        "R1,OTHER,9,25,4,20,16,3,1,1,0,9,0.01\n"
     )
     out = subprocess.run(
         [

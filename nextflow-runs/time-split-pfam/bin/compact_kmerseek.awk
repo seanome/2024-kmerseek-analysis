@@ -8,7 +8,8 @@
 #
 # Coordinates: kmerseek reports 0-based starts with exclusive ends; this writes 1-based
 # starts with ends included, the convention of Pfam, MMseqs2 and HMMER, so start+1, end.
-# Columns are found by header name, never by position. Query and target names are bare
+# Columns are found by header name, never by position, and only columns that every
+# kmerseek version from 0.4.0 to 0.6.1 writes are asked for. Query and target names are bare
 # accessions (make_search_inputs.py), so a bare comma split is safe.
 BEGIN {
     OFS = "\t"
@@ -20,9 +21,8 @@ BEGIN {
     }
     close(domains)
     split("query_name target_name region_start region_end target_start target_end " \
-          "region_length region_n_shared_kmers region_poisson_score region_tfidf " \
-          "region_mean_idf region_n_mismatches region_ka_bits region_evalue " \
-          "query_poisson_pvalue", want, " ")
+          "region_length region_n_shared_kmers region_tfidf " \
+          "region_mean_idf region_n_mismatches region_ka_bits region_evalue", want, " ")
 }
 NR == 1 {
     for (i = 1; i <= NF; i++) col[$i] = i
@@ -31,9 +31,8 @@ NR == 1 {
     }
     if (bad) exit 3
     print "query", "qstart", "qend", "target", "tstart", "tend", "pfam_acc", "dstart", "dend",
-          "region_length", "region_n_shared_kmers", "region_poisson_score", "region_tfidf",
-          "region_mean_idf", "region_n_mismatches", "region_ka_bits", "region_evalue",
-          "query_poisson_pvalue"
+          "region_length", "region_n_shared_kmers", "region_tfidf",
+          "region_mean_idf", "region_n_mismatches", "region_ka_bits", "region_evalue"
     next
 }
 {
@@ -44,9 +43,9 @@ NR == 1 {
         if (ts <= de[t, i] && ds[t, i] <= te) {
             print $col["query_name"], $col["region_start"] + 1, $col["region_end"] + 0, t, ts, te,
                   fam[t, i], ds[t, i], de[t, i], $col["region_length"],
-                  $col["region_n_shared_kmers"], $col["region_poisson_score"],
+                  $col["region_n_shared_kmers"],
                   $col["region_tfidf"], $col["region_mean_idf"], $col["region_n_mismatches"],
-                  $col["region_ka_bits"], $col["region_evalue"], $col["query_poisson_pvalue"]
+                  $col["region_ka_bits"], $col["region_evalue"]
         }
     }
 }
