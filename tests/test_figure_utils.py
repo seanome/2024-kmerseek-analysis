@@ -10,8 +10,8 @@ import matplotlib.pyplot as plt
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "notebooks"))
-from figure_utils import alphabet_axis, alphabet_size
-from ortholog_analysis_utils import ALPHABET_AA_GROUPS
+from figure_utils import ALPHABET_ORDER, alphabet_axis, alphabet_positions, alphabet_size
+from ortholog_analysis_utils import ALPHABET_AA_GROUPS, KMERSEEK_ALPHABET_CLUSTERS
 
 
 @pytest.mark.parametrize("alphabet", list(ALPHABET_AA_GROUPS))
@@ -26,6 +26,44 @@ def test_empty_filtered_alphabet_axis_has_no_ticks(axis):
         assert alphabet_axis(ax, [], axis=axis) == {}
         ticks = ax.get_xticks() if axis == "x" else ax.get_yticks()
         assert len(ticks) == 0
+    finally:
+        plt.close(fig)
+
+
+def test_every_kmerseek_alphabet_is_in_the_order_once():
+    listed = [a for group in ALPHABET_ORDER for a in group]
+    assert len(listed) == 24
+    assert set(listed) == set(KMERSEEK_ALPHABET_CLUSTERS)
+
+
+def test_alphabets_run_from_protein20_down_to_cys2():
+    names = ["cys2", "hp_lehninger2", "polarity4", "gbmr4", "protein20", "hp_kyte_doolittle2"]
+    assert alphabet_positions(names, gap=0.5) == {
+        "protein20": 6.5,
+        "gbmr4": 5.0,
+        "polarity4": 4.0,
+        "hp_kyte_doolittle2": 2.5,
+        "hp_lehninger2": 1.5,
+        "cys2": 0.0,
+    }
+
+
+def test_alphabet_not_in_the_order_follows_its_size_group():
+    assert list(alphabet_positions(["other5", "cys2", "polarity4", "hp_nope2", "sdm12"])) == [
+        "sdm12",
+        "polarity4",
+        "other5",
+        "hp_nope2",
+        "cys2",
+    ]
+
+
+@pytest.mark.parametrize(("axis", "expected"), [("y", [1.8, 0.0]), ("x", [0.0, 1.8])])
+def test_protein20_is_at_the_top_or_the_left(axis, expected):
+    fig, ax = plt.subplots()
+    try:
+        positions = alphabet_axis(ax, ["gbmr4", "protein20"], axis=axis)
+        assert [positions[a] for a in ("protein20", "gbmr4")] == expected
     finally:
         plt.close(fig)
 
