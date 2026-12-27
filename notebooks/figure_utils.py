@@ -7,9 +7,10 @@ Each helper does one thing that a PR review asked for by hand:
   axes and legends really end, so no empty band is left between the TOOLS line and the
   legend (PR #46: "too much whitespace after the TOOLS section and before the legend",
   on every figure of notebook 241).
-* `alphabet_positions` and `alphabet_axis` order alphabets by size, leave a gap between
-  size groups (2-3 letters, 4-8, 9-19, then protein20), and draw each row's grid line
-  from its tick mark (PR #46).
+* `alphabet_positions` and `alphabet_axis` show alphabets in the one order of
+  `ALPHABET_ORDER`, protein20 first, leave a gap between groups (20 letters, 12-18, 4-8,
+  2-3, then the control cys2), and draw each row's grid line from its tick mark (PR #46;
+  the fixed order was asked for on 2026-12-27).
 * `MISSING_STYLE` is the mark for "no value" (no E-value fit, no hit): a small dot that
   no data series uses (PR #46: a circle read as another data point).
 
@@ -31,6 +32,34 @@ MISSING_STYLE: dict = dict(
 
 #: Alphabet size groups, smallest first: (lowest size, highest size).
 ALPHABET_SIZE_GROUPS: tuple[tuple[int, int], ...] = ((2, 3), (4, 8), (9, 19), (20, 20))
+
+#: The one order in which figures and tables show alphabets, first to last, by group.
+#: The same list as `scripts/evalue_check/alphabet_order.py` in seanome/proteosaurus.
+ALPHABET_ORDER: tuple[tuple[str, ...], ...] = (
+    ("protein20",),
+    ("massspec18", "uniprot18", "hsdm17", "wass14", "mmseqs12", "sdm12"),
+    (
+        "funcgroups8",
+        "gbmr7",
+        "dayhoff6",
+        "aro_hyd_arg_chg_pol5",
+        "wwmj5",
+        "aro_hyd_chg_pol4",
+        "gbmr4",
+        "polarity4",
+    ),
+    (
+        "hp_lehninger_hpc3",
+        "hp_pbotc_1st_ed_hpc3",
+        "hp_kyte_doolittle2",
+        "hp_lehninger2",
+        "hp_lehninger_c_nonpolar2",
+        "hp_pbotc_1st_ed2",
+        "hp_thomas_dill2",
+        "hp_thomas_dill_no_c2",
+    ),
+    ("cys2",),
+)
 
 
 def alphabet_size(alphabet: str) -> int:
@@ -59,24 +88,38 @@ def alphabet_size_group(alphabet: str) -> int:
     raise ValueError(f"alphabet {alphabet!r} has {size} classes, outside every group")
 
 
-def alphabet_positions(alphabets: Sequence[str], gap: float = 0.8) -> dict[str, float]:
-    """Axis position for each alphabet: sorted by size, `gap` extra space between groups.
+def alphabet_rank(alphabet: str) -> tuple[int, int, int, str]:
+    """Sort key that puts alphabets in the order of `ALPHABET_ORDER`; its first item is the group.
 
-    Within a group, alphabets keep size order, then name order, so the layout is the
-    same in every figure that shows the same alphabets.
+    An alphabet that is not listed (an old name, or one not in kmerseek) goes after the
+    listed ones of its size group, larger ones first, then by name.
     """
-    ordered = sorted(set(alphabets), key=lambda a: (alphabet_size(a), a))
-    positions: dict[str, float] = {}
+    for group, names in enumerate(ALPHABET_ORDER):
+        if alphabet in names:
+            return group, names.index(alphabet), 0, alphabet
+    size = alphabet_size(alphabet)
+    group = len(ALPHABET_SIZE_GROUPS) - 1 - alphabet_size_group(alphabet)
+    return group, len(ALPHABET_ORDER[group]), -size, alphabet
+
+
+def alphabet_positions(alphabets: Sequence[str], gap: float = 0.8) -> dict[str, float]:
+    """Height on a y axis for each alphabet, `gap` extra space between groups.
+
+    The first alphabet of `ALPHABET_ORDER` gets the largest value, so it is at the top
+    of a y axis that is not inverted. The dict runs from top to bottom.
+    """
+    depth: dict[str, float] = {}
     pos = 0.0
     prev_group = None
-    for a in ordered:
-        group = alphabet_size_group(a)
+    for a in sorted(set(alphabets), key=alphabet_rank):
+        group = alphabet_rank(a)[0]
         if prev_group is not None and group != prev_group:
             pos += gap
-        positions[a] = pos
+        depth[a] = pos
         pos += 1.0
         prev_group = group
-    return positions
+    lowest = max(depth.values(), default=0.0)
+    return {a: lowest - d for a, d in depth.items()}
 
 
 def alphabet_axis(
@@ -86,13 +129,17 @@ def alphabet_axis(
     gap: float = 0.8,
     grid_color: str = "#e3e3e3",
 ) -> dict[str, float]:
-    """Set one tick per alphabet on `axis`, grouped by size, with grid lines at the ticks.
+    """Set one tick per alphabet on `axis`, grouped, with grid lines at the ticks.
 
     Returns the alphabet -> position map to plot against. The grid lines are drawn at
     the tick positions themselves (not offset, not between ticks), so a mark can be read
-    straight back to its alphabet. Larger alphabets end up at the top of a y axis.
+    straight back to its alphabet. protein20 is at the top of a y axis and at the left of
+    an x axis.
     """
     positions = alphabet_positions(alphabets, gap=gap)
+    if axis == "x":
+        highest = max(positions.values(), default=0.0)
+        positions = {a: highest - p for a, p in positions.items()}
     ticks = list(positions.values())
     labels = list(positions)
     if axis == "y":
