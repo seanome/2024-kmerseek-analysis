@@ -902,7 +902,8 @@ carrying forward.** On Arthropoda queries (spiders, scorpions) `cys2` beats the 
 three of the four k, clear of the interval. On Mollusca queries (cone snails) it loses at
 every k. Mollusca is 71% of the queries, so it decides the pooled number. This per-phylum
 reading was made after the pooled rule was applied; it is a finding to test, not a passed
-test.
+test. It is a choice among 12 comparisons against the regex (four k in three phyla), and
+`cys2` k20 on Arthropoda is the largest of the 12 differences.
 
 **Claims, each with its number.**
 
