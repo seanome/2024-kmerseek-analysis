@@ -358,7 +358,8 @@ one section 1's table names for that setting; for phmmer, on the E-value. This i
 method of notebooks 296 and 297. The table also gives the median
 size of the score group that holds the 10th place, next to the largest group that reaches
 the top 10 at all, to show how much of each kmerseek number is a ranked list and how much
-is a tie.
+is a tie. In the "all three phyla" rows, `largest_tie_in_top10` is the largest of the three
+phyla's values, not a pooled average.
 
 The figure shows the mean over queries with a 95% bootstrap interval (queries resampled
 with replacement, 10,000 draws), one panel per query phylum and one for all queries
