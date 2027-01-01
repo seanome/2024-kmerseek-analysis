@@ -1,0 +1,362 @@
+{
+  "species": 78,
+  "pairs": 6006,
+  "settings": 79,
+  "searches": 474474,
+  "search_task_hours_estimate": 32624.08916838112,
+  "search_cpu_hours_estimate": 130496.35667352448,
+  "retained_regions_bytes_estimate": 422668296145176.06,
+  "mouse_human": {
+    "serial_search_hours_estimate": 19.366756839311506,
+    "regions_bytes_estimate": 250910119601.53745,
+    "max_search_hours_estimate": 2.1668225229993037
+  },
+  "history": {
+    "tasks": 850,
+    "traces": [
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/chicken/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/ciona/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/ecoli/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/fly/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/mouse/qfo_pfam_region.2026-12-16.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/worm/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/yeast/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-full-proteome-20261216/zebrafish/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-cross-species-pilot-20261217-attempt2/ecoli_vs_mouse/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-cross-species-pilot-20261217-attempt2/mouse_vs_ecoli/qfo_pfam_region.2026-12-17.trace.txt",
+      "/scratch/users/olgabot/qfo06-cross-species-pilot-20261217-attempt2/mouse_vs_human/qfo_pfam_region.2026-12-17.trace.txt"
+    ],
+    "max_index_search_prior_ask_gb": 89.3,
+    "max_search_peak_gb": 57.8
+  },
+  "expanded_pilot_asks": {
+    "index_gb": 96,
+    "search_gb": 128,
+    "score_gb": 192,
+    "search_hours": 8,
+    "score_hours": 12,
+    "allocation_gb": 384,
+    "allocation_cpus": 16,
+    "allocation_hours": 48,
+    "search_concurrency": 2
+  },
+  "limitations": "Maximum observed per-setting rates scaled by query and target FASTA byte products. Extrapolations, not upper bounds. CPU total excludes indexing, scoring, validation and queue wait. Full scoring resources remain unvalidated. No full-run submission is authorized by this file alone.",
+  "rates": {
+    "hp_kyte_doolittle2:35": {
+      "seconds_per_byte_product": 1.723121919971361e-12,
+      "regions_per_byte_product": 2.977437981268585e-06
+    },
+    "dayhoff6:11": {
+      "seconds_per_byte_product": 9.82130160738684e-12,
+      "regions_per_byte_product": 5.429079074591425e-05
+    },
+    "hp_pbotc_1st_ed2:31": {
+      "seconds_per_byte_product": 1.8150217557031668e-12,
+      "regions_per_byte_product": 5.571517312718572e-07
+    },
+    "hp_lehninger2:35": {
+      "seconds_per_byte_product": 1.3172309788225514e-12,
+      "regions_per_byte_product": 8.922087384095376e-08
+    },
+    "protein20:7": {
+      "seconds_per_byte_product": 9.649482751839621e-13,
+      "regions_per_byte_product": 2.4021804128060494e-06
+    },
+    "hp_lehninger2:30": {
+      "seconds_per_byte_product": 1.7192927601492024e-12,
+      "regions_per_byte_product": 2.5398021051168394e-07
+    },
+    "dayhoff6:19": {
+      "seconds_per_byte_product": 1.3938141752657232e-12,
+      "regions_per_byte_product": 4.642456206687401e-07
+    },
+    "hp_lehninger_c_nonpolar2:40": {
+      "seconds_per_byte_product": 1.3976433350878818e-12,
+      "regions_per_byte_product": 5.124893482554912e-08
+    },
+    "hp_pbotc_1st_ed2:27": {
+      "seconds_per_byte_product": 1.7346093994378367e-12,
+      "regions_per_byte_product": 1.5710013714425394e-06
+    },
+    "protein20:8": {
+      "seconds_per_byte_product": 7.964652430089847e-13,
+      "regions_per_byte_product": 1.286379510702127e-06
+    },
+    "hp_thomas_dill2:35": {
+      "seconds_per_byte_product": 1.7307802396156784e-12,
+      "regions_per_byte_product": 9.972680722785927e-07
+    },
+    "hp_thomas_dill2:31": {
+      "seconds_per_byte_product": 1.6810011619276167e-12,
+      "regions_per_byte_product": 2.299679540228927e-06
+    },
+    "hp_kyte_doolittle2:30": {
+      "seconds_per_byte_product": 2.9591018907650645e-12,
+      "regions_per_byte_product": 7.621082167437025e-06
+    },
+    "hp_thomas_dill2:33": {
+      "seconds_per_byte_product": 1.7078052806827268e-12,
+      "regions_per_byte_product": 1.455274285310159e-06
+    },
+    "hp_lehninger_c_nonpolar2:30": {
+      "seconds_per_byte_product": 1.405301654732199e-12,
+      "regions_per_byte_product": 2.684204893943385e-07
+    },
+    "hp_kyte_doolittle2:27": {
+      "seconds_per_byte_product": 5.5614741069517326e-12,
+      "regions_per_byte_product": 1.615673353667339e-05
+    },
+    "hp_pbotc_1st_ed2:29": {
+      "seconds_per_byte_product": 1.5891013261958109e-12,
+      "regions_per_byte_product": 8.942837905740094e-07
+    },
+    "hp_thomas_dill_no_c2:33": {
+      "seconds_per_byte_product": 1.2982620943672813e-12,
+      "regions_per_byte_product": 2.5629019899096905e-06
+    },
+    "hp_lehninger_c_nonpolar2:27": {
+      "seconds_per_byte_product": 1.4129599743765161e-12,
+      "regions_per_byte_product": 7.626066855741997e-07
+    },
+    "hp_lehninger2:33": {
+      "seconds_per_byte_product": 1.232989462735063e-12,
+      "regions_per_byte_product": 1.2377003739826407e-07
+    },
+    "hp_thomas_dill2:40": {
+      "seconds_per_byte_product": 1.6388804038838723e-12,
+      "regions_per_byte_product": 6.647429807080552e-07
+    },
+    "protein20:10": {
+      "seconds_per_byte_product": 8.270985215862534e-13,
+      "regions_per_byte_product": 3.5195233754632517e-07
+    },
+    "hp_kyte_doolittle2:21": {
+      "seconds_per_byte_product": 3.936892080756999e-11,
+      "regions_per_byte_product": 0.00014606243996072166
+    },
+    "hp_pbotc_1st_ed2:35": {
+      "seconds_per_byte_product": 1.569955527085018e-12,
+      "regions_per_byte_product": 2.562796039613841e-07
+    },
+    "hp_pbotc_1st_ed2:33": {
+      "seconds_per_byte_product": 1.5814430065514935e-12,
+      "regions_per_byte_product": 3.744165710334249e-07
+    },
+    "hp_kyte_doolittle2:33": {
+      "seconds_per_byte_product": 1.7690718378372642e-12,
+      "regions_per_byte_product": 3.818287957922374e-06
+    },
+    "hp_kyte_doolittle2:40": {
+      "seconds_per_byte_product": 1.7499260387264713e-12,
+      "regions_per_byte_product": 1.9791877877740897e-06
+    },
+    "hp_lehninger2:29": {
+      "seconds_per_byte_product": 1.7154636003270438e-12,
+      "regions_per_byte_product": 3.318236184191048e-07
+    },
+    "dayhoff6:21": {
+      "seconds_per_byte_product": 1.3938141752657232e-12,
+      "regions_per_byte_product": 2.2804328738433628e-07
+    },
+    "hp_lehninger2:40": {
+      "seconds_per_byte_product": 1.596759645840128e-12,
+      "regions_per_byte_product": 5.06790652640032e-08
+    },
+    "hp_thomas_dill_no_c2:31": {
+      "seconds_per_byte_product": 1.6666878238498882e-12,
+      "regions_per_byte_product": 3.929620022088647e-06
+    },
+    "hp_thomas_dill_no_c2:23": {
+      "seconds_per_byte_product": 1.331595850844279e-11,
+      "regions_per_byte_product": 4.86897302905074e-05
+    },
+    "dayhoff6:17": {
+      "seconds_per_byte_product": 9.917523939390722e-13,
+      "regions_per_byte_product": 1.0238678813694803e-06
+    },
+    "hp_lehninger_c_nonpolar2:33": {
+      "seconds_per_byte_product": 1.5010306502861636e-12,
+      "regions_per_byte_product": 1.2616906238182608e-07
+    },
+    "protein20:6": {
+      "seconds_per_byte_product": 1.5342680864193903e-12,
+      "regions_per_byte_product": 4.897337794652922e-06
+    },
+    "hp_kyte_doolittle2:25": {
+      "seconds_per_byte_product": 9.25742745668201e-12,
+      "regions_per_byte_product": 3.0666076530220855e-05
+    },
+    "hp_thomas_dill_no_c2:27": {
+      "seconds_per_byte_product": 3.742737569347117e-12,
+      "regions_per_byte_product": 1.1521129921806475e-05
+    },
+    "hp_pbotc_1st_ed2:40": {
+      "seconds_per_byte_product": 1.9413840298344004e-12,
+      "regions_per_byte_product": 1.2713839680863545e-07
+    },
+    "hp_thomas_dill_no_c2:29": {
+      "seconds_per_byte_product": 2.438627447527731e-12,
+      "regions_per_byte_product": 6.466534977858391e-06
+    },
+    "hp_lehninger2:25": {
+      "seconds_per_byte_product": 1.5737846869071765e-12,
+      "regions_per_byte_product": 1.565765933944358e-06
+    },
+    "hp_thomas_dill_no_c2:35": {
+      "seconds_per_byte_product": 1.5469805681520664e-12,
+      "regions_per_byte_product": 1.7274013645239069e-06
+    },
+    "hp_thomas_dill2:29": {
+      "seconds_per_byte_product": 1.935697086646712e-12,
+      "regions_per_byte_product": 3.8424615401497e-06
+    },
+    "hp_lehninger_c_nonpolar2:35": {
+      "seconds_per_byte_product": 1.2636227413123314e-12,
+      "regions_per_byte_product": 9.029515422364803e-08
+    },
+    "protein20:9": {
+      "seconds_per_byte_product": 8.232693617640947e-13,
+      "regions_per_byte_product": 8.2537211423781e-07
+    },
+    "hp_thomas_dill_no_c2:40": {
+      "seconds_per_byte_product": 1.853313353924753e-12,
+      "regions_per_byte_product": 7.538085917814661e-07
+    },
+    "hp_thomas_dill_no_c2:25": {
+      "seconds_per_byte_product": 7.27494615041846e-12,
+      "regions_per_byte_product": 2.268005936743032e-05
+    },
+    "dayhoff6:15": {
+      "seconds_per_byte_product": 1.4014724949100403e-12,
+      "regions_per_byte_product": 2.564358696706794e-06
+    },
+    "dayhoff6:13": {
+      "seconds_per_byte_product": 2.4327794200756263e-12,
+      "regions_per_byte_product": 7.560093378495309e-06
+    },
+    "hp_kyte_doolittle2:23": {
+      "seconds_per_byte_product": 1.9093809631122403e-11,
+      "regions_per_byte_product": 6.24636512278066e-05
+    },
+    "hp_pbotc_1st_ed2:25": {
+      "seconds_per_byte_product": 1.637447686589364e-12,
+      "regions_per_byte_product": 4.7837288806147115e-06
+    },
+    "hp_kyte_doolittle2:29": {
+      "seconds_per_byte_product": 3.5731447732360763e-12,
+      "regions_per_byte_product": 9.358021025734084e-06
+    },
+    "hp_thomas_dill2:30": {
+      "seconds_per_byte_product": 1.6963178012162509e-12,
+      "regions_per_byte_product": 2.935353465773086e-06
+    },
+    "hp_lehninger_c_nonpolar2:29": {
+      "seconds_per_byte_product": 1.2904268600674415e-12,
+      "regions_per_byte_product": 3.6186836265819864e-07
+    },
+    "protein20:5": {
+      "seconds_per_byte_product": 6.919347192371658e-12,
+      "regions_per_byte_product": 3.5517826121058937e-05
+    },
+    "dayhoff6:9": {
+      "seconds_per_byte_product": 2.7874219214783856e-11,
+      "regions_per_byte_product": 0.00018321103472016852
+    },
+    "hp_lehninger_c_nonpolar2:31": {
+      "seconds_per_byte_product": 1.8111925958810083e-12,
+      "regions_per_byte_product": 2.087660466696028e-07
+    },
+    "hp_pbotc_1st_ed2:30": {
+      "seconds_per_byte_product": 1.3823266957992474e-12,
+      "regions_per_byte_product": 7.139928410462724e-07
+    },
+    "hp_lehninger2:31": {
+      "seconds_per_byte_product": 1.8111925958810083e-12,
+      "regions_per_byte_product": 2.0017839490449882e-07
+    },
+    "hp_lehninger_c_nonpolar2:21": {
+      "seconds_per_byte_product": 4.709866581255054e-12,
+      "regions_per_byte_product": 1.8804173456730155e-05
+    },
+    "hp_thomas_dill_no_c2:30": {
+      "seconds_per_byte_product": 1.7310985317166146e-12,
+      "regions_per_byte_product": 4.990116424215034e-06
+    },
+    "hp_pbotc_1st_ed2:23": {
+      "seconds_per_byte_product": 2.3771061470510946e-12,
+      "regions_per_byte_product": 7.2958525028559045e-06
+    },
+    "hp_lehninger2:23": {
+      "seconds_per_byte_product": 2.335787491516734e-12,
+      "regions_per_byte_product": 4.5027348079371325e-06
+    },
+    "hp_kyte_doolittle2:31": {
+      "seconds_per_byte_product": 2.366862917392665e-12,
+      "regions_per_byte_product": 9.710123207194777e-06
+    },
+    "hp_lehninger_c_nonpolar2:25": {
+      "seconds_per_byte_product": 1.7958759565923741e-12,
+      "regions_per_byte_product": 1.916552071290035e-06
+    },
+    "hp_thomas_dill2:25": {
+      "seconds_per_byte_product": 3.4874317359072322e-12,
+      "regions_per_byte_product": 1.3828763755793519e-05
+    },
+    "hp_thomas_dill2:27": {
+      "seconds_per_byte_product": 2.038961535899453e-12,
+      "regions_per_byte_product": 6.951459149455494e-06
+    },
+    "hp_lehninger2:27": {
+      "seconds_per_byte_product": 1.3516934172219787e-12,
+      "regions_per_byte_product": 6.570444182365485e-07
+    },
+    "hp_thomas_dill_no_c2:21": {
+      "seconds_per_byte_product": 7.122237269214959e-12,
+      "regions_per_byte_product": 1.7197610663954525e-05
+    },
+    "hp_thomas_dill2:23": {
+      "seconds_per_byte_product": 8.165940012587412e-12,
+      "regions_per_byte_product": 2.9463887077210176e-05
+    },
+    "hp_lehninger_c_nonpolar2:23": {
+      "seconds_per_byte_product": 2.6421202772894205e-12,
+      "regions_per_byte_product": 5.619858314741696e-06
+    },
+    "hp_thomas_dill2:21": {
+      "seconds_per_byte_product": 4.365242197260781e-12,
+      "regions_per_byte_product": 1.3545372767844986e-05
+    },
+    "hp_pbotc_1st_ed2:19": {
+      "seconds_per_byte_product": 8.921942385629491e-12,
+      "regions_per_byte_product": 3.656770407495311e-05
+    },
+    "hp_thomas_dill_no_c2:19": {
+      "seconds_per_byte_product": 1.3670100565106132e-11,
+      "regions_per_byte_product": 6.681084529578888e-05
+    },
+    "hp_thomas_dill2:19": {
+      "seconds_per_byte_product": 1.1602354261140499e-11,
+      "regions_per_byte_product": 5.4815428429860974e-05
+    },
+    "hp_kyte_doolittle2:19": {
+      "seconds_per_byte_product": 2.0332838655662062e-11,
+      "regions_per_byte_product": 0.0001185257957039528
+    },
+    "hp_pbotc_1st_ed2:21": {
+      "seconds_per_byte_product": 5.314422023025059e-12,
+      "regions_per_byte_product": 2.0934395196025132e-05
+    },
+    "hp_lehninger_c_nonpolar2:19": {
+      "seconds_per_byte_product": 1.2521352618458558e-11,
+      "regions_per_byte_product": 6.811519563192686e-05
+    },
+    "hp_lehninger2:19": {
+      "seconds_per_byte_product": 1.0798230698487195e-11,
+      "regions_per_byte_product": 5.067605749569543e-05
+    },
+    "hp_lehninger2:21": {
+      "seconds_per_byte_product": 4.1637209582105165e-12,
+      "regions_per_byte_product": 1.5382814001498672e-05
+    }
+  }
+}

@@ -1900,7 +1900,8 @@ def score_metrics(args, truth, scored, job, semantics, instance_axes,
     # family worth different amounts in different strata and break comparability.
     ic = cm.information_content(truth)
 
-    ident = {"truth_set": args.truth_set,
+    ident = {"query_species": getattr(args, "query_species", "human"),
+             "truth_set": args.truth_set,
              "tool": job["tool"], "variant": job["variant"], "species": args.species,
              "species_mya": args.species_mya,
              # Stamped on every row so an alignment tool and a motif tool are never
@@ -2037,6 +2038,7 @@ def main():
                         "sharing this species and truth set. Scores every row in one "
                         "process so the answer key is read once rather than once per arm, "
                         "and so a full sweep is 27 SLURM jobs instead of ~10_100.")
+    p.add_argument("--query-species", default="human")
     p.add_argument("--species", required=True)
     p.add_argument("--truth-set", default="pfam",
                    help="which truth set this row was measured against")

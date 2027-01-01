@@ -702,6 +702,10 @@ params.run_hmmscan    = file(params.pfam_hmm).exists()
 // human_vs_<label>...regions.parquet, neither of which carries a release or a checksum.
 // The registry generator pins and asserts the ten labels that already have caches for
 // exactly that reason.
+// Opt-in cross-species mode leaves the human benchmark defaults unchanged.
+params.cross_species = false
+params.cross_readonly_indexes = false
+params.query_species = 'human'
 params.species_registry = "${projectDir}/assets/qfo_species.tsv"
 
 def registry_file = file(params.species_registry)
@@ -732,12 +736,22 @@ def REGISTRY = registry_rows.drop(1).collect { line ->
      mya     : rec.mya?.trim() ? rec.mya.trim() as Integer : null]
 }
 
+def QUERY = REGISTRY.find { it.label == params.query_species }
+if (!QUERY) error "Unknown query species: ${params.query_species}"
+if (params.query_species != 'human' && !params.cross_species)
+    error "Non-human queries require --cross_species true"
+if (params.cross_species && (!params.skip_baselines || !params.skip_multiqc ||
+        params.run_hmmscan || params.bpe_tokenizer || params.fetch_structures ||
+        params.pfamn_dir || params.mcsa_dir ||
+        (params.swissprot_dat && file(params.swissprot_dat).exists())))
+    error "Cross-species mode currently supports kmerseek plus Pfam truth only; disable baselines, hmmscan, MultiQC and additional truth sets"
+
 // Human is the query. It is never a target, and never appears in a target list.
 def HUMAN = REGISTRY.find { it.label == 'human' }
 if (!HUMAN) {
     error "No 'human' row in ${params.species_registry}; human is the query proteome"
 }
-def KNOWN_TARGETS = REGISTRY.findAll { it.label != 'human' }
+def KNOWN_TARGETS = REGISTRY.findAll { it.label != (params.cross_species ? params.query_species : 'human') && (!params.cross_species || it.proteome.startsWith('UP')) }
 
 // Human against itself: the all-against-all run.
 //
@@ -772,7 +786,7 @@ params.human_all_vs_all = false
 def DEFAULT_TARGET_LABELS = ['mouse', 'chicken', 'zebrafish', 'ciona', 'fly', 'worm',
                              'yeast', 'arabidopsis', 'ecoli']
 def ALL_SPECIES = DEFAULT_TARGET_LABELS.collect { label ->
-    def row = KNOWN_TARGETS.find { it.label == label }
+    def row = REGISTRY.find { it.label == label }
     if (!row) {
         error "Default target '${label}' is missing from ${params.species_registry}"
     }
@@ -782,7 +796,7 @@ def ALL_SPECIES = DEFAULT_TARGET_LABELS.collect { label ->
 def requested = params.target_species ?: params.species
 def SPECIES
 if (!requested) {
-    SPECIES = ALL_SPECIES
+    SPECIES = params.cross_species ? KNOWN_TARGETS : ALL_SPECIES
 }
 else if (requested.toString().trim().toLowerCase() == 'all') {
     // Every QfO target, registry order (kingdom then label). Spelled as a word because
@@ -792,7 +806,7 @@ else if (requested.toString().trim().toLowerCase() == 'all') {
 else {
     def wanted = requested.tokenize(',')*.trim().findAll { it }
     // Human is targetable only when the flag says so, and never through 'all' above.
-    def targetable = params.human_all_vs_all ? KNOWN_TARGETS + [HUMAN] : KNOWN_TARGETS
+    def targetable = !params.cross_species && params.human_all_vs_all ? KNOWN_TARGETS + [HUMAN] : KNOWN_TARGETS
     def unknown = wanted - targetable*.label
     // Named-but-unknown is an error, not a silent drop. `--target_species mouse,mosue`
     // otherwise runs one species and reports nine.
@@ -809,6 +823,9 @@ else {
     // Ordered as the user asked, so a hand-written subset reads back the way it was typed.
     SPECIES = wanted.collect { l -> targetable.find { it.label == l } }
 }
+
+if (params.cross_species && SPECIES.any { it.label == params.query_species })
+    error "Within-species searches are excluded in cross-species mode"
 
 if (SPECIES.isEmpty()) {
     error "No target species matched '${requested}'. Known targets: " +
@@ -1403,6 +1420,7 @@ process buildDomainTruth {
     """
     build_domain_truth.py \\
         --annotations ${annotations_dir} \\
+        --query-species ${params.query_species} \\
         --truth-out   human_domain_truth.parquet \\
         --map-outdir  . \\
         --summary-out truth_summary.json \\
@@ -1977,20 +1995,20 @@ process kmerseekSearch {
           val(target_bytes), path(index_dir), path(human_fasta), val(image), val(ka)
 
     output:
-    path "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}.regions.parquet",  emit: regions
+    path "${params.query_species}_vs_${species}.${label}.k${ksize}.lc${lowcomp}.regions.parquet",  emit: regions
     path "spectrum.${species}.${label}.k${ksize}.lc${lowcomp}.csv.gz",           emit: spectrum
-    path "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}.timings.jsonl",
+    path "${params.query_species}_vs_${species}.${label}.k${ksize}.lc${lowcomp}.timings.jsonl",
          optional: true, emit: timing
-    path "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}.search-settings.json",
+    path "${params.query_species}_vs_${species}.${label}.k${ksize}.lc${lowcomp}.search-settings.json",
          optional: true
 
     script:
     def slug      = "${label}.k${ksize}.lc${lowcomp}"
-    def out_zst   = "human_vs_${species}.${slug}.regions.csv.zst"
-    def out_pq    = "human_vs_${species}.${slug}.regions.parquet"
-    def log_file  = "human_vs_${species}.${slug}.log"
+    def out_zst   = "${params.query_species}_vs_${species}.${slug}.regions.csv.zst"
+    def out_pq    = "${params.query_species}_vs_${species}.${slug}.regions.parquet"
+    def log_file  = "${params.query_species}_vs_${species}.${slug}.log"
     def spectrum  = "spectrum.${species}.${slug}.csv.gz"
-    def timings   = "human_vs_${species}.${slug}.timings.jsonl"
+    def timings   = "${params.query_species}_vs_${species}.${slug}.timings.jsonl"
     def lc_flag   = lowcomp ? "--remove-low-complexity" : ""
     // Ungapped extension with the fit stored in the index; --ka-queries 0 refuses to
     // search rather than refit when that fit is missing. See params.kmerseek_extend.
@@ -2006,7 +2024,7 @@ process kmerseekSearch {
 
     _task_t0=\$(_now_ms)
 
-    echo "=== Search: human vs ${species} (${cli_flag} k=${ksize} lc=${lowcomp}) ===" | tee ${log_file}
+    echo "=== Search: ${params.query_species} vs ${species} (${cli_flag} k=${ksize} lc=${lowcomp}) ===" | tee ${log_file}
     echo "Start: \$(date '+%Y-%m-%d %H:%M:%S')" | tee -a ${log_file}
 
     # Carried out of the index directory rather than rebuilt: the spectrum is a property of
@@ -2098,6 +2116,10 @@ process kmerseekSearch {
         exit 137
     fi
     if [ "\${rc[0]}" -ne 0 ]; then
+        if [ "${params.cross_species}" = true ]; then
+            echo "cross-species search failed: refusing to cache a no-hit result" >&2
+            exit \${rc[0]}
+        fi
         echo "note: kmerseek search exited \${rc[0]}; treating as a no-hit result" >&2
     fi
 
@@ -2126,6 +2148,9 @@ PYEOF
     else
         touch ${out_pq}
     fi
+    if [ "${params.cross_species}" = true ] && [ ! -s ${out_pq} ]; then
+        write_empty_regions.py ${out_pq}
+    fi
     rm -f ${out_zst}
 
     echo "regions parquet: \$(du -sh ${out_pq} | cut -f1)" | tee -a ${log_file}
@@ -2140,7 +2165,7 @@ PYEOF
         "${species}_${label}_k${ksize}_lc${lowcomp}" "${task.cpus}" \\
         "\$(_elapsed_s \$_task_t0)" "\$_cmd_s" "\$n_queries" "\$fit_refused" >> ${timings}
     if [ -n "${ext_flags}" ]; then
-        cat > human_vs_${species}.${slug}.search-settings.json <<'SEARCH_SETTINGS_EOF'
+        cat > ${params.query_species}_vs_${species}.${slug}.search-settings.json <<'SEARCH_SETTINGS_EOF'
 ${search_settings}
 SEARCH_SETTINGS_EOF
     fi
@@ -3708,6 +3733,7 @@ TRUTH_EOF
         evaluate_domain_calls.py \\
             --manifest     manifest.tsv \\
             --species      ${species} \\
+            --query-species ${params.query_species} \\
             ${mya_arg} \\
             --truth        "\$truth" \\
             --domain-map   "\$domain_map" \\
@@ -4004,7 +4030,29 @@ workflow {
     }
     log.info "  transfer: ${params.transfer_mode} -- scores go to ${scoringOutdir()}"
 
-    def human_fasta = file("${params.qfo_dir}/Eukaryota/UP000005640_9606.fasta")
+    def human_fasta = file("${params.qfo_dir}/${QUERY.subdir}/${QUERY.proteome}_${QUERY.taxon}.fasta")
+    if (!human_fasta.exists()) error "Missing query FASTA: ${human_fasta}"
+    if (params.cross_species) {
+        ([QUERY] + SPECIES).each { sp ->
+            if (!file("${params.annotations}/${sp.label}_pfam_domains.parquet").exists())
+                error "No Pfam truth for ${sp.label}; this pair cannot be scored"
+        }
+    }
+    if (params.cross_species) {
+        def identity = [query_species: params.query_species,
+            query_sha256: CrossSpecies.sha256(human_fasta),
+            query_truth_sha256: CrossSpecies.sha256(file("${params.annotations}/${QUERY.label}_pfam_domains.parquet")),
+            image: params.kmerseek_image, pr_same_from: params.pr_same_from,
+            search_settings: [extend: params.kmerseek_extend, exact_flags: params.kmerseek_exact_flags,
+                threshold: params.threshold, min_shared_kmers: params.min_shared_kmers,
+                max_query_pvalue: params.max_query_pvalue, min_region_score: params.min_region_score],
+            targets: SPECIES.collect { sp ->
+                [species: sp.label,
+                 fasta_sha256: CrossSpecies.sha256(file("${params.qfo_dir}/${sp.subdir}/${sp.proteome}_${sp.taxon}.fasta")),
+                 truth_sha256: CrossSpecies.sha256(file("${params.annotations}/${sp.label}_pfam_domains.parquet"))]
+            }]
+        CrossSpecies.check(file(params.outdir), identity)
+    }
     def annotations = file(params.annotations)
 
     // Every DB_CACHE entry is named after its label, and the midi and full runs share one
@@ -4028,7 +4076,7 @@ workflow {
             .digest(f.bytes)
             .encodeHex().toString().take(8)
     }
-    def HUMAN_LABEL = "human-${digestOf(human_fasta)}"
+    def HUMAN_LABEL = "${params.query_species}-${digestOf(human_fasta)}"
     log.info "  query set: ${human_fasta.name} -> cache label ${HUMAN_LABEL}"
 
     // Structure download as SLURM jobs. A standalone entry: it does the download and
@@ -4088,10 +4136,10 @@ workflow {
     def query_sets_file = optional_or("${params.annotations}/query_sets.tsv", 'NO_QUERY_SETS')
     cov_in = truth_out.truth.combine(disorder_ch).map { t, dis ->
         tuple(t,
-              optional_or(params.hgnc_file,  'NO_HGNC'),
-              optional_or(params.omega_file, 'NO_OMEGA'),
-              file("${params.structures}/human").exists()
-                  ? file("${params.structures}/human")
+              optional_or(params.cross_species ? null : params.hgnc_file,  'NO_HGNC'),
+              optional_or(params.cross_species ? null : params.omega_file, 'NO_OMEGA'),
+              file("${params.structures}/${params.query_species}").exists()
+                  ? file("${params.structures}/${params.query_species}")
                   : file("${projectDir}/assets/NO_STRUCTURES"),
               dis,
               query_sets_file)
@@ -4224,7 +4272,7 @@ workflow {
         // workflow, so query and target extraction share a call and are split afterwards
         // on the label.
         dom_in = truth_out.truth
-            .map { t -> tuple("human", t, human_fasta) }
+            .map { t -> tuple(params.cross_species ? HUMAN_LABEL : "human", t, human_fasta) }
             .mix(
                 // Restrict to the species this run targets. map_ch carries a map
                 // for every species in the annotations directory, a superset of SPECIES
@@ -4238,13 +4286,13 @@ workflow {
                       }
             )
         dom_fa     = extractDomainSequences(dom_in)
-        human_dom  = dom_fa.filter { label, _fa -> label == "human" }.map { _l, fa -> fa }
-        target_dom = dom_fa.filter { label, _fa -> label != "human" }
+        human_dom  = dom_fa.filter { label, _fa -> label == (params.cross_species ? HUMAN_LABEL : "human") }.map { _l, fa -> fa }
+        target_dom = dom_fa.filter { label, _fa -> label != (params.cross_species ? HUMAN_LABEL : "human") }
 
         dom_dbs   = label_dbs(mmseqsDomainDb(dom_fa.map { l, fa -> tuple("${l}_domains", fa) }),
                               '_domains_mmdb')
-        human_ddb = dom_dbs.filter { l, _d -> l == 'human' }.map { _l, d -> d }
-        target_ddb = dom_dbs.filter { l, _d -> l != 'human' }
+        human_ddb = dom_dbs.filter { l, _d -> l == (params.cross_species ? HUMAN_LABEL : 'human') }.map { _l, d -> d }
+        target_ddb = dom_dbs.filter { l, _d -> l != (params.cross_species ? HUMAN_LABEL : 'human') }
 
         identity_ch = parseIdentity(
             domainIdentity(target_ddb.combine(human_ddb)
@@ -4415,7 +4463,7 @@ workflow {
             // The same path kmerseekSearch's storeDir and output name resolve to. An
             // ignored search leaves nothing here, so exists() is "finished".
             def stored = { sp, label, k, lc ->
-                file("${params.outdir}/kmerseek/human_vs_${sp}.${label}.k${k}.lc${lc}.regions.parquet").exists()
+                file("${params.outdir}/kmerseek/${params.query_species}_vs_${sp}.${label}.k${k}.lc${lc}.regions.parquet").exists()
             }
             (cells, skipped) = cells.split { sp, _cli, label, k, lc -> stored(sp, label, k, lc) }
             if (!cells) {
@@ -4427,22 +4475,22 @@ workflow {
         def keep = cells.collect { sp, _cli, label, k, lc -> comboKey(sp, label, k, lc) } as Set
 
         // Spell out the query/target asymmetry at startup. "2 species" reading as
-        // "yeast and ecoli, so where does human_vs_ecoli come from" is a real confusion
+        // "yeast and ecoli, so where does ${params.query_species}_vs_ecoli come from" is a real confusion
         // this line exists to prevent.
         log.info """
-        |  query   : human (UP000005640_9606) -- always${SPECIES*.label.contains('human') ? ', and searched against itself as well' : ', and never listed as a target'}
+        |  query   : ${QUERY.label} (${QUERY.proteome}) -- query proteome${SPECIES*.label.contains(params.query_species) ? ', and searched against itself as well' : ', and never listed as a target'}
         |  targets : ${SPECIES*.label.join(', ')}
         |  alphabet: ${combos.collect { it[1] }.unique().join(', ')}
         |  combos  : ${combos.size()} (alphabet x ksize x low-complexity on/off)
         |  searches: ${combos.size()} x ${SPECIES.size()} targets = ${combos.size() * SPECIES.size()}
-        |            each named human_vs_<target>, e.g. human_vs_${SPECIES[0].label}
+        |            each named ${params.query_species}_vs_<target>, e.g. ${params.query_species}_vs_${SPECIES[0].label}
         |  spectra : one k-mer frequency spectrum per combo, published for plotting
         """.stripMargin()
         if (params.kmerseek_stored_only) {
             log.info "  --kmerseek_stored_only: ${cells.size()} searches are in the store, " +
                      "${skipped.size()} are not and will not run:\n" +
                      skipped.collect { sp, _cli, label, k, lc ->
-                         "    human_vs_${sp} ${label} k${k} lc${lc}"
+                         "    ${params.query_species}_vs_${sp} ${label} k${k} lc${lc}"
                      }.join('\n')
         }
 
@@ -4472,19 +4520,28 @@ workflow {
             }
             .map { species, fasta, cli_flag, label, ksize, lowcomp ->
                 def ka = extendPenalty(label)
+                if (params.cross_species) {
+                    def indexName = "${species}.${label}.k${ksize}.lc${lowcomp}" +
+                        FitCache.indexSuffix(ka, ka ? extendXdrop(ka) : '', kaQueries(label, ksize), imageFor(cli_flag)) +
+                        '.kmerseek.rocksdb'
+                    CrossSpecies.checkIndex(file(KMERSEEK_INDEX_CACHE), indexName,
+                        [target_sha256: CrossSpecies.sha256(fasta), image: imageFor(cli_flag),
+                         pr_same_from: params.pr_same_from, exact_flags: params.kmerseek_exact_flags],
+                        params.cross_readonly_indexes as boolean)
+                }
                 if (ka) {
                     def indexName = "${species}.${label}.k${ksize}.lc${lowcomp}" +
                         FitCache.indexSuffix(ka, extendXdrop(ka), kaQueries(label, ksize), imageFor(cli_flag)) +
                         '.kmerseek.rocksdb'
                     FitCache.checkSearch(java.nio.file.Paths.get("${params.outdir}/kmerseek"),
-                        "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}",
+                        "${params.query_species}_vs_${species}.${label}.k${ksize}.lc${lowcomp}",
                         FitCache.searchSettings(indexName, params.threshold, params.min_shared_kmers,
                             params.max_query_pvalue, params.min_region_score))
                 } else {
                     // The parquet name does not say whether the search was extended, so a
                     // stored extended result must not be reused as an unextended one.
                     FitCache.checkUnextendedSearch(java.nio.file.Paths.get("${params.outdir}/kmerseek"),
-                        "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}")
+                        "${params.query_species}_vs_${species}.${label}.k${ksize}.lc${lowcomp}")
                 }
                 tuple(species, fasta, cli_flag, label, ksize, lowcomp, imageFor(cli_flag),
                       ka)
@@ -4500,7 +4557,12 @@ workflow {
                          "for ${exact.join(', ')}"
             }
         }
-        idx_out = kmerseekIndex(kmerseek_in)
+        idx_out = params.cross_readonly_indexes
+            ? kmerseek_in.map { species, fasta, cli, label, k, lc, image, ka ->
+                file("${KMERSEEK_INDEX_CACHE}/${species}.${label}.k${k}.lc${lc}" +
+                    FitCache.indexSuffix(ka, ka ? extendXdrop(ka) : '', kaQueries(label, k), image) + '.kmerseek.rocksdb')
+              }
+            : kmerseekIndex(kmerseek_in)
 
         // Rejoin the index to the combo that produced it. kmerseekIndex emits a bare
         // directory so storeDir works, which drops the tuple -- the same trade the region
@@ -4526,10 +4588,10 @@ workflow {
                     def settings = FitCache.searchSettings(d.name, params.threshold,
                         params.min_shared_kmers, params.max_query_pvalue, params.min_region_score)
                     FitCache.checkSearch(java.nio.file.Paths.get("${params.outdir}/kmerseek"),
-                        "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}", settings)
+                        "${params.query_species}_vs_${species}.${label}.k${ksize}.lc${lowcomp}", settings)
                 } else {
                     FitCache.checkUnextendedSearch(java.nio.file.Paths.get("${params.outdir}/kmerseek"),
-                        "human_vs_${species}.${label}.k${ksize}.lc${lowcomp}")
+                        "${params.query_species}_vs_${species}.${label}.k${ksize}.lc${lowcomp}")
                 }
                 tuple(species, cli_flag, label, ksize, lowcomp, target_bytes, d, human_fasta,
                       image, ka)
@@ -4544,7 +4606,7 @@ workflow {
         // arms of the toggle are separate rows everywhere downstream rather than pooled.
         kmerseek_regions = ks_out.regions
             .map { pq ->
-                def m = (pq.name =~ /^human_vs_(.+?)\.(.+)\.k(\d+)\.lc(true|false)\.regions\.parquet$/)
+                def m = (pq.name.substring((params.query_species + "_vs_").size()) =~ /^(.+?)\.(.+)\.k(\d+)\.lc(true|false)\.regions\.parquet$/)
                 if (!m) error "cannot parse kmerseek result filename: ${pq.name}"
                 def lc = m[0][4] == 'true' ? 'lcTrue' : 'lcFalse'
                 tuple(m[0][1], "kmerseek", "${m[0][2]}_k${m[0][3]}_${lc}", pq)
@@ -4618,7 +4680,7 @@ workflow {
         // ungapped one and -s stops having any effect, so a label saying s7 would name a
         // setting that did not apply. It names the prefilter that actually ran.
         def mm_variant = { gpu -> gpu ? "gpu_ungapped" : "s${params.mmseqs2_sensitivity}" }
-        def mm_name    = { sp, v, gpu -> "human_vs_${sp}.${v}${gpu ? '.gpu' : ''}.tsv.gz" }
+        def mm_name    = { sp, v, gpu -> "${params.query_species}_vs_${sp}.${v}${gpu ? '.gpu' : ''}.tsv.gz" }
 
         mmseqs_in = mm_pairs.flatMap { species, tdb, qdb, gpu ->
             [
@@ -4738,7 +4800,7 @@ workflow {
             if (missing_structs) {
                 log.warn "Structure arms skip ${missing_structs.join(', ')}: no .cif files staged for them"
             }
-            def human_structs = file("${params.structures}/human")
+            def human_structs = file("${params.structures}/${params.query_species}")
             // Human plus every species with structures, each converted once per tool.
             struct_ch = Channel.fromList(
                 struct_species.collect { s -> tuple(s.label, file("${params.structures}/${s.label}")) }
@@ -4755,7 +4817,7 @@ workflow {
 
             // CPU spelling unchanged, as for mmseqs above.
             def fs_variant = { gpu -> gpu ? "3di_aa_gpu" : "3di_aa" }
-            def fs_name    = { sp, gpu -> "human_vs_${sp}.foldseek${gpu ? '.gpu' : ''}.tsv.gz" }
+            def fs_name    = { sp, gpu -> "${params.query_species}_vs_${sp}.foldseek${gpu ? '.gpu' : ''}.tsv.gz" }
 
             fs_in = fs_target.combine(fs_human).map { sp, tdb, qdb ->
                 tuple(sp, false, fs_variant(false), fs_name(sp, false), tdb, qdb)
@@ -4830,7 +4892,7 @@ workflow {
     // Divergence axis for this benchmark. The 200-series used human-mouse percent identity
     // because it had one target species; here the species IS the divergence axis, so its
     // age travels with every metric row and notebooks can plot against it directly.
-    def MYA = SPECIES.collectEntries { [(it.label): it.mya] }
+    def MYA = SPECIES.collectEntries { [(it.label): params.cross_species ? null : it.mya] }
 
     // Every truth set for one species, gathered into ONE bundle rather than crossed into
     // the region channel. Still joined on (truth_set, species), so a run still never scores
@@ -4861,7 +4923,7 @@ workflow {
 
     score_in = all_regions
         .map { species, tool, variant, regions ->
-            tuple(species, tool, variant, MYA[species] ?: 0, regions)
+            tuple(species, tool, variant, MYA[species], regions)
         }
         .combine(covariates)
         // Identity is per (species, domain instance), so it joins on species. An empty
@@ -5843,4 +5905,70 @@ workflow noSearchBaselines {
 
     scored = scoreBaselines(scored_in)
     aggregateNoSearch(scored.metrics.flatten().collect(), applies)
+}
+
+
+// The full matrix assigns each target to one producer. Consumers never invoke
+// kmerseekIndex: an absent or incomplete shared entry is an error.
+def crossMatrixInputs = { species, encodings, indexRoot, readOnly ->
+    if (!params.cross_species || !params.kmerseek_combos || !params.kmerseek_extend)
+        error 'Cross-matrix entries require cross_species, explicit combos and extension'
+    def seen = [] as Set
+    species.collectMany { sp ->
+        params.kmerseek_combos.toString().tokenize(',').collect { spec ->
+            def (cli, kval) = spec.split(':')
+            def enc = encodings.find { it[0] == cli }
+            if (!enc) error "Unknown cross-matrix encoding ${cli}"
+            def k = kval as int
+            def label = enc[1]
+            if (!seen.add([sp.label, label, k])) error 'Duplicate cross-matrix setting'
+            def fasta = file("${params.qfo_dir}/${sp.subdir}/${sp.proteome}_${sp.taxon}.fasta")
+            def ka = extendPenalty(label)
+            if (!ka) error "Cross-matrix extension lacks a penalty for ${label}"
+            def name = "${sp.label}.${label}.k${k}.lcfalse" +
+                FitCache.indexSuffix(ka, extendXdrop(ka), kaQueries(label, k), params.kmerseek_image) + '.kmerseek.rocksdb'
+            CrossSpecies.checkIndex(file(indexRoot), name,
+                [target_sha256: CrossSpecies.sha256(fasta), image: params.kmerseek_image,
+                 pr_same_from: params.pr_same_from, exact_flags: params.kmerseek_exact_flags], readOnly)
+            tuple(sp.label, fasta, cli, label, k, false, params.kmerseek_image, ka)
+        }
+    }
+}
+
+workflow crossSpeciesIndexes {
+    inputs = Channel.fromList(crossMatrixInputs(SPECIES, KNOWN_ENCODINGS, KMERSEEK_INDEX_CACHE, false))
+    kmerseekIndex(inputs)
+}
+
+workflow crossSpeciesUnscored {
+    def queryFasta = file("${params.qfo_dir}/${QUERY.subdir}/${QUERY.proteome}_${QUERY.taxon}.fasta")
+    def truthHash = { sp ->
+        def p = file("${params.annotations}/${sp.label}_pfam_domains.parquet")
+        p.exists() ? CrossSpecies.sha256(p) : null
+    }
+    if (SPECIES.size() != 1 || (truthHash(QUERY) && truthHash(SPECIES[0])))
+        error 'Unscored entry requires one pair with missing query or target Pfam truth'
+    CrossSpecies.check(file(params.outdir),
+        [query_species: params.query_species, query_sha256: CrossSpecies.sha256(queryFasta),
+         query_truth_sha256: truthHash(QUERY), image: params.kmerseek_image,
+         pr_same_from: params.pr_same_from,
+         search_settings: [extend: params.kmerseek_extend, exact_flags: params.kmerseek_exact_flags,
+            threshold: params.threshold, min_shared_kmers: params.min_shared_kmers,
+            max_query_pvalue: params.max_query_pvalue, min_region_score: params.min_region_score],
+         scoring_status: 'missing_truth',
+         targets: SPECIES.collect { sp ->
+            [species: sp.label,
+             fasta_sha256: CrossSpecies.sha256(file("${params.qfo_dir}/${sp.subdir}/${sp.proteome}_${sp.taxon}.fasta")),
+             truth_sha256: truthHash(sp)] }])
+    inputs = Channel.fromList(crossMatrixInputs(SPECIES, KNOWN_ENCODINGS, KMERSEEK_INDEX_CACHE, true))
+        .map { species, fasta, cli, label, k, lc, image, ka ->
+            def name = "${species}.${label}.k${k}.lcfalse" +
+                FitCache.indexSuffix(ka, extendXdrop(ka), kaQueries(label, k), image) + '.kmerseek.rocksdb'
+            FitCache.checkSearch(file("${params.outdir}/kmerseek"),
+                "${params.query_species}_vs_${species}.${label}.k${k}.lcfalse",
+                FitCache.searchSettings(name, params.threshold, params.min_shared_kmers,
+                    params.max_query_pvalue, params.min_region_score))
+            tuple(species, cli, label, k, false, fasta.size(), file("${KMERSEEK_INDEX_CACHE}/${name}"), queryFasta, image, ka)
+        }
+    kmerseekSearch(inputs)
 }
