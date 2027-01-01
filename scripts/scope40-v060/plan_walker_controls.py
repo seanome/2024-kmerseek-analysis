@@ -38,8 +38,8 @@ def inventory(names, data, files):
     if (data["version"],data["shuffle_k"],data["seed"]) != ("0.6.0",2,1):
         raise ValueError("wrong protocol")
     for field in ("image","real_target","shuffled_fasta"):
-        if not re.fullmatch("[0-9a-f]{64}",data[field]):
-            raise ValueError(field)
+        if not re.fullmatch("[0-9a-f]{64}",data.get(field) or ""):
+            raise ValueError(f"{field} is missing or not a 64-character lowercase SHA256 hash")
     ids = set()
     for row in data["rows"]:
         key = row["setting"]

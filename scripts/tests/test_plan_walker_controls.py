@@ -25,6 +25,9 @@ class Planner(unittest.TestCase):
             data = dict(rows=rows,version="0.6.0",shuffle_k=2,seed=1,
                         image="a"*64,real_target="b"*64,shuffled_fasta="c"*64)
             self.assertEqual(inventory(names,data,root),sorted(map(search,names[17:])))
+            for bad in ("", "A"*64):
+                with self.assertRaisesRegex(ValueError,"image is missing or not a 64-character"):
+                    inventory(names,dict(data,image=bad),root)
             rows[-1]["state"] = "unknown"
             with self.assertRaises(ValueError):
                 inventory(names,data,root)
