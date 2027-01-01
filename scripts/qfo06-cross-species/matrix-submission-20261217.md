@@ -17,12 +17,14 @@ One producer builds each target's settings. Consumers verify the completed index
 
 Smoke 56206237 built three target index sets in 39–65 seconds each (2.9–4.4 GB peak RSS), then failed on generated Nextflow configuration compilation before any search. The same failure was reproduced with Nextflow 25.04.7's parser locally; emitting multiline configuration fixed both producer and consumer configurations. Corrected smoke 56207291 requests 16 CPUs, 128 GB and four hours. Its runtime outcome is not yet known.
 
-| Review round | Findings | Fixed | Not changed | Commit |
+These two matrix reviews came after the two pilot reviews described in the [README](README.md).
+
+| Matrix review | Findings | Fixed | Not changed | Commit |
 |---|---:|---:|---:|---|
 | 1 | 5 | 5 | 0 | cd1be674 |
 | 2 | 2 | 2 | 0 | ec47215a |
 
-Round one fixed closure scope, qualified process names, empty resumed traces, retained-truth storage estimates and deleted-region sizing. Round two required complete readable curves before cleanup and guarded the smoke allocation. Its separate controller-duration concern led to four waves. Both reviews were independent analysis reviews; fixes after round two have not had another independent review.
+The fixes after matrix review 1 covered closure scope, qualified process names, empty resumed traces, retained-truth storage estimates and deleted-region sizing. The fixes after matrix review 2 required complete readable curves before cleanup and guarded the smoke allocation. Its separate controller-duration concern led to four waves. Both reviews were independent analysis reviews; fixes after matrix review 2 have not had another independent review.
 
 Checks: 490 Python tests passed and one skipped before the final parser regression was added; all 34 matrix/validation tests passed afterward, including the new parser test. Shell syntax and whitespace checks passed. Tests reject missing/corrupt curves, changed annotations, incomplete read-only indexes, and incomplete or duplicate matrix receipts. Four-wave coverage independently totals 6,006 distinct pairs, 154 missing-truth pairs and 474,474 searches. Full runtime and cleanup remain gated by queued jobs.
 
