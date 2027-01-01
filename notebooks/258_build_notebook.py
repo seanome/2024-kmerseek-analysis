@@ -135,7 +135,8 @@ f.fig_membrane_by_alphabet(
 Two of the 19 alphabets put BHF above its copies on membrane regions: polarity4 (22.5% of
 BHF's matches against a median of 2.96% for the copies, p = 0.013) and gbmr7 (22.2% against
 5.27%, p = 0.040). About one is expected at p ≤ 0.05 by chance. The next alphabet is at
-p = 0.25. The two are examined in section 3.
+p = 0.25. The p-values are not corrected for testing 19 alphabets, and they are not
+independent: every alphabet re-encodes the same sequences. The two are examined in section 3.
 """),
     md(r"""
 ## 3. Where on BHF the matches come from, and what they match
