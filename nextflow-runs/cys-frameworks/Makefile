@@ -45,7 +45,7 @@ SHERLOCK_DATA ?= /scratch/users/olgabot/data/cys-frameworks
 SWISSPROT ?= $(DATA)/uniprot_sprot.fasta.gz
 TABLES    := $(abspath $(dir $(firstword $(MAKEFILE_LIST))))/../../tables/cys_frameworks
 
-.PHONY: help check-kmerseek build-image push-image data sync-data stub pilot run-phylum run-genus running require-sherlock require-cys2-memory watch stop
+.PHONY: pilot-alphabets run-phylum-alphabets reduce-cys2 sync-reduced help check-kmerseek build-image push-image data sync-data stub pilot run-phylum run-genus running require-sherlock require-cys2-memory require-index-memory watch stop
 
 # --- The Nextflow head runs as a SLURM job -------------------------------------------------
 # Sherlock kills any login-node process after ten CPU-minutes, and a login node that
@@ -108,6 +108,10 @@ help:
 	@echo "                    reference; proves the pipeline and measures memory"
 	@echo "  make run-phylum CYS2_MEMORY_GB=<from the pilot>"
 	@echo "                    ON SHERLOCK: 3 held-out references (one per phylum)"
+	@echo "  make pilot-alphabets   ON SHERLOCK: the same pilot with six other alphabets,"
+	@echo "                    each at the k that carries the same bits per k-mer as cys2"
+	@echo "  make run-phylum-alphabets CYS2_MEMORY_GB=<..> REFERENCE_SCALE=<..>"
+	@echo "                    ON SHERLOCK: those alphabets over the 3 held-out references"
 	@echo "  make run-genus CYS2_MEMORY_GB=<from the pilot>"
 	@echo "                    ON SHERLOCK: one per genus with >= 20 queries"
 	@echo "  make watch RUN=pilot   ON SHERLOCK: attach to a run's live task table"
@@ -203,6 +207,65 @@ pilot: require-sherlock
 	    --outdir $(CURDIR)/pilot/results \
 	    $(NF_ARGS)
 
+# --- The other alphabets at the same bits per k-mer ----------------------------------------
+# Notebook 365 left one question open: is cys2's lead on Arthropoda queries about cysteine,
+# or would any two-letter alphabet at k20 do as well? These two targets answer it by
+# searching the same queries against the same held-out references with six other
+# alphabets, each at the k that carries the same bits per k-mer as the cys2 k it stands
+# for (tables/cys_frameworks/settings_matched_bits.csv, written by `make data`; the
+# derivation and the two measures it sets aside are in scripts/cys_matched_bits_settings.py).
+#
+# 21 settings over 6 alphabets, so 63 index and 63 search tasks over the three held-out
+# references. cys2 itself is not in the file: run-phylum already searched its four
+# settings against these references, and re-indexing them is days on bigmem. Nor are
+# hp_pbotc_1st_ed_hpc3 k13 and k15, which are the same index and search as the finished
+# cys_hp3 k13 and k15 (cys_hp3 is that alphabet with no mask). Notebook 365 joins the two
+# runs' tables.
+#
+# Run the pilot first and let it fill each setting's index_memory_gb
+# (scripts/set_index_memory_from_trace.py): main.nf's fallback sizes an index from the
+# k-size alone, and that table was fitted to cys2 and cys_hp3. A two-letter alphabet at
+# k16 with no low-complexity mask has 65_536 possible k-mers over 209 million reference
+# positions, the same shape as the unmasked cys2 index that was killed at 1.4 TB, and the
+# k-only rule asks 100 GB for it while asking 1.6 TB for protein20 k4. main.nf refuses a
+# full run whose settings carry no measured ask, so run-phylum-alphabets cannot launch on
+# a guess.
+MATCHED_SETTINGS := $(TABLES)/settings_matched_bits.csv
+
+pilot-alphabets: require-sherlock
+	mkdir -p pilot-alphabets
+	cd pilot-alphabets && \
+	  ml load biology nextflow && \
+	  $(call HEAD_SUBMIT,pilot-alphabets) nextflow run ../main.nf -profile sherlock -resume \
+	    --pipeline_image $(PIPELINE_IMAGE_REMOTE) \
+	    --kmerseek_image $(IMAGE_REMOTE) \
+	    --settings $(MATCHED_SETTINGS) \
+	    --swissprot_fasta $(SWISSPROT) \
+	    --reference_entries $(DATA)/reference_entries.csv \
+	    --level phylum \
+	    --only Cnidaria \
+	    --sample_non_toxins 20000 \
+	    --queries_per_framework 10 \
+	    --outdir $(CURDIR)/pilot-alphabets/results \
+	    $(NF_ARGS)
+
+run-phylum-alphabets: require-sherlock require-cys2-memory require-index-memory
+	mkdir -p run-phylum-alphabets
+	cd run-phylum-alphabets && \
+	  ml load biology nextflow && \
+	  $(call HEAD_SUBMIT,run-phylum-alphabets) nextflow run ../main.nf -profile sherlock -resume \
+	    --pipeline_image $(PIPELINE_IMAGE_REMOTE) \
+	    --kmerseek_image $(IMAGE_REMOTE) \
+	    --settings $(MATCHED_SETTINGS) \
+	    --cys2_memory_gb $(CYS2_MEMORY_GB) \
+	    --reference_scale $(REFERENCE_SCALE) \
+	    --require_index_memory true \
+	    --swissprot_fasta $(SWISSPROT) \
+	    --reference_entries $(DATA)/reference_entries.csv \
+	    --level phylum \
+	    --outdir $(CURDIR)/run-phylum-alphabets/results \
+	    $(NF_ARGS)
+
 # The full runs index Swiss-Prot with one clade removed, about 575_700 entries, 21 times
 # the pilot's reference. How cys2 memory grows with that is not known until the pilot
 # reports peak_rss, so these targets make you set it rather than inherit the pilot's 112.
@@ -213,6 +276,23 @@ CYS2_MEMORY_GB ?=
 # memory. Measured cys2 peaks were 14.4-27.1 GB and cys_hp3 k9 was 46 GB, so an unscaled
 # cys_hp3 k9 asks 64 GB for a task that needs about 1.2 TB: killed three times, and
 # indexReference ends at `finish`, which stops the run.
+# Every setting of the ladder has to carry a measured index ask before the full run, for
+# the reason above: the k-only fallback cannot tell a 2-letter alphabet at k16 from a
+# 20-letter one at k6. main.nf throws on a missing one too; this check says so before the
+# run starts, with the command that fills them in.
+require-index-memory:
+	@MISSING=$$(python3 -c "import csv,sys; rows=list(csv.DictReader(open('$(MATCHED_SETTINGS)'))); print(sum(1 for r in rows if not (r.get('index_memory_gb') or '').strip()))"); \
+	  test "$$MISSING" = "0" || { \
+	  echo ""; \
+	  echo "  $$MISSING setting(s) in $(MATCHED_SETTINGS) have no index_memory_gb."; \
+	  echo "  Run pilot-alphabets first, then fill the column from its trace:"; \
+	  echo "    python3 scripts/set_index_memory_from_trace.py \\"; \
+	  echo "      --trace pilot-alphabets/cys_frameworks.<date>.trace.txt \\"; \
+	  echo "      --settings $(MATCHED_SETTINGS) --reference-scale 25"; \
+	  echo "  Sizing a full index from the k-size alone killed three of them."; \
+	  echo ""; \
+	  exit 1; }
+
 require-cys2-memory:
 	@test -n "$(CYS2_MEMORY_GB)" || { \
 	  echo ""; \
@@ -276,6 +356,28 @@ stop: require-sherlock
 	@jid=$$(squeue -u $$USER -h -n $(call HEAD_NAME,$(RUN)) -o "%i %T" | awk '$$2=="RUNNING"{print $$1; exit}'); \
 	 [ -n "$$jid" ] || { echo "no $(call HEAD_NAME,$(RUN)) job is running"; exit 1; }; \
 	 scancel --signal=TERM --batch $$jid && echo "asked job $$jid to shut down"
+
+# --- Reduce a finished run's hit files, and bring the small tables to the Mac -------------
+# The cys2 phylum run (finished 2026-10-18) left 15 hit files of 2.6 GB to 1 TB. One Slurm
+# job per file cuts it to the tables notebook 365 reads; memory and time come from each
+# file's size (scripts/submit_cys_reduce.py). `make reduce-cys2 DRY=1` prints the table and
+# submits nothing. Finished files are skipped, so it is safe to run again.
+REDUCE_KSIZES ?=
+# Needs hit files from kmerseek 0.6.0 or later. The reducer ranks a top-N list on the
+# region E-value and refuses a file whose E-values are all null, which every pre-0.6.0
+# search without region extension writes. So this target cannot rebuild the October 2026
+# run-phylum tables; it is for the rerun. See reduce_phylum_hits.sbatch's header.
+reduce-cys2: require-sherlock
+	python3 $(MAKEFILE_DIR)/../../scripts/submit_cys_reduce.py --alphabet cys2 \
+	  $(if $(REDUCE_KSIZES),--ksizes $(REDUCE_KSIZES)) $(if $(DRY),--dry-run)
+
+# On the Mac: the reduced tables, without the kmerseek per-pair files (hundreds of MB to GB
+# each). The regex per-pair files are kept: notebook 365 reads them.
+SHERLOCK_REDUCED ?= /scratch/users/olgabot/2024-kmerseek-analysis-cys-frameworks/nextflow-runs/cys-frameworks/run-phylum/reduced
+sync-reduced:
+	mkdir -p $(HOME)/data/cys-frameworks/phylum
+	rsync -av --partial --include='*.regex.d*.pairs.parquet' --exclude='*.pairs.parquet' --exclude='*.log' --exclude='*.py' --exclude='*.sbatch' \
+	  sherlock-dtn:$(SHERLOCK_REDUCED)/ $(HOME)/data/cys-frameworks/phylum/
 
 # --- What is running --------------------------------------------------------------------
 ## Every Nextflow run with jobs in the SLURM queue, then one row per job of the runs under

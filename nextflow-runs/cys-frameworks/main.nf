@@ -87,6 +87,25 @@ params.cys2_memory_gb = 112
 // pilot-sized, and the run-* targets in the Makefile make you set it.
 params.reference_scale = 1
 
+// Passed to `kmerseek search --max-evalue`. kmerseek 0.6.0 and later default it to 10, as
+// BLAST does, which would drop rows this run counts: the toxin share in section 1 of
+// notebook 365 is over every hit a tool returned, and the top-10 scoring needs the whole
+// ranked list. `inf` keeps every pair, as the searches of October 2026 did.
+params.max_evalue = 'inf'
+
+// Passed to `kmerseek search --extend-mismatch-penalty` for a setting whose `extend` column
+// is true: what each disagreeing position inside a region costs, against +1 per agreeing
+// one. No setting in either table is true, so nothing uses it yet; it is the chained arm's
+// lever. 2.0 is kmerseek's own DEFAULT_MISMATCH_PENALTY (src/rust/search.rs:86), and the
+// penalty an index's Karlin-Altschul fit is made for unless it was built with another, so
+// passing it changes nothing about which fit the search can use.
+params.extend_mismatch_penalty = 2.0
+
+// Refuse to size an index from the k-size alone. run-phylum-alphabets sets it: its
+// alphabets have never been indexed, so there is nothing behind the k-only rule for them.
+// See indexGb below.
+params.require_index_memory = false
+
 // Settings to leave out of this run, as 'alphabet:ksize', comma-separated. Empty runs all
 // of settings.csv. This is the lever for getting results sooner when one setting is what
 // the run is waiting on: on a full reference cys_hp3 k9 asks about 1.6 TB, which only
@@ -142,9 +161,39 @@ params.drop_settings = ''
 // number of fit regions (24 times), so k12, which meets about as many seed hits as k16
 // (pilot peaks with the old build: k12 21.4 GB, k16 27.1 GB), should not need more. The
 // run-* targets set CYS2_MEMORY_GB=32: 3.4 times the measured peak, still a normal node.
-def indexGb(alphabet, ksize, attempt) {
+// A setting's own measured ask, from the `index_memory_gb` column of the settings table,
+// is used when it has one. The k-only rule below is a fallback for the pilot and must not
+// decide a full run: k alone does not say how much an index needs, because what an index
+// holds follows how many positions share each possible k-mer, and that depends on the
+// alphabet's letter count as well. On a 209-million-residue reference a 2-letter alphabet
+// at k16 has 65_536 possible k-mers, about 3_200 positions each, which is the shape of the
+// unmasked cys2 k16 index that was killed at 1.4 TB; a 20-letter alphabet at k6 has 64
+// million, about 3 each, and is an ordinary index. The k-only rule gives both the same
+// 4 GB per unit of reference_scale, and gives protein20 k4 the 1.6 TB that gbmr4 k8 needs.
+// So `require-index-memory` in the Makefile refuses a full run until each setting carries
+// a measured number (scripts/set_index_memory_from_trace.py writes them from a pilot trace).
+def indexGb(alphabet, ksize, memoryGb, attempt) {
+    def measured = (memoryGb instanceof Number) ? memoryGb as Integer
+                 : (memoryGb?.toString()?.trim()) ? memoryGb.toString().trim() as Integer
+                 : null
+    // cys2 has its own measured ask in params.cys2_memory_gb, which the run-* targets make
+    // you set from a trace, so it never falls through to the k-only guess.
+    //
+    // `require_index_memory` is set by run-phylum-alphabets, the run of alphabets nothing
+    // has indexed yet, where the k-only guess has no track record and would ask 100 GB for
+    // a 2-letter k16 index of the shape that was killed at 1.4 TB. It is off by default, so
+    // run-phylum keeps the asks its cys_hp3 settings already ran and resumed under.
+    if (measured == null && alphabet != 'cys2' && params.require_index_memory) {
+        throw new IllegalArgumentException(
+            "${alphabet} k${ksize} has no index_memory_gb in the settings table, and this run " +
+            "asked for measured asks (--require_index_memory). Fill the column from a pilot " +
+            "trace with scripts/set_index_memory_from_trace.py; sizing a full index from the " +
+            "k-size alone has killed three of them.")
+    }
     def perScale = ksize <= 9 ? 64 : ksize <= 11 ? 30 : ksize <= 13 ? 7 : 4
-    def first = alphabet == 'cys2'
+    def first = measured != null
+              ? measured
+              : alphabet == 'cys2'
               ? params.cys2_memory_gb
               : perScale * params.reference_scale
     bigmemFloor(first * (1 << (attempt - 1)))
@@ -299,17 +348,19 @@ process indexReference {
     maxRetries 3
     // 8 for cys2, the CPU count its 28 min full-reference index was measured with.
     cpus { alphabet == 'cys2' ? 8 : 2 }
-    memory { indexGb(alphabet, ksize, task.attempt).GB }
-    queue { sherlockQueue(indexGb(alphabet, ksize, task.attempt)) }
+    memory { indexGb(alphabet, ksize, index_memory_gb, task.attempt).GB }
+    queue { sherlockQueue(indexGb(alphabet, ksize, index_memory_gb, task.attempt)) }
     time { "${indexHours(alphabet, ksize, task.attempt)}h" }
 
     input:
     tuple val(level), val(excluded), path(reference), path(truth), path(queries),
-          path(query_table), val(alphabet), val(ksize), val(moltype), val(scaled), val(mask)
+          path(query_table), val(alphabet), val(ksize), val(moltype), val(scaled), val(mask),
+          val(extend), val(index_memory_gb)
 
     output:
     tuple val(level), val(excluded), val(alphabet), val(ksize), val(moltype),
-          path("index.db"), path(truth), path(queries), path(query_table), emit: index
+          path("index.db"), path(truth), path(queries), path(query_table), val(extend),
+          emit: index
 
     script:
     // --remove-low-complexity is a bare flag on this kmerseek. It is stored in the index,
@@ -357,7 +408,7 @@ process searchQueries {
 
     input:
     tuple val(level), val(excluded), val(alphabet), val(ksize), val(moltype), path(index),
-          path(truth), path(queries), path(query_table)
+          path(truth), path(queries), path(query_table), val(extend)
 
     output:
     tuple val(level), val(excluded), val(alphabet), val(ksize),
@@ -365,6 +416,15 @@ process searchQueries {
 
     script:
     def stem = "${level}.${excluded}.${alphabet}.k${ksize}"
+    // `extend` in the settings table: with it a region may cross a mismatch, which is what
+    // makes `region_evalue` finite and chaining possible. Without it a region is a gapless
+    // run of shared k-mers. Every row of both settings tables is false today, so every
+    // search here is gapless; the column was read into the pipeline but never reached this
+    // command until 2026-12-22, so a true in it would have changed nothing and said nothing.
+    def extend_flag = extend ? "--extend-mismatch-penalty ${params.extend_mismatch_penalty}" : ''
+    // --max-evalue defaults to 10 on kmerseek 0.6.0 and later, which would drop rows this
+    // run counts ("toxin share of all hits" is over every hit returned), so it is set here
+    // rather than left to the default.
     """
     set -uo pipefail
     kmerseek search \\
@@ -372,6 +432,7 @@ process searchQueries {
         --target ${index} \\
         --ksize ${ksize} \\
         --alphabet ${moltype} \\
+        --max-evalue ${params.max_evalue} ${extend_flag} \\
         --output ${stem}.hits.csv
     """
 
@@ -521,7 +582,8 @@ workflow {
         .filter { row -> !dropped.contains("${row.alphabet}:${row.ksize}".toString()) }
         .map { row ->
             tuple(row.alphabet, row.ksize as Integer, row.moltype, row.scaled as Integer,
-                  row.mask == 'true')
+                  row.mask == 'true', row.extend == 'true',
+                  row.containsKey('index_memory_gb') ? row.index_memory_gb : null)
         }
     if (dropped) {
         log.info "leaving out ${dropped.size()} setting(s): ${dropped.join(', ')}"
