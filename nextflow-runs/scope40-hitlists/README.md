@@ -337,6 +337,10 @@ No query has more than 8, so the averages are not carried by a few queries. With
 database composition protein20 has more queries with 5 or more different-fold hits than
 chance gives (63 against 21); with the proteins' overlap it has fewer (15).
 
+**These bullets are from before the 2026-12-11 rerun.** Every search was then rerun with the
+corrected r_run, and hsdm17 k=4 finished. For the current numbers, go to
+[Reruns with the corrected r_run and the full database composition](#reruns-with-the-corrected-r_run-and-the-full-database-composition-2026-12-11).
+
 Reading, with hsdm17 k=4 still running (Sherlock jobs 55528287 and 55528288):
 
 - The formula with the repaired Pr(same), read at mid-p, meets the rule in both finished
