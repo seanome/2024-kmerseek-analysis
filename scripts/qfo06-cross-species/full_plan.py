@@ -21,9 +21,9 @@ def gate(pilot, job):
     assert (pilot/'validation.status').read_text().strip()=='PASS'
     launch=pilot/'mouse_vs_human'
     report=json.loads((launch/'validation.json').read_text())
-    assert report['passed'] and report['search_arms']==79 and report['metric_rows']>0
+    assert report['passed'] and report['search_arms']==len(json.loads(Path(__file__).with_name('settings_scope.json').read_text())) and report['metric_rows']>0
     assert report['validation_job_id']==str(job)
-    expected=json.loads((Path(__file__).with_name('settings79.json')).read_text())
+    expected=json.loads((Path(__file__).with_name('settings_scope.json')).read_text())
     assert set(report['region_rows'])=={f'{a}:k{k}' for a,k in expected}
     assert (report['query'],report['target'])==('mouse','human')
     retention=json.loads((launch/'region-retention.json').read_text())
@@ -43,14 +43,14 @@ def prepare(repo,data,root,history,smoke=False,pilot=None,pilot_job=None,quota=N
     assert len(species)==78 and len(pairs)==6006
     assert sum(p['scoring_status']!='ready' for p in pairs)==154
     assert all(Path(s['fasta']).is_file() for s in species)
-    settings=json.loads((repo/'scripts/qfo06-cross-species/settings79.json').read_text())
+    settings=json.loads((repo/'scripts/qfo06-cross-species/settings_scope.json').read_text())
     pilot_hash=None if smoke else gate(pilot,pilot_job)
     if smoke:
         settings=[['protein20',7],['dayhoff6',11]]
         pairs=[p for p in pairs if (p['query'],p['target']) in
             [('mouse','human'),('mouse','pnodorum'),('pnodorum','mouse'),('pnodorum','human')]]
         assert len(pairs)==4
-    stats=estimate(history)
+    stats=estimate(history, settings)
     sizes={s['label']:Path(s['fasta']).stat().st_size for s in species}
     anchor=sizes['mouse']*sizes['human']
     groups={a:[[b,k] for b,k in settings if b==a] for a,k in settings}
@@ -92,7 +92,7 @@ def prepare(repo,data,root,history,smoke=False,pilot=None,pilot_job=None,quota=N
     available_gb = None
     if not smoke:
         indexes = list((pilot / 'mouse_vs_human/indexes').glob('*.kmerseek.rocksdb'))
-        assert len(indexes) == 79
+        assert len(indexes) == len(settings)
         measured_index_bytes = sum(f.stat().st_size for d in indexes for f in d.rglob('*') if f.is_file())
         index_reserve_gb = measured_index_bytes / 1e9 * sum(sizes.values()) / sizes['human'] * 2
         available_gb = free_gb(quota)

@@ -7,7 +7,9 @@ from pathlib import Path
 from prepare_pilot import gb, seconds
 
 
-def estimate(history):
+def estimate(history, settings=None):
+    settings = settings or json.loads(Path(__file__).with_name("settings79.json").read_text())
+    requested = {f"{a}:{k}" for a,k in settings}
     species = {r['label']: r['fasta_bytes'] for r in history['species'] if r['proteome'].startswith('UP')}
     rows = history['tasks']
     assert len(species) == 78
@@ -22,17 +24,19 @@ def estimate(history):
         query = Path(row['run']).name.split('_vs_')[0] if '_vs_' in row['run'] else 'human'
         product = species[query] * species[target]
         key = f'{alphabet}:{k}'
+        if key not in requested: continue
         bound = bounds.setdefault(key, dict(seconds_per_byte_product=0, regions_per_byte_product=0))
         bound['seconds_per_byte_product'] = max(bound['seconds_per_byte_product'], seconds(row['realtime']) / product)
         if row.get('regions_bytes') is not None:
             bound['regions_per_byte_product'] = max(bound['regions_per_byte_product'], row['regions_bytes'] / product)
-    assert len(bounds) == 79 and all(b['regions_per_byte_product'] > 0 for b in bounds.values())
+    assert set(bounds) == requested, f'Missing measured settings: {sorted(requested - set(bounds))}'
+    assert all(b['regions_per_byte_product'] > 0 for b in bounds.values())
     pair_product = sum(q*t for qname,q in species.items() for tname,t in species.items() if qname != tname)
     search_hours = sum(b['seconds_per_byte_product'] for b in bounds.values()) * pair_product / 3600
     regions = sum(b['regions_per_byte_product'] for b in bounds.values()) * pair_product
     pilot_product = species['mouse'] * species['human']
     selected = [r for r in rows if r['process'] in ('kmerseekIndex','kmerseekSearch') and r['status']=='COMPLETED']
-    return dict(species=78,pairs=78*77,settings=79,searches=78*77*79,
+    return dict(species=78,pairs=78*77,settings=len(settings),searches=78*77*len(settings),
         search_task_hours_estimate=search_hours, search_cpu_hours_estimate=search_hours*4,
         retained_regions_bytes_estimate=regions,
         mouse_human=dict(serial_search_hours_estimate=sum(b['seconds_per_byte_product'] for b in bounds.values())*pilot_product/3600,
